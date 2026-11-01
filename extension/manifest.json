@@ -1,0 +1,54 @@
+{
+  "manifest_version": 3,
+  "name": "Raf",
+  "version": "0.2.0",
+  "description": "Sekmelerinizi Markdown dosyalarında saklayın.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxxWTcH9QETTLFBZLrF4BR6Loyw2wMhSrp34ncrEcvgQ7pBuBq41isASybbXD7KryN8JCLv7lvpZWTKWSHpH13beW/pTe4/JrGFsujBJQ/z28A0imaC1ULW4ElewTW6Be05yZ5qD7UfNGSpA/1PQYIkGJMcXFDaEceMmrzTHf8LBizRnGumQbLFepwV1rh4I6dx5A7HaNFwYS5fS+fW2sJVwwnUQ2U2KwHWXpDy8/O9qVPcvXOH5g0zC/9v0N8LC6lstUf+8oafpFSCBihlUfA5vWECCiFlumqH58ze6q4gPY94IXpecdWydHFf5mVXrZSwiiafbD5PNA+Pf9q2VCHQIDAQAB",
+  "permissions": [
+    "tabs",
+    "tabGroups",
+    "nativeMessaging",
+    "storage",
+    "contextMenus",
+    "alarms",
+    "notifications",
+    "sidePanel",
+    "favicon"
+  ],
+  "optional_permissions": [
+    "bookmarks",
+    "readingList",
+    "scripting"
+  ],
+  "optional_host_permissions": [
+    "https://www.youtube.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Sekmeleri Raf'a kaldır"
+  },
+  "options_page": "library.html",
+  "side_panel": {
+    "default_path": "library.html"
+  },
+  "omnibox": {
+    "keyword": "raf"
+  },
+  "commands": {
+    "open-library": {
+      "suggested_key": {
+        "default": "Alt+Shift+K"
+      },
+      "description": "Raf kütüphanesini aç"
+    },
+    "save-window": {
+      "suggested_key": {
+        "default": "Alt+Shift+J"
+      },
+      "description": "Bu pencereyi kaydet"
+    }
+  }
+}

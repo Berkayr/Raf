@@ -1,0 +1,165 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {saveWindows, openMode, restoreTabs, cleanUrl, ensureLibrary, restoreGroups, undoGroups, reminderTime, tabGroupMeta, buildLiveTabs, reconcileGroupCards, computeStatistics, timeBuckets, openingPlan} from './core.js';
+
+test('toplu açma onayı 8 sekmenin üzerinde ve ayarlanabilir',()=>{
+  assert.equal(openingPlan(8,false).confirm,false);
+  assert.equal(openingPlan(9,false).confirm,true);
+  assert.equal(openingPlan(9,true).confirm,false);
+  assert.equal(openingPlan(9,false,{acma_onayi:false}).confirm,false);
+  assert.equal(openingPlan(4,false,{acma_onay_esigi:3}).confirm,true);
+  assert.equal(openingPlan(9,false).target,'current');
+  assert.equal(openingPlan(9,false).discard,true);
+  assert.throws(()=>openingPlan(101,false),/En çok 100/);
+});
+
+test('istatistik tarihsiz içe aktarımı ayrı sayar ve kaynak tarih uydurmaz',()=>{
+  const now=new Date('2026-09-30T12:00:00Z').getTime();
+  const groups=[{id:'g',klasor:'İş',yildiz:true}];
+  const docs=[{sekmeler:[
+    {adres:'https://a.test/1',eklendi:null,kaynak:'onetab-import',acilma_sayisi:0},
+    {adres:'https://a.test/2',eklendi:'2026-09-29T12:00:00Z',acilma_sayisi:2,son_acilis:'2026-09-30T10:00:00Z'}]}];
+  const stats=computeStatistics(groups,docs,now);
+  assert.equal(stats.undated,1);
+  assert.equal(stats.thisWeek,1);
+  assert.equal(stats.neverOpened,1);
+  assert.deepEqual(stats.sites,[['a.test',2]]);
+  assert.equal(timeBuckets(stats,'30d',now).reduce((n,row)=>n+row.saved,0),1);
+});
+
+test('aynı veriyle yenileme kart DOM düğümlerini korur',()=>{
+  const root={children:[],insertBefore(node,anchor){
+    const old=this.children.indexOf(node);if(old>=0)this.children.splice(old,1);
+    const at=anchor?this.children.indexOf(anchor):-1;
+    this.children.splice(at<0?this.children.length:at,0,node);
+  }};
+  const card=id=>({dataset:{groupId:id},remove(){root.children.splice(root.children.indexOf(this),1);},
+    replaceWith(next){root.children.splice(root.children.indexOf(this),1,next);}});
+  const groups=[{id:'a'},{id:'b'}];
+  reconcileGroupCards(root,groups,new Set(),group=>card(group.id));
+  const first=[...root.children];
+  reconcileGroupCards(root,groups,new Set(),()=>{throw Error('Kart yeniden oluşturuldu');});
+  assert.strictEqual(root.children[0],first[0]);
+  assert.strictEqual(root.children[1],first[1]);
+  reconcileGroupCards(root,groups,new Set(['b']),group=>card(group.id));
+  assert.strictEqual(root.children[0],first[0]);
+  assert.notStrictEqual(root.children[1],first[1]);
+});
+
+test('yazma başarısızsa hiçbir pencerenin sekmesi kapanmaz', async()=>{
+  const closed=[]; let count=0;
+  const windows=[{tabs:[{id:1,url:'https://a.test'}]},{tabs:[{id:2,url:'https://b.test'}]}];
+  await assert.rejects(saveWindows(windows, async()=>{if(++count===2)throw Error('disk');return{id:'x',ozet:'ok'};}, ids=>closed.push(ids)),/disk/);
+  assert.deepEqual(closed,[]);
+});
+test('sabitlenmiş ve iç sayfalar saklanmaz; yazma kapanmadan önce',async()=>{
+  const events=[];
+  const result=await saveWindows([{tabs:[{id:1,url:'https://a.test'},{id:2,url:'https://b.test',pinned:true},{id:3,url:'brave://settings'}]}],
+    async()=>{events.push('write');return{id:'x',ozet:'ok'};},async ids=>{events.push('close:'+ids.join(','));});
+  assert.deepEqual(events,['write','close:1']);assert.equal(result.skipped,2);
+});
+test('sol açar ve kaldırır, orta açar ve tutar, kilitli tutar',async()=>{
+  const tab={id:'t'};let removed=0;
+  const create=async()=>({id:99});const remove=async()=>{removed++;};
+  await restoreTabs([tab],create,remove,openMode({button:0}));
+  await restoreTabs([tab],create,remove,openMode({button:1}));
+  await restoreTabs([tab],create,remove,openMode({button:0},true),true);
+  assert.equal(removed,1);
+});
+test('sekme açılamazsa kayıt korunur',async()=>{
+  let removed=false;
+  await assert.rejects(restoreTabs([{id:'t'}],async()=>{throw Error('kapalı');},async()=>{removed=true;},openMode({button:0})),/kapalı/);
+  assert.equal(removed,false);
+});
+
+test('tek pencere sabit sekmesizken Raf sekmesi kapanmadan önce açılır',async()=>{
+  const events=[];
+  const windows=[{tabs:[{id:1,url:'https://a.test'}]}];
+  const api={tabs:{query:async()=>[],create:async({url})=>{events.push('library:'+url);return{id:2,url};}},windows:{update:async()=>{}}};
+  await saveWindows(windows,async()=>{events.push('write');return {id:'g',ozet:'hash'};},
+    async ids=>events.push('close:'+ids.join(',')),{prepare:()=>ensureLibrary(api,'chrome-extension://raf/library.html')});
+  assert.deepEqual(events,['write','library:chrome-extension://raf/library.html','close:1']);
+});
+
+test('var olan Raf sekmesi odaklanır ve açık kalır',async()=>{
+  const calls=[];
+  const api={tabs:{query:async()=>[{id:9,windowId:3,url:'chrome-extension://raf/library.html'}],
+    update:async id=>calls.push('focus:'+id),create:async()=>calls.push('create')},
+    windows:{update:async id=>calls.push('window:'+id)}};
+  await ensureLibrary(api,'chrome-extension://raf/library.html');
+  assert.deepEqual(calls,['window:3','focus:9']);
+});
+
+test('ikinci pencere yazılamazsa ilk grup çöpe taşınır, sekmeler açık kalır',async()=>{
+  const events=[];let n=0;
+  await assert.rejects(saveWindows([{tabs:[{id:1,url:'https://a.test'}]},{tabs:[{id:2,url:'https://b.test'}]}],
+    async()=>{if (++n===2)throw Error('disk');return{id:'first',ozet:'hash'};},
+    async()=>events.push('close'),{rollback:async group=>events.push('trash:'+group.id)}),/Yarım kalan kayıt geri alındı/);
+  assert.deepEqual(events,['trash:first']);
+});
+
+test('Raf sayfası açılamazsa dosya geri alınır ve sekme kapanmaz',async()=>{
+  const calls=[];
+  await assert.rejects(saveWindows([{tabs:[{id:1,url:'https://a.test'}]}],async()=>({id:'g',ozet:'h'}),
+    async()=>calls.push('close'),{prepare:async()=>{throw Error('sayfa açılamadı');},
+      rollback:async()=>calls.push('trash')}),/Yarım kalan kayıt geri alındı/);
+  assert.deepEqual(calls,['trash']);
+});
+
+test('sekme grubu bilgisi kaydetme isteğine taşınır',async()=>{
+  let payload;
+  const api={tabGroups:{get:async id=>{assert.equal(id,2);return{title:'Araştırma',color:'blue',collapsed:true};}}};
+  await saveWindows([{tabs:[{id:7,url:'https://a.test',groupId:2}]}],async p=>{payload=p;return{id:'g',ozet:'h'};},async()=>{},
+    {system:'windows',tabMeta:tab=>tabGroupMeta(api,tab)});
+  assert.deepEqual(payload.sekmeler[0].sekme_grubu,{ad:'Araştırma',renk:'blue',daraltilmis:true});
+  assert.equal(payload.sekmeler[0].kaynak_pencere,0);
+});
+
+test('takip parametreleri silinir ve özgün adres saklanır',()=>{
+  assert.deepEqual(cleanUrl('https://a.test/?utm_source=x&fbclid=1&q=2',true),
+    {adres:'https://a.test/?q=2',ozgun_adres:'https://a.test/?utm_source=x&fbclid=1&q=2'});
+});
+
+test('Brave sekme grupları ad ve renkle yeniden oluşturulur',async()=>{
+  const calls=[];let id=10;
+  const api={tabs:{group:async x=>{calls.push(x);return id++;}},tabGroups:{update:async(i,x)=>calls.push([i,x])}};
+  await restoreGroups([
+    {tab:{sekme_grubu:{ad:'İş',renk:'blue'}},result:{id:1}},
+    {tab:{sekme_grubu:{ad:'İş',renk:'blue'}},result:{id:2}},
+    {tab:{sekme_grubu:{ad:'Ev',renk:'red'}},result:{id:3}}],api,'Diğer',true);
+  assert.deepEqual(calls,[{tabIds:[1,2]},[10,{title:'İş',color:'blue',collapsed:true}],
+    {tabIds:[3]},[11,{title:'Ev',color:'red',collapsed:true}]]);
+});
+
+test('geri al önce grupları çöpe taşır sonra sekmeleri açar',async()=>{
+  const calls=[];
+  await undoGroups({groups:[{id:'g'}],tabs:[{url:'https://a.test'}]},
+    async g=>calls.push('trash:'+g.id),async t=>calls.push('open:'+t.url));
+  assert.deepEqual(calls,['trash:g','open:https://a.test']);
+});
+
+test('erteleme 1 saat, yarın ve pazartesi zamanlarını hesaplar',()=>{
+  const sunday=new Date('2026-10-04T10:00:00Z');
+  assert.equal(reminderTime('1 saat',sunday),new Date('2026-10-04T11:00:00Z').getTime());
+  assert.equal(new Date(reminderTime('pazartesi 09:00',sunday)).getUTCDay(),1);
+  assert.ok(reminderTime('yarın 09:00',sunday)>sunday.getTime());
+});
+
+test('YouTube oynatma zamanı kaydedilen adrese eklenir',async()=>{
+  let payload;
+  await saveWindows([{tabs:[{id:1,url:'https://www.youtube.com/watch?v=abc',groupId:-1}]}],
+    async p=>{payload=p;return{id:'g',ozet:'hash'};},async()=>{},
+    {tabMeta:async()=>({youtubeSeconds:123.8})});
+  assert.equal(payload.sekmeler[0].adres,'https://www.youtube.com/watch?v=abc&t=123s');
+});
+
+test('canlı koleksiyon mevcut kimlikleri ve geçmişi korur',async()=>{
+  const updated=await buildLiveTabs([{id:'old',adres:'https://a.test',baslik:'Eski',acilma_sayisi:4,
+    eklendi:'2024-01-01T00:00:00Z'}],
+    [{id:1,url:'https://a.test',title:'Yeni'},{id:2,url:'https://b.test',title:'B'},
+     {id:3,url:'brave://settings',title:'Ayarlar'}],async()=>({sekme_grubu:null}),'2026-09-30T00:00:00Z');
+  assert.equal(updated.length,2);assert.equal(updated[0].id,'old');
+  assert.equal(updated[0].acilma_sayisi,4);assert.equal(updated[0].baslik,'Yeni');
+  assert.equal(updated[0].eklendi,'2024-01-01T00:00:00Z');
+  assert.equal(updated[1].eklendi,'2026-09-30T00:00:00Z');
+});

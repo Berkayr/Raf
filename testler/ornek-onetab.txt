@@ -1,0 +1,6 @@
+https://example.com/a | İlk başlık
+file:///tmp/rapor.txt | Dosya | Ek
+
+chrome://settings | Ayarlar
+model:XXXX | model:XXXX
+https://example.org/b

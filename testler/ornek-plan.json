@@ -1,0 +1,27 @@
+{
+  "aciklama": "Örnek kimlikler sahte veridir; gerçek grupların id ve revizyonlarıyla değiştirilir.",
+  "islemler": [
+    {"islem":"grup_guncelle","grup":"01K6A000000000000000000001","beklenen_revizyon":3,"alanlar":{"ad":"Kubernetes temelleri","ozet":"Kurulum ve temel kavramlar.","renk":"blue","onem":4,"konu":"Kubernetes","etiketler_ekle":["okul/ag-guvenligi"]}},
+    {"islem":"grup_guncelle","grup":"01K6A000000000000000000002","beklenen_revizyon":2,"alanlar":{"ad":"Kubernetes ağ","konu":"Kubernetes","bolum":{"sira":2,"toplam":3},"renk":"cyan"}},
+    {"islem":"grup_guncelle","grup":"01K6A000000000000000000003","beklenen_revizyon":1,"alanlar":{"durum":"okunacak","son_tarih":"2026-10-15"}},
+    {"islem":"grup_guncelle","grup":"01K6A000000000000000000004","beklenen_revizyon":6,"alanlar":{"etiketler_cikar":["eski"],"etiketler_ekle":["proje"]}},
+    {"islem":"sekme_guncelle","grup":"01K6A000000000000000000001","sekme":"01K6B000000000000000000001","beklenen_revizyon":3,"alanlar":{"tur":"dokuman","sure":20,"onem":4}},
+    {"islem":"sekme_guncelle","grup":"01K6A000000000000000000001","sekme":"01K6B000000000000000000002","beklenen_revizyon":3,"alanlar":{"etiketler":["okul/ag-guvenligi"],"renk":"blue"}},
+    {"islem":"sekme_guncelle","grup":"01K6A000000000000000000003","sekme":"01K6B000000000000000000003","beklenen_revizyon":1,"alanlar":{"tur":"video","sure":35}},
+    {"islem":"sekme_tasi","grup":"01K6A000000000000000000001","sekme":"01K6B000000000000000000004","hedef":"01K6A000000000000000000002","sira":0,"beklenen_revizyon":{"01K6A000000000000000000001":3,"01K6A000000000000000000002":2}},
+    {"islem":"sekme_tasi","grup":"01K6A000000000000000000003","sekme":"01K6B000000000000000000005","yeni_grup":"Ağ güvenliği araçları","beklenen_revizyon":1},
+    {"islem":"sekme_sirala","grup":"01K6A000000000000000000004","beklenen_revizyon":6,"sira":["01K6B000000000000000000006","01K6B000000000000000000007"]},
+    {"islem":"grup_bol","grup":"01K6A000000000000000000001","beklenen_revizyon":3,"konu":"Kubernetes","kumeler":[{"mevcut":true,"bolum":{"sira":1,"toplam":2}},{"ad":"Kubernetes uygulama","bolum":{"sira":2,"toplam":2},"sekmeler":["01K6B000000000000000000008","01K6B000000000000000000009"]}]},
+    {"islem":"grup_birlestir","gruplar":["01K6A000000000000000000005","01K6A000000000000000000006"],"beklenen_revizyon":{"01K6A000000000000000000005":2,"01K6A000000000000000000006":1}},
+    {"islem":"yeni_grup","ad":"Okunacak makaleler","alanlar":{"renk":"yellow","onem":2,"etiketler":["okunacak"]}},
+    {"islem":"klasore_tasi","grup":"01K6A000000000000000000003","beklenen_revizyon":1,"klasor":"01K6C000000000000000000001"},
+    {"islem":"klasore_tasi","grup":"01K6A000000000000000000004","beklenen_revizyon":6,"klasor":"01K6C000000000000000000002"},
+    {"islem":"arsivle","grup":"01K6A000000000000000000007","beklenen_revizyon":3},
+    {"islem":"arsivle","grup":"01K6A000000000000000000008","beklenen_revizyon":1},
+    {"islem":"ayiklamaya_aday","grup":"01K6A000000000000000000009","sekme":"01K6B000000000000000000010","beklenen_revizyon":2,"neden":"bos_sayfa","aciklama":"YouTube ana sayfası"},
+    {"islem":"ayiklamaya_aday","grup":"01K6A000000000000000000009","sekme":"01K6B000000000000000000011","beklenen_revizyon":2,"neden":"kopya","aciklama":"Aynı adres başka grupta"},
+    {"islem":"grup_guncelle","grup":"01K6A000000000000000000010","beklenen_revizyon":4,"alanlar":{"ai":{"model":"hermes-am4","zaman":"2026-09-30T12:00:00+02:00","guven":0.91,"gerekce":"Başlık ve adresler aynı konuyu gösteriyor"}}},
+    {"islem":"grup_guncelle","grup":"01K6A000000000000000000011","beklenen_revizyon":1,"alanlar":{"renk":"green","durum":"bitti"}},
+    {"islem":"sekme_guncelle","grup":"01K6A000000000000000000012","sekme":"01K6B000000000000000000012","beklenen_revizyon":2,"alanlar":{"ai_not":"Önce bu kaynağı oku"}}
+  ]
+}
