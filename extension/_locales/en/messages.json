@@ -1,0 +1,1760 @@
+{
+ "accept": {
+  "message": "Accept"
+ },
+ "action": {
+  "message": "Action"
+ },
+ "actionTitle": {
+  "message": "Save tabs to Raf"
+ },
+ "addToQuick": {
+  "message": "Add to quick list"
+ },
+ "address": {
+  "message": "Address"
+ },
+ "addressDomain": {
+  "message": "Domain"
+ },
+ "addressFull": {
+  "message": "Full"
+ },
+ "addressShort": {
+  "message": "Short"
+ },
+ "aiEdits": {
+  "message": "AI edits"
+ },
+ "aiInstruction": {
+  "message": "Instructions for AI"
+ },
+ "aiLock": {
+  "message": "AI lock"
+ },
+ "aiLockHint": {
+  "message": "AI may not change this group"
+ },
+ "aiLocked": {
+  "message": "AI locked"
+ },
+ "aiMode": {
+  "message": "AI mode"
+ },
+ "aiModeApproval": {
+  "message": "Needs approval"
+ },
+ "aiModeFree": {
+  "message": "Free"
+ },
+ "aiNote": {
+  "message": "AI note"
+ },
+ "aiSuggestions": {
+  "message": "AI suggestions"
+ },
+ "all": {
+  "message": "All"
+ },
+ "allow": {
+  "message": "Allow"
+ },
+ "archive": {
+  "message": "Archive"
+ },
+ "archiveAction": {
+  "message": "Archive"
+ },
+ "autoNameTabs": {
+  "message": "Tabs $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "autoNameWindow": {
+  "message": "Window $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "backupNow": {
+  "message": "Back up now"
+ },
+ "backup_birlestir": {
+  "message": "merge"
+ },
+ "backup_bookmarks_ice_aktarma": {
+  "message": "bookmark import"
+ },
+ "backup_bos_gruplari_temizle": {
+  "message": "empty group cleanup"
+ },
+ "backup_cakisma_coz": {
+  "message": "conflict resolution"
+ },
+ "backup_cope_tasi": {
+  "message": "move to trash"
+ },
+ "backup_copten_sekme_geri_al": {
+  "message": "tab restored from trash"
+ },
+ "backup_copu_bosalt": {
+  "message": "empty trash"
+ },
+ "backup_duzen": {
+  "message": "AI edit"
+ },
+ "backup_duzen_geri_al": {
+  "message": "undo AI edit"
+ },
+ "backup_elle": {
+  "message": "manual"
+ },
+ "backup_geri_donus_oncesi": {
+  "message": "before restore"
+ },
+ "backup_gunluk": {
+  "message": "daily"
+ },
+ "backup_kuralla_ayikla": {
+  "message": "rule cleanup"
+ },
+ "backup_oneri_kabul": {
+  "message": "accepted suggestion"
+ },
+ "backup_onetab_aktar": {
+  "message": "OneTab import"
+ },
+ "backup_readingList_ice_aktarma": {
+  "message": "reading list import"
+ },
+ "backup_toplu_cope_tasi": {
+  "message": "before bulk trash"
+ },
+ "backups": {
+  "message": "Backups"
+ },
+ "batchDelay": {
+  "message": "Pause between batches (ms)"
+ },
+ "batchSize": {
+  "message": "Batch size"
+ },
+ "bookmarks": {
+  "message": "Bookmarks"
+ },
+ "bulkOpen": {
+  "message": "Open many tabs"
+ },
+ "byFolder": {
+  "message": "Groups per folder"
+ },
+ "cancel": {
+  "message": "Cancel"
+ },
+ "chartLegend": {
+  "message": "Saved · Opened · Imported without date: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "cleanEmptyGroups": {
+  "message": "Delete empty groups"
+ },
+ "cleanup": {
+  "message": "Clean up"
+ },
+ "clearFilters": {
+  "message": "Clear filters"
+ },
+ "clearSelection": {
+  "message": "Clear selection"
+ },
+ "close": {
+  "message": "Close"
+ },
+ "cmdOpenLibrary": {
+  "message": "Open the Raf library"
+ },
+ "cmdSaveWindow": {
+  "message": "Save this window"
+ },
+ "color": {
+  "message": "Color"
+ },
+ "colorHint": {
+  "message": "Browser tab group color"
+ },
+ "color_blue": {
+  "message": "Blue"
+ },
+ "color_cyan": {
+  "message": "Cyan"
+ },
+ "color_green": {
+  "message": "Green"
+ },
+ "color_grey": {
+  "message": "Grey"
+ },
+ "color_orange": {
+  "message": "Orange"
+ },
+ "color_pink": {
+  "message": "Pink"
+ },
+ "color_purple": {
+  "message": "Purple"
+ },
+ "color_red": {
+  "message": "Red"
+ },
+ "color_yellow": {
+  "message": "Yellow"
+ },
+ "colors": {
+  "message": "Colors"
+ },
+ "commands": {
+  "message": "Commands"
+ },
+ "compact": {
+  "message": "Compact"
+ },
+ "confirmCleanup": {
+  "message": "Clean up: $P1$ empty pages, $P2$ duplicates. Apply?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "confirmConflict": {
+  "message": "Apply “$P1$”? The conflict copy is kept under conflicts/.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmDeleteEmpty_one": {
+  "message": "Permanently delete $P1$ empty group after taking a backup?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmDeleteEmpty_other": {
+  "message": "Permanently delete $P1$ empty groups after taking a backup?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmDeleteFolder": {
+  "message": "Delete the folder “$P1$”?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmEmptyTrash": {
+  "message": "Permanently delete the files in the trash?"
+ },
+ "confirmImportLinks": {
+  "message": "$P1$ links will be imported into “$P2$”. Continue?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "confirmOpenTabs_one": {
+  "message": "$P1$ tab will be opened. Continue?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmOpenTabs_other": {
+  "message": "$P1$ tabs will be opened. Continue?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmRestoreBackup": {
+  "message": "The current state will be backed up first. Restore this backup?"
+ },
+ "confirmTrashGroup": {
+  "message": "Move this group to the trash?"
+ },
+ "confirmTrashGroups_one": {
+  "message": "Move $P1$ group to the trash?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmTrashGroups_other": {
+  "message": "Move $P1$ groups to the trash?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmTrashNamed": {
+  "message": "Move “$P1$” to the trash?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmTrashTabs_one": {
+  "message": "Move $P1$ tab to the trash?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmTrashTabs_other": {
+  "message": "Move $P1$ tabs to the trash?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmUndoEdit": {
+  "message": "Undo this edit?"
+ },
+ "conflictCopy": {
+  "message": "Conflict copy"
+ },
+ "conflictKeepBoth": {
+  "message": "Keep both"
+ },
+ "conflictKeepLeft": {
+  "message": "Keep left"
+ },
+ "conflictKeepRight": {
+  "message": "Keep right"
+ },
+ "conflictMerge": {
+  "message": "Merge by tabs"
+ },
+ "conflictOriginal": {
+  "message": "Original file"
+ },
+ "convertToGroup": {
+  "message": "Convert to group"
+ },
+ "copyLinks": {
+  "message": "Copy links"
+ },
+ "delete": {
+  "message": "Delete"
+ },
+ "deleteAll": {
+  "message": "Delete all"
+ },
+ "deletedEmpty_one": {
+  "message": "$P1$ empty group was permanently deleted.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "deletedEmpty_other": {
+  "message": "$P1$ empty groups were permanently deleted.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "details": {
+  "message": "Details"
+ },
+ "domainExcluded": {
+  "message": "$P1$ is now excluded from Raf.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "downloadHtml": {
+  "message": "Download as HTML"
+ },
+ "dueDate": {
+  "message": "Due date"
+ },
+ "durationMinutes": {
+  "message": "Duration (minutes)"
+ },
+ "editNote": {
+  "message": "Add / edit note"
+ },
+ "editTab": {
+  "message": "Edit tab"
+ },
+ "editTitleAddress": {
+  "message": "Edit title / address"
+ },
+ "emptyGroupsCount": {
+  "message": "Empty groups ($P1$)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "emptyTrash": {
+  "message": "Empty trash"
+ },
+ "errAction": {
+  "message": "Unknown action"
+ },
+ "errFormat": {
+  "message": "Unknown format"
+ },
+ "errFutureDate": {
+  "message": "Choose a date in the future."
+ },
+ "errGroupEmpty": {
+  "message": "This group is empty; there is nothing to open."
+ },
+ "errHelper": {
+  "message": "Helper error"
+ },
+ "errHelperDisconnected": {
+  "message": "The connection to the helper was lost"
+ },
+ "errHelperNoResponse": {
+  "message": "The helper did not respond"
+ },
+ "errInvalidDate": {
+  "message": "Invalid date"
+ },
+ "errLive": {
+  "message": "Could not link the window"
+ },
+ "errLockedDelete": {
+  "message": "Tabs cannot be removed from a locked group."
+ },
+ "errLockedMove": {
+  "message": "Tabs cannot be moved out of a locked group."
+ },
+ "errMaxTabs": {
+  "message": "At most $P1$ tabs can be opened at once.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errNoDomain": {
+  "message": "This page has no domain name."
+ },
+ "errNotVerified": {
+  "message": "The file could not be verified; the tabs were left open."
+ },
+ "errNothingToImport": {
+  "message": "Nothing to import was found."
+ },
+ "errNothingToUndo": {
+  "message": "There is no save to undo."
+ },
+ "errOpenLimit": {
+  "message": "The maximum number of tabs to open was exceeded."
+ },
+ "errReminder": {
+  "message": "Could not read the reminder: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errRuleFormat": {
+  "message": "Rule format: domain | folder id"
+ },
+ "errSavePartial": {
+  "message": "Saving failed; $P1$ incomplete group(s) remain. $P2$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "errSaveRollbackFailed": {
+  "message": "Saving failed and rolling back also failed: $P1$. $P2$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "errSaveRolledBack": {
+  "message": "The incomplete save was rolled back. $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errSelectTwo": {
+  "message": "Select at least two groups."
+ },
+ "errSnooze": {
+  "message": "Could not set the reminder"
+ },
+ "errSplitNeedsTwo": {
+  "message": "A group needs at least two tabs to be split."
+ },
+ "errSplitNoSecond": {
+  "message": "There is no second part to split off."
+ },
+ "errSplitPick": {
+  "message": "Choose the tabs to move to the new group."
+ },
+ "errTabMissing": {
+  "message": "The tab is no longer in the group; the list was refreshed."
+ },
+ "errTabNotFound": {
+  "message": "Tab not found."
+ },
+ "errTabNotOpened": {
+  "message": "The tab could not be opened; the entry was kept."
+ },
+ "errUnopenable": {
+  "message": "The browser cannot open this address; it was copied to the clipboard."
+ },
+ "errWindowNotFound": {
+  "message": "Window not found"
+ },
+ "exportHtml": {
+  "message": "Export HTML"
+ },
+ "extDescription": {
+  "message": "Save your tabs as plain Markdown files on your own disk."
+ },
+ "extName": {
+  "message": "Raf"
+ },
+ "folder": {
+  "message": "Folder"
+ },
+ "folderAction": {
+  "message": "Folder action"
+ },
+ "folderName": {
+  "message": "Folder name"
+ },
+ "folderOrder": {
+  "message": "Folder order"
+ },
+ "folders": {
+  "message": "Folders"
+ },
+ "format": {
+  "message": "Format"
+ },
+ "from": {
+  "message": "From"
+ },
+ "groupDetails": {
+  "message": "Group details"
+ },
+ "groupMarks": {
+  "message": "Group marks"
+ },
+ "groupName": {
+  "message": "Group name"
+ },
+ "groupNote": {
+  "message": "Group note"
+ },
+ "import": {
+  "message": "Import"
+ },
+ "importHelp": {
+  "message": "Paste the exported text or choose the TXT file. Nothing is imported before the preview."
+ },
+ "importOneTab": {
+  "message": "Import OneTab"
+ },
+ "importPlaceholder": {
+  "message": "ADDRESS | TITLE"
+ },
+ "importSection": {
+  "message": "Import"
+ },
+ "importTitle": {
+  "message": "Import OneTab TXT"
+ },
+ "importance": {
+  "message": "Importance"
+ },
+ "importanceHint": {
+  "message": "1–5 (5 is the most important)"
+ },
+ "importedOn": {
+  "message": "imported $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "inTrash": {
+  "message": "Waiting in the trash: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "justNow": {
+  "message": "just now"
+ },
+ "keep": {
+  "message": "Keep"
+ },
+ "kind": {
+  "message": "Kind"
+ },
+ "kind_alisveris": {
+  "message": "Shopping"
+ },
+ "kind_arac": {
+  "message": "Tool"
+ },
+ "kind_diger": {
+  "message": "Other"
+ },
+ "kind_dokuman": {
+  "message": "Document"
+ },
+ "kind_makale": {
+  "message": "Article"
+ },
+ "kind_sosyal": {
+  "message": "Social"
+ },
+ "kind_video": {
+  "message": "Video"
+ },
+ "language": {
+  "message": "Language"
+ },
+ "languageAuto": {
+  "message": "Browser language"
+ },
+ "lastBackup": {
+  "message": "Last backup: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "lastOpenedTooltip_one": {
+  "message": "Last opened: $P2$ · opened $P1$ time",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "lastOpenedTooltip_other": {
+  "message": "Last opened: $P2$ · opened $P1$ times",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "layoutFolders": {
+  "message": "By folder"
+ },
+ "layoutTime": {
+  "message": "By time"
+ },
+ "less": {
+  "message": "Less"
+ },
+ "librarySummary": {
+  "message": "Library summary"
+ },
+ "liveBind": {
+  "message": "Link live to a window"
+ },
+ "liveUnbind": {
+  "message": "Stop live link"
+ },
+ "liveWindow": {
+  "message": "Live window"
+ },
+ "loading": {
+  "message": "Loading…"
+ },
+ "localFile": {
+  "message": "(local file)"
+ },
+ "lock": {
+  "message": "Lock"
+ },
+ "locked": {
+  "message": "Locked"
+ },
+ "matchCase": {
+  "message": "Match case"
+ },
+ "menu_exclude": {
+  "message": "Exclude this site from Raf"
+ },
+ "menu_group": {
+  "message": "Save this tab group"
+ },
+ "menu_left": {
+  "message": "Save tabs to the left"
+ },
+ "menu_library": {
+  "message": "Open Raf library"
+ },
+ "menu_link": {
+  "message": "Add link to Raf"
+ },
+ "menu_other": {
+  "message": "Save all but this tab"
+ },
+ "menu_panel": {
+  "message": "Open in side panel"
+ },
+ "menu_right": {
+  "message": "Save tabs to the right"
+ },
+ "menu_selected": {
+  "message": "Save selected tabs"
+ },
+ "menu_tab": {
+  "message": "Save this tab"
+ },
+ "menu_window": {
+  "message": "Save this window"
+ },
+ "merge": {
+  "message": "Merge"
+ },
+ "mergeGroups": {
+  "message": "Merge groups"
+ },
+ "mergedDefault": {
+  "message": "Merged group"
+ },
+ "mergedName": {
+  "message": "Name of the merged group"
+ },
+ "more": {
+  "message": "More"
+ },
+ "moreCount": {
+  "message": "More ($P1$)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "moreOptions": {
+  "message": "More options"
+ },
+ "mostOpenedSites": {
+  "message": "Most opened sites"
+ },
+ "mostOpenedTabs": {
+  "message": "Most opened tabs"
+ },
+ "moveSelectedToFolder": {
+  "message": "Move selected groups to a folder"
+ },
+ "moveToFolder": {
+  "message": "Move to folder"
+ },
+ "moveToTrash": {
+  "message": "Move to trash"
+ },
+ "nGroups_one": {
+  "message": "$P1$ group",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_other": {
+  "message": "$P1$ groups",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nInvalid_one": {
+  "message": "$P1$ invalid address",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nInvalid_other": {
+  "message": "$P1$ invalid addresses",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nOpens_one": {
+  "message": "$P1$ opening",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nOpens_other": {
+  "message": "$P1$ openings",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nOps_one": {
+  "message": "$P1$ operation",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nOps_other": {
+  "message": "$P1$ operations",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_one": {
+  "message": "$P1$ tab",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_other": {
+  "message": "$P1$ tabs",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTimes_one": {
+  "message": "$P1$ time",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTimes_other": {
+  "message": "$P1$ times",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "name": {
+  "message": "Name"
+ },
+ "named": {
+  "message": "Named only"
+ },
+ "never": {
+  "message": "never"
+ },
+ "newFolder": {
+  "message": "New folder"
+ },
+ "newestFirst": {
+  "message": "Newest first"
+ },
+ "newestOneTab": {
+  "message": "newest: OneTab #$P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "noColor": {
+  "message": "No color"
+ },
+ "noData": {
+  "message": "No data yet."
+ },
+ "noDate": {
+  "message": "no date"
+ },
+ "noDateHeading": {
+  "message": "No date"
+ },
+ "noDateImported": {
+  "message": "no date (imported $P1$)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "noEmptyGroups": {
+  "message": "There are no empty groups."
+ },
+ "noFolder": {
+  "message": "No folder"
+ },
+ "none": {
+  "message": "None"
+ },
+ "note": {
+  "message": "Note"
+ },
+ "noteForAi": {
+  "message": "Note for AI"
+ },
+ "nothingToClean": {
+  "message": "No empty pages or duplicates to clean up."
+ },
+ "noticeSaveFailed": {
+  "message": "Saving failed: $P1$. If the helper program cannot be reached, run the doctor step described in the installation guide.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "noticeWelcome": {
+  "message": "Welcome to Raf. The toolbar button saves your open tabs; open the library by right-clicking the icon or with Alt+Shift+K."
+ },
+ "oldest": {
+  "message": "Oldest: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "oldestFirst": {
+  "message": "Oldest first"
+ },
+ "oldestPending": {
+  "message": "Oldest waiting: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "oneTabImport": {
+  "message": "OneTab import"
+ },
+ "oneTabOrder": {
+  "message": "OneTab position $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "open": {
+  "message": "Open"
+ },
+ "openAll": {
+  "message": "Open all"
+ },
+ "openCountNote": {
+  "message": "Open counts are recorded only for tabs opened through Raf."
+ },
+ "openDiscarded": {
+  "message": "Open as sleeping tabs (load when clicked)"
+ },
+ "openInNewWindow": {
+  "message": "Open in new window"
+ },
+ "openSelected": {
+  "message": "Open selected"
+ },
+ "opsApplied_one": {
+  "message": "$P1$ operation applied",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "opsApplied_other": {
+  "message": "$P1$ operations applied",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "order": {
+  "message": "Order"
+ },
+ "otherSite": {
+  "message": "(other)"
+ },
+ "pageTitle": {
+  "message": "Raf · Library"
+ },
+ "paletteGroup": {
+  "message": "Group: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "paletteSearch": {
+  "message": "Search commands or groups"
+ },
+ "partNumber": {
+  "message": "Part number"
+ },
+ "partTotal": {
+  "message": "Total parts"
+ },
+ "pendingCleanup": {
+  "message": "Waiting for cleanup: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "permissionDenied": {
+  "message": "Permission not granted"
+ },
+ "pin": {
+  "message": "Pin"
+ },
+ "plainList": {
+  "message": "Plain list"
+ },
+ "preview": {
+  "message": "Preview"
+ },
+ "quick": {
+  "message": "Quick"
+ },
+ "range12m": {
+  "message": "12 months"
+ },
+ "range30d": {
+  "message": "30 days"
+ },
+ "range7d": {
+  "message": "7 days"
+ },
+ "readingList": {
+  "message": "Reading list"
+ },
+ "readingListUnsupported": {
+  "message": "This browser has no reading list."
+ },
+ "reason_bayat": {
+  "message": "Stale"
+ },
+ "reason_bos_sayfa": {
+  "message": "Empty page"
+ },
+ "reason_diger": {
+  "message": "Other"
+ },
+ "reason_kopya": {
+  "message": "Duplicate"
+ },
+ "reason_olu_baglanti": {
+  "message": "Dead link"
+ },
+ "recentlyOpened": {
+  "message": "Recently opened"
+ },
+ "refuse": {
+  "message": "Refuse"
+ },
+ "reject": {
+  "message": "Reject"
+ },
+ "reminderDue": {
+  "message": "Reminder: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "removeFromList": {
+  "message": "Remove from list"
+ },
+ "removeFromQuick": {
+  "message": "Remove from quick list"
+ },
+ "rename": {
+  "message": "Rename"
+ },
+ "resizeSidebar": {
+  "message": "Drag to resize the menu"
+ },
+ "restore": {
+  "message": "Restore"
+ },
+ "restoreBackup": {
+  "message": "Restore this backup"
+ },
+ "restoreTab": {
+  "message": "Restore tab"
+ },
+ "richText": {
+  "message": "Rich text"
+ },
+ "root": {
+  "message": "Root"
+ },
+ "rowsShown": {
+  "message": "Rows to show"
+ },
+ "save": {
+  "message": "Save"
+ },
+ "saveFailed": {
+  "message": "Saving failed: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "saveOpenTabs": {
+  "message": "Save open tabs"
+ },
+ "savedLast": {
+  "message": "Saved · last $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "savedSummary": {
+  "message": "$P1$ saved. $P2$ skipped (pinned or cannot be reopened).",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "savedThisWeek": {
+  "message": "Saved this week: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "search": {
+  "message": "Search"
+ },
+ "searchFilters": {
+  "message": "Search filters"
+ },
+ "searchPlaceholder": {
+  "message": "Search titles, addresses, notes or folders…"
+ },
+ "selectAbove": {
+  "message": "Above"
+ },
+ "selectAll": {
+  "message": "All"
+ },
+ "selectBelow": {
+  "message": "Below"
+ },
+ "selectInvert": {
+  "message": "Invert"
+ },
+ "selectItem": {
+  "message": "Select $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "selectedGroups": {
+  "message": "$P1$ selected",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "selectedGroupsTabs": {
+  "message": "$P1$, $P2$ selected",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "settingAddress": {
+  "message": "Address display"
+ },
+ "settingBackground": {
+  "message": "Open tabs in the background (Raf keeps the focus)"
+ },
+ "settingCleanupRules": {
+  "message": "Empty page addresses (domain/path, one per line)"
+ },
+ "settingColorMeanings": {
+  "message": "Color meanings (color: meaning, one per line)"
+ },
+ "settingConfirmOpen": {
+  "message": "Ask before opening many tabs"
+ },
+ "settingCount": {
+  "message": "Snapshots to keep"
+ },
+ "settingDays": {
+  "message": "Days to keep snapshots"
+ },
+ "settingDiscard": {
+  "message": "Open as sleeping tabs"
+ },
+ "settingDuplicate": {
+  "message": "Duplicates"
+ },
+ "settingExcluded": {
+  "message": "Excluded domains (one per line)"
+ },
+ "settingLegacy": {
+  "message": "Show legacy marks (quick list, task)"
+ },
+ "settingLimit": {
+  "message": "Maximum tabs to open at once"
+ },
+ "settingMinutes": {
+  "message": "Automatic snapshot (minutes; 0 = off)"
+ },
+ "settingOpenAfterSave": {
+  "message": "Open the library after saving"
+ },
+ "settingOpenTarget": {
+  "message": "Default target when opening"
+ },
+ "settingOpenThreshold": {
+  "message": "Confirmation threshold"
+ },
+ "settingRules": {
+  "message": "Automatic folder rules (domain | folder id)"
+ },
+ "settingTabDate": {
+  "message": "Show when each tab was added"
+ },
+ "settingTracking": {
+  "message": "Remove tracking parameters (the original address is kept)"
+ },
+ "settingTrashRetention": {
+  "message": "Keep items in the trash"
+ },
+ "settings": {
+  "message": "Settings"
+ },
+ "shareTitle": {
+  "message": "Shared from Raf"
+ },
+ "showMoreTabs_one": {
+  "message": "Show $P1$ more tab",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "showMoreTabs_other": {
+  "message": "Show $P1$ more tabs",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "siteExactOnly": {
+  "message": "Exact domain only"
+ },
+ "siteWithSubdomains": {
+  "message": "Subdomains included"
+ },
+ "snooze": {
+  "message": "Snooze"
+ },
+ "snoozeCustom": {
+  "message": "Custom ISO date"
+ },
+ "snoozeCustomDate": {
+  "message": "Custom date (if needed)"
+ },
+ "snoozeHour": {
+  "message": "In 1 hour"
+ },
+ "snoozeMonday": {
+  "message": "Monday 09:00"
+ },
+ "snoozeTomorrow": {
+  "message": "Tomorrow 09:00"
+ },
+ "sortLastOpened": {
+  "message": "Last opened"
+ },
+ "sortName": {
+  "message": "A–Z"
+ },
+ "sortNew": {
+  "message": "Newest"
+ },
+ "sortNewestTab": {
+  "message": "Newest tab"
+ },
+ "sortOld": {
+  "message": "Oldest"
+ },
+ "sortOrder": {
+  "message": "Sort order"
+ },
+ "sortTabCount": {
+  "message": "Tab count (most first)"
+ },
+ "sortTopicTag": {
+  "message": "Topic/tag"
+ },
+ "sortUpdated": {
+  "message": "Recently changed"
+ },
+ "sourceOrder": {
+  "message": "Source position $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "split": {
+  "message": "Split"
+ },
+ "splitGroup": {
+  "message": "Split group"
+ },
+ "splitPicked": {
+  "message": "Only these positions (comma-separated; empty = fixed-size parts)"
+ },
+ "splitSize": {
+  "message": "Tabs per part (default 12)"
+ },
+ "star": {
+  "message": "Star"
+ },
+ "starred": {
+  "message": "Starred"
+ },
+ "statDuplicates": {
+  "message": "Duplicate addresses"
+ },
+ "statGroups": {
+  "message": "Groups"
+ },
+ "statNeverOpened": {
+  "message": "Never opened"
+ },
+ "statSites": {
+  "message": "Sites"
+ },
+ "statStale90": {
+  "message": "Not opened for 90 days"
+ },
+ "statTabs": {
+  "message": "Tabs"
+ },
+ "statistics": {
+  "message": "Statistics"
+ },
+ "status": {
+  "message": "Status"
+ },
+ "statusDone": {
+  "message": "Done"
+ },
+ "statusInProgress": {
+  "message": "In progress"
+ },
+ "statusToRead": {
+  "message": "To read"
+ },
+ "summary": {
+  "message": "Summary"
+ },
+ "syncConflict": {
+  "message": "Syncthing conflict"
+ },
+ "syncConflicts_one": {
+  "message": "$P1$ Syncthing conflict. ",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "syncConflicts_other": {
+  "message": "$P1$ Syncthing conflicts. ",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tabFields": {
+  "message": "Tab fields"
+ },
+ "tabNote": {
+  "message": "Tab note"
+ },
+ "tabsSavedTitle_one": {
+  "message": "$P1$ tab saved",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tabsSavedTitle_other": {
+  "message": "$P1$ tabs saved",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tag": {
+  "message": "Tag"
+ },
+ "tags": {
+  "message": "Tags"
+ },
+ "tagsComma": {
+  "message": "Tags (comma-separated)"
+ },
+ "tagsHint": {
+  "message": "Separate with commas. Existing: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "target": {
+  "message": "Target"
+ },
+ "targetCollapsed": {
+  "message": "Collapsed tab group"
+ },
+ "targetCurrent": {
+  "message": "This window"
+ },
+ "targetGroup": {
+  "message": "Tab group"
+ },
+ "targetIncognito": {
+  "message": "Private window"
+ },
+ "targetNew": {
+  "message": "New window"
+ },
+ "targetPinned": {
+  "message": "Pinned"
+ },
+ "task": {
+  "message": "Task"
+ },
+ "taskDone": {
+  "message": "done"
+ },
+ "taskMake": {
+  "message": "Make a task"
+ },
+ "taskMarkDone": {
+  "message": "Mark task done"
+ },
+ "taskPending": {
+  "message": "pending"
+ },
+ "taskRemove": {
+  "message": "Remove task"
+ },
+ "theme": {
+  "message": "Theme"
+ },
+ "themeAuto": {
+  "message": "Automatic"
+ },
+ "themeDark": {
+  "message": "Dark"
+ },
+ "themeLight": {
+  "message": "Light"
+ },
+ "thisWeek": {
+  "message": "This week"
+ },
+ "time": {
+  "message": "Time"
+ },
+ "timeChart": {
+  "message": "Timeline chart"
+ },
+ "timeRange": {
+  "message": "Time range"
+ },
+ "title": {
+  "message": "Title"
+ },
+ "titleKeep": {
+  "message": "Keep"
+ },
+ "titleToggleHint": {
+  "message": "Click to show or hide the tabs. Use “Open all” to open them."
+ },
+ "titleUpdate": {
+  "message": "Update"
+ },
+ "to": {
+  "message": "To"
+ },
+ "toTrash": {
+  "message": "Trash"
+ },
+ "topSavedSitesFirst": {
+  "message": "Most saved sites · top $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "topSavedSitesN": {
+  "message": "Top $P1$ saved sites",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "topic": {
+  "message": "Topic"
+ },
+ "topicAndPart": {
+  "message": "Topic and part"
+ },
+ "topics": {
+  "message": "Topics"
+ },
+ "totalSize": {
+  "message": "Total size: $P1$ KB",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "totalTabsLast": {
+  "message": "Total tabs · last $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "trash30": {
+  "message": "Delete permanently after 30 days"
+ },
+ "trashAll": {
+  "message": "Move all to trash"
+ },
+ "trashNever": {
+  "message": "Never delete"
+ },
+ "trashSearch": {
+  "message": "Search titles or addresses in the trash…"
+ },
+ "unarchive": {
+  "message": "Remove from archive"
+ },
+ "undo": {
+  "message": "Undo"
+ },
+ "undoDone": {
+  "message": "The last save was undone; its tabs were reopened."
+ },
+ "undoLastSave": {
+  "message": "Undo last save"
+ },
+ "undoneAt": {
+  "message": "Undone: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "unlock": {
+  "message": "Unlock"
+ },
+ "unnamedGroup": {
+  "message": "Unnamed group: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "unstar": {
+  "message": "Remove star"
+ },
+ "upcomingReminders": {
+  "message": "Upcoming reminders: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "view": {
+  "message": "View"
+ },
+ "viewAll": {
+  "message": "All"
+ },
+ "viewArchive": {
+  "message": "Archive"
+ },
+ "viewCleanup": {
+  "message": "Ready to delete"
+ },
+ "viewEmpty": {
+  "message": "Empty groups"
+ },
+ "viewQuick": {
+  "message": "Quick list"
+ },
+ "viewStarred": {
+  "message": "Starred"
+ },
+ "viewTasks": {
+  "message": "Tasks"
+ },
+ "viewTimeline": {
+  "message": "Snapshots"
+ },
+ "viewTrash": {
+  "message": "Trash"
+ },
+ "wholeWord": {
+  "message": "Whole word"
+ },
+ "willOpenTabs_one": {
+  "message": "$P1$ tab will be opened.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "willOpenTabs_other": {
+  "message": "$P1$ tabs will be opened.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "window": {
+  "message": "Window"
+ },
+ "withNotes": {
+  "message": "With notes"
+ },
+ "youtubeGranted": {
+  "message": "YouTube permission granted"
+ },
+ "youtubePermission": {
+  "message": "Allow saving the YouTube playback position"
+ }
+}

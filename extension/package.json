@@ -1,1 +1,1 @@
-{"type":"module","scripts":{"test":"node --test"}}
+{"type":"module","scripts":{"test":"node --import ./locale-setup.mjs --test"}}

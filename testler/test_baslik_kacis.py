@@ -1,6 +1,6 @@
-"""Köşeli parantezli başlıklar kaybolmamalı (Claude, 30.09.2026).
+"""Köşeli parantezli başlıklar kaybolmamalı.
 
-OneTab aktarımında "[GitHub] ..." ve "n8n[DEV]" başlıklı 10 sekme dosyaya yazıldı ama okunamadı.
+Örnek: "[GitHub] ..." ve "n8n[DEV]" gibi başlıklar dosyaya yazılabiliyor ama geri okunamıyordu.
 """
 import sys
 import unittest
@@ -11,7 +11,7 @@ from host.raf import parse, render  # noqa: E402
 
 FIELDS = {'schema': 'raf/v1', 'id': '01M3S2CZ3R98HAQDEB8ZD8AHEP', 'ad': 'Deneme', 'revizyon': 1}
 TITLES = ['[GitHub] Sudo email verification code', 'Workflows - n8n[DEV]', 'a ] b [ c',
-          r'C:\Users\yol\dosya', r'ters \] kaçış', '[[çift]]', 'sonu \\', 'Updated [October 2025]']
+          r'C:\Ornek\yol\dosya', r'ters \] kaçış', '[[çift]]', 'sonu \\', 'Updated [October 2025]']
 
 
 class BaslikKacisTests(unittest.TestCase):

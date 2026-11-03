@@ -3,9 +3,11 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from unittest.mock import patch
 
-from host.raf import Raf
+from host.raf import Raf, uid
 
 
 PROJECT = Path(__file__).resolve().parent.parent
@@ -111,8 +113,11 @@ class RevisionFiveTests(unittest.TestCase):
         tabs = [{'baslik': f'Sekme {n}', 'adres': f'https://a.test/{n}',
                  'kaynak_sira': n} for n in range(230)]
         first = self.create('Bir', tabs, {'renk': 'blue', 'etiketler': ['iş']})
+        # A dated tab saved after the import must sort first. The date is relative to now;
+        # a fixed calendar date silently became older than the import instant over time.
+        later = (datetime.now(timezone.utc) + timedelta(days=1)).isoformat(timespec='seconds')
         second = self.create('İki', [{'baslik': 'Özel', 'adres': 'https://b.test',
-                                      'eklendi': '2026-10-01T12:00:00+00:00'}],
+                                      'eklendi': later}],
                              {'renk': 'red'})
         root = self.raf.root
         before = {str(p.relative_to(root)): p.stat().st_mtime_ns
@@ -136,6 +141,32 @@ class RevisionFiveTests(unittest.TestCase):
         after = {str(p.relative_to(root)): p.stat().st_mtime_ns
                  for p in root.rglob('*') if p.is_file()}
         self.assertEqual(after, before)
+
+    def test_same_second_saves_have_deterministic_order(self):
+        fixed = '2026-10-15T10:00:00+00:00'
+        with patch('host.raf.now', return_value=fixed):
+            first = self.create('Bir', [{'baslik': f'A{n}', 'adres': f'https://a.test/{n}'}
+                                        for n in range(5)], source='raf')
+            second = self.create('İki', [{'baslik': f'B{n}', 'adres': f'https://b.test/{n}'}
+                                         for n in range(5)], source='raf')
+        newest = self.raf.run({'islem': 'zaman_listesi', 'sirala': 'yeni'})['satirlar']
+        self.assertEqual([row['baslik'] for row in newest],
+                         [f'B{n}' for n in range(5)] + [f'A{n}' for n in range(5)])
+        self.assertEqual({row['grup'] for row in newest[:5]}, {second['id']})
+        oldest = self.raf.run({'islem': 'zaman_listesi', 'sirala': 'eski'})['satirlar']
+        self.assertEqual(oldest, list(reversed(newest)))
+        self.assertLess(first['id'], second['id'])
+
+    def test_order_migration_requires_explicit_source(self):
+        with self.assertRaises(ValueError):
+            self.raf.run({'islem': 'sira_gocu', 'sira': {}, 'kuru': True})
+
+    def test_ids_are_strictly_increasing_within_a_millisecond(self):
+        with patch('host.raf.time.time', return_value=1_790_000_000.0):
+            ids = [uid() for _ in range(500)]
+        self.assertEqual(ids, sorted(ids))
+        self.assertEqual(len(set(ids)), 500)
+        self.assertTrue(all(len(x) == 26 for x in ids))
 
     def test_empty_cleanup_deletes_all_empty_groups(self):
         empty = self.create('Boş arşiv', [], {'arsiv': True})

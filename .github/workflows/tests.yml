@@ -1,0 +1,60 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.os }} · Python ${{ matrix.python }} · Node ${{ matrix.node }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ['3.9', '3.13']
+        node: ['22']
+        # ubuntu-latest no longer ships Python 3.9; the 3.9 minimum is covered on Windows.
+        exclude:
+          - os: ubuntu-latest
+            python: '3.9'
+        include:
+          - os: ubuntu-latest
+            python: '3.10'
+            node: '22'
+          - os: ubuntu-latest
+            python: '3.13'
+            node: '20'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Python tests (host, catalogs, installers)
+        run: python -m unittest discover -s testler -t . -v
+      - name: JavaScript tests (extension)
+        working-directory: extension
+        run: npm test
+      - name: Syntax checks
+        shell: bash
+        run: |
+          python -m compileall -q host testler
+          for f in extension/*.js extension/*.mjs; do node --check "$f"; done
+          if [ "$RUNNER_OS" = "Linux" ]; then bash -n kur-linux.sh && bash -n kaldir-linux.sh; fi
+
+  firefox-lint:
+    name: Firefox manifest lint (web-ext)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: web-ext lint
+        run: npx --yes web-ext@8 lint --source-dir extension --ignore-files "*.test.js" "locale-setup.mjs" "package.json"

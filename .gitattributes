@@ -1,0 +1,3 @@
+# Keep LF everywhere (shell scripts must not get CRLF on Windows checkouts); PowerShell reads LF fine.
+* text=auto eol=lf
+*.png binary

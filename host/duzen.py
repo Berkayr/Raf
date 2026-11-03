@@ -10,8 +10,10 @@ from pathlib import Path
 PALETTE = {'grey', 'blue', 'red', 'yellow', 'green', 'pink', 'purple', 'cyan', 'orange'}
 try:
     from .raf import LINK, digest, now, parse, render, uid
+    from .mesajlar import t
 except ImportError:
     from raf import LINK, digest, now, parse, render, uid
+    from mesajlar import t
 TAB_FIELDS = {'baslik', 'adres', 'etiketler', 'renk', 'onem', 'tur', 'sure',
               'durum', 'ai_not', 'ayiklama_nedeni', 'ayiklama_kaynak'}
 GROUP_FIELDS = {'ad', 'ozet', 'renk', 'onem', 'konu', 'bolum', 'durum',
@@ -21,26 +23,26 @@ REASONS = {'bos_sayfa', 'kopya', 'olu_baglanti', 'bayat', 'diger'}
 
 def validate_fields(fields, allowed):
     if not isinstance(fields, dict) or set(fields) - allowed:
-        raise ValueError('Desteklenmeyen alan')
+        raise ValueError(t('unsupported_field'))
     if 'renk' in fields and fields['renk'] not in PALETTE | {None}:
-        raise ValueError('Geçersiz renk')
+        raise ValueError(t('color_invalid'))
     if 'onem' in fields and fields['onem'] is not None and (
             type(fields['onem']) is not int or fields['onem'] not in range(1, 6)):
-        raise ValueError('Geçersiz önem')
+        raise ValueError(t('importance_invalid'))
     for key in ('etiketler', 'etiketler_ekle', 'etiketler_cikar'):
         if key not in fields:
             continue
         labels = fields[key]
         if not isinstance(labels, list) or any(not re.fullmatch(r'[a-z0-9çğıöşü-]+(?:/[a-z0-9çğıöşü-]+)*', x) for x in labels):
-            raise ValueError('Geçersiz etiket')
+            raise ValueError(t('tag_invalid'))
     if 'tur' in fields and fields['tur'] not in (
             None, 'video', 'makale', 'dokuman', 'arac', 'alisveris', 'sosyal', 'diger'):
-        raise ValueError('Geçersiz tür')
+        raise ValueError(t('kind_invalid'))
     if 'durum' in fields and fields['durum'] not in (None, 'okunacak', 'devam', 'bitti'):
-        raise ValueError('Geçersiz durum')
+        raise ValueError(t('status_invalid'))
     if 'sure' in fields and fields['sure'] is not None and (
             type(fields['sure']) is not int or fields['sure'] < 0):
-        raise ValueError('Geçersiz süre')
+        raise ValueError(t('duration_invalid'))
     if 'son_tarih' in fields and fields['son_tarih'] is not None:
         date.fromisoformat(fields['son_tarih'])
     if 'bolum' in fields and fields['bolum'] is not None:
@@ -48,13 +50,13 @@ def validate_fields(fields, allowed):
         if not isinstance(part, dict) or type(part.get('sira')) is not int or (
                 type(part.get('toplam')) is not int or
                 not 1 <= part['sira'] <= part['toplam']):
-            raise ValueError('Geçersiz bölüm')
+            raise ValueError(t('part_invalid'))
     if 'ai' in fields and fields['ai'] is not None:
         meta = fields['ai']
         if not isinstance(meta, dict) or not isinstance(meta.get('model'), str) or (
                 not isinstance(meta.get('guven'), (int, float)) or
                 not 0 <= meta['guven'] <= 1):
-            raise ValueError('Geçersiz AI meta bilgisi')
+            raise ValueError(t('ai_meta_invalid'))
 
 
 def apply_plan(raf, request):
@@ -62,7 +64,7 @@ def apply_plan(raf, request):
     if isinstance(plan, str):
         plan = json.loads(plan)
     if not isinstance(plan, dict) or not isinstance(plan.get('islemler'), list):
-        raise ValueError('Plan işlemler listesi içermeli')
+        raise ValueError(t('plan_needs_ops'))
     writer = re.sub(r'[^a-zA-Z0-9_-]', '-', request.get('yazar', 'ai'))[:50]
     originals = {parse(p.read_bytes().decode('utf-8'))['alanlar']['id']:
                  (p, p.read_bytes().decode('utf-8')) for p in raf.files()}
@@ -74,21 +76,21 @@ def apply_plan(raf, request):
 
     def group(gid):
         if gid not in staged or gid in removed:
-            raise ValueError('Grup bulunamadı: ' + str(gid))
+            raise ValueError(t('group_not_found', id=gid))
         if writer != 'kullanici' and staged[gid]['alanlar'].get('ai_kilit'):
-            raise ValueError('AI kilidi')
+            raise ValueError(t('ai_locked'))
         return staged[gid]
 
     def tab(doc, tid):
         match = next((t for t in doc['sekmeler'] if t['id'] == tid), None)
         if match is None:
-            raise ValueError('Sekme bulunamadı: ' + str(tid))
+            raise ValueError(t('tab_not_found_id', id=tid))
         return match
 
     def new_group(name, fields=None, ident=None):
         ident = ident or uid()
         if ident in staged:
-            raise ValueError('Grup kimliği var')
+            raise ValueError(t('group_id_exists'))
         f = {'schema': 'raf/v1', 'id': ident, 'ad': name,
              'ad_kaynak': 'kullanici' if writer == 'kullanici' else 'ai',
              'olusturma': now(), 'guncelleme': now(), 'revizyon': 1,
@@ -101,7 +103,7 @@ def apply_plan(raf, request):
 
     def move(source, target, tid, position=None):
         if source['alanlar'].get('kilit'):
-            raise ValueError('Kilitli gruptan sekme taşınamaz')
+            raise ValueError(t('locked_no_move'))
         item = tab(source, tid)
         source['sekmeler'].remove(item)
         destination = target['sekmeler']
@@ -123,21 +125,21 @@ def apply_plan(raf, request):
                     revisions = operation.get('beklenen_revizyon')
                     expected = revisions.get(ident) if isinstance(revisions, dict) else revisions
                     if expected != docs[ident]['alanlar']['revizyon']:
-                        raise ValueError('Revizyon çakışması')
+                        raise ValueError(t('revision_conflict'))
             if kind == 'yeni_grup':
                 validate_fields(operation.get('alanlar', {}), GROUP_FIELDS)
                 new_group(operation['ad'], operation.get('alanlar'), operation.get('id'))
             elif kind == 'kaynak_sirasi_gocu':
                 if writer != 'kullanici':
-                    raise ValueError('Sıra göçü kullanıcı işlemi olmalı')
+                    raise ValueError(t('order_migration_user_only'))
                 source = operation['kaynak']
                 if not isinstance(source, str) or not re.fullmatch(r'[a-zA-Z0-9_-]+', source):
-                    raise ValueError('Geçersiz sıra kaynağı')
+                    raise ValueError(t('order_source_invalid'))
                 for group_id, tab_orders in operation['gruplar'].items():
                     d = group(group_id)
                     for tab_id, order in tab_orders.items():
                         if type(order) is not int or order < 0:
-                            raise ValueError('Geçersiz kaynak sırası')
+                            raise ValueError(t('source_order_invalid'))
                         item = tab(d, tab_id)
                         item['kaynak_sira'] = order
                         item['kaynak_sira_kaynak'] = source
@@ -166,13 +168,13 @@ def apply_plan(raf, request):
                 item = tab(source, operation['sekme'])
                 if kind == 'ayiklamaya_aday':
                     if item.get('ayiklama_red'):
-                        raise ValueError('Ayıklama önerisi reddedilmiş')
+                        raise ValueError(t('cleanup_rejected'))
                     reason = operation.get('neden', 'diger')
                     if reason not in REASONS:
-                        raise ValueError('Geçersiz ayıklama nedeni')
+                        raise ValueError(t('cleanup_reason_invalid'))
                     target_id = next((i for i, d in staged.items() if i not in removed and
                                       d['alanlar'].get('ozel') == 'ayiklama'), None)
-                    target = group(target_id) if target_id else new_group('Silinmeye uygun', {'ozel': 'ayiklama'})
+                    target = group(target_id) if target_id else new_group(t('name_cleanup_group'), {'ozel': 'ayiklama'})
                     item['ayiklama_nedeni'] = reason
                     item['ayiklama_aciklama'] = operation.get('aciklama', '')
                     item['ayiklama_kaynak'] = gid
@@ -180,14 +182,14 @@ def apply_plan(raf, request):
                 else:
                     target_id = operation.get('hedef')
                     target = group(target_id) if target_id else new_group(
-                        operation.get('yeni_grup', 'Yeni grup'))
+                        operation.get('yeni_grup', t('name_new_group')))
                 move(source, target, item['id'], operation.get('sira'))
                 changes.update((gid, target['alanlar']['id']))
             elif kind == 'sekme_sirala':
                 d = group(gid)
                 order = operation['sira']
                 if Counter(order) != Counter(t['id'] for t in d['sekmeler']):
-                    raise ValueError('Sekme sırası kimlikleri uyuşmuyor')
+                    raise ValueError(t('tab_order_mismatch'))
                 d['sekmeler'] = [tab(d, tid) for tid in order]
                 changes.add(gid)
             elif kind == 'grup_bol':
@@ -206,7 +208,7 @@ def apply_plan(raf, request):
             elif kind == 'grup_birlestir':
                 ids = operation['gruplar']
                 if len(ids) < 2:
-                    raise ValueError('En az iki grup')
+                    raise ValueError(t('merge_min_two'))
                 target = group(ids[0])
                 for other_id in ids[1:]:
                     source = group(other_id)
@@ -224,7 +226,7 @@ def apply_plan(raf, request):
                 group(gid)['alanlar']['arsiv'] = True
                 changes.add(gid)
             else:
-                raise ValueError('Bilinmeyen plan işlemi')
+                raise ValueError(t('unknown_plan_op'))
             report.append({'sira': index, 'durum': 'uygulandi', 'islem': kind})
         except (ValueError, KeyError, TypeError) as exc:
             staged, removed, changes = snapshot, old_removed, old_changes
@@ -235,7 +237,7 @@ def apply_plan(raf, request):
         return Counter(t['id'] for gid, d in collection.items() if gid not in excluded
                        for t in d['sekmeler'])
     if identities(docs) != identities(staged, removed):
-        raise ValueError('Sekme kaybı veya çoğalması; tüm plan geri alındı')
+        raise ValueError(t('plan_tab_loss'))
     if request.get('kuru'):
         return {'kuru': True, 'islemler': report, 'degisecek_gruplar': sorted(changes)}
     if writer != 'kullanici' and raf.settings().get('ai_modu') == 'onayli' and not request.get('onayla'):
@@ -301,15 +303,15 @@ def undo_plan(raf, relative):
         try:
             relative = Path(relative).resolve().relative_to(raf.root).as_posix()
         except ValueError:
-            raise ValueError('Günlük veri kökü dışında') from None
+            raise ValueError(t('journal_outside_root')) from None
     if not isinstance(relative, str) or not relative.startswith('duzen-gunlugu/') or not relative.endswith('.json'):
-        raise ValueError('Geçersiz günlük yolu')
+        raise ValueError(t('journal_path_invalid'))
     entry = json.loads(raf.path(relative).read_text(encoding='utf-8'))
     if entry.get('geri_alindi'):
-        raise ValueError('Plan zaten geri alındı')
+        raise ValueError(t('plan_already_undone'))
     for gid, expected in entry['sonra'].items():
         if digest(raf.group_path(gid).read_text(encoding='utf-8')) != expected:
-            raise ValueError('Revizyon çakışması; geri alma durduruldu')
+            raise ValueError(t('undo_conflict'))
     current = {}
     for gid in entry['once']:
         try:

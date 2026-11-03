@@ -17,20 +17,49 @@ from pathlib import Path
 from urllib.parse import quote, unquote, urlsplit
 from collections import Counter
 
+try:
+    from . import mesajlar
+except ImportError:
+    import mesajlar
+t = mesajlar.t
+
 HOST = 'tr.berkay.raf'
+# Firefox/LibreWolf eklenti kimliği (manifest.json -> browser_specific_settings.gecko.id).
+FIREFOX_ID = 'raf@raf.local'
+# Yerel yardımcı kaydının tarayıcıya göre konumları (Windows: HKCU kayıt anahtarı, diğer: dosya dizini).
+REGISTRY_KEYS = [('Brave', r'Software\BraveSoftware\Brave-Browser\NativeMessagingHosts'),
+                 ('Chrome', r'Software\Google\Chrome\NativeMessagingHosts'),
+                 ('Firefox', r'Software\Mozilla\NativeMessagingHosts'),
+                 ('LibreWolf', r'Software\LibreWolf\NativeMessagingHosts')]
+MANIFEST_DIRS = [('Brave', '.config/BraveSoftware/Brave-Browser/NativeMessagingHosts'),
+                 ('Chrome', '.config/google-chrome/NativeMessagingHosts'),
+                 ('Chromium', '.config/chromium/NativeMessagingHosts'),
+                 ('Firefox', '.mozilla/native-messaging-hosts'),
+                 ('LibreWolf', '.librewolf/native-messaging-hosts')]
 LIMIT = 900_000
 GROUP = re.compile(r'^([0-9A-HJKMNP-TV-Z]{26})--[\w-]+\.md$')
-# Başlıkta kaçışlı karakter (\] \[ \\) ve kaçışsız [ olabilir (Claude 30.09: "[GitHub] ..." ve
-# "n8n[DEV]" başlıklı sekmeler okunamıyordu; OneTab aktarımında 10 sekme görünmez olmuştu).
+# Başlıkta kaçışlı karakter (\] \[ \\) ve kaçışsız [ olabilir; "[GitHub] ..." veya "n8n[DEV]"
+# gibi başlıklar da okunmalı, yoksa sekme dosyada kalır ama görünmez olur.
 LINK = re.compile(r'^- \[((?:\\.|[^\]\\])*)\]\((?:<([^>]*)>|([^)]*))\)(.*)$')
 TITLE_UNESCAPE = re.compile(r'\\([\[\]\\])')
 COMMENT_FIELDS = ('etiketler', 'renk', 'onem', 'tur', 'sure', 'durum', 'ai_not',
                   'ayiklama_nedeni', 'ayiklama_kaynak', 'ayiklama_red')
 
 
+_last_uid = 0
+
+
 def uid():
+    """ULID-style id: 48-bit millisecond time + 80 random bits, strictly increasing per process.
+
+    Ids created in the same millisecond keep creation order, so tab ids written together
+    sort in the order they were saved."""
+    global _last_uid
     alphabet = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'
     n = (int(time.time() * 1000) << 80) | (uuid.uuid4().int & ((1 << 80) - 1))
+    if n <= _last_uid:
+        n = _last_uid + 1
+    _last_uid = n
     return ''.join(alphabet[(n >> (5 * i)) & 31] for i in range(25, -1, -1))
 
 
@@ -51,19 +80,19 @@ def val(raw):
 
 def parse(text):
     if not text.startswith('---\n'):
-        raise ValueError('YAML üstbilgisi yok')
+        raise ValueError(t('yaml_missing'))
     pos = text.find('\n---\n', 4)
     if pos < 0:
-        raise ValueError('YAML üstbilgisi kapanmıyor')
+        raise ValueError(t('yaml_unclosed'))
     fields = {}
     for line in text[4:pos].splitlines():
         if line and not line.startswith('#') and not line[0].isspace():
             if ':' not in line:
-                raise ValueError('Bozuk üstbilgi satırı')
+                raise ValueError(t('header_line_broken'))
             k, v = line.split(':', 1)
             fields[k.strip()] = val(v.strip())
     if fields.get('schema') != 'raf/v1':
-        raise ValueError('Desteklenmeyen şema: ' + str(fields.get('schema')))
+        raise ValueError(t('schema_unsupported', schema=fields.get('schema')))
     tabs = []
     for line in text[pos + 5:].splitlines():
         if line.startswith('  - meta: ') and tabs:
@@ -205,6 +234,10 @@ class Raf:
         self.root = Path(cfg['veri_koku']).expanduser().resolve()
         self.extension_id = cfg.get('eklenti_kimligi', '')
         self.manifest_path = cfg.get('manifest_yolu')
+        self.firefox_id = cfg.get('firefox_kimligi', FIREFOX_ID)
+        self.firefox_manifest_path = cfg.get('firefox_manifest_yolu')
+        # Hata ve varsayılan ad dili; istekteki _dil bunu geçersiz kılar (bkz. mesajlar.py).
+        self.language = mesajlar.normalize(cfg.get('dil')) or mesajlar.default_language()
         self.signature_path = self.config_path.with_name('imzalar.json')
         self.undo_path = self.config_path.with_name('son-kayit.json')
         try:
@@ -244,6 +277,7 @@ class Raf:
                     'anlik_gun': 14, 'kurallar': [], 'acma_ust_sinir': 100,
                     'sekme_tarih_goster': True, 'acma_onayi': True,
                     'acma_onay_esigi': 8, 'acma_hedefi': 'current', 'uyuyan_ac': True,
+                    'arka_planda_ac': True,
                     'acma_parti_boyutu': 5, 'cop_saklama': '30',
                     'kaydedince_kutuphane_ac': False, 'eski_isaretleri_goster': False,
                     'renk_anlamlari': {}, 'ai_modu': 'serbest', 'ayiklama_kurallari': []}
@@ -282,23 +316,22 @@ class Raf:
 
     def path(self, relative):
         if not isinstance(relative, str) or not relative or '\\' in relative:
-            raise ValueError('Geçersiz yol')
+            raise ValueError(t('path_invalid'))
         parts = Path(relative).parts
         if Path(relative).is_absolute() or any(x in ('..', '.') for x in parts):
-            raise ValueError('Yol kaçışı reddedildi')
+            raise ValueError(t('path_escape'))
         p = self.root.joinpath(*parts)
         if not p.resolve().is_relative_to(self.root):
-            raise ValueError('Sembolik bağ kaçışı reddedildi')
+            raise ValueError(t('symlink_escape'))
         return p
 
     def atomic(self, p, data):
         parsed = parse(data)
-        # Yazılan her "- [" satırı geri okunmalı; okunamayan satır yeniden yazımda kaybolur (Claude 30.09).
+        # Yazılan her "- [" satırı geri okunmalı; okunamayan satır yeniden yazımda kaybolur.
         body = data[data.find('\n---\n', 4) + 5:]
         link_lines = sum(1 for line in body.splitlines() if line.startswith('- ['))
         if link_lines != len(parsed['sekmeler']):
-            raise ValueError(f'Yazılacak {link_lines} sekme satırından {len(parsed["sekmeler"])} tanesi '
-                             'geri okunabildi; yazma iptal edildi')
+            raise ValueError(t('write_unreadable_lines', lines=link_lines, read=len(parsed['sekmeler'])))
         p.parent.mkdir(parents=True, exist_ok=True)
         temp = None
         backup = None
@@ -312,11 +345,12 @@ class Raf:
                 backup = p.with_name(p.name + '.bak')
                 backup.write_bytes(p.read_bytes())
             os.replace(temp, p)
+            self._file_list_cache = None
             try:
                 actual = p.read_text(encoding='utf-8')
                 parse(actual)
                 if digest(actual) != digest(data):
-                    raise IOError('Yazma doğrulaması başarısız')
+                    raise IOError(t('write_verify_failed'))
             except Exception:
                 if backup and backup.exists():
                     os.replace(backup, p)
@@ -340,8 +374,9 @@ class Raf:
             os.fsync(stream.fileno())
         try:
             os.replace(temp, p)
+            self._file_list_cache = None
             if p.read_bytes() != content:
-                raise IOError('Yazma doğrulaması başarısız')
+                raise IOError(t('write_verify_failed'))
         finally:
             temp.unlink(missing_ok=True)
 
@@ -359,7 +394,7 @@ class Raf:
 
     def group_path(self, ident):
         if not isinstance(ident, str) or not re.fullmatch(r'[0-9A-HJKMNP-TV-Z]{26}', ident):
-            raise ValueError('Geçersiz grup kimliği')
+            raise ValueError(t('group_id_invalid'))
         self.files()
         p = self._file_list_cache[2].get(ident) if self._file_list_cache else None
         if p is None:
@@ -388,10 +423,10 @@ class Raf:
                     archive.writestr(name, data)
             with zipfile.ZipFile(temp) as archive:
                 if set(archive.namelist()) != set(sources):
-                    raise IOError('Yedek dosya sayısı tutmuyor')
+                    raise IOError(t('backup_count_mismatch'))
                 for name, data in sources.items():
                     if hashlib.sha256(archive.read(name)).digest() != hashlib.sha256(data).digest():
-                        raise IOError('Yedek özeti tutmuyor: ' + name)
+                        raise IOError(t('backup_digest_mismatch', name=name))
             os.replace(temp, dest)
         finally:
             temp.unlink(missing_ok=True)
@@ -434,21 +469,21 @@ class Raf:
             try:
                 relative = Path(relative).resolve().relative_to(self.root).as_posix()
             except ValueError:
-                raise ValueError('Yedek veri kökü dışında') from None
+                raise ValueError(t('backup_outside_root')) from None
         if not isinstance(relative, str) or not relative.startswith('yedek/') or not relative.endswith('.zip'):
-            raise ValueError('Geçersiz yedek yolu')
+            raise ValueError(t('backup_path_invalid'))
         archive_path = self.path(relative)
         with zipfile.ZipFile(archive_path) as archive:
             names = archive.namelist()
             if len(names) != len(set(names)):
-                raise ValueError('Yedekte yinelenen dosya')
+                raise ValueError(t('backup_duplicate_entry'))
             data = {}
             for name in names:
                 if name.startswith('/') or '\\' in name or name.startswith('yedek/'):
-                    raise ValueError('Yedekte geçersiz yol')
+                    raise ValueError(t('backup_entry_invalid'))
                 path = self.path(name)
                 if archive.getinfo(name).is_dir():
-                    raise ValueError('Yedekte dizin girdisi')
+                    raise ValueError(t('backup_dir_entry'))
                 data[path] = archive.read(name)
         if save_current:
             self.backup('geri-donus-oncesi')
@@ -465,7 +500,7 @@ class Raf:
                     os.fsync(stream.fileno())
                 os.replace(tmp, p)
             if {p: p.read_bytes() for p in self.backup_files()} != data:
-                raise IOError('Geri yükleme doğrulanamadı')
+                raise IOError(t('restore_verify_failed'))
         except Exception:
             for p in data.keys() - before.keys():
                 p.unlink(missing_ok=True)
@@ -502,8 +537,8 @@ class Raf:
         if cached and cached[0] == key and (not full or 'metin' in cached[1]):
             return cached[1]
         entry = self._index_entries.get(p.name)
-        # Dizindeki belgede 'ozet' yok; özetten alınamıyorsa dosyayı oku (30.09: eski dizin
-        # kayıtları Rev 6 özetini yeniden hesaplatırken KeyError('ozet') ile açılışı kilitliyordu).
+        # Dizindeki belgede 'ozet' yok; özetten alınamıyorsa dosyayı oku. Eski sürümlerin
+        # yazdığı dizin kayıtlarında yeni özet alanları yoktur; bunlar KeyError ile açılışı kilitlememeli.
         if (not full and entry and entry['mtime'] == key[0] and entry['size'] == key[1]
                 and entry.get('summary', {}).get('ozet')):
             doc = dict(entry['document'], ozet=entry['summary']['ozet'])
@@ -613,14 +648,14 @@ class Raf:
 
     def create(self, a):
         ident = uid()
-        name = a.get('ad') or 'Yeni grup'
+        name = a.get('ad') or t('name_new_group')
         settings = self.settings()
         tabs_in = list(a.get('sekmeler', []))
         if tabs_in and not a.get('kopya_atla'):
             known = {tab['adres']:tab['baslik'] for p in self.files()
                      for tab in self.group_document(p)['sekmeler']}
             if settings.get('kopya') == 'reddet' and any(tab.get('adres') in known for tab in tabs_in):
-                raise ValueError('Kopya adres var; hiçbir sekme kapatılmadı')
+                raise ValueError(t('duplicate_refused'))
             if settings.get('kopya_baslik') == 'koru':
                 tabs_in = [{**tab, 'baslik':known.get(tab.get('adres'),tab.get('baslik'))} for tab in tabs_in]
         folder = a.get('klasor')
@@ -637,7 +672,7 @@ class Raf:
             try:
                 datetime.fromisoformat(imported_at)
             except (TypeError, ValueError):
-                raise ValueError('Geçersiz içe aktarma tarihi') from None
+                raise ValueError(t('import_date_invalid')) from None
         fields = {'schema': 'raf/v1', 'id': ident, 'ad': name, 'olusturma': now(), 'guncelleme': now(),
                   'revizyon': 1, 'yazar': a.get('yazar', 'brave'), 'klasor': folder,
                   'yildiz': False, 'kilit': False, 'arsiv': False, 'gorev': None,
@@ -669,14 +704,19 @@ class Raf:
         return self.summary(p)
 
     def sira_gocu(self, a):
+        """Legacy, one-off migration: write original source positions (kaynak_sira) onto tabs.
+
+        Input maps tab ids to {"sira": n}; it was used once to restore OneTab order for tabs
+        imported before kaynak_sira existed. The source label must be given explicitly
+        (the CLI derives it from the file name '<source>-sira.json')."""
         order = a.get('sira')
         if not isinstance(order, dict) or any(
                 not isinstance(item, dict) or type(item.get('sira')) is not int or
                 item['sira'] < 0 for item in order.values()):
-            raise ValueError('Geçersiz sıra dosyası')
-        source = a.get('kaynak', 'onetab-2026-09-30')
+            raise ValueError(t('order_file_invalid'))
+        source = a.get('kaynak')
         if not isinstance(source, str) or not re.fullmatch(r'[a-zA-Z0-9_-]+', source):
-            raise ValueError('Geçersiz sıra kaynağı')
+            raise ValueError(t('order_source_invalid'))
         matches, revisions = {}, {}
         found = set()
         for p in self.files():
@@ -702,17 +742,17 @@ class Raf:
     def time_list(self, a):
         direction = a.get('sirala', 'yeni')
         if direction not in ('yeni', 'eski'):
-            raise ValueError('Geçersiz sıralama')
+            raise ValueError(t('sort_invalid'))
         page = a.get('sayfa', 0)
         if type(page) is not int or page < 0:
-            raise ValueError('Geçersiz sayfa')
+            raise ValueError(t('page_invalid'))
         filt = a.get('suzgec') or {}
         if not isinstance(filt, dict):
-            raise ValueError('Geçersiz süzgeç')
+            raise ValueError(t('filter_invalid'))
         group_ids = filt.get('gruplar')
         if group_ids is not None and (not isinstance(group_ids, list) or
                                       any(not isinstance(x, str) for x in group_ids)):
-            raise ValueError('Geçersiz grup süzgeci')
+            raise ValueError(t('group_filter_invalid'))
         allowed = set(group_ids) if group_ids is not None else None
         query = str(filt.get('sorgu') or '')
         case = bool(filt.get('buyuk_kucuk'))
@@ -726,7 +766,7 @@ class Raf:
             gid = fields['id']
             if allowed is not None and gid not in allowed:
                 continue
-            for tab in doc['sekmeler']:
+            for position, tab in enumerate(doc['sekmeler']):
                 if site:
                     hostname = (urlsplit(tab.get('adres') or '').hostname or '').lower()
                     if hostname != site and not (site_subdomains and hostname.endswith('.' + site)):
@@ -754,9 +794,9 @@ class Raf:
                        'kaynak_sira_kaynak': tab.get('kaynak_sira_kaynak'),
                        'not': tab.get('not'), 'renk': tab.get('renk'),
                        'etiketler': tab.get('etiketler') or []}
-                rows.append((stamp, source_order, gid, str(tab.get('id') or ''), row))
+                rows.append((stamp, source_order, gid, position, row))
         # Bir içe aktarma birkaç saniye sürebilir; aynı kaynaktaki tarihsiz sekmeler tek an sayılır,
-        # yoksa saniye farkı kaynak sırasını ezer (30.09: OneTab'ın en eskileri en üste çıkıyordu).
+        # yoksa saniye farkı kaynak sırasını ezer ve en eski içe aktarılanlar en üste çıkar.
         batch = {}
         for stamp, _, _, _, row in rows:
             if not row['eklendi'] and row['kaynak_sira_kaynak'] and type(row['kaynak_sira']) is int:
@@ -764,14 +804,22 @@ class Raf:
                 batch[key] = min(batch.get(key, stamp), stamp)
         rows = [(batch.get(row['kaynak_sira_kaynak'], stamp)
                  if not row['eklendi'] and type(row['kaynak_sira']) is int else stamp,
-                 order, gid, tid, row) for stamp, order, gid, tid, row in rows]
-        rows.sort(key=lambda item: (-item[0], item[1], item[2], item[3]) if direction == 'yeni'
-                  else (item[0], -item[1], item[2], item[3]))
+                 order, gid, position, row) for stamp, order, gid, position, row in rows]
+        # Timestamps have one-second resolution, so ties are common (one save writes many tabs,
+        # several windows are saved within a second). Ties are broken deterministically:
+        # newer group first (group ids are time-ordered), then the tab's position in its file.
+        # 'eski' is the exact reverse of 'yeni'. Sorting is stable, so sort by the least
+        # significant key first.
+        rows.sort(key=lambda item: item[3])
+        rows.sort(key=lambda item: item[2], reverse=True)
+        rows.sort(key=lambda item: (-item[0], item[1]))
+        if direction == 'eski':
+            rows.reverse()
         start = page * 200
         result = {'satirlar': [item[4] for item in rows[start:start + 200]],
                   'toplam': len(rows), 'sonraki_sayfa': page + 1 if start + 200 < len(rows) else None}
         if len(json.dumps(result, ensure_ascii=False).encode('utf-8')) > LIMIT:
-            raise ValueError('Zaman sayfası 1 MB sınırını aşıyor')
+            raise ValueError(t('time_page_too_large'))
         return result
 
     def operation_files(self, op, a):
@@ -855,7 +903,7 @@ class Raf:
                       (json.loads(p.read_text(encoding='utf-8')) for p in self.folder_files())}
         def folder_label(ident):
             if not ident:
-                return 'Klasörsüz'
+                return t('no_folder')
             parts, seen = [], set()
             while ident and ident not in seen:
                 seen.add(ident)
@@ -877,7 +925,7 @@ class Raf:
             for tab in self.group_document(p)['sekmeler']:
                 address = tab.get('adres') or ''
                 addresses[address] += 1
-                site = urlsplit(address).hostname or ('(yerel dosya)' if address.startswith('file:') else '(diğer)')
+                site = urlsplit(address).hostname or (t('local_file') if address.startswith('file:') else t('other_site'))
                 sites[site] += 1
                 opened_sites[site] += int(tab.get('acilma_sayisi') or 0)
                 try:
@@ -927,6 +975,10 @@ class Raf:
         return result
 
     def run(self, a):
+        with mesajlar.language((a.get('_dil') if isinstance(a, dict) else None) or self.language):
+            return self._dispatch(a)
+
+    def _dispatch(self, a):
         op = a.get('islem')
         if op == 'sira_gocu':
             return self.sira_gocu(a)
@@ -977,6 +1029,10 @@ class Raf:
                     expected_trash = len(parse(self.group_path(a['id']).read_text(
                         encoding='utf-8'))['sekmeler'])
                 result = self._run(a)
+                # The file list is cached by the folder's mtime, which on Windows (NTFS) does not
+                # always change in the same tick when a file is moved out. This process just wrote,
+                # so drop the cache instead of trusting the timestamp.
+                self._file_list_cache = None
                 after = self.tab_count()
                 allowed = 0
                 if op == 'cope_tasi':
@@ -993,7 +1049,7 @@ class Raf:
                     for p, content in snapshot.items():
                         p.parent.mkdir(parents=True, exist_ok=True)
                         p.write_bytes(content)
-                    raise ValueError('Sekme sayısı beklenmedik biçimde düştü; işlem geri alındı')
+                    raise ValueError(t('tab_count_dropped'))
                 if before != after:
                     self.record_count()
                 if self._count_cache_dirty:
@@ -1041,14 +1097,14 @@ class Raf:
                       'son_yedek': datetime.fromtimestamp(backups[0].stat().st_mtime).astimezone().isoformat() if backups else None,
                       'sayac': json.loads(counter.read_text(encoding='utf-8')) if counter.exists() else []}
             if len(json.dumps(result, ensure_ascii=False).encode('utf-8')) > LIMIT:
-                raise ValueError('Başlangıç yanıtı 1 MB sınırını aşıyor')
+                raise ValueError(t('startup_too_large'))
             return result
         if op == 'istatistik':
             return self.statistics()
         if op == 'oku_coklu':
             ids = a.get('idler', [])
             if not isinstance(ids, list) or len(ids) > 30:
-                raise ValueError('En çok 30 grup okunabilir')
+                raise ValueError(t('read_max_30'))
             docs = {}
             for ident in ids:
                 p = self.group_path(ident)
@@ -1056,7 +1112,7 @@ class Raf:
                 docs[ident] = {'alanlar': doc['alanlar'], 'sekmeler': doc['sekmeler'],
                                'ozet': self.summary(p)['ozet']}
             if len(json.dumps(docs, ensure_ascii=False).encode('utf-8')) > LIMIT:
-                raise ValueError('Toplu yanıt 1 MB sınırını aşıyor')
+                raise ValueError(t('batch_too_large'))
             return {'belgeler': docs}
         if op == 'durum':
             return {'host': HOST, 'veri_koku': str(self.root), 'eklenti_kimligi': self.extension_id,
@@ -1080,7 +1136,7 @@ class Raf:
         if op in ('oneri_kabul', 'oneri_ret'):
             relative = a['dosya']
             if not relative.startswith('oneriler/') or not relative.endswith('.json'):
-                raise ValueError('Geçersiz öneri yolu')
+                raise ValueError(t('suggestion_path_invalid'))
             p = self.path(relative)
             if op == 'oneri_ret':
                 p.unlink()
@@ -1117,7 +1173,7 @@ class Raf:
             source = self.group_path(a['grup'])
             doc = parse(source.read_text(encoding='utf-8'))
             if doc['alanlar'].get('ozel') != 'ayiklama':
-                raise ValueError('Ayıklama grubu değil')
+                raise ValueError(t('not_cleanup_group'))
             tab = next(t for t in doc['sekmeler'] if t['id'] == a['sekme'])
             target = self.group_path(tab['ayiklama_kaynak'])
             target_doc = parse(target.read_text(encoding='utf-8'))
@@ -1141,7 +1197,7 @@ class Raf:
         if op == 'son_kayit_yaz':
             groups=a.get('gruplar',[])
             if not isinstance(groups,list) or any(not isinstance(g,dict) or not g.get('id') or not g.get('ozet') for g in groups):
-                raise ValueError('Geçersiz son kayıt')
+                raise ValueError(t('last_save_invalid'))
             self.write_json(self.undo_path,{'gruplar':groups})
             return {'grup_sayisi':len(groups)}
         if op == 'son_kayit_oku':
@@ -1152,7 +1208,7 @@ class Raf:
             return {'silindi':True}
         if op == 'ayar_yaz':
             value = a['ayarlar']
-            if not isinstance(value, dict): raise ValueError('Geçersiz ayar')
+            if not isinstance(value, dict): raise ValueError(t('setting_invalid'))
             value = {**self.settings(), **value}
             self.write_json(self.path('ayarlar.md'), value)
             return value
@@ -1163,28 +1219,28 @@ class Raf:
             parent = a.get('ust')
             if parent and (not re.fullmatch(r'[0-9A-HJKMNP-TV-Z]{26}', parent)
                            or not self.path(f'klasorler/{parent}.md').exists()):
-                raise ValueError('Üst klasör bulunamadı')
+                raise ValueError(t('parent_folder_missing'))
             item = {'id': ident, 'ad': str(a['ad']), 'ust': a.get('ust'), 'sira': int(a.get('sira', 0)), 'sabit': False}
             self.write_json(self.path(f'klasorler/{ident}.md'), item)
             return item
         if op in ('klasor_degistir', 'klasor_sil'):
             ident = a['id']
-            if not re.fullmatch(r'[0-9A-HJKMNP-TV-Z]{26}', ident): raise ValueError('Geçersiz klasör')
+            if not re.fullmatch(r'[0-9A-HJKMNP-TV-Z]{26}', ident): raise ValueError(t('folder_invalid'))
             p = self.path(f'klasorler/{ident}.md')
             item = json.loads(p.read_text(encoding='utf-8'))
             if op == 'klasor_sil':
                 if any(g.get('klasor') == ident for g in (self.summary(x) for x in self.files())) or any(
                         json.loads(x.read_text(encoding='utf-8')).get('ust') == ident for x in self.folder_files()):
-                    raise ValueError('Klasör boş değil')
+                    raise ValueError(t('folder_not_empty'))
                 p.unlink(); return {'silindi': ident}
             item.update({k: a[k] for k in ('ad', 'ust', 'sira', 'sabit') if k in a})
             parent = item.get('ust')
             visited = {ident}
             while parent:
-                if parent in visited: raise ValueError('Klasör döngüsü')
+                if parent in visited: raise ValueError(t('folder_cycle'))
                 visited.add(parent)
                 parent_file = self.path(f'klasorler/{parent}.md')
-                if not parent_file.exists(): raise ValueError('Üst klasör bulunamadı')
+                if not parent_file.exists(): raise ValueError(t('parent_folder_missing'))
                 parent = json.loads(parent_file.read_text(encoding='utf-8')).get('ust')
             self.write_json(p, item)
             return item
@@ -1192,9 +1248,9 @@ class Raf:
             return self.create(a)
         if op == 'birlestir':
             ids = a.get('kimlikler', [])
-            if len(set(ids)) < 2: raise ValueError('En az iki grup seçilmeli')
+            if len(set(ids)) < 2: raise ValueError(t('merge_needs_two'))
             originals = [(self.group_path(ident), self._run({'islem':'oku','id':ident})) for ident in ids]
-            if any(doc['alanlar'].get('kilit') for _, doc in originals): raise ValueError('Kilitli grup birleştirilemez')
+            if any(doc['alanlar'].get('kilit') for _, doc in originals): raise ValueError(t('merge_locked'))
             tabs = [tab for _, doc in originals for tab in doc['sekmeler']]
             created = self.create({'ad':a.get('ad') or originals[0][1]['alanlar']['ad'],
                                    'sekmeler':tabs, 'alanlar':{'birlesen':ids}, 'kopya_atla':True})
@@ -1222,7 +1278,7 @@ class Raf:
             doc = self.group_document(p, full=True)
             data = doc['metin']
             if len(data.encode()) > LIMIT:
-                raise ValueError('Grup 1 MB sınırını aşıyor')
+                raise ValueError(t('group_too_large'))
             return {'metin': data, **doc}
         if op == 'ara':
             query = str(a.get('sorgu', ''))
@@ -1235,7 +1291,8 @@ class Raf:
                 if a.get('notlu') and not (f.get('not') or any(t.get('not') for t in doc['sekmeler'])): continue
                 if a.get('gorev') and not f.get('gorev'): continue
                 if a.get('arsiv') and not f.get('arsiv'): continue
-                if a.get('adli') and (not f.get('ad') or f['ad'].startswith(('Pencere ', 'Sekmeler '))): continue
+                if a.get('adli') and (not f.get('ad') or f.get('ad_kaynak') == 'otomatik'
+                                      or f['ad'].startswith(('Pencere ', 'Sekmeler '))): continue
                 if a.get('klasor') and f.get('klasor') != a['klasor']: continue
                 if a.get('baslangic') and (f.get('olusturma') or '')[:10] < a['baslangic']: continue
                 if a.get('bitis') and (f.get('olusturma') or '')[:10] > a['bitis']: continue
@@ -1250,10 +1307,10 @@ class Raf:
             old = p.read_text(encoding='utf-8')
             doc = parse(old)
             if doc['alanlar']['revizyon'] != a.get('beklenen_revizyon') or digest(old) != a.get('beklenen_ozet'):
-                raise ValueError('Revizyon çakışması')
+                raise ValueError(t('revision_conflict'))
             fields = doc['alanlar']
             if any(k in a.get('alanlar', {}) for k in ('id', 'schema', 'revizyon')):
-                raise ValueError('Sabit alan değiştirilemez')
+                raise ValueError(t('fixed_field'))
             fields.update(a.get('alanlar', {}))
             if 'ad' in a.get('alanlar', {}) and 'ad_kaynak' not in a['alanlar']:
                 fields['ad_kaynak'] = 'kullanici'
@@ -1286,12 +1343,13 @@ class Raf:
         if op == 'cope_tasi':
             p = self.group_path(a['id'])
             if a.get('beklenen_ozet') and digest(p.read_text(encoding='utf-8')) != a['beklenen_ozet']:
-                raise ValueError('Revizyon çakışması')
+                raise ValueError(t('revision_conflict'))
             destination = self.path('trash/' + datetime.now().strftime('%Y-%m') + '/' + p.name)
             destination.parent.mkdir(parents=True, exist_ok=True)
             if destination.exists():
                 destination = destination.with_name(destination.stem + '-' + uid() + '.md')
             os.replace(p, destination)
+            self._file_list_cache = None
             self.write_json(destination.with_suffix('.trash.json'), {'cope_atildi': now()})
             return {'dosya': destination.relative_to(self.root).as_posix()}
         if op == 'copu_temizle':
@@ -1328,27 +1386,27 @@ class Raf:
                                 for t in self.group_document(p)['sekmeler'])]
             page = int(a.get('sayfa') or 0)
             if page < 0:
-                raise ValueError('Geçersiz sayfa')
+                raise ValueError(t('page_invalid'))
             return {'gruplar':[self.summary(p) for p in files[page*100:(page+1)*100]],
                     'toplam':len(files), 'sonraki_sayfa':page+1 if (page+1)*100<len(files) else None}
         if op == 'copu_oku':
             relative = a['dosya']
             if not relative.startswith('trash/') or not relative.endswith('.md'):
-                raise ValueError('Geçersiz çöp yolu')
+                raise ValueError(t('trash_path_invalid'))
             doc = self.group_document(self.path(relative))
             return {'sekmeler': [{'id': t.get('id'), 'baslik': t.get('baslik'),
                     'adres': t.get('adres')} for t in doc['sekmeler']]}
         if op == 'copten_sekme_geri_al':
             relative = a['dosya']
             if not relative.startswith('trash/') or not relative.endswith('.md'):
-                raise ValueError('Geçersiz çöp yolu')
+                raise ValueError(t('trash_path_invalid'))
             p = self.path(relative)
             doc = self.group_document(p)
             picked = next((t for t in doc['sekmeler'] if t.get('id') == a['sekme']), None)
             if picked is None:
-                raise ValueError('Sekme bulunamadı')
+                raise ValueError(t('tab_not_found'))
             fields = {k:v for k,v in doc['alanlar'].items() if k not in ('id','schema','revizyon')}
-            created = self.create({'ad': fields.get('ad', 'Kurtarılan sekme'),
+            created = self.create({'ad': fields.get('ad', t('name_recovered_tab')),
                 'alanlar': fields, 'sekmeler': [picked], 'kopya_atla': True})
             remaining = [t for t in doc['sekmeler'] if t.get('id') != a['sekme']]
             if remaining:
@@ -1363,11 +1421,11 @@ class Raf:
         if op == 'copu_geri_al':
             relative = a['dosya']
             if not relative.startswith('trash/') or not relative.endswith('.md'):
-                raise ValueError('Geçersiz çöp yolu')
+                raise ValueError(t('trash_path_invalid'))
             p = self.path(relative)
             doc = parse(p.read_text(encoding='utf-8'))
             fields = {k:v for k,v in doc['alanlar'].items() if k not in ('id','schema','revizyon')}
-            created = self.create({'ad':fields.get('ad','Kurtarılan grup'),'alanlar':fields,
+            created = self.create({'ad':fields.get('ad',t('name_recovered_group')),'alanlar':fields,
                                    'sekmeler':doc['sekmeler'],'kopya_atla':True})
             p.unlink()
             p.with_suffix('.trash.json').unlink(missing_ok=True)
@@ -1380,10 +1438,10 @@ class Raf:
             folder_id = None
             imported_at = now()
             try:
-                folder = 'OneTab içe aktarma ' + datetime.now().strftime('%Y-%m-%d')
+                folder = t('name_onetab_folder', date=datetime.now().strftime('%Y-%m-%d'))
                 folder_id = self._run({'islem':'klasor_olustur','ad':folder})['id']
                 for i, tabs in enumerate(parsed['gruplar'], 1):
-                    result = self.create({'ad': f'OneTab içe aktarma {i}', 'kaynak': 'onetab-import',
+                    result = self.create({'ad': t('name_onetab_group', n=i), 'kaynak': 'onetab-import',
                                           'klasor': folder_id, 'sekmeler': tabs,
                                           'ice_aktarma': imported_at})
                     created.append(self.group_path(result['id']))
@@ -1400,7 +1458,7 @@ class Raf:
             if not tabs:
                 return {'kaydedildi': False}
             ident = uid()
-            fields = {'schema':'raf/v1', 'id':ident, 'ad':'Otomatik kayıt '+now(),
+            fields = {'schema':'raf/v1', 'id':ident, 'ad':t('name_autosave', time=now()),
                       'olusturma':now(), 'guncelleme':now(), 'revizyon':1,
                       'yazar':'brave-autosave', 'kaynak':'raf',
                       'pencere_sayisi':len(windows), 'pencereler': [len(w.get('sekmeler', [])) for w in windows]}
@@ -1420,7 +1478,7 @@ class Raf:
         if op == 'anlik_oku':
             relative = a['dosya']
             if not relative.startswith('autosave/') or not relative.endswith('.md'):
-                raise ValueError('Geçersiz anlık kayıt yolu')
+                raise ValueError(t('snapshot_path_invalid'))
             p = self.path(relative)
             data = p.read_text(encoding='utf-8')
             return {'metin':data, **parse(data)}
@@ -1430,23 +1488,23 @@ class Raf:
         if op == 'cakisma_oku' or op == 'cakisma_coz':
             relative = a['dosya']
             if '.sync-conflict-' not in relative or not relative.startswith('gruplar/'):
-                raise ValueError('Geçersiz çakışma yolu')
+                raise ValueError(t('conflict_path_invalid'))
             conflict = self.path(relative)
             original = conflict.with_name(conflict.name.split('.sync-conflict-', 1)[0] + '.md')
             if not GROUP.fullmatch(original.name) or not original.exists():
-                raise ValueError('Asıl grup bulunamadı')
+                raise ValueError(t('conflict_original_missing'))
             left = original.read_text(encoding='utf-8')
             right = conflict.read_text(encoding='utf-8')
             ldoc, rdoc = parse(left), parse(right)
             if op == 'cakisma_oku':
                 return {'sol':left, 'sag':right, 'sol_ozet':digest(left), 'sag_ozet':digest(right)}
             if digest(left) != a.get('sol_ozet') or digest(right) != a.get('sag_ozet'):
-                raise ValueError('Çakışma dosyası yeniden değişti')
+                raise ValueError(t('conflict_changed'))
             choice = a.get('secim')
             if choice == 'sag':
                 self.atomic(original, right)
             elif choice == 'ikisi':
-                self.create({'ad':rdoc['alanlar'].get('ad', 'Çakışma kopyası') + ' (çakışma)',
+                self.create({'ad':t('name_conflict_suffix', name=rdoc['alanlar'].get('ad', t('name_conflict_copy'))),
                              'sekmeler':rdoc['sekmeler'], 'kopya_atla':True, 'alanlar':{k:v for k,v in rdoc['alanlar'].items()
                                                                       if k not in ('id','schema','revizyon')}})
             elif choice == 'birlestir':
@@ -1460,7 +1518,7 @@ class Raf:
                 fields['guncelleme'] = now()
                 self.atomic(original, render(fields, tabs))
             elif choice != 'sol':
-                raise ValueError('Geçersiz çözüm')
+                raise ValueError(t('conflict_choice_invalid'))
             quarantine = self.path('conflicts/' + conflict.name)
             quarantine.parent.mkdir(parents=True, exist_ok=True)
             if quarantine.exists(): quarantine = quarantine.with_name(quarantine.stem + '-' + uid() + '.md')
@@ -1493,35 +1551,36 @@ class Raf:
                     parse(file.read_text(encoding='utf-8'))
                 except Exception as e:
                     broken.append({'dosya': file.name, 'hata': str(e)})
-            manifest_ok = False
-            if self.manifest_path:
+            def manifest_matches(path, key, allowed):
                 try:
-                    manifest = json.loads(Path(self.manifest_path).read_text(encoding='utf-8'))
-                    manifest_ok = manifest.get('name') == HOST and 'chrome-extension://' + self.extension_id + '/' in manifest.get('allowed_origins', [])
-                except (OSError, ValueError):
-                    pass
+                    manifest = json.loads(Path(path).read_text(encoding='utf-8'))
+                except (OSError, ValueError, TypeError):
+                    return False
+                return manifest.get('name') == HOST and allowed in manifest.get(key, [])
+            manifest_ok = bool(self.manifest_path) and manifest_matches(
+                self.manifest_path, 'allowed_origins', 'chrome-extension://' + self.extension_id + '/')
+            firefox_ok = bool(self.firefox_manifest_path) and manifest_matches(
+                self.firefox_manifest_path, 'allowed_extensions', self.firefox_id)
             host_locations = {}
             if os.name == 'nt':
                 import winreg
-                for browser, key in [('Brave', r'Software\BraveSoftware\Brave-Browser\NativeMessagingHosts'),
-                                     ('Chrome', r'Software\Google\Chrome\NativeMessagingHosts')]:
+                for browser, key in REGISTRY_KEYS:
                     try:
                         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, key + '\\' + HOST) as handle:
                             host_locations[browser] = winreg.QueryValueEx(handle, None)[0]
                     except OSError:
                         host_locations[browser] = None
             else:
-                home = Path.home() / '.config'
-                for browser, folder in [('Brave','BraveSoftware/Brave-Browser'),
-                                        ('Chrome','google-chrome'),('Chromium','chromium')]:
-                    path = home / folder / 'NativeMessagingHosts' / (HOST + '.json')
+                for browser, folder in MANIFEST_DIRS:
+                    path = Path.home() / folder / (HOST + '.json')
                     host_locations[browser] = str(path) if path.exists() else None
             return {'yaz_oku_sil': read_ok, 'veri_koku': str(self.root),
                     'eklenti_kimligi': self.extension_id, 'manifest_yolu': self.manifest_path,
-                    'manifest_uyumlu': manifest_ok, 'host_kayitlari': host_locations,
+                    'manifest_uyumlu': manifest_ok, 'firefox_manifest_yolu': self.firefox_manifest_path,
+                    'firefox_manifest_uyumlu': firefox_ok, 'host_kayitlari': host_locations,
                     'cakismalar': self.run({'islem': 'cakismalar'})['dosyalar'],
                     'bozuklar': broken}
-        raise ValueError('Bilinmeyen işlem')
+        raise ValueError(t('unknown_operation'))
 
 
 def receive(stream):
@@ -1529,22 +1588,40 @@ def receive(stream):
     if not head:
         return None
     if len(head) != 4:
-        raise EOFError('Eksik çerçeve')
+        raise EOFError(t('frame_incomplete'))
     size = struct.unpack('<I', head)[0]
     if size > 16_000_000:
-        raise ValueError('İleti çok büyük')
+        raise ValueError(t('message_too_large'))
     return json.loads(stream.read(size).decode('utf-8'))
 
 
 def send(stream, obj):
     data = json.dumps(obj, ensure_ascii=False).encode('utf-8')
     if len(data) > 1_000_000:
-        error = {'ok': False, 'hata': 'Yanıt 1 MB sınırını aşıyor'}
+        error = {'ok': False, 'hata': t('response_too_large')}
         if '_raf_id' in obj:
             error['_raf_id'] = obj['_raf_id']
         data = json.dumps(error).encode()
     stream.write(struct.pack('<I', len(data)) + data)
     stream.flush()
+
+
+def command_line(argv):
+    """Drop the arguments a browser adds when it starts the host.
+
+    Chromium passes the caller origin (chrome-extension://<id>/) and, on Windows,
+    --parent-window=<handle>. Firefox/LibreWolf pass the absolute path of the host
+    manifest (<HOST>*.json) and the add-on id (name@domain)."""
+    kept = []
+    for value in argv:
+        if value.startswith(('chrome-extension://', '--parent-window=')):
+            continue
+        if value.endswith('.json') and re.split(r'[\\/]', value)[-1].startswith(HOST):
+            continue
+        if re.fullmatch(r'[\w.+-]+@[\w.-]+', value):
+            continue
+        kept.append(value)
+    return kept
 
 
 def main():
@@ -1558,11 +1635,10 @@ def main():
     parser.add_argument('--kuru', action='store_true')
     parser.add_argument('--yazar', default='ai')
     parser.add_argument('--neden', default='elle')
-    # Tarayıcı çağıran eklentinin adresini ve Windows'ta --parent-window=... ekler; yok say.
-    browser_args = [x for x in sys.argv[1:] if not x.startswith('chrome-extension://')
-                    and not x.startswith('--parent-window=')]
-    args, _ = parser.parse_known_args(browser_args)
+    parser.add_argument('--dil', help='message language: ' + ', '.join(mesajlar.LOCALES))
+    args, _ = parser.parse_known_args(command_line(sys.argv[1:]))
     raf = Raf(args.config)
+    raf.language = mesajlar.normalize(args.dil) or raf.language
     if args.doktor:
         print(json.dumps(raf.run({'islem': 'doktor'}), ensure_ascii=False, indent=2))
         return
@@ -1573,21 +1649,21 @@ def main():
             command = {'islem': 'yedekten_don', 'dosya': args.hedef}
         elif args.komut == 'duzen':
             if not args.plan:
-                parser.error('duzen için --plan gerekli')
+                parser.error(t('cli_plan_required'))
             command = {'islem': 'duzen', 'plan': json.loads(Path(args.plan).read_text(encoding='utf-8')),
                        'kuru': args.kuru, 'yazar': args.yazar}
         elif args.komut == 'duzen-geri-al':
             command = {'islem': 'duzen_geri_al', 'gunluk': args.hedef}
         elif args.komut == 'sira-gocu':
             if not args.dosya:
-                parser.error('sira-gocu için --dosya gerekli')
+                parser.error(t('cli_file_required'))
             source_file = Path(args.dosya)
             payload = json.loads(source_file.read_text(encoding='utf-8'))
             source = re.sub(r'-sira$', '', source_file.stem)
             command = {'islem': 'sira_gocu', 'sira': payload.get('sira'),
                        'kaynak': source, 'kuru': args.kuru}
         else:
-            parser.error('Bilinmeyen komut')
+            parser.error(t('cli_unknown_command'))
         print(json.dumps(raf.run(command), ensure_ascii=False, indent=2))
         return
     while True:

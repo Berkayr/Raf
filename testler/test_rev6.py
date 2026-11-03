@@ -14,7 +14,7 @@ class RevisionSixTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory(dir=PROJECT)
         self.base = Path(self.temp.name)
         config = self.base / 'ayar.json'
-        config.write_text(json.dumps({'veri_koku': str(self.base / 'data')}), encoding='utf-8')
+        config.write_text(json.dumps({'veri_koku': str(self.base / 'data'), 'dil': 'tr'}), encoding='utf-8')
         self.raf = Raf(config)
 
     def tearDown(self):
@@ -38,7 +38,7 @@ class RevisionSixTests(unittest.TestCase):
         self.assertIn(empty['id'], log)
 
     def test_old_index_entry_without_new_summary_fields_still_starts(self):
-        # 30.09 hata: eski sürümün yazdığı dizin kaydı (en_yeni_sekme yok) KeyError('ozet') verdiriyordu.
+        # Gerileme testi: eski sürümün yazdığı dizin kaydı (en_yeni_sekme yok) KeyError('ozet') verdiriyordu.
         self.create('Eski dizin', [{'baslik': 'A', 'adres': 'https://a.test'}])
         index = json.loads((self.raf.root / 'yedek/indeks.json').read_text(encoding='utf-8'))
         for entry in index.values():

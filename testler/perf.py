@@ -1,4 +1,4 @@
-"""Revision 4 benchmark. All generated data stays in a project-local TemporaryDirectory."""
+"""Large-library benchmark (10,000 tabs in 600 groups). All generated data stays in a project-local TemporaryDirectory."""
 import json
 import random
 import struct

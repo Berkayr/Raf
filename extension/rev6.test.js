@@ -15,7 +15,7 @@ function chromeMock(){
 test('tek sol tık önde, orta tık arkada ve kayıt korunarak açılır',async()=>{
   const left=chromeMock();
   await createLibraryTab(left.chrome,{adres:'https://a.test'},{background:false},null,
-    {single:true},{uyuyan_ac:true});
+    {single:true},{uyuyan_ac:true,arka_planda_ac:false});
   assert.equal(left.calls[0][1].active,true);
   assert.equal(left.calls.some(([action])=>action==='discard'),false);
   const middle=chromeMock();

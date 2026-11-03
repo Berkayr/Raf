@@ -14,7 +14,7 @@ test('30 günlük grafikte boş günler yerini korur ve tek gün çubuğu geniş
   assert.match(source,/Math\.min\(compact\?14:22,span\*0\.7\/fields\.length\)/);
 });
 
-test('7 gün ve 12 ay aralıkları (Claude 30.09)',()=>{
+test('7 gün ve 12 ay aralıkları',()=>{
   const now=new Date('2026-09-30T12:00:00').getTime();
   const week=timeBuckets({savedDates:[now,now-3*86400000,now-9*86400000],openedDates:[]},'7d',now);
   assert.equal(week.length,7);

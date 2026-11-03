@@ -11,7 +11,7 @@ class RevisionFourTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory(dir=Path(__file__).parent.parent)
         base = Path(self.temp.name)
         config = base / 'ayar.json'
-        config.write_text(json.dumps({'veri_koku': str(base / 'data')}), encoding='utf-8')
+        config.write_text(json.dumps({'veri_koku': str(base / 'data'), 'dil': 'tr'}), encoding='utf-8')
         self.raf = Raf(config)
 
     def tearDown(self):

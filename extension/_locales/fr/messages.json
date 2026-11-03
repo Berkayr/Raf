@@ -1,0 +1,1760 @@
+{
+ "accept": {
+  "message": "Accepter"
+ },
+ "action": {
+  "message": "Action"
+ },
+ "actionTitle": {
+  "message": "Enregistrer les onglets dans Raf"
+ },
+ "addToQuick": {
+  "message": "Ajouter à la liste rapide"
+ },
+ "address": {
+  "message": "Adresse"
+ },
+ "addressDomain": {
+  "message": "Domaine"
+ },
+ "addressFull": {
+  "message": "Complète"
+ },
+ "addressShort": {
+  "message": "Courte"
+ },
+ "aiEdits": {
+  "message": "Modifications IA"
+ },
+ "aiInstruction": {
+  "message": "Instructions pour l’IA"
+ },
+ "aiLock": {
+  "message": "Verrou IA"
+ },
+ "aiLockHint": {
+  "message": "L’IA ne peut pas modifier ce groupe"
+ },
+ "aiLocked": {
+  "message": "Verrouillés pour l’IA"
+ },
+ "aiMode": {
+  "message": "Mode IA"
+ },
+ "aiModeApproval": {
+  "message": "Avec approbation"
+ },
+ "aiModeFree": {
+  "message": "Libre"
+ },
+ "aiNote": {
+  "message": "Note IA"
+ },
+ "aiSuggestions": {
+  "message": "Suggestions IA"
+ },
+ "all": {
+  "message": "Tout"
+ },
+ "allow": {
+  "message": "Autoriser"
+ },
+ "archive": {
+  "message": "Archives"
+ },
+ "archiveAction": {
+  "message": "Archiver"
+ },
+ "autoNameTabs": {
+  "message": "Onglets $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "autoNameWindow": {
+  "message": "Fenêtre $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "backupNow": {
+  "message": "Sauvegarder maintenant"
+ },
+ "backup_birlestir": {
+  "message": "fusion"
+ },
+ "backup_bookmarks_ice_aktarma": {
+  "message": "import de marque-pages"
+ },
+ "backup_bos_gruplari_temizle": {
+  "message": "nettoyage des groupes vides"
+ },
+ "backup_cakisma_coz": {
+  "message": "résolution de conflit"
+ },
+ "backup_cope_tasi": {
+  "message": "mise à la corbeille"
+ },
+ "backup_copten_sekme_geri_al": {
+  "message": "onglet restauré de la corbeille"
+ },
+ "backup_copu_bosalt": {
+  "message": "vidage de la corbeille"
+ },
+ "backup_duzen": {
+  "message": "modification IA"
+ },
+ "backup_duzen_geri_al": {
+  "message": "annulation de modification IA"
+ },
+ "backup_elle": {
+  "message": "manuelle"
+ },
+ "backup_geri_donus_oncesi": {
+  "message": "avant restauration"
+ },
+ "backup_gunluk": {
+  "message": "quotidienne"
+ },
+ "backup_kuralla_ayikla": {
+  "message": "nettoyage par règles"
+ },
+ "backup_oneri_kabul": {
+  "message": "suggestion acceptée"
+ },
+ "backup_onetab_aktar": {
+  "message": "import OneTab"
+ },
+ "backup_readingList_ice_aktarma": {
+  "message": "import de la liste de lecture"
+ },
+ "backup_toplu_cope_tasi": {
+  "message": "avant mise à la corbeille groupée"
+ },
+ "backups": {
+  "message": "Sauvegardes"
+ },
+ "batchDelay": {
+  "message": "Pause entre les lots (ms)"
+ },
+ "batchSize": {
+  "message": "Taille des lots"
+ },
+ "bookmarks": {
+  "message": "Marque-pages"
+ },
+ "bulkOpen": {
+  "message": "Ouvrir de nombreux onglets"
+ },
+ "byFolder": {
+  "message": "Groupes par dossier"
+ },
+ "cancel": {
+  "message": "Annuler"
+ },
+ "chartLegend": {
+  "message": "Enregistrés · Ouverts · Importés sans date : $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "cleanEmptyGroups": {
+  "message": "Supprimer les groupes vides"
+ },
+ "cleanup": {
+  "message": "Nettoyer"
+ },
+ "clearFilters": {
+  "message": "Effacer les filtres"
+ },
+ "clearSelection": {
+  "message": "Effacer la sélection"
+ },
+ "close": {
+  "message": "Fermer"
+ },
+ "cmdOpenLibrary": {
+  "message": "Ouvrir la bibliothèque Raf"
+ },
+ "cmdSaveWindow": {
+  "message": "Enregistrer cette fenêtre"
+ },
+ "color": {
+  "message": "Couleur"
+ },
+ "colorHint": {
+  "message": "Couleur du groupe d’onglets du navigateur"
+ },
+ "color_blue": {
+  "message": "Bleu"
+ },
+ "color_cyan": {
+  "message": "Cyan"
+ },
+ "color_green": {
+  "message": "Vert"
+ },
+ "color_grey": {
+  "message": "Gris"
+ },
+ "color_orange": {
+  "message": "Orange"
+ },
+ "color_pink": {
+  "message": "Rose"
+ },
+ "color_purple": {
+  "message": "Violet"
+ },
+ "color_red": {
+  "message": "Rouge"
+ },
+ "color_yellow": {
+  "message": "Jaune"
+ },
+ "colors": {
+  "message": "Couleurs"
+ },
+ "commands": {
+  "message": "Commandes"
+ },
+ "compact": {
+  "message": "Compact"
+ },
+ "confirmCleanup": {
+  "message": "Nettoyer : $P1$ pages vides, $P2$ doublons. Appliquer ?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "confirmConflict": {
+  "message": "Appliquer « $P1$ » ? La copie en conflit est conservée dans conflicts/.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmDeleteEmpty_one": {
+  "message": "Supprimer définitivement $P1$ groupe vide après une sauvegarde ?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmDeleteEmpty_other": {
+  "message": "Supprimer définitivement $P1$ groupes vides après une sauvegarde ?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmDeleteFolder": {
+  "message": "Supprimer le dossier « $P1$ » ?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmEmptyTrash": {
+  "message": "Supprimer définitivement les fichiers de la corbeille ?"
+ },
+ "confirmImportLinks": {
+  "message": "$P1$ liens seront importés dans « $P2$ ». Continuer ?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "confirmOpenTabs_one": {
+  "message": "$P1$ onglet va être ouvert. Continuer ?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmOpenTabs_other": {
+  "message": "$P1$ onglets vont être ouverts. Continuer ?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmRestoreBackup": {
+  "message": "L’état actuel sera d’abord sauvegardé. Restaurer cette sauvegarde ?"
+ },
+ "confirmTrashGroup": {
+  "message": "Mettre ce groupe à la corbeille ?"
+ },
+ "confirmTrashGroups_one": {
+  "message": "Mettre $P1$ groupe à la corbeille ?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmTrashGroups_other": {
+  "message": "Mettre $P1$ groupes à la corbeille ?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmTrashNamed": {
+  "message": "Mettre « $P1$ » à la corbeille ?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmTrashTabs_one": {
+  "message": "Mettre $P1$ onglet à la corbeille ?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmTrashTabs_other": {
+  "message": "Mettre $P1$ onglets à la corbeille ?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmUndoEdit": {
+  "message": "Annuler cette modification ?"
+ },
+ "conflictCopy": {
+  "message": "Copie en conflit"
+ },
+ "conflictKeepBoth": {
+  "message": "Garder les deux"
+ },
+ "conflictKeepLeft": {
+  "message": "Garder la gauche"
+ },
+ "conflictKeepRight": {
+  "message": "Garder la droite"
+ },
+ "conflictMerge": {
+  "message": "Fusionner par onglets"
+ },
+ "conflictOriginal": {
+  "message": "Fichier d’origine"
+ },
+ "convertToGroup": {
+  "message": "Convertir en groupe"
+ },
+ "copyLinks": {
+  "message": "Copier les liens"
+ },
+ "delete": {
+  "message": "Supprimer"
+ },
+ "deleteAll": {
+  "message": "Tout supprimer"
+ },
+ "deletedEmpty_one": {
+  "message": "$P1$ groupe vide a été supprimé définitivement.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "deletedEmpty_other": {
+  "message": "$P1$ groupes vides ont été supprimés définitivement.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "details": {
+  "message": "Détails"
+ },
+ "domainExcluded": {
+  "message": "$P1$ est désormais exclu de Raf.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "downloadHtml": {
+  "message": "Télécharger en HTML"
+ },
+ "dueDate": {
+  "message": "Échéance"
+ },
+ "durationMinutes": {
+  "message": "Durée (minutes)"
+ },
+ "editNote": {
+  "message": "Ajouter / modifier la note"
+ },
+ "editTab": {
+  "message": "Modifier l’onglet"
+ },
+ "editTitleAddress": {
+  "message": "Modifier le titre / l’adresse"
+ },
+ "emptyGroupsCount": {
+  "message": "Groupes vides ($P1$)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "emptyTrash": {
+  "message": "Vider la corbeille"
+ },
+ "errAction": {
+  "message": "Action inconnue"
+ },
+ "errFormat": {
+  "message": "Format inconnu"
+ },
+ "errFutureDate": {
+  "message": "Choisissez une date future."
+ },
+ "errGroupEmpty": {
+  "message": "Ce groupe est vide ; rien à ouvrir."
+ },
+ "errHelper": {
+  "message": "Erreur du programme d’aide"
+ },
+ "errHelperDisconnected": {
+  "message": "La connexion au programme d’aide a été perdue"
+ },
+ "errHelperNoResponse": {
+  "message": "Le programme d’aide n’a pas répondu"
+ },
+ "errInvalidDate": {
+  "message": "Date non valide"
+ },
+ "errLive": {
+  "message": "Impossible de lier la fenêtre"
+ },
+ "errLockedDelete": {
+  "message": "Impossible de retirer des onglets d’un groupe verrouillé."
+ },
+ "errLockedMove": {
+  "message": "Impossible de déplacer des onglets d’un groupe verrouillé."
+ },
+ "errMaxTabs": {
+  "message": "Au plus $P1$ onglets peuvent être ouverts à la fois.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errNoDomain": {
+  "message": "Cette page n’a pas de nom de domaine."
+ },
+ "errNotVerified": {
+  "message": "Le fichier n’a pas pu être vérifié ; les onglets restent ouverts."
+ },
+ "errNothingToImport": {
+  "message": "Rien à importer."
+ },
+ "errNothingToUndo": {
+  "message": "Aucun enregistrement à annuler."
+ },
+ "errOpenLimit": {
+  "message": "Le nombre maximal d’onglets à ouvrir est dépassé."
+ },
+ "errReminder": {
+  "message": "Impossible de lire le rappel : $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errRuleFormat": {
+  "message": "Format de règle : domaine | id du dossier"
+ },
+ "errSavePartial": {
+  "message": "Échec de l’enregistrement ; $P1$ groupe(s) incomplet(s) restent. $P2$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "errSaveRollbackFailed": {
+  "message": "Échec de l’enregistrement et de l’annulation : $P1$. $P2$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "errSaveRolledBack": {
+  "message": "L’enregistrement incomplet a été annulé. $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errSelectTwo": {
+  "message": "Sélectionnez au moins deux groupes."
+ },
+ "errSnooze": {
+  "message": "Impossible de créer le rappel"
+ },
+ "errSplitNeedsTwo": {
+  "message": "Il faut au moins deux onglets pour scinder un groupe."
+ },
+ "errSplitNoSecond": {
+  "message": "Il n’y a pas de seconde partie à séparer."
+ },
+ "errSplitPick": {
+  "message": "Choisissez les onglets à déplacer dans le nouveau groupe."
+ },
+ "errTabMissing": {
+  "message": "L’onglet n’est plus dans le groupe ; la liste a été actualisée."
+ },
+ "errTabNotFound": {
+  "message": "Onglet introuvable."
+ },
+ "errTabNotOpened": {
+  "message": "Impossible d’ouvrir l’onglet ; l’entrée est conservée."
+ },
+ "errUnopenable": {
+  "message": "Le navigateur ne peut pas ouvrir cette adresse ; elle a été copiée dans le presse-papiers."
+ },
+ "errWindowNotFound": {
+  "message": "Fenêtre introuvable"
+ },
+ "exportHtml": {
+  "message": "Exporter en HTML"
+ },
+ "extDescription": {
+  "message": "Enregistrez vos onglets dans des fichiers Markdown sur votre propre disque."
+ },
+ "extName": {
+  "message": "Raf"
+ },
+ "folder": {
+  "message": "Dossier"
+ },
+ "folderAction": {
+  "message": "Action sur le dossier"
+ },
+ "folderName": {
+  "message": "Nom du dossier"
+ },
+ "folderOrder": {
+  "message": "Ordre du dossier"
+ },
+ "folders": {
+  "message": "Dossiers"
+ },
+ "format": {
+  "message": "Format"
+ },
+ "from": {
+  "message": "Du"
+ },
+ "groupDetails": {
+  "message": "Détails du groupe"
+ },
+ "groupMarks": {
+  "message": "Marques de groupe"
+ },
+ "groupName": {
+  "message": "Nom du groupe"
+ },
+ "groupNote": {
+  "message": "Note du groupe"
+ },
+ "import": {
+  "message": "Importer"
+ },
+ "importHelp": {
+  "message": "Collez le texte exporté ou choisissez le fichier TXT. Rien n’est importé avant l’aperçu."
+ },
+ "importOneTab": {
+  "message": "Importer OneTab"
+ },
+ "importPlaceholder": {
+  "message": "ADRESSE | TITRE"
+ },
+ "importSection": {
+  "message": "Import"
+ },
+ "importTitle": {
+  "message": "Importer un TXT OneTab"
+ },
+ "importance": {
+  "message": "Importance"
+ },
+ "importanceHint": {
+  "message": "1–5 (5 = le plus important)"
+ },
+ "importedOn": {
+  "message": "importé le $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "inTrash": {
+  "message": "Dans la corbeille : $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "justNow": {
+  "message": "à l’instant"
+ },
+ "keep": {
+  "message": "Garder"
+ },
+ "kind": {
+  "message": "Type"
+ },
+ "kind_alisveris": {
+  "message": "Achats"
+ },
+ "kind_arac": {
+  "message": "Outil"
+ },
+ "kind_diger": {
+  "message": "Autre"
+ },
+ "kind_dokuman": {
+  "message": "Document"
+ },
+ "kind_makale": {
+  "message": "Article"
+ },
+ "kind_sosyal": {
+  "message": "Social"
+ },
+ "kind_video": {
+  "message": "Vidéo"
+ },
+ "language": {
+  "message": "Langue"
+ },
+ "languageAuto": {
+  "message": "Langue du navigateur"
+ },
+ "lastBackup": {
+  "message": "Dernière sauvegarde : $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "lastOpenedTooltip_one": {
+  "message": "Dernière ouverture : $P2$ · ouvert $P1$ fois",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "lastOpenedTooltip_other": {
+  "message": "Dernière ouverture : $P2$ · ouvert $P1$ fois",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "layoutFolders": {
+  "message": "Par dossier"
+ },
+ "layoutTime": {
+  "message": "Par date"
+ },
+ "less": {
+  "message": "Moins"
+ },
+ "librarySummary": {
+  "message": "Résumé de la bibliothèque"
+ },
+ "liveBind": {
+  "message": "Lier en direct à une fenêtre"
+ },
+ "liveUnbind": {
+  "message": "Arrêter le lien en direct"
+ },
+ "liveWindow": {
+  "message": "Fenêtre en direct"
+ },
+ "loading": {
+  "message": "Chargement…"
+ },
+ "localFile": {
+  "message": "(fichier local)"
+ },
+ "lock": {
+  "message": "Verrouiller"
+ },
+ "locked": {
+  "message": "Verrouillé"
+ },
+ "matchCase": {
+  "message": "Respecter la casse"
+ },
+ "menu_exclude": {
+  "message": "Exclure ce site de Raf"
+ },
+ "menu_group": {
+  "message": "Enregistrer ce groupe d’onglets"
+ },
+ "menu_left": {
+  "message": "Enregistrer les onglets à gauche"
+ },
+ "menu_library": {
+  "message": "Ouvrir la bibliothèque Raf"
+ },
+ "menu_link": {
+  "message": "Ajouter le lien à Raf"
+ },
+ "menu_other": {
+  "message": "Enregistrer tous sauf celui-ci"
+ },
+ "menu_panel": {
+  "message": "Ouvrir dans le panneau latéral"
+ },
+ "menu_right": {
+  "message": "Enregistrer les onglets à droite"
+ },
+ "menu_selected": {
+  "message": "Enregistrer les onglets sélectionnés"
+ },
+ "menu_tab": {
+  "message": "Enregistrer cet onglet"
+ },
+ "menu_window": {
+  "message": "Enregistrer cette fenêtre"
+ },
+ "merge": {
+  "message": "Fusionner"
+ },
+ "mergeGroups": {
+  "message": "Fusionner les groupes"
+ },
+ "mergedDefault": {
+  "message": "Groupe fusionné"
+ },
+ "mergedName": {
+  "message": "Nom du groupe fusionné"
+ },
+ "more": {
+  "message": "Plus"
+ },
+ "moreCount": {
+  "message": "Plus ($P1$)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "moreOptions": {
+  "message": "Plus d’options"
+ },
+ "mostOpenedSites": {
+  "message": "Sites les plus ouverts"
+ },
+ "mostOpenedTabs": {
+  "message": "Onglets les plus ouverts"
+ },
+ "moveSelectedToFolder": {
+  "message": "Déplacer les groupes sélectionnés vers un dossier"
+ },
+ "moveToFolder": {
+  "message": "Déplacer vers un dossier"
+ },
+ "moveToTrash": {
+  "message": "Mettre à la corbeille"
+ },
+ "nGroups_one": {
+  "message": "$P1$ groupe",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_other": {
+  "message": "$P1$ groupes",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nInvalid_one": {
+  "message": "$P1$ adresse non valide",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nInvalid_other": {
+  "message": "$P1$ adresses non valides",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nOpens_one": {
+  "message": "$P1$ ouverture",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nOpens_other": {
+  "message": "$P1$ ouvertures",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nOps_one": {
+  "message": "$P1$ opération",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nOps_other": {
+  "message": "$P1$ opérations",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_one": {
+  "message": "$P1$ onglet",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_other": {
+  "message": "$P1$ onglets",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTimes_one": {
+  "message": "$P1$ fois",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTimes_other": {
+  "message": "$P1$ fois",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "name": {
+  "message": "Nom"
+ },
+ "named": {
+  "message": "Nommés uniquement"
+ },
+ "never": {
+  "message": "jamais"
+ },
+ "newFolder": {
+  "message": "Nouveau dossier"
+ },
+ "newestFirst": {
+  "message": "Plus récents d’abord"
+ },
+ "newestOneTab": {
+  "message": "plus récent : OneTab n° $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "noColor": {
+  "message": "Sans couleur"
+ },
+ "noData": {
+  "message": "Pas encore de données."
+ },
+ "noDate": {
+  "message": "sans date"
+ },
+ "noDateHeading": {
+  "message": "Sans date"
+ },
+ "noDateImported": {
+  "message": "sans date (importé le $P1$)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "noEmptyGroups": {
+  "message": "Aucun groupe vide."
+ },
+ "noFolder": {
+  "message": "Sans dossier"
+ },
+ "none": {
+  "message": "Aucun"
+ },
+ "note": {
+  "message": "Note"
+ },
+ "noteForAi": {
+  "message": "Note pour l’IA"
+ },
+ "nothingToClean": {
+  "message": "Aucune page vide ni doublon à nettoyer."
+ },
+ "noticeSaveFailed": {
+  "message": "Échec de l’enregistrement : $P1$. Si le programme d’aide est injoignable, lancez l’étape « doctor » du guide d’installation.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "noticeWelcome": {
+  "message": "Bienvenue dans Raf. Le bouton de la barre d’outils enregistre vos onglets ouverts ; ouvrez la bibliothèque par un clic droit sur l’icône ou avec Alt+Maj+K."
+ },
+ "oldest": {
+  "message": "Plus ancien : $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "oldestFirst": {
+  "message": "Plus anciens d’abord"
+ },
+ "oldestPending": {
+  "message": "Plus ancien en attente : $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "oneTabImport": {
+  "message": "Import OneTab"
+ },
+ "oneTabOrder": {
+  "message": "Position OneTab $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "open": {
+  "message": "Ouvrir"
+ },
+ "openAll": {
+  "message": "Tout ouvrir"
+ },
+ "openCountNote": {
+  "message": "Les ouvertures ne sont comptées que pour les onglets ouverts depuis Raf."
+ },
+ "openDiscarded": {
+  "message": "Ouvrir en veille (chargés au clic)"
+ },
+ "openInNewWindow": {
+  "message": "Ouvrir dans une nouvelle fenêtre"
+ },
+ "openSelected": {
+  "message": "Ouvrir la sélection"
+ },
+ "opsApplied_one": {
+  "message": "$P1$ opération appliquée",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "opsApplied_other": {
+  "message": "$P1$ opérations appliquées",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "order": {
+  "message": "Ordre"
+ },
+ "otherSite": {
+  "message": "(autre)"
+ },
+ "pageTitle": {
+  "message": "Raf · Bibliothèque"
+ },
+ "paletteGroup": {
+  "message": "Groupe : $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "paletteSearch": {
+  "message": "Rechercher des commandes ou des groupes"
+ },
+ "partNumber": {
+  "message": "Numéro de partie"
+ },
+ "partTotal": {
+  "message": "Nombre de parties"
+ },
+ "pendingCleanup": {
+  "message": "En attente de nettoyage : $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "permissionDenied": {
+  "message": "Autorisation refusée"
+ },
+ "pin": {
+  "message": "Épingler"
+ },
+ "plainList": {
+  "message": "Liste simple"
+ },
+ "preview": {
+  "message": "Aperçu"
+ },
+ "quick": {
+  "message": "Rapide"
+ },
+ "range12m": {
+  "message": "12 mois"
+ },
+ "range30d": {
+  "message": "30 jours"
+ },
+ "range7d": {
+  "message": "7 jours"
+ },
+ "readingList": {
+  "message": "Liste de lecture"
+ },
+ "readingListUnsupported": {
+  "message": "Ce navigateur n’a pas de liste de lecture."
+ },
+ "reason_bayat": {
+  "message": "Périmé"
+ },
+ "reason_bos_sayfa": {
+  "message": "Page vide"
+ },
+ "reason_diger": {
+  "message": "Autre"
+ },
+ "reason_kopya": {
+  "message": "Doublon"
+ },
+ "reason_olu_baglanti": {
+  "message": "Lien mort"
+ },
+ "recentlyOpened": {
+  "message": "Ouverts récemment"
+ },
+ "refuse": {
+  "message": "Refuser"
+ },
+ "reject": {
+  "message": "Refuser"
+ },
+ "reminderDue": {
+  "message": "Rappel : $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "removeFromList": {
+  "message": "Retirer de la liste"
+ },
+ "removeFromQuick": {
+  "message": "Retirer de la liste rapide"
+ },
+ "rename": {
+  "message": "Renommer"
+ },
+ "resizeSidebar": {
+  "message": "Faites glisser pour redimensionner le menu"
+ },
+ "restore": {
+  "message": "Restaurer"
+ },
+ "restoreBackup": {
+  "message": "Restaurer cette sauvegarde"
+ },
+ "restoreTab": {
+  "message": "Restaurer l’onglet"
+ },
+ "richText": {
+  "message": "Texte enrichi"
+ },
+ "root": {
+  "message": "Racine"
+ },
+ "rowsShown": {
+  "message": "Lignes affichées"
+ },
+ "save": {
+  "message": "Enregistrer"
+ },
+ "saveFailed": {
+  "message": "Échec de l’enregistrement : $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "saveOpenTabs": {
+  "message": "Enregistrer les onglets ouverts"
+ },
+ "savedLast": {
+  "message": "Enregistrés · $P1$ derniers",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "savedSummary": {
+  "message": "Enregistrés : $P1$. Ignorés : $P2$ (épinglés ou impossibles à rouvrir).",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "savedThisWeek": {
+  "message": "Enregistrés cette semaine : $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "search": {
+  "message": "Rechercher"
+ },
+ "searchFilters": {
+  "message": "Filtres de recherche"
+ },
+ "searchPlaceholder": {
+  "message": "Rechercher des titres, adresses, notes ou dossiers…"
+ },
+ "selectAbove": {
+  "message": "Au-dessus"
+ },
+ "selectAll": {
+  "message": "Tous"
+ },
+ "selectBelow": {
+  "message": "En dessous"
+ },
+ "selectInvert": {
+  "message": "Inverser"
+ },
+ "selectItem": {
+  "message": "Sélectionner $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "selectedGroups": {
+  "message": "$P1$ sélectionné(s)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "selectedGroupsTabs": {
+  "message": "$P1$ et $P2$ sélectionnés",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "settingAddress": {
+  "message": "Affichage de l’adresse"
+ },
+ "settingBackground": {
+  "message": "Ouvrir les onglets en arrière-plan (Raf garde le focus)"
+ },
+ "settingCleanupRules": {
+  "message": "Adresses de pages vides (domaine/chemin, une par ligne)"
+ },
+ "settingColorMeanings": {
+  "message": "Signification des couleurs (couleur : sens, une par ligne)"
+ },
+ "settingConfirmOpen": {
+  "message": "Demander avant d’ouvrir beaucoup d’onglets"
+ },
+ "settingCount": {
+  "message": "Instantanés à conserver"
+ },
+ "settingDays": {
+  "message": "Jours de conservation des instantanés"
+ },
+ "settingDiscard": {
+  "message": "Ouvrir en veille"
+ },
+ "settingDuplicate": {
+  "message": "Doublons"
+ },
+ "settingExcluded": {
+  "message": "Domaines exclus (un par ligne)"
+ },
+ "settingLegacy": {
+  "message": "Afficher les anciennes marques (liste rapide, tâche)"
+ },
+ "settingLimit": {
+  "message": "Nombre maximal d’onglets ouverts à la fois"
+ },
+ "settingMinutes": {
+  "message": "Instantané automatique (minutes ; 0 = désactivé)"
+ },
+ "settingOpenAfterSave": {
+  "message": "Ouvrir la bibliothèque après l’enregistrement"
+ },
+ "settingOpenTarget": {
+  "message": "Destination par défaut à l’ouverture"
+ },
+ "settingOpenThreshold": {
+  "message": "Seuil de confirmation"
+ },
+ "settingRules": {
+  "message": "Règles de dossier automatiques (domaine | id du dossier)"
+ },
+ "settingTabDate": {
+  "message": "Afficher la date d’ajout de chaque onglet"
+ },
+ "settingTracking": {
+  "message": "Supprimer les paramètres de suivi (l’adresse d’origine est conservée)"
+ },
+ "settingTrashRetention": {
+  "message": "Conservation dans la corbeille"
+ },
+ "settings": {
+  "message": "Paramètres"
+ },
+ "shareTitle": {
+  "message": "Partagé depuis Raf"
+ },
+ "showMoreTabs_one": {
+  "message": "Afficher $P1$ onglet de plus",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "showMoreTabs_other": {
+  "message": "Afficher $P1$ onglets de plus",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "siteExactOnly": {
+  "message": "Domaine exact uniquement"
+ },
+ "siteWithSubdomains": {
+  "message": "Sous-domaines inclus"
+ },
+ "snooze": {
+  "message": "Reporter"
+ },
+ "snoozeCustom": {
+  "message": "Date ISO personnalisée"
+ },
+ "snoozeCustomDate": {
+  "message": "Date personnalisée (si nécessaire)"
+ },
+ "snoozeHour": {
+  "message": "Dans 1 heure"
+ },
+ "snoozeMonday": {
+  "message": "Lundi 09:00"
+ },
+ "snoozeTomorrow": {
+  "message": "Demain 09:00"
+ },
+ "sortLastOpened": {
+  "message": "Dernière ouverture"
+ },
+ "sortName": {
+  "message": "A–Z"
+ },
+ "sortNew": {
+  "message": "Plus récents"
+ },
+ "sortNewestTab": {
+  "message": "Onglet le plus récent"
+ },
+ "sortOld": {
+  "message": "Plus anciens"
+ },
+ "sortOrder": {
+  "message": "Tri"
+ },
+ "sortTabCount": {
+  "message": "Nombre d’onglets (décroissant)"
+ },
+ "sortTopicTag": {
+  "message": "Sujet/étiquette"
+ },
+ "sortUpdated": {
+  "message": "Modifiés récemment"
+ },
+ "sourceOrder": {
+  "message": "Position d’origine $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "split": {
+  "message": "Scinder"
+ },
+ "splitGroup": {
+  "message": "Scinder le groupe"
+ },
+ "splitPicked": {
+  "message": "Seulement ces positions (séparées par des virgules ; vide = parts de taille fixe)"
+ },
+ "splitSize": {
+  "message": "Onglets par partie (12 par défaut)"
+ },
+ "star": {
+  "message": "Ajouter aux favoris"
+ },
+ "starred": {
+  "message": "Favoris"
+ },
+ "statDuplicates": {
+  "message": "Adresses en double"
+ },
+ "statGroups": {
+  "message": "Groupes"
+ },
+ "statNeverOpened": {
+  "message": "Jamais ouverts"
+ },
+ "statSites": {
+  "message": "Sites"
+ },
+ "statStale90": {
+  "message": "Non ouverts depuis 90 jours"
+ },
+ "statTabs": {
+  "message": "Onglets"
+ },
+ "statistics": {
+  "message": "Statistiques"
+ },
+ "status": {
+  "message": "Statut"
+ },
+ "statusDone": {
+  "message": "Terminé"
+ },
+ "statusInProgress": {
+  "message": "En cours"
+ },
+ "statusToRead": {
+  "message": "À lire"
+ },
+ "summary": {
+  "message": "Résumé"
+ },
+ "syncConflict": {
+  "message": "Conflit Syncthing"
+ },
+ "syncConflicts_one": {
+  "message": "$P1$ conflit Syncthing. ",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "syncConflicts_other": {
+  "message": "$P1$ conflits Syncthing. ",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tabFields": {
+  "message": "Champs de l’onglet"
+ },
+ "tabNote": {
+  "message": "Note de l’onglet"
+ },
+ "tabsSavedTitle_one": {
+  "message": "$P1$ onglet enregistré",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tabsSavedTitle_other": {
+  "message": "$P1$ onglets enregistrés",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tag": {
+  "message": "Étiquette"
+ },
+ "tags": {
+  "message": "Étiquettes"
+ },
+ "tagsComma": {
+  "message": "Étiquettes (séparées par des virgules)"
+ },
+ "tagsHint": {
+  "message": "Séparez par des virgules. Existantes : $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "target": {
+  "message": "Destination"
+ },
+ "targetCollapsed": {
+  "message": "Groupe d’onglets réduit"
+ },
+ "targetCurrent": {
+  "message": "Cette fenêtre"
+ },
+ "targetGroup": {
+  "message": "Groupe d’onglets"
+ },
+ "targetIncognito": {
+  "message": "Fenêtre privée"
+ },
+ "targetNew": {
+  "message": "Nouvelle fenêtre"
+ },
+ "targetPinned": {
+  "message": "Épinglés"
+ },
+ "task": {
+  "message": "Tâche"
+ },
+ "taskDone": {
+  "message": "terminée"
+ },
+ "taskMake": {
+  "message": "En faire une tâche"
+ },
+ "taskMarkDone": {
+  "message": "Marquer la tâche comme terminée"
+ },
+ "taskPending": {
+  "message": "en attente"
+ },
+ "taskRemove": {
+  "message": "Retirer la tâche"
+ },
+ "theme": {
+  "message": "Thème"
+ },
+ "themeAuto": {
+  "message": "Automatique"
+ },
+ "themeDark": {
+  "message": "Sombre"
+ },
+ "themeLight": {
+  "message": "Clair"
+ },
+ "thisWeek": {
+  "message": "Cette semaine"
+ },
+ "time": {
+  "message": "Moment"
+ },
+ "timeChart": {
+  "message": "Graphique temporel"
+ },
+ "timeRange": {
+  "message": "Période"
+ },
+ "title": {
+  "message": "Titre"
+ },
+ "titleKeep": {
+  "message": "Conserver"
+ },
+ "titleToggleHint": {
+  "message": "Cliquez pour afficher ou masquer les onglets. Utilisez « Tout ouvrir » pour les ouvrir."
+ },
+ "titleUpdate": {
+  "message": "Mettre à jour"
+ },
+ "to": {
+  "message": "Au"
+ },
+ "toTrash": {
+  "message": "Corbeille"
+ },
+ "topSavedSitesFirst": {
+  "message": "Sites les plus enregistrés · $P1$ premiers",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "topSavedSitesN": {
+  "message": "Les $P1$ sites les plus enregistrés",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "topic": {
+  "message": "Sujet"
+ },
+ "topicAndPart": {
+  "message": "Sujet et partie"
+ },
+ "topics": {
+  "message": "Sujets"
+ },
+ "totalSize": {
+  "message": "Taille totale : $P1$ Ko",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "totalTabsLast": {
+  "message": "Total des onglets · $P1$ derniers",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "trash30": {
+  "message": "Supprimer définitivement après 30 jours"
+ },
+ "trashAll": {
+  "message": "Tout mettre à la corbeille"
+ },
+ "trashNever": {
+  "message": "Ne jamais supprimer"
+ },
+ "trashSearch": {
+  "message": "Rechercher des titres ou adresses dans la corbeille…"
+ },
+ "unarchive": {
+  "message": "Désarchiver"
+ },
+ "undo": {
+  "message": "Annuler"
+ },
+ "undoDone": {
+  "message": "Le dernier enregistrement a été annulé ; ses onglets ont été rouverts."
+ },
+ "undoLastSave": {
+  "message": "Annuler le dernier enregistrement"
+ },
+ "undoneAt": {
+  "message": "Annulée : $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "unlock": {
+  "message": "Déverrouiller"
+ },
+ "unnamedGroup": {
+  "message": "Groupe sans nom : $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "unstar": {
+  "message": "Retirer des favoris"
+ },
+ "upcomingReminders": {
+  "message": "Rappels à venir : $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "view": {
+  "message": "Affichage"
+ },
+ "viewAll": {
+  "message": "Tout"
+ },
+ "viewArchive": {
+  "message": "Archives"
+ },
+ "viewCleanup": {
+  "message": "Prêts à supprimer"
+ },
+ "viewEmpty": {
+  "message": "Groupes vides"
+ },
+ "viewQuick": {
+  "message": "Liste rapide"
+ },
+ "viewStarred": {
+  "message": "Favoris"
+ },
+ "viewTasks": {
+  "message": "Tâches"
+ },
+ "viewTimeline": {
+  "message": "Instantanés"
+ },
+ "viewTrash": {
+  "message": "Corbeille"
+ },
+ "wholeWord": {
+  "message": "Mot entier"
+ },
+ "willOpenTabs_one": {
+  "message": "$P1$ onglet va être ouvert.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "willOpenTabs_other": {
+  "message": "$P1$ onglets vont être ouverts.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "window": {
+  "message": "Fenêtre"
+ },
+ "withNotes": {
+  "message": "Avec notes"
+ },
+ "youtubeGranted": {
+  "message": "Autorisation YouTube accordée"
+ },
+ "youtubePermission": {
+  "message": "Autoriser l’enregistrement de la position de lecture YouTube"
+ }
+}

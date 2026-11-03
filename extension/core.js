@@ -1,5 +1,10 @@
+import {t, bcp47} from './i18n.js';
+
+// Yerel ana bilgisayar (native host) adı. Mevcut kurulumlar buna bağlı; değiştirmeyin.
 export const HOST = 'tr.berkay.raf';
-export const internal = url => !url || /^(?:brave|chrome|chrome-extension|about|devtools):/i.test(url);
+// Kaydedilemeyen iç sayfalar: Chromium (brave:, chrome:, chrome-extension:, devtools:) ve
+// Firefox (about:, moz-extension:, resource:, view-source:). Raf'ın kendi sayfası da bunlardandır.
+export const internal = url => !url || /^(?:brave|chrome|chrome-extension|about|devtools|moz-extension|resource|view-source):/i.test(url);
 export const eligible = tab => !tab.pinned && !internal(tab.url);
 
 export function effectiveSortKey(tab) {
@@ -23,7 +28,7 @@ export function matchesColorAndTag(group,color,tag){
 }
 export const hasTabs = group => Number(group.sekme_sayisi)>0;
 export function requireOpenTabs(tabs, selected=false){
-  if(!tabs.length)throw Error(selected?'Sekme grupta bulunamadı; liste yenilendi.':'Bu grup boş; açılacak sekme yok.');
+  if(!tabs.length)throw Error(selected?t('errTabMissing'):t('errGroupEmpty'));
   return tabs;
 }
 export async function prepareSavedGroups(groups, settings, call, showLibrary){
@@ -38,19 +43,20 @@ export function toggleGroupList(id, list, title, collapsed, expanded, compact){
 }
 
 export function sortGroups(groups,mode){
-  return [...groups].sort((a,b)=>mode==='name' ? a.ad.localeCompare(b.ad,'tr') :
-    mode==='tab_count' ? b.sekme_sayisi-a.sekme_sayisi || a.ad.localeCompare(b.ad,'tr') :
+  const locale=bcp47();
+  return [...groups].sort((a,b)=>mode==='name' ? a.ad.localeCompare(b.ad,locale) :
+    mode==='tab_count' ? b.sekme_sayisi-a.sekme_sayisi || a.ad.localeCompare(b.ad,locale) :
     mode==='newest_tab' ? (a.en_yeni_kaynak&&a.en_yeni_kaynak===b.en_yeni_kaynak ?
       (a.en_yeni_kaynak_sira??Infinity)-(b.en_yeni_kaynak_sira??Infinity) :
       (b.en_yeni_sekme||0)-(a.en_yeni_sekme||0)) ||
       (a.en_yeni_kaynak_sira??Infinity)-(b.en_yeni_kaynak_sira??Infinity) :
     mode==='last_opened' ? String(b.son_acilis||'').localeCompare(String(a.son_acilis||'')) :
-    mode==='folder' ? String(a.klasor||'').localeCompare(String(b.klasor||'')) || a.ad.localeCompare(b.ad,'tr') :
+    mode==='folder' ? String(a.klasor||'').localeCompare(String(b.klasor||'')) || a.ad.localeCompare(b.ad,locale) :
     mode==='old' ? a.olusturma.localeCompare(b.olusturma) :
     mode==='updated' ? b.guncelleme.localeCompare(a.guncelleme) :
     mode==='importance' ? Number(b.onem||0)-Number(a.onem||0) :
     mode==='color' ? String(a.renk||'').localeCompare(String(b.renk||'')) :
-    mode==='topic' ? String(a.konu||a.etiketler?.[0]||'').localeCompare(String(b.konu||b.etiketler?.[0]||''),'tr') :
+    mode==='topic' ? String(a.konu||a.etiketler?.[0]||'').localeCompare(String(b.konu||b.etiketler?.[0]||''),locale) :
     mode==='due' ? String(a.son_tarih||'9999').localeCompare(String(b.son_tarih||'9999')) :
     b.olusturma.localeCompare(a.olusturma));
 }
@@ -81,7 +87,7 @@ export function computeStatistics(groups, documents, now = Date.now()) {
   let neverOpened = 0, stale90 = 0, undated = 0, thisWeek = 0, reminders = 0;
   const upcoming = [];
   for (const group of groups) {
-    const folder = group.klasor || 'Kök';
+    const folder = group.klasor || t('root');
     folders.set(folder, (folders.get(folder) || 0) + 1);
     if (group.erteleme && new Date(group.erteleme).getTime() > now) {
       reminders++; upcoming.push({title:group.ad,when:group.erteleme});
@@ -91,7 +97,7 @@ export function computeStatistics(groups, documents, now = Date.now()) {
     const address = tab.adres || '';
     addresses.set(address, (addresses.get(address) || 0) + 1);
     let site = '';
-    try { site = new URL(address).hostname || '(yerel dosya)'; } catch { site = '(diğer)'; }
+    try { site = new URL(address).hostname || t('localFile'); } catch { site = t('otherSite'); }
     sites.set(site, (sites.get(site) || 0) + 1);
     openedSites.set(site, (openedSites.get(site) || 0) + Number(tab.acilma_sayisi || 0));
     const added = tab.eklendi && new Date(tab.eklendi).getTime();
@@ -161,7 +167,7 @@ export function timeBuckets(stats, range = '30d', now = Date.now()) {
 
 export function openingPlan(count, singleTab, settings = {}) {
   const limit = Number(settings.acma_ust_sinir || 100);
-  if (count > limit) throw Error(`En çok ${limit} sekme açılabilir.`);
+  if (count > limit) throw Error(t('errMaxTabs',limit));
   return {
     confirm: !singleTab && settings.acma_onayi !== false &&
       count > Number(settings.acma_onay_esigi ?? 8),
@@ -183,12 +189,14 @@ export async function ensureLibrary(api, libraryUrl) {
 }
 
 export async function tabGroupMeta(api, tab) {
-  if(tab.groupId == null || tab.groupId < 0)return {sekme_grubu:null};
+  if(tab.groupId == null || tab.groupId < 0 || !api.tabGroups)return {sekme_grubu:null};
   const group=await api.tabGroups.get(tab.groupId);
   return {sekme_grubu:{ad:group.title||'',renk:group.color,daraltilmis:group.collapsed}};
 }
 
 export async function restoreGroups(opened, api, fallbackName, collapsed=false, fallbackColor='grey') {
+  // Sekme grubu API'si olmayan tarayıcıda (bazı Firefox sürümleri) sekmeler grupsuz açık kalır.
+  if(!api.tabs?.group||!api.tabGroups)return;
   const buckets=new Map();
   for(const {tab,result} of opened){
     const data=tab.sekme_grubu||{};
@@ -217,7 +225,7 @@ export function reminderTime(choice, current = new Date()) {
     result.setDate(result.getDate()+days);result.setHours(9,0,0,0);
   } else {
     const custom=new Date(choice);
-    if(!Number.isFinite(custom.getTime()))throw Error('Geçersiz tarih');
+    if(!Number.isFinite(custom.getTime()))throw Error(t('errInvalidDate'));
     return custom.getTime();
   }
   return result.getTime();
@@ -262,7 +270,7 @@ export async function saveWindows(windows, write, close, options = {}) {
     });
     if (!tabs.length) continue;
     const payload = {
-      islem: 'olustur', ad: options.name || `Pencere ${new Date().toLocaleString('tr-TR')}`,
+      islem: 'olustur', ad: options.name || t('autoNameWindow',new Date().toLocaleString(bcp47())),
       sekmeler: await Promise.all(tabs.map(async tab => {
         const address=cleanUrl(tab.url, options.cleanTracking);
         const {youtubeSeconds,...meta}=options.tabMeta ? await options.tabMeta(tab) : {};
@@ -272,10 +280,11 @@ export async function saveWindows(windows, write, close, options = {}) {
         }
         return {baslik:tab.title||tab.url,...address,sabit:false,kaynak_pencere:index,...meta};
       })),
-      alanlar: {sistem: options.system || null}
+      // ad_kaynak: otomatik adlar dil bağımsız tanınsın (adın kendisi arayüz dilindedir).
+      alanlar: {sistem: options.system || null, ...(!options.name || options.autoNamed ? {ad_kaynak: 'otomatik'} : {})}
     };
     const saved = await write(payload);
-    if (!saved?.id || !saved?.ozet) throw Error('Dosya doğrulanmadı; sekmeler açık kaldı.');
+    if (!saved?.id || !saved?.ozet) throw Error(t('errNotVerified'));
     closings.push(tabs.map(tab => tab.id));
     savedTabs.push(...tabs);
     groups.push(saved);
@@ -283,12 +292,12 @@ export async function saveWindows(windows, write, close, options = {}) {
   if (closings.length && options.prepare) await options.prepare(groups);
   } catch (error) {
     const failures = [];
-    if(groups.length && !options.rollback)throw Error(`Kayıt başarısız; ${groups.length} yarım grup kaldı. ${error.message}`);
+    if(groups.length && !options.rollback)throw Error(t('errSavePartial',groups.length,error.message));
     for (const group of groups) {
       try { await options.rollback?.(group); } catch (failure) { failures.push(failure.message); }
     }
-    if (failures.length) throw Error(`Kayıt başarısız; geri alma da başarısız: ${failures.join('; ')}. ${error.message}`);
-    if (groups.length) throw Error(`Yarım kalan kayıt geri alındı. ${error.message}`);
+    if (failures.length) throw Error(t('errSaveRollbackFailed',failures.join('; '),error.message));
+    if (groups.length) throw Error(t('errSaveRolledBack',error.message));
     throw error;
   }
   for (const ids of closings) await close(ids);
@@ -305,7 +314,7 @@ export async function restoreTabs(tabs, create, remove, mode, locked = false) {
   const opened = [];
   for (const tab of tabs) {
     const result = await create(tab);
-    if (!result?.id) throw Error('Sekme açılamadı; kayıt korundu.');
+    if (!result?.id) throw Error(t('errTabNotOpened'));
     opened.push(tab);
   }
   if (!mode.keep && !locked && opened.length) await remove(opened);

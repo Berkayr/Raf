@@ -1,7 +1,14 @@
 import {openMode, restoreTabs, restoreGroups, reminderTime, reconcileGroupCards,
   computeStatistics, timeBuckets, openingPlan, matchesColorAndTag, sortGroups,
   requireOpenTabs, toggleGroupList, hasTabs} from './core.js';
-import {createLibraryTab} from './tab-opening.js';
+import {createLibraryTab,opensInBackground,openTargetWindow,keepFocus} from './tab-opening.js';
+import {initI18n,applyI18n,t,tp,has,bcp47,direction,LOCALES,NATIVE_NAMES,storedLanguage} from './i18n.js';
+import {api as chrome,supports} from './platform.js';
+
+await initI18n(chrome);
+applyI18n(document);
+// Tarih ve sayı biçimleri arayüz diliyle aynı yerel ayarı kullanır.
+const LOCALE=bcp47();
 
 const $ = id => document.getElementById(id);
 const state = {
@@ -10,6 +17,7 @@ const state = {
   folders: [],
   settings: {},
   selected: new Set(),
+  selectedTabs: new Map(),
   colorFilter: null,
   tagFilter: null,
   siteFilter: null,
@@ -52,16 +60,14 @@ function loadDocument(group){
   });
 }
 const initialParams=new URLSearchParams(location.search);
-const openingNotice=initialParams.get('error') ?
-  `Kaydetme başarısız: ${initialParams.get('error')}. Yardımcı programa ulaşılamıyorsa KURULUM.md dosyasındaki doktor adımını çalıştırın.` :
-  initialParams.has('welcome') ? 'Raf’a hoş geldiniz. Araç çubuğu düğmesi açık sekmeleri kaydeder; kütüphaneyi simgeye sağ tıklayarak veya Alt+Shift+K ile açabilirsiniz.' : '';
-const ask = payload => new Promise((resolve, reject) => {
-  chrome.runtime.sendMessage({type: 'native', payload}, response => {
-    if (chrome.runtime.lastError) reject(Error(chrome.runtime.lastError.message));
-    else if (!response?.ok) reject(Error(response?.error || 'Yardımcı hatası'));
-    else resolve(response.result);
-  });
-});
+const openingNotice=initialParams.get('error') ? t('noticeSaveFailed',initialParams.get('error')) :
+  initialParams.has('welcome') ? t('noticeWelcome') : '';
+// Yardımcıya giden her istek arayüz dilini taşır (_dil); hata metinleri bu dilde döner.
+const ask = async payload => {
+  const response = await chrome.runtime.sendMessage({type: 'native', payload: {...payload, _dil: LOCALE}});
+  if (!response?.ok) throw Error(response?.error || t('errHelper'));
+  return response.result;
+};
 const report = error => {
   const message = error?.message || String(error);
   $('alert').textContent = openingNotice ? `${openingNotice} ${message}` : message;
@@ -82,45 +88,48 @@ const text = (tag, value, className) => {
   return element;
 };
 const colors=['grey','blue','red','yellow','green','pink','purple','cyan','orange'];
-const colorNames={grey:'Gri',blue:'Mavi',red:'Kırmızı',yellow:'Sarı',green:'Yeşil',
-  pink:'Pembe',purple:'Mor',cyan:'Camgöbeği',orange:'Turuncu'};
-const colorOptions=[['','Yok'],...colors.map(color=>[color,colorNames[color]])];
+const colorNames=Object.fromEntries(colors.map(color=>[color,t('color_'+color)]));
+const colorOptions=[['',t('none')],...colors.map(color=>[color,colorNames[color]])];
+const statusOptions=[['',t('none')],['okunacak',t('statusToRead')],['devam',t('statusInProgress')],['bitti',t('statusDone')]];
+const reasonLabel=code=>has('reason_'+code)?t('reason_'+code):code||t('reason_diger');
+// Otomatik adlı (pencere kaydı) gruplar; eski Türkçe adlar da tanınır.
+const isAutoNamed=group=>group.ad_kaynak==='otomatik'||/^(Pencere|Sekmeler)\s+\d/.test(group.ad||'');
 const tagText=value=>(value||[]).join(', ');
-const parseTags=value=>[...new Set(value.split(',').map(x=>x.trim().toLocaleLowerCase('tr'))
+const parseTags=value=>[...new Set(value.split(',').map(x=>x.trim().toLocaleLowerCase(LOCALE))
   .filter(Boolean))];
 const colorDot=(color,meaning='')=>{
   const dot=text('span','',`color-dot color-${color||'none'}`);
-  dot.title=meaning||colorNames[color]||'Renk yok';
+  dot.title=meaning||colorNames[color]||t('noColor');
   return dot;
 };
 async function editTags(groups){
   const all=[...new Set(state.groups.flatMap(g=>g.etiketler||[]))].sort();
   const current=groups.length===1?tagText(groups[0].etiketler):'';
-  const answer=await editFields('Etiketler',[{label:`Virgülle ayırın. Mevcut: ${all.join(', ')}`,
+  const answer=await editFields(t('tags'),[{label:t('tagsHint',all.join(', ')),
     value:current,suggestions:all}]);
   if(!answer)return;
   const labels=parseTags(answer[0]);
   for(const group of groups)await change(group,{etiketler:labels});
 }
 async function editColor(groups){
-  const answer=await editFields('Renk',[{label:'Chrome sekme grubu rengi',
+  const answer=await editFields(t('color'),[{label:t('colorHint'),
     value:groups.length===1?groups[0].renk||'':'',options:colorOptions}]);
   if(!answer)return;
   for(const group of groups)await change(group,{renk:answer[0]||null});
 }
 async function editImportance(group){
-  const options=[['','Yok'],...[1,2,3,4,5].map(n=>[String(n),String(n)])];
-  const answer=await editFields('Önem',[{label:'1–5 (5 en önemli)',
+  const options=[['',t('none')],...[1,2,3,4,5].map(n=>[String(n),String(n)])];
+  const answer=await editFields(t('importance'),[{label:t('importanceHint'),
     value:String(group.onem||''),options}]);
   if(answer)await change(group,{onem:answer[0]?Number(answer[0]):null});
 }
 async function splitGroup(group){
   const current=await doc(group);
-  if(current.sekmeler.length<2)throw Error('Bölmek için en az iki sekme gerekli.');
-  const answer=await editFields('Grubu böl',[
-    {label:'Konu',value:group.konu||group.ad},
-    {label:'Kaçar sekme? (varsayılan 12)',value:'12',type:'number'},
-    {label:'Yalnız seçili sıra numaraları (virgülle; boşsa N’erli)',value:''}]);
+  if(current.sekmeler.length<2)throw Error(t('errSplitNeedsTwo'));
+  const answer=await editFields(t('splitGroup'),[
+    {label:t('topic'),value:group.konu||group.ad},
+    {label:t('splitSize'),value:'12',type:'number'},
+    {label:t('splitPicked'),value:''}]);
   if(!answer)return;
   const size=Math.max(1,Number(answer[1])||12);
   const tabs=current.sekmeler;
@@ -128,12 +137,12 @@ async function splitGroup(group){
   if(answer[2].trim()){
     const indices=new Set(answer[2].split(',').map(x=>Number(x.trim())-1));
     const picked=tabs.filter((_,i)=>indices.has(i));
-    if(!picked.length||picked.length===tabs.length)throw Error('Yeni gruba taşınacak sekmeleri seçin.');
+    if(!picked.length||picked.length===tabs.length)throw Error(t('errSplitPick'));
     parts=[tabs.filter((_,i)=>!indices.has(i)),picked];
   }else{
     for(let i=0;i<tabs.length;i+=size)parts.push(tabs.slice(i,i+size));
   }
-  if(parts.length<2)throw Error('Bölme için ikinci bir bölüm yok.');
+  if(parts.length<2)throw Error(t('errSplitNoSecond'));
   const topic=answer[0].trim()||group.ad;
   const kumeler=parts.map((part,i)=>({mevcut:i===0,ad:group.ad,
     bolum:{sira:i+1,toplam:parts.length},sekmeler:part.map(t=>t.id)}));
@@ -169,7 +178,7 @@ function editFields(title, fields) {
           choices.replaceChildren();
           const parts=control.value.split(',');
           const prefix=parts.slice(0,-1).map(x=>x.trim()).filter(Boolean);
-          const tail=parts.at(-1).trim().toLocaleLowerCase('tr');
+          const tail=parts.at(-1).trim().toLocaleLowerCase(LOCALE);
           for(const suggestion of field.suggestions.filter(x=>x.includes(tail)&&!prefix.includes(x))){
             const option=document.createElement('option');
             option.value=[...prefix,suggestion].join(', ');choices.append(option);
@@ -192,26 +201,30 @@ function editFields(title, fields) {
     controls[0]?.focus();
   });
 }
-const folderName = id => state.folders.find(f=>f.id===id)?.ad || id || 'Klasörsüz';
+const folderName = id => state.folders.find(f=>f.id===id)?.ad || id || t('noFolder');
 const relativeDate = value => {
   if(!value)return '';
   const minutes=Math.max(0,Math.floor((Date.now()-new Date(value).getTime())/60000));
-  if(minutes<1)return 'az önce';
-  if(minutes<60)return `${minutes} dk önce`;
+  if(minutes<1)return t('justNow');
+  const format=new Intl.RelativeTimeFormat(LOCALE,{numeric:'auto'});
+  if(minutes<60)return format.format(-minutes,'minute');
   const hours=Math.floor(minutes/60);
-  if(hours<24)return `${hours} saat önce`;
+  if(hours<24)return format.format(-hours,'hour');
   const days=Math.floor(hours/24);
-  if(days===1)return 'dün';
-  if(days<30)return `${days} gün önce`;
+  if(days<30)return format.format(-days,'day');
   const months=Math.floor(days/30);
-  return months<12?`${months} ay önce`:`${Math.floor(months/12)} yıl önce`;
+  return months<12?format.format(-months,'month'):format.format(-Math.floor(months/12),'year');
 };
-// "3 gün önce · 27.09.2026 14:05" (Berkay: göreli ve tam tarih birlikte)
+// Göreli ve tam tarih birlikte: "3 gün önce · 27.09.2026 14:05"
+const dateTimeFormat=new Intl.DateTimeFormat(LOCALE,{dateStyle:'short',timeStyle:'short'});
+const dateFormat=new Intl.DateTimeFormat(LOCALE,{dateStyle:'short'});
 const fullDate = value => {
   const d=new Date(value);
-  if(Number.isNaN(d.getTime()))return '';
-  const p=n=>String(n).padStart(2,'0');
-  return `${p(d.getDate())}.${p(d.getMonth()+1)}.${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+  return Number.isNaN(d.getTime())?'':dateTimeFormat.format(d);
+};
+const shortDate = value => {
+  const d=new Date(value);
+  return Number.isNaN(d.getTime())?'':dateFormat.format(d);
 };
 const dateLabel = (value, className='datelabel') => {
   const el=text('span','',className);
@@ -256,7 +269,7 @@ const menuButton = items => {
     item.className='menuitem';
     menu.append(item);
   }
-  const toggle=iconButton('⋯','Diğer seçenekler',()=>{
+  const toggle=iconButton('⋯',t('moreOptions'),()=>{
     const wasOpen=menu.classList.contains('open');
     closeMenus();
     if(!wasOpen)menu.classList.add('open');
@@ -264,12 +277,16 @@ const menuButton = items => {
   wrap.append(toggle,menu);
   return wrap;
 };
-// Brave/Chrome'un yerel favicon önbelleği ("favicon" izni); ağa çıkmaz.
+// Brave/Chrome'un yerel favicon önbelleği ("favicon" izni); ağa çıkmaz. Firefox'ta yoktur.
 const faviconUrl = address => {
   const u=new URL(chrome.runtime.getURL('/_favicon/'));
   u.searchParams.set('pageUrl',address);
   u.searchParams.set('size','32');
   return u.toString();
+};
+const setFavicon=(img,address)=>{
+  if(supports.favicon)img.src=faviconUrl(address);
+  else img.hidden=true;
 };
 const addressLabel = address => {
   const mode = state.settings.adres_gorunumu || 'full';
@@ -294,7 +311,7 @@ async function refresh() {
   if(sequence!==refreshSequence)return;
   $('alert').textContent = openingNotice;
   if (conflicts.dosyalar.length) {
-    $('alert').textContent = `${conflicts.dosyalar.length} Syncthing çakışması var. `;
+    $('alert').textContent = tp('syncConflicts',conflicts.dosyalar.length);
     for(const path of conflicts.dosyalar) $('alert').append(button(path,()=>showConflict(path)));
   }
   const changed = new Set(groups.filter(group => {
@@ -308,9 +325,10 @@ async function refresh() {
   state.folders = folders;
   state.dashboardMeta=initial;
   state.statsPromise=ask({islem:'istatistik'});
-  $('status').textContent = `${groups.length} grup`;
+  $('status').textContent = tp('nGroups',groups.length);
   updateViewCounts();
   state.selected=new Set([...state.selected].filter(id=>state.groups.some(g=>g.id===id)));
+  for(const id of [...state.selectedTabs.keys()])if(!state.groups.some(g=>g.id===id))state.selectedTabs.delete(id);
   const oldSearch = state.searchIds && [...state.searchIds].sort().join(',');
   await searchNow(false);
   if(sequence!==refreshSequence)return;
@@ -367,7 +385,7 @@ async function createTab(tab, mode, windowId, options={}) {
 function confirmBulkOpen(count, defaults){
   return new Promise(resolve=>{
     const dialog=$('openDialog');
-    $('openCount').textContent=`${count} sekme açılacak.`;
+    $('openCount').textContent=tp('willOpenTabs',count);
     $('openTarget').value=defaults.target;
     $('discard').checked=defaults.discard;
     $('openBatch').value=defaults.batch;
@@ -383,36 +401,62 @@ function confirmBulkOpen(count, defaults){
   });
 }
 
+const matchesSelection=(tab,selected)=>tab.id===selected.id||(!tab.id&&tab.raw===selected.raw);
 async function open(group, selected, event = {}) {
-  const current = await doc(group);
-  const mode = openMode(event, current.alanlar.kilit);
-  const tabs = selected ? current.sekmeler.filter(t => t.id === selected.id || (!t.id && t.raw === selected.raw)) : current.sekmeler;
-  // Boş grup "açılınca" çöpe gidiyordu; açılacak sekme yoksa hiçbir şey yapma.
-  requireOpenTabs(tabs,!!selected);
-  const plan=openingPlan(tabs.length,!!selected,state.settings);
+  return openItems([{group,tabs:selected?[selected]:null}],event,!!selected);
+}
+
+// Birden çok grup/sekmeyi tek onay ve tek hedef pencereyle açar. Sekmeler sırayla ve
+// (varsayılan) arka planda açılır; odak Raf'ta kalır.
+async function openItems(items, event = {}, single = false) {
+  const prepared=[];
+  for(const item of items){
+    const current=await doc(item.group);
+    const tabs=item.tabs?current.sekmeler.filter(t=>item.tabs.some(s=>matchesSelection(t,s))):current.sekmeler;
+    // Boş grubun açılması onu çöpe taşımamalı; açılacak sekme yoksa hiçbir şey yapma.
+    requireOpenTabs(tabs,!!item.tabs);
+    prepared.push({group:item.group,current,tabs});
+  }
+  const total=prepared.reduce((n,item)=>n+item.tabs.length,0);
+  const plan=openingPlan(total,single,state.settings);
   let options=plan;
   if(plan.confirm){
-    options=await confirmBulkOpen(tabs.length,options);
-    if(!options)return;
+    options=await confirmBulkOpen(total,options);
+    if(!options)return [];
   }
+  const eventMode=openMode(event);
+  const background=opensInBackground(state.settings,eventMode);
+  const self=await Promise.resolve(chrome.tabs.getCurrent?.()).catch(()=>null);
   let windowId;
-  const target = mode.newWindow?'new':options.target;
-  if (mode.newWindow || target === 'new' || target === 'incognito') {
-    const win = await chrome.windows.create({url:'about:blank', incognito: target === 'incognito'});
+  const target = eventMode.newWindow?'new':options.target;
+  if (target === 'new' || target === 'incognito') {
+    const win = await openTargetWindow(chrome,{incognito: target === 'incognito'},background);
     windowId = win.id;
   }
-  const created = [];
   let count=0;
-  const opened = await restoreTabs(tabs, async tab => {
-    if(count && count%options.batch===0 && options.delay)await new Promise(resolve=>setTimeout(resolve,options.delay));
-    const result = await createTab(tab, mode, windowId,{...options,target,single:!!selected});
-    created.push({tab, result});
-    count++;
-    return result;
-  }, async()=>{}, {...mode, keep:true}, current.alanlar.kilit);
-  if (target === 'group' || target === 'collapsed') {
-    await restoreGroups(created,chrome,group.ad,target==='collapsed',group.renk||'grey');
+  const all=[];
+  for(const {group,current,tabs} of prepared){
+    const mode = openMode(event, current.alanlar.kilit);
+    const created = [];
+    const opened = await restoreTabs(tabs, async tab => {
+      if(count && count%options.batch===0 && options.delay)await new Promise(resolve=>setTimeout(resolve,options.delay));
+      const result = await createTab(tab, mode, windowId,{...options,target,single});
+      created.push({tab, result});
+      count++;
+      return result;
+    }, async()=>{}, {...mode, keep:true}, current.alanlar.kilit);
+    if (target === 'group' || target === 'collapsed') {
+      await restoreGroups(created,chrome,group.ad,target==='collapsed',group.renk||'grey');
+    }
+    await recordOpened(group,current,opened,mode);
+    all.push(...opened);
   }
+  if(windowId&&background)await keepFocus(chrome,self);
+  await refresh();
+  return all;
+}
+
+async function recordOpened(group,current,opened,mode){
   const time = new Date().toISOString();
   const fields = {geri_acma_gecmisi:[...(current.alanlar.geri_acma_gecmisi || []),
     {tarih:time, sekme_sayisi:opened.length, tut:mode.keep || current.alanlar.kilit || mode.archive}]};
@@ -425,40 +469,67 @@ async function open(group, selected, event = {}) {
     beklenen_ozet:current.ozet,alanlar:fields,sekmeler:remaining.length ? remaining : updated,
     izinli_azalma:Math.max(0,current.sekmeler.length-remaining.length)});
   if (!remaining.length) await ask({islem:'cope_tasi',id:group.id,beklenen_ozet:changed.ozet});
-  await refresh();
-  return opened;
+}
+
+function selectedTabCount(){
+  let n=0;for(const ids of state.selectedTabs.values())n+=ids.size;return n;
+}
+function tabSelector(group,tab){
+  const box=text('input','', 'tabselect');box.type='checkbox';
+  box.checked=!!state.selectedTabs.get(group.id)?.has(tab.id);
+  box.setAttribute('aria-label',t('selectItem',tab.baslik||tab.adres));
+  box.disabled=!tab.id;
+  box.addEventListener('change',()=>{
+    const ids=state.selectedTabs.get(group.id)||new Set();
+    if(box.checked)ids.add(tab.id);else ids.delete(tab.id);
+    if(ids.size)state.selectedTabs.set(group.id,ids);else state.selectedTabs.delete(group.id);
+    updateSelectionBar();
+  });
+  return box;
+}
+async function openSelected(event){
+  const items=[];
+  for(const group of state.groups){
+    if(state.selected.has(group.id))items.push({group,tabs:null});
+    else if(state.selectedTabs.get(group.id)?.size)
+      items.push({group,tabs:[...state.selectedTabs.get(group.id)].map(id=>({id}))});
+  }
+  if(!items.length)return;
+  await openItems(items,event,false);
+  state.selected.clear();state.selectedTabs.clear();render();
 }
 
 async function snooze(group, tab=null){
-  const answer=await editFields('Ertele',[
-    {label:'Zaman',value:'yarın 09:00',options:[['1 saat','1 saat'],
-      ['yarın 09:00','Yarın 09:00'],['pazartesi 09:00','Pazartesi 09:00'],
-      ['özel','Özel ISO tarih']]},
-    {label:'Özel tarih (gerekiyorsa)',value:''}]);
+  // Seçenek değerleri core.reminderTime için sabit kimliklerdir; yalnız etiketler çevrilir.
+  const answer=await editFields(t('snooze'),[
+    {label:t('time'),value:'yarın 09:00',options:[['1 saat',t('snoozeHour')],
+      ['yarın 09:00',t('snoozeTomorrow')],['pazartesi 09:00',t('snoozeMonday')],
+      ['özel',t('snoozeCustom')]]},
+    {label:t('snoozeCustomDate'),value:''}]);
   if(!answer)return;
   const choice=answer[0]==='özel'?answer[1]:answer[0];
   const when=reminderTime(choice);
-  if(when<=Date.now())throw Error('Gelecek bir tarih seçin.');
+  if(when<=Date.now())throw Error(t('errFutureDate'));
   const d=await doc(group);
   const iso=new Date(when).toISOString();
   if(tab)await change(group,{},d.sekmeler.map(t=>t.id===tab.id?{...t,erteleme:iso}:t));
   else await change(group,{erteleme:iso});
   const result=await chrome.runtime.sendMessage({type:'schedule-reminder',groupId:group.id,tabId:tab?.id,when});
-  if(!result?.ok)throw Error(result?.error||'Erteleme kurulamadı');
+  if(!result?.ok)throw Error(result?.error||t('errSnooze'));
 }
 async function toggleLive(group){
   let windowId=null;
   if(group.canli_pencere==null){
     const windows=await chrome.windows.getAll({populate:true});
-    const answer=await editFields('Canlı pencere',[{label:'Pencere',
+    const answer=await editFields(t('liveWindow'),[{label:t('window'),
       value:String(windows[0]?.id||''),options:windows.map(w=>[
-        String(w.id),`${w.id}: ${(w.tabs||[]).length} sekme`])}]);
+        String(w.id),`${w.id}: ${tp('nTabs',(w.tabs||[]).length)}`])}]);
     if(!answer)return;
     windowId=Number(answer[0]);
-    if(!windows.some(w=>w.id===windowId))throw Error('Pencere bulunamadı');
+    if(!windows.some(w=>w.id===windowId))throw Error(t('errWindowNotFound'));
   }
   const result=await chrome.runtime.sendMessage({type:'bind-live',groupId:group.id,windowId});
-  if(!result?.ok)throw Error(result?.error||'Canlı bağlantı kurulamadı');
+  if(!result?.ok)throw Error(result?.error||t('errLive'));
   await refresh();
 }
 
@@ -473,8 +544,8 @@ function groupHtml(group,d){
   return `<section><h2>${escapeHtml(group.ad)}</h2><ul>${links}</ul></section>`;
 }
 function standaloneHtml(body){
-  return `<!doctype html><html lang="tr"><meta charset="utf-8">`+
-    `<title>Raf paylaşımı</title><style>body{font:16px system-ui;`+
+  return `<!doctype html><html lang="${LOCALE}" dir="${direction()}"><meta charset="utf-8">`+
+    `<title>${escapeHtml(t('shareTitle'))}</title><style>body{font:16px system-ui;`+
     `max-width:60rem;margin:2rem auto;padding:1rem;line-height:1.5}`+
     `a{color:#1264a3}section{margin:2rem 0}</style><h1>Raf</h1>${body}</html>`;
 }
@@ -485,8 +556,8 @@ function download(name,content,type){
 }
 async function copyGroup(group){
   const d=await doc(group);
-  const answer=await editFields('Bağlantıları kopyala',[{label:'Biçim',
-    value:'markdown',options:[['markdown','Markdown'],['liste','Düz liste'],['zengin','Zengin metin']]}]);
+  const answer=await editFields(t('copyLinks'),[{label:t('format'),
+    value:'markdown',options:[['markdown','Markdown'],['liste',t('plainList')],['zengin',t('richText')]]}]);
   if(!answer)return;
   const format=answer[0];
   const markdown=`# ${group.ad}\n\n${d.sekmeler.map(t=>`- [${t.baslik||t.adres}](<${t.adres}>)`).join('\n')}`;
@@ -496,13 +567,13 @@ async function copyGroup(group){
   else if(format==='zengin')await navigator.clipboard.write([new ClipboardItem({
     'text/html':new Blob([groupHtml(group,d)],{type:'text/html'}),
     'text/plain':new Blob([plain],{type:'text/plain'})})]);
-  else throw Error('Biçim tanınmadı');
+  else throw Error(t('errFormat'));
 }
 
 function renderFolders() {
   const box = $('folders'); box.replaceChildren();
-  box.append(button('＋ Klasör',async()=>{
-    const result=await editFields('Yeni klasör',[{label:'Klasör adı',value:''}]);
+  box.append(button('＋ '+t('folder'),async()=>{
+    const result=await editFields(t('newFolder'),[{label:t('folderName'),value:''}]);
     const name=result?.[0];if(!name?.trim())return;
     const parent=state.view.startsWith('folder:') ? state.view.slice(7) : null;
     await ask({islem:'klasor_olustur',ad:name.trim(),ust:state.folders.some(f=>f.id===parent)?parent:null,
@@ -512,26 +583,26 @@ function renderFolders() {
   for(const f of state.folders){const parent=f.ust||'';if(!children.has(parent))children.set(parent,[]);children.get(parent).push(f);}
   const seen=new Set();
   const draw=(parent,depth)=>{
-    for(const f of (children.get(parent)||[]).sort((a,b)=>Number(b.sabit)-Number(a.sabit)||a.sira-b.sira||a.ad.localeCompare(b.ad,'tr'))){
+    for(const f of (children.get(parent)||[]).sort((a,b)=>Number(b.sabit)-Number(a.sabit)||a.sira-b.sira||a.ad.localeCompare(b.ad,LOCALE))){
       if(seen.has(f.id))continue; seen.add(f.id);
       const row=text('div','', 'folderrow'); row.style.paddingInlineStart=`${depth*12}px`;
       const folderButton=button('📁 '+f.ad,()=>{state.view='folder:'+f.id;render();});
       folderButton.title=f.ad;row.append(folderButton);
       row.append(button('⋯',async()=>{
-        const result=await editFields('Klasör işlemi',[{label:'İşlem',value:'ad',options:[['ad','Ad'],['sıra','Sıra'],['sabitle','Sabitle'],['sil','Sil']]}]);
+        const result=await editFields(t('folderAction'),[{label:t('action'),value:'ad',options:[['ad',t('name')],['sıra',t('order')],['sabitle',t('pin')],['sil',t('delete')]]}]);
         const action=result?.[0];if(!action)return;
         if(action==='sil'){
-          if(confirm(`${f.ad} klasörü silinsin mi?`))await ask({islem:'klasor_sil',id:f.id});
+          if(confirm(t('confirmDeleteFolder',f.ad)))await ask({islem:'klasor_sil',id:f.id});
         }else if(action==='sabitle')await ask({islem:'klasor_degistir',id:f.id,sabit:!f.sabit});
         else if(action==='sıra'){
-          const result=await editFields('Klasör sırası',[{label:'Sıra',value:String(f.sira),type:'number'}]);
+          const result=await editFields(t('folderOrder'),[{label:t('order'),value:String(f.sira),type:'number'}]);
           const order=result?.[0];if(order===undefined)return;
           await ask({islem:'klasor_degistir',id:f.id,sira:Number(order)});
         }else if(action==='ad'){
-          const result=await editFields('Klasör adı',[{label:'Ad',value:f.ad}]);
+          const result=await editFields(t('folderName'),[{label:t('name'),value:f.ad}]);
           const name=result?.[0];if(name===undefined)return;
           await ask({islem:'klasor_degistir',id:f.id,ad:name.trim()||f.ad});
-        }else throw Error('İşlem tanınmadı');
+        }else throw Error(t('errAction'));
         await refresh();
       }));
       box.append(row);draw(f.id,depth+1);
@@ -562,9 +633,9 @@ function visible(group, skipSearch = false) {
     if(!matched)return false;
   }
   if (state.view === 'all' && group.arsiv && !$('filterArchive').checked) return false;
-  const q=state.query.toLocaleLowerCase('tr');
+  const q=state.query.toLocaleLowerCase(LOCALE);
   if(skipSearch)return true;
-  return state.searchIds ? state.searchIds.has(group.id) : (!q || [group.ad,group.not,group.klasor].some(v => String(v||'').toLocaleLowerCase('tr').includes(q)));
+  return state.searchIds ? state.searchIds.has(group.id) : (!q || [group.ad,group.not,group.klasor].some(v => String(v||'').toLocaleLowerCase(LOCALE).includes(q)));
 }
 
 function render(incremental = false, changed = new Set()) {
@@ -579,7 +650,7 @@ function render(incremental = false, changed = new Set()) {
   if($('siteBadge')){$('siteBadge').hidden=!state.siteFilter;
     $('siteBadge').textContent=state.siteFilter?`site:${state.siteFilter} ✕`:'';}
   if($('siteScope')){$('siteScope').hidden=!state.siteFilter;
-    $('siteScope').textContent=state.siteSubdomains?'Alt alanlar dahil':'Yalnız tam alan adı';}
+    $('siteScope').textContent=state.siteSubdomains?t('siteWithSubdomains'):t('siteExactOnly');}
   if(state.layout==='time')incremental=false;
   const displayKey=JSON.stringify([state.layout,state.view,state.query,state.colorFilter,state.tagFilter,
     state.searchIds&&[...state.searchIds].sort(),$('sort').value]);
@@ -592,7 +663,7 @@ function render(incremental = false, changed = new Set()) {
     const counts=new Map();
     for(const group of state.groups.filter(hasTabs))for(const label of group.etiketler||[])
       counts.set(label,(counts.get(label)||0)+1);
-    for(const [label,count] of [...counts].sort((a,b)=>a[0].localeCompare(b[0],'tr'))){
+    for(const [label,count] of [...counts].sort((a,b)=>a[0].localeCompare(b[0],LOCALE))){
       const item=button(`${label} ${count}`,()=>{
         state.tagFilter=state.tagFilter===label?null:label;render();
       });item.classList.toggle('active',state.tagFilter===label);tagBox.append(item);
@@ -614,17 +685,17 @@ function render(incremental = false, changed = new Set()) {
   let list=state.groups.filter(visible);
   const sort=$('sort').value;
   list=sortGroups(list,sort);
-  if(state.view==='topics')list.sort((a,b)=>String(a.konu).localeCompare(String(b.konu),'tr')||
+  if(state.view==='topics')list.sort((a,b)=>String(a.konu).localeCompare(String(b.konu),LOCALE)||
     Number(a.bolum?.sira||0)-Number(b.bolum?.sira||0));
-  if(state.view==='cleanup')list.sort((a,b)=>a.ad.localeCompare(b.ad,'tr'));
-  $('count').textContent = state.view === 'all' ? '' : `${list.length} grup`;
+  if(state.view==='cleanup')list.sort((a,b)=>a.ad.localeCompare(b.ad,LOCALE));
+  $('count').textContent = state.view === 'all' ? '' : tp('nGroups',list.length);
   updateSelectionBar();
   reconcileGroupCards(root,list.slice(0,visibleLimit),changed,group => {
     const card=text('article','', 'group');
     card.dataset.groupId=group.id;
-    if(group.renk)card.style.borderLeft=`5px solid var(--color-${group.renk})`;
+    if(group.renk)card.style.borderInlineStart=`5px solid var(--color-${group.renk})`;
     const selector=text('input'); selector.type='checkbox';selector.checked=state.selected.has(group.id);
-    selector.setAttribute('aria-label',`${group.ad} seç`);
+    selector.setAttribute('aria-label',t('selectItem',group.ad));
     selector.addEventListener('change',()=>{if(selector.checked)state.selected.add(group.id);else state.selected.delete(group.id);updateSelectionBar();});
     card.append(selector);
     card.addEventListener('dragover',e=>e.preventDefault());
@@ -634,10 +705,10 @@ function render(incremental = false, changed = new Set()) {
         const moved=JSON.parse(e.dataTransfer.getData('application/x-raf-tab'));
         if(!moved || moved.group===group.id)return;
         const source=state.groups.find(g=>g.id===moved.group);
-        if(!source || source.kilit)throw Error('Kilitli gruptan sekme taşınamaz.');
+        if(!source || source.kilit)throw Error(t('errLockedMove'));
         const from=await doc(source),to=await doc(group);
         const tab=from.sekmeler.find(t=>t.id===moved.tab);
-        if(!tab)throw Error('Sekme bulunamadı.');
+        if(!tab)throw Error(t('errTabNotFound'));
         await change(group,{},[...to.sekmeler,tab]);
         if(!e.ctrlKey) {
           const current=await doc(source);
@@ -647,16 +718,17 @@ function render(incremental = false, changed = new Set()) {
     });
     const head=text('div','', 'grouphead');
     const titleBox=text('div','', 'titlebox');
-    const title=text('h2',group.ad+(group.bolum?` · ${group.bolum.sira}/${group.bolum.toplam}`:'')+` · ${group.sekme_sayisi} sekme`);
-    title.title=group.ad+' · Sekmeleri göstermek/gizlemek için tıklayın. Açmak için "Tümünü aç".';
+    const title=text('h2',group.ad+(group.bolum?` · ${group.bolum.sira}/${group.bolum.toplam}`:'')+' · '+tp('nTabs',group.sekme_sayisi));
+    title.title=group.ad+' · '+t('titleToggleHint');
     title.tabIndex=0;
     title.classList.add('toggle-title');
     // Başlığa tıklamak artık sekmeleri açıp silmiyor; yalnız listeyi katlıyor.
     title.addEventListener('click',()=>{
       toggleGroupList(group.id,ul,title,collapsedGroups,expandedGroups,uiPrefs.compact);
     });
-    const flags=[group.kilit?'🔒 Kilitli':'',state.settings.eski_isaretleri_goster&&group.gorev?'☑ '+group.gorev:'',state.settings.eski_isaretleri_goster&&group.hizli_liste?'⚡ Hızlı':'',group.arsiv?'Arşiv':''].filter(Boolean);
-    const summary=text('div',[`${group.sekme_sayisi} sekme`,folderName(group.klasor),...flags].join(' · '),'meta');
+    const taskLabel={bekliyor:t('taskPending'),bitti:t('taskDone')}[group.gorev]||group.gorev;
+    const flags=[group.kilit?'🔒 '+t('locked'):'',state.settings.eski_isaretleri_goster&&group.gorev?'☑ '+taskLabel:'',state.settings.eski_isaretleri_goster&&group.hizli_liste?'⚡ '+t('quick'):'',group.arsiv?t('archive'):''].filter(Boolean);
+    const summary=text('div',[tp('nTabs',group.sekme_sayisi),folderName(group.klasor),...flags].join(' · '),'meta');
     const titleLine=text('div','', 'titleline');
     if(group.renk)titleLine.append(colorDot(group.renk,state.settings.renk_anlamlari?.[group.renk]));
     titleLine.append(title);
@@ -678,58 +750,57 @@ function render(incremental = false, changed = new Set()) {
     side.append(dateLabel(group.olusturma));
     const actions=text('div','', 'actions');
     actions.append(
-      button('↗ Tümünü aç',e=>open(group,null,e)),
-      iconButton(group.yildiz?'★':'☆',group.yildiz?'Yıldızı kaldır':'Yıldızla',()=>change(group,{yildiz:!group.yildiz}),group.yildiz),
-      iconButton(group.kilit?'🔒':'🔓',group.kilit?'Kilidi aç':'Kilitle',()=>change(group,{kilit:!group.kilit}),group.kilit),
-      iconButton('AI🔒','AI bu gruba dokunamaz',()=>change(group,{ai_kilit:!group.ai_kilit}),group.ai_kilit),
-      iconButton('🗑','Çöpe taşı',async()=>{if(confirm('Grup çöpe taşınsın mı?')){await ask({islem:'cope_tasi',id:group.id,beklenen_ozet:group.ozet});await refresh();}}),
+      button('↗ '+t('openAll'),e=>open(group,null,e)),
+      iconButton(group.yildiz?'★':'☆',group.yildiz?t('unstar'):t('star'),()=>change(group,{yildiz:!group.yildiz}),group.yildiz),
+      iconButton(group.kilit?'🔒':'🔓',group.kilit?t('unlock'):t('lock'),()=>change(group,{kilit:!group.kilit}),group.kilit),
+      iconButton('AI🔒',t('aiLockHint'),()=>change(group,{ai_kilit:!group.ai_kilit}),group.ai_kilit),
+      iconButton('🗑',t('moveToTrash'),async()=>{if(confirm(t('confirmTrashGroup'))){await ask({islem:'cope_tasi',id:group.id,beklenen_ozet:group.ozet});await refresh();}}),
       menuButton([
-        ['Yeni pencerede aç',()=>open(group,null,{shiftKey:true})],
-        ['Yeniden adlandır',async()=>{const result=await editFields('Grup adı',[{label:'Ad',value:group.ad}]);
+        [t('openInNewWindow'),()=>open(group,null,{shiftKey:true})],
+        [t('rename'),async()=>{const result=await editFields(t('groupName'),[{label:t('name'),value:group.ad}]);
           if(result?.[0]?.trim())return change(group,{ad:result[0].trim()});}],
-        ['Not ekle / düzenle',async()=>{const d=await doc(group);
-          const result=await editFields('Grup notu',[{label:'Not',value:d.alanlar.not||'',multiline:true}]);
+        [t('editNote'),async()=>{const d=await doc(group);
+          const result=await editFields(t('groupNote'),[{label:t('note'),value:d.alanlar.not||'',multiline:true}]);
           if(result)return change(group,{not:result[0]});}],
-        ['Renk…',()=>editColor([group])],
-        ['Önem…',()=>editImportance(group)],
-        ['Etiketler…',()=>editTags([group])],
-        ['Ayrıntılar…',async()=>{
-          const answer=await editFields('Grup ayrıntıları',[
-            {label:'Özet',value:group.aciklama||''},
-            {label:'Durum',value:group.durum||'',options:[['','Yok'],['okunacak','Okunacak'],
-              ['devam','Devam'],['bitti','Bitti']]},
-            {label:'Son tarih',value:group.son_tarih||'',type:'date'}]);
+        [t('color')+'…',()=>editColor([group])],
+        [t('importance')+'…',()=>editImportance(group)],
+        [t('tags')+'…',()=>editTags([group])],
+        [t('details')+'…',async()=>{
+          const answer=await editFields(t('groupDetails'),[
+            {label:t('summary'),value:group.aciklama||''},
+            {label:t('status'),value:group.durum||'',options:statusOptions},
+            {label:t('dueDate'),value:group.son_tarih||'',type:'date'}]);
           if(answer)await change(group,{ozet:answer[0],durum:answer[1]||null,
             son_tarih:answer[2]||null});
         }],
-        ['AI’ya not…',async()=>{
-          const answer=await editFields('AI’ya not',[{label:'AI için talimat',value:group.ai_notu||'',multiline:true}]);
+        [t('noteForAi')+'…',async()=>{
+          const answer=await editFields(t('noteForAi'),[{label:t('aiInstruction'),value:group.ai_notu||'',multiline:true}]);
           if(answer)await change(group,{ai_notu:answer[0]});
         }],
-        ['Konu ve bölüm…',async()=>{
-          const answer=await editFields('Konu ve bölüm',[
-            {label:'Konu',value:group.konu||''},{label:'Bölüm sırası',value:group.bolum?.sira||'',type:'number'},
-            {label:'Bölüm toplamı',value:group.bolum?.toplam||'',type:'number'}]);
+        [t('topicAndPart')+'…',async()=>{
+          const answer=await editFields(t('topicAndPart'),[
+            {label:t('topic'),value:group.konu||''},{label:t('partNumber'),value:group.bolum?.sira||'',type:'number'},
+            {label:t('partTotal'),value:group.bolum?.toplam||'',type:'number'}]);
           if(answer)await change(group,{konu:answer[0]||null,
             bolum:answer[1]&&answer[2]?{sira:Number(answer[1]),toplam:Number(answer[2])}:null});
         }],
-        ['Böl…',()=>splitGroup(group)],
-        ['Klasöre taşı',async()=>{const result=await editFields('Klasöre taşı',[{label:'Klasör',
-          value:group.klasor||'',options:[['','Kök'],...state.folders.map(f=>[f.id,f.ad])]}]);
+        [t('split')+'…',()=>splitGroup(group)],
+        [t('moveToFolder'),async()=>{const result=await editFields(t('moveToFolder'),[{label:t('folder'),
+          value:group.klasor||'',options:[['',t('root')],...state.folders.map(f=>[f.id,f.ad])]}]);
           if(result)return change(group,{klasor:result[0]||null});}],
-        ...(state.settings.eski_isaretleri_goster?[[group.hizli_liste?'Hızlı listeden çıkar':'Hızlı listeye ekle',()=>change(group,{hizli_liste:!group.hizli_liste})],
-        [group.gorev==='bekliyor'?'Görevi bitti yap':
-          group.gorev==='bitti'?'Görevi kaldır':'Görev yap',
+        ...(state.settings.eski_isaretleri_goster?[[group.hizli_liste?t('removeFromQuick'):t('addToQuick'),()=>change(group,{hizli_liste:!group.hizli_liste})],
+        [group.gorev==='bekliyor'?t('taskMarkDone'):
+          group.gorev==='bitti'?t('taskRemove'):t('taskMake'),
           ()=>change(group,{gorev:group.gorev==='bekliyor'?'bitti':
             group.gorev==='bitti'?null:'bekliyor'})]]:[]),
-        [group.arsiv?'Arşivden çıkar':'Arşivle',()=>change(group,{arsiv:!group.arsiv})],
-        ['Ertele…',()=>snooze(group)],
-        [group.canli_pencere==null?'Pencereye canlı bağla':'Canlı bağlantıyı kes',()=>toggleLive(group)],
-        ['Bağlantıları kopyala',()=>copyGroup(group)],
-        ['HTML olarak indir',async()=>download('raf-'+group.id+'.html',standaloneHtml(groupHtml(group,await doc(group))),'text/html')],
+        [group.arsiv?t('unarchive'):t('archiveAction'),()=>change(group,{arsiv:!group.arsiv})],
+        [t('snooze')+'…',()=>snooze(group)],
+        [group.canli_pencere==null?t('liveBind'):t('liveUnbind'),()=>toggleLive(group)],
+        [t('copyLinks'),()=>copyGroup(group)],
+        [t('downloadHtml'),async()=>download('raf-'+group.id+'.html',standaloneHtml(groupHtml(group,await doc(group))),'text/html')],
       ]));
-    if(group.ozel==='ayiklama')actions.append(button('Tümünü çöpe taşı',async()=>{
-      if(confirm(`${group.sekme_sayisi} sekme çöpe taşınsın mı?`)){
+    if(group.ozel==='ayiklama')actions.append(button(t('trashAll'),async()=>{
+      if(confirm(tp('confirmTrashTabs',group.sekme_sayisi))){
         await ask({islem:'cope_tasi',id:group.id,beklenen_ozet:group.ozet,toplu:true});
         await refresh();
       }
@@ -739,26 +810,26 @@ function render(incremental = false, changed = new Set()) {
     const ul=text('ul','', 'tabs'); ul.hidden=collapsedGroups.has(group.id) || (uiPrefs.compact&&!expandedGroups.has(group.id));
     title.dataset.collapsed=ul.hidden?'1':''; card.append(ul);
     doc(group).then(d=>{
-      if(/^Pencere\s+\d/.test(group.ad)){
+      if(isAutoNamed(group)){
         const names=[...new Set(d.sekmeler.map(tab=>{
           try{const site=new URL(tab.adres).hostname.replace(/^www\./,'').split('.')[0];
-            return site.charAt(0).toLocaleUpperCase('tr')+site.slice(1);}catch{return '';}
+            return site.charAt(0).toLocaleUpperCase(LOCALE)+site.slice(1);}catch{return '';}
         }).filter(Boolean))].slice(0,3);
-        if(names.length){title.textContent=`${names.join(', ')} · ${group.sekme_sayisi} sekme`;title.classList.add('unnamed');
-          title.title=`Adsız grup: ${group.ad}`;}
+        if(names.length){title.textContent=`${names.join(', ')} · ${tp('nTabs',group.sekme_sayisi)}`;title.classList.add('unnamed');
+          title.title=t('unnamedGroup',group.ad);}
       }
       const shown=group.ozel==='ayiklama' ? [...d.sekmeler].sort((a,b)=>
         String(a.ayiklama_nedeni).localeCompare(String(b.ayiklama_nedeni))) : d.sekmeler;
       const newest=d.sekmeler.filter(tab=>Number.isInteger(tab.kaynak_sira)&&
         String(tab.kaynak_sira_kaynak||'').startsWith('onetab'))
         .reduce((best,tab)=>!best||tab.kaynak_sira<best.kaynak_sira?tab:best,null);
-      if(newest)titleLine.append(text('span',`en yeni: OneTab #${newest.kaynak_sira}`,'source-order'));
+      if(newest)titleLine.append(text('span',t('newestOneTab',newest.kaynak_sira),'source-order'));
       let lastReason='';
       const displayed=expandedGroups.has(group.id)?shown:shown.slice(0,50);
       for(const [tabIndex,tab] of displayed.entries()){
         if(group.ozel==='ayiklama'&&tab.ayiklama_nedeni!==lastReason){
           lastReason=tab.ayiklama_nedeni;
-          ul.append(text('li',lastReason||'Diğer','reason-heading'));
+          ul.append(text('li',reasonLabel(lastReason),'reason-heading'));
         }
         const li=text('li'); const a=text('a',tab.baslik||tab.adres);
         li.dataset.tabId=tab.id||'';
@@ -777,12 +848,13 @@ function render(incremental = false, changed = new Set()) {
           const [picked]=reordered.splice(from,1);reordered.splice(to,0,picked);
           await change(group,{},reordered);
         });
-        a.href=tab.adres; a.title=`${tab.baslik||tab.adres}\n${tab.adres}\nSon açılış: ${tab.son_acilis?fullDate(tab.son_acilis):'yok'} · ${tab.acilma_sayisi||0} açılış`;
+        a.href=tab.adres; a.title=`${tab.baslik||tab.adres}\n${tab.adres}\n`+
+          tp('lastOpenedTooltip',tab.acilma_sayisi||0,tab.son_acilis?fullDate(tab.son_acilis):t('never'));
         a.addEventListener('click',e=>{e.preventDefault();open(group,tab,e).catch(report);});
         a.addEventListener('auxclick',e=>{if(e.button===1){e.preventDefault();open(group,tab,e).catch(report);}});
         const icon=document.createElement('img');
         icon.className='favicon'; icon.alt=''; icon.loading='lazy';
-        icon.src=faviconUrl(tab.adres);
+        setFavicon(icon,tab.adres);
         const number=text('span',String(tabIndex+1),'tabnumber');
         const info=text('div','', 'tabinfo');
         info.append(a);
@@ -790,31 +862,30 @@ function render(incremental = false, changed = new Set()) {
         if(addressLabel(tab.adres))sub.append(text('span',addressLabel(tab.adres),'address'));
         if(state.settings.sekme_tarih_goster!==false){
           if(tab.eklendi)sub.append(dateLabel(tab.eklendi,'tabdate'));
-          else sub.append(text('span',`tarih yok${tab.ice_aktarma?' (içe aktarıldı '+fullDate(tab.ice_aktarma)+')':''}`,'tabdate'));
+          else sub.append(text('span',tab.ice_aktarma?t('noDateImported',fullDate(tab.ice_aktarma)):t('noDate'),'tabdate'));
         }
         if(tab.not)sub.append(text('span','📝 '+tab.not,'tabnote'));
         if(tab.renk)sub.append(colorDot(tab.renk,state.settings.renk_anlamlari?.[tab.renk]));
         for(const label of tab.etiketler||[])sub.append(button(label,()=>{
           state.tagFilter=label;render();
         }));
-        if(tab.ayiklama_nedeni)sub.append(text('span',tab.ayiklama_nedeni,'meta'));
+        if(tab.ayiklama_nedeni)sub.append(text('span',reasonLabel(tab.ayiklama_nedeni),'meta'));
         info.append(sub);
         const tools=text('div','', 'tabtools');
         tools.append(
-          iconButton('⚙','Sekme alanları',async()=>{
-            const answer=await editFields('Sekme alanları',[
-              {label:'Etiketler (virgülle)',value:tagText(tab.etiketler),
+          iconButton('⚙',t('tabFields'),async()=>{
+            const answer=await editFields(t('tabFields'),[
+              {label:t('tagsComma'),value:tagText(tab.etiketler),
                 suggestions:[...new Set(state.groups.flatMap(g=>g.etiketler||[]))]},
-              {label:'Renk',value:tab.renk||'',options:colorOptions},
-              {label:'Önem',value:String(tab.onem||''),options:[['','Yok'],
+              {label:t('color'),value:tab.renk||'',options:colorOptions},
+              {label:t('importance'),value:String(tab.onem||''),options:[['',t('none')],
                 ...[1,2,3,4,5].map(n=>[String(n),String(n)])]},
-              {label:'Tür',value:tab.tur||'',options:[['','Yok'],
+              {label:t('kind'),value:tab.tur||'',options:[['',t('none')],
                 ...['video','makale','dokuman','arac','alisveris','sosyal','diger']
-                  .map(value=>[value,value])]},
-              {label:'Süre (dakika)',value:tab.sure||'',type:'number'},
-              {label:'Durum',value:tab.durum||'',options:[['','Yok'],
-                ['okunacak','Okunacak'],['devam','Devam'],['bitti','Bitti']]},
-              {label:'AI notu',value:tab.ai_not||''}]);
+                  .map(value=>[value,t('kind_'+value)])]},
+              {label:t('durationMinutes'),value:tab.sure||'',type:'number'},
+              {label:t('status'),value:tab.durum||'',options:statusOptions},
+              {label:t('aiNote'),value:tab.ai_not||''}]);
             if(!answer)return;
             const latest=await doc(group);
             const changed=latest.sekmeler.map(item=>item.id===tab.id?{...item,
@@ -824,36 +895,36 @@ function render(incremental = false, changed = new Set()) {
               ai_not:answer[6]}:item);
             await change(group,{},changed);
           }),
-          iconButton('✎','Başlığı / adresi düzenle',async()=>{
+          iconButton('✎',t('editTitleAddress'),async()=>{
             const latest=await doc(group);
-            const result=await editFields('Sekmeyi düzenle',[{label:'Başlık',value:tab.baslik},
-              {label:'Adres',value:tab.adres}]);if(!result)return;
+            const result=await editFields(t('editTab'),[{label:t('title'),value:tab.baslik},
+              {label:t('address'),value:tab.adres}]);if(!result)return;
             const tabs=latest.sekmeler.map(t=>t.id===tab.id?{...t,baslik:result[0],adres:result[1]}:t);
             await change(group,{},tabs);
           }),
-          iconButton('📝','Not',async()=>{
-            const result=await editFields('Sekme notu',[{label:'Not',value:tab.not||'',multiline:true}]);if(!result)return;
+          iconButton('📝',t('note'),async()=>{
+            const result=await editFields(t('tabNote'),[{label:t('note'),value:tab.not||'',multiline:true}]);if(!result)return;
             const latest=await doc(group);
             await change(group,{},latest.sekmeler.map(t=>t.id===tab.id?{...t,not:result[0]}:t));
           }),
-          iconButton('⏰','Ertele',()=>snooze(group,tab)),
-          iconButton(group.ozel==='ayiklama'?'Çöpe':'✕',
-            group.ozel==='ayiklama'?'Çöpe taşı':'Listeden sil',async()=>{
-            if(group.kilit)throw Error('Kilitli gruptan sekme silinemez.');
+          iconButton('⏰',t('snooze'),()=>snooze(group,tab)),
+          iconButton(group.ozel==='ayiklama'?t('toTrash'):'✕',
+            group.ozel==='ayiklama'?t('moveToTrash'):t('removeFromList'),async()=>{
+            if(group.kilit)throw Error(t('errLockedDelete'));
             const latest=await doc(group);
             if(latest.sekmeler.length===1)await ask({islem:'cope_tasi',id:group.id,beklenen_ozet:latest.ozet}).then(refresh);
             else await change(group,{},latest.sekmeler.filter(t=>t.id!==tab.id),1);
           }));
-        li.append(number,icon,info,tools);
+        li.append(tabSelector(group,tab),number,icon,info,tools);
         if(group.ozel==='ayiklama'){
-          tools.append(button('Tut',async()=>{
+          tools.append(button(t('keep'),async()=>{
             await ask({islem:'ayiklama_tut',grup:group.id,sekme:tab.id});await refresh();
           }));
         }
         ul.append(li);
       }
       if(shown.length>50 && !expandedGroups.has(group.id)){
-        const more=button(`+${shown.length-50} sekme daha göster`,()=>{
+        const more=button(tp('showMoreTabs',shown.length-50),()=>{
           expandedGroups.add(group.id);
           render(true,new Set([group.id]));
         });
@@ -894,7 +965,7 @@ function timeFilters(){
   const groups=state.groups.filter(group=>visible(group,true)).filter(group=>
     (!$('filterStar').checked||group.yildiz)&&(!$('filterTask').checked||group.gorev)&&
     (!$('filterArchive').checked||group.arsiv)&&
-    (!$('filterNamed').checked||!/^Pencere |^Sekmeler /.test(group.ad||''))&&
+    (!$('filterNamed').checked||!isAutoNamed(group))&&
     (!$('filterFrom').value||(group.olusturma||'').slice(0,10)>=$('filterFrom').value)&&
     (!$('filterTo').value||(group.olusturma||'').slice(0,10)<=$('filterTo').value));
   return {gruplar:groups.map(group=>group.id),sorgu:state.query,
@@ -904,22 +975,22 @@ function timeFilters(){
 }
 function timeSection(row){
   if(!row.eklendi){
-    const source=String(row.kaynak_sira_kaynak||'').startsWith('onetab')?'OneTab içe aktarma':'İçe aktarma';
-    return row.ice_aktarma?`${source} · ${fullDate(row.ice_aktarma).slice(0,10)}`:'Tarih yok';
+    const source=String(row.kaynak_sira_kaynak||'').startsWith('onetab')?t('oneTabImport'):t('importSection');
+    return row.ice_aktarma?`${source} · ${shortDate(row.ice_aktarma)}`:t('noDateHeading');
   }
   const d=new Date(row.eklendi),today=new Date();
   const weekStart=new Date(today);weekStart.setHours(0,0,0,0);
   weekStart.setDate(weekStart.getDate()-(weekStart.getDay()+6)%7);
-  if(d>=weekStart&&d<=today)return 'Bu hafta';
-  const month=new Intl.DateTimeFormat('tr',{month:'long',year:'numeric'}).format(d);
-  return month.charAt(0).toLocaleUpperCase('tr')+month.slice(1);
+  if(d>=weekStart&&d<=today)return t('thisWeek');
+  const month=new Intl.DateTimeFormat(LOCALE,{month:'long',year:'numeric'}).format(d);
+  return month.charAt(0).toLocaleUpperCase(LOCALE)+month.slice(1);
 }
 function timeRow(row){
   const group=state.groups.find(item=>item.id===row.grup);
   if(!group)return text('div','');
   const li=text('article','', 'time-row');li.dataset.tabId=row.id||'';
   const icon=document.createElement('img');icon.className='favicon';icon.alt='';
-  icon.loading='lazy';icon.src=faviconUrl(row.adres);
+  icon.loading='lazy';setFavicon(icon,row.adres);
   const info=text('div','', 'time-info');
   const link=text('a',row.baslik||row.adres);link.href=row.adres;
   link.title=`${row.baslik||row.adres}\n${row.adres}`;
@@ -927,10 +998,9 @@ function timeRow(row){
   link.addEventListener('auxclick',e=>{if(e.button===1){e.preventDefault();open(group,row,e).catch(report);}});
   const sub=text('div','', 'tabsub');sub.append(text('span',row.adres,'address'));
   if(row.eklendi)sub.append(text('span',fullDate(row.eklendi),'tabdate'));
-  else sub.append(text('span',`tarih yok${row.ice_aktarma?' · içe aktarma '+fullDate(row.ice_aktarma).slice(0,10):''}`+
-    `${Number.isInteger(row.kaynak_sira)?' · '+
-      (String(row.kaynak_sira_kaynak||'').startsWith('onetab')?'OneTab sırası ':'Kaynak sırası ')+
-      row.kaynak_sira:''}`,'tabdate'));
+  else sub.append(text('span',[t('noDate'),row.ice_aktarma?t('importedOn',shortDate(row.ice_aktarma)):'',
+    Number.isInteger(row.kaynak_sira)?t(String(row.kaynak_sira_kaynak||'').startsWith('onetab')?
+      'oneTabOrder':'sourceOrder',row.kaynak_sira):''].filter(Boolean).join(' · '),'tabdate'));
   const badge=button(group.ad,()=>{
     state.layout='folder';uiPrefs.layout='folder';$('layout').value='folder';savePrefs();
     $('sort').hidden=false;$('timeSort').hidden=true;
@@ -947,28 +1017,28 @@ function timeRow(row){
   info.append(link,sub);
   const actions=text('div','', 'tabtools');
   actions.append(
-    iconButton('✎','Başlığı / adresi düzenle',async()=>{
+    iconButton('✎',t('editTitleAddress'),async()=>{
       const current=await doc(group);
-      const answer=await editFields('Sekmeyi düzenle',[
-        {label:'Başlık',value:row.baslik},{label:'Adres',value:row.adres}]);
+      const answer=await editFields(t('editTab'),[
+        {label:t('title'),value:row.baslik},{label:t('address'),value:row.adres}]);
       if(answer)await change(group,{},current.sekmeler.map(tab=>tab.id===row.id?
         {...tab,baslik:answer[0],adres:answer[1]}:tab));
     }),
-    iconButton('📝','Not',async()=>{
-      const answer=await editFields('Sekme notu',[{label:'Not',value:row.not||'',multiline:true}]);
+    iconButton('📝',t('note'),async()=>{
+      const answer=await editFields(t('tabNote'),[{label:t('note'),value:row.not||'',multiline:true}]);
       if(!answer)return;
       const current=await doc(group);
       await change(group,{},current.sekmeler.map(tab=>tab.id===row.id?{...tab,not:answer[0]}:tab));
     }),
-    iconButton('⏰','Ertele',()=>snooze(group,row)),
-    iconButton('✕','Listeden sil',async()=>{
-      if(group.kilit)throw Error('Kilitli gruptan sekme silinemez.');
+    iconButton('⏰',t('snooze'),()=>snooze(group,row)),
+    iconButton('✕',t('removeFromList'),async()=>{
+      if(group.kilit)throw Error(t('errLockedDelete'));
       const current=await doc(group);
       if(current.sekmeler.length===1)await ask({islem:'cope_tasi',id:group.id,
         beklenen_ozet:current.ozet}).then(refresh);
       else await change(group,{},current.sekmeler.filter(tab=>tab.id!==row.id),1);
     }));
-  li.append(icon,info,actions);return li;
+  li.append(tabSelector(group,row),icon,info,actions);return li;
 }
 async function renderTime(root){
   const generation=++timeGeneration;
@@ -978,7 +1048,7 @@ async function renderTime(root){
     const data=await ask({islem:'zaman_listesi',sirala:$('timeSort').value,
       suzgec:filters,sayfa:page});
     if(generation!==timeGeneration||state.layout!=='time')return;
-    $('count').textContent=`${data.toplam} sekme`;
+    $('count').textContent=tp('nTabs',data.toplam);
     for(const row of data.satirlar){
       const section=timeSection(row);
       if(section!==lastSection){root.append(text('h3',section,'time-heading'));lastSection=section;}
@@ -1004,16 +1074,16 @@ async function renderTimeline(root) {
   if(state.view!=='timeline')return;
   for(const entry of result.kayitlar){
     const row=text('article','', 'group'); row.append(text('h2',entry.ad));
-    row.append(text('p',`${entry.sekme_sayisi} sekme`, 'meta'));
-    row.append(button('Gruba dönüştür',async()=>{
+    row.append(text('p',tp('nTabs',entry.sekme_sayisi), 'meta'));
+    row.append(button(t('convertToGroup'),async()=>{
       const d=await ask({islem:'anlik_oku',dosya:entry.dosya});
       await ask({islem:'olustur',ad:entry.ad,sekmeler:d.sekmeler});await refresh();
     }));
-    row.append(button('Aç',async()=>{
+    row.append(button(t('open'),async()=>{
       const d=await ask({islem:'anlik_oku',dosya:entry.dosya});
-      if(d.sekmeler.length>Number(state.settings.acma_ust_sinir||100))throw Error('Açma üst sınırı aşıldı.');
-      if(d.sekmeler.length>30&&!confirm(`${d.sekmeler.length} sekme açılacak. Devam edilsin mi?`))return;
-      for(const tab of d.sekmeler)await createTab(tab,{background:false});
+      if(d.sekmeler.length>Number(state.settings.acma_ust_sinir||100))throw Error(t('errOpenLimit'));
+      if(d.sekmeler.length>30&&!confirm(tp('confirmOpenTabs',d.sekmeler.length)))return;
+      for(const tab of d.sekmeler)await createTab(tab,{},null,{single:d.sekmeler.length===1});
     }));
     root.append(row);
   }
@@ -1021,11 +1091,11 @@ async function renderTimeline(root) {
 
 async function renderTrash(root) {
   if(state.view!=='trash')return;
-  const search=document.createElement('input');search.type='search';search.placeholder='Çöpte başlık veya adres ara…';
+  const search=document.createElement('input');search.type='search';search.placeholder=t('trashSearch');
   root.append(search);
   const entries=text('div');root.append(entries);
-  const empty=button('Çöpü boşalt',async()=>{
-    if(confirm('Çöpteki dosyalar kalıcı olarak silinsin mi?')){await ask({islem:'copu_bosalt'});render();}
+  const empty=button(t('emptyTrash'),async()=>{
+    if(confirm(t('confirmEmptyTrash'))){await ask({islem:'copu_bosalt'});render();}
   });root.append(empty);
   let generation=0;
   const load=async(page=0)=>{const mine=++generation;
@@ -1037,19 +1107,19 @@ async function renderTrash(root) {
     if(mine!==generation)return;
     for(const {entry,doc} of details){
       const row=text('article','', 'group');
-      const heading=button(`▸ ${entry.ad} · ${entry.sekme_sayisi} sekme`,()=>{
-        list.hidden=!list.hidden;heading.textContent=`${list.hidden?'▸':'▾'} ${entry.ad} · ${entry.sekme_sayisi} sekme`;});
+      const heading=button(`▸ ${entry.ad} · ${tp('nTabs',entry.sekme_sayisi)}`,()=>{
+        list.hidden=!list.hidden;heading.textContent=`${list.hidden?'▸':'▾'} ${entry.ad} · ${tp('nTabs',entry.sekme_sayisi)}`;});
       row.append(heading,text('p',`${entry.cope_atildi?fullDate(entry.cope_atildi):''} · ${entry.dosya}`,'meta'));
-      row.append(button('Geri al',async()=>{await ask({islem:'copu_geri_al',dosya:entry.dosya});await refresh();}));
+      row.append(button(t('restore'),async()=>{await ask({islem:'copu_geri_al',dosya:entry.dosya});await refresh();}));
       const list=text('ul','', 'tabs');list.hidden=true;
       for(const tab of doc.sekmeler){const item=text('li','', 'trash-tab');
-        const icon=document.createElement('img');icon.className='favicon';icon.alt='';icon.src=faviconUrl(tab.adres);
+        const icon=document.createElement('img');icon.className='favicon';icon.alt='';setFavicon(icon,tab.adres);
         item.append(icon,text('span',`${tab.baslik||tab.adres} · ${tab.adres}`),
-          button('Sekmeyi geri al',async()=>{await ask({islem:'copten_sekme_geri_al',
+          button(t('restoreTab'),async()=>{await ask({islem:'copten_sekme_geri_al',
             dosya:entry.dosya,sekme:tab.id});await refresh();}));list.append(item);}
       row.append(list);entries.append(row);
     }
-    if(result.sonraki_sayfa!=null)entries.append(button('Daha fazla',event=>{
+    if(result.sonraki_sayfa!=null)entries.append(button(t('more'),event=>{
       event.currentTarget.remove();load(result.sonraki_sayfa).catch(report);}));
   };
   let searchTimer;search.addEventListener('input',()=>{clearTimeout(searchTimer);
@@ -1058,17 +1128,19 @@ async function renderTrash(root) {
 }
 function renderEmpty(root){
   const count=state.groups.filter(g=>!g.sekme_sayisi).length;
-  root.append(text('h2',`Boş gruplar (${count})`));
-  root.append(button('Hepsini sil',async()=>{
-    if(!confirm(`${count} boş grup yedek alındıktan sonra kalıcı olarak silinsin mi?`))return;
+  root.append(text('h2',t('emptyGroupsCount',count)));
+  root.append(button(t('deleteAll'),async()=>{
+    if(!confirm(tp('confirmDeleteEmpty',count)))return;
     const result=await ask({islem:'bos_gruplari_temizle'});await refresh();
-    $('alert').textContent=`${result.silinen} boş grup kalıcı olarak silindi.`;
+    $('alert').textContent=tp('deletedEmpty',result.silinen);
   }));
 }
 
 function updateSelectionBar(){
-  $('selectionBar').hidden=state.selected.size===0;
-  $('selectedCount').textContent=`${state.selected.size} grup seçili`;
+  const tabs=selectedTabCount();
+  $('selectionBar').hidden=state.selected.size===0&&tabs===0;
+  $('selectedCount').textContent=tabs?t('selectedGroupsTabs',tp('nGroups',state.selected.size),tp('nTabs',tabs)):
+    t('selectedGroups',tp('nGroups',state.selected.size));
 }
 function updateViewCounts(trashCount){
   const nonempty=state.groups.filter(hasTabs);
@@ -1090,9 +1162,9 @@ const svgNode=(name,attrs={})=>{
   return node;
 };
 function chart(rows, fields=['saved'], compact=false){
-  if(!rows.length)return text('p','Henüz veri yok.','muted');
+  if(!rows.length)return text('p',t('noData'),'muted');
   const width=compact?260:680, height=compact?95:205;
-  const svg=svgNode('svg',{viewBox:`0 0 ${width} ${height}`,role:'img','aria-label':'Zaman grafiği'});
+  const svg=svgNode('svg',{viewBox:`0 0 ${width} ${height}`,role:'img','aria-label':t('timeChart')});
   const max=Math.max(1,...rows.flatMap(row=>fields.map(field=>Number(row[field]||0))));
   const span=(width-28)/Math.max(1,rows.length);
   const plotBottom=height-(compact?18:25);
@@ -1107,7 +1179,7 @@ function chart(rows, fields=['saved'], compact=false){
     bar.append(svgNode('title'));
     const [,month,day]=row.label.split('-');
     bar.firstChild.textContent=`${day?`${day}.${month}`:row.label.slice(5)}: `+
-      `${value} ${field==='opened'?'açılma':'sekme'}`;
+      tp(field==='opened'?'nOpens':'nTabs',value);
     svg.append(bar);
   }));
   for(const i of [...new Set([0,Math.floor(rows.length/4),Math.floor(rows.length/2),
@@ -1121,18 +1193,18 @@ function chart(rows, fields=['saved'], compact=false){
 const uiPrefs={siteLimit:10,siteExpanded:false,dashRange:'30d',statsRange:'30d',layout:'folder',
   compact:false,sidebarWidth:290,foldersOpen:true,tagsOpen:false,
   statsSiteLimit:10,statsSiteExpanded:false};
-try{chrome.storage.local.get('uiPrefs',({uiPrefs:saved})=>{Object.assign(uiPrefs,saved||{});
+try{chrome.storage.local.get('uiPrefs').then(({uiPrefs:saved})=>{Object.assign(uiPrefs,saved||{});
   document.documentElement.style.setProperty('--sidebar-width',`${Math.max(240,Math.min(600,Number(uiPrefs.sidebarWidth)||290))}px`);
   $('compactToggle').checked=!!uiPrefs.compact;
   for(const [id,key] of [['folderSection','foldersOpen'],['tagSection','tagsOpen']])$(id).open=!!uiPrefs[key];
   state.layout=uiPrefs.layout==='time'?'time':'folder';$('layout').value=state.layout;
   $('sort').hidden=state.layout==='time';$('timeSort').hidden=state.layout!=='time';
   if(state.groups.length)render();
-  state.dashboardFingerprint=null;renderDashboard().catch(report);});}catch{}
+  state.dashboardFingerprint=null;renderDashboard().catch(report);}).catch(()=>{});}catch{}
 function savePrefs(){try{chrome.storage.local.set({uiPrefs});}catch{}}
-const rangeLabels=[['7d','7 gün'],['30d','30 gün'],['12m','12 ay'],['all','Tümü']];
+const rangeLabels=[['7d',t('range7d')],['30d',t('range30d')],['12m',t('range12m')],['all',t('all')]];
 function rangePicker(key,onChange,ranges=rangeLabels){
-  const select=document.createElement('select');select.className='mini';select.title='Zaman aralığı';
+  const select=document.createElement('select');select.className='mini';select.title=t('timeRange');
   for(const [value,label] of ranges){
     const option=document.createElement('option');option.value=value;option.textContent=label;select.append(option);
   }
@@ -1145,10 +1217,10 @@ function rangePicker(key,onChange,ranges=rangeLabels){
 function topList(box,titleFor,rows,limitKey,expandKey,searchable=false){
   const head=text('div','', 'panelhead');const title=text('h3','');
   const controls=text('div','', 'panelcontrols');
-  const select=document.createElement('select');select.className='mini';select.title='Kaç satır gösterilsin';
+  const select=document.createElement('select');select.className='mini';select.title=t('rowsShown');
   for(const n of [3,5,10,20]){const o=document.createElement('option');o.value=n;o.textContent=n;select.append(o);}
   select.value=String(uiPrefs[limitKey]);
-  const more=button('Daha fazla',()=>{uiPrefs[expandKey]=!uiPrefs[expandKey];savePrefs();draw();});
+  const more=button(t('more'),()=>{uiPrefs[expandKey]=!uiPrefs[expandKey];savePrefs();draw();});
   more.classList.add('mini');
   const list=text('div');
   const draw=()=>{
@@ -1156,7 +1228,7 @@ function topList(box,titleFor,rows,limitKey,expandKey,searchable=false){
     const shown=expanded?rows.length:Math.min(limit,rows.length);
     title.textContent=titleFor(shown);
     more.hidden=rows.length<=limit;
-    more.textContent=expanded?'Daha az':`Daha fazla (${rows.length})`;
+    more.textContent=expanded?t('less'):t('moreCount',rows.length);
     list.replaceChildren();distribution(list,rows,shown,searchable);
   };
   select.addEventListener('change',()=>{uiPrefs[limitKey]=Number(select.value);savePrefs();draw();});
@@ -1164,7 +1236,7 @@ function topList(box,titleFor,rows,limitKey,expandKey,searchable=false){
 }
 function panel(title){const box=text('article','', 'statpanel');box.append(text('h3',title));return box;}
 function distribution(box,rows,limit=10,searchable=false){
-  if(!rows.length){box.append(text('p','Henüz veri yok.','muted'));return;}
+  if(!rows.length){box.append(text('p',t('noData'),'muted'));return;}
   const max=rows[0][1]||1;
   for(const [label,value] of rows.slice(0,limit)){
     const row=text('div','', 'statbar');row.title=`${label}: ${value}`;
@@ -1188,31 +1260,31 @@ async function renderDashboard(){
   if(fingerprint===state.dashboardFingerprint)return;
   state.dashboardFingerprint=fingerprint;
   root.replaceChildren();
-  const overview=text('article');overview.append(text('h3','Kütüphane özeti'));
-  overview.append(text('div',`${data.groups} grup · ${data.tabs} sekme`,'metric'));
-  overview.append(text('p',`Bu hafta kaydedilen: ${data.thisWeek}`));
-  overview.append(text('p',`Çöpte bekleyen: ${trash.toplam}`));
-  overview.append(text('p',`Son yedek: ${backup.son_yedek?fullDate(backup.son_yedek):'yok'}`));
+  const overview=text('article');overview.append(text('h3',t('librarySummary')));
+  overview.append(text('div',`${tp('nGroups',data.groups)} · ${tp('nTabs',data.tabs)}`,'metric'));
+  overview.append(text('p',t('savedThisWeek',data.thisWeek)));
+  overview.append(text('p',t('inTrash',trash.toplam)));
+  overview.append(text('p',t('lastBackup',backup.son_yedek?fullDate(backup.son_yedek):t('none'))));
   const cleanup=state.groups.find(g=>g.ozel==='ayiklama');
-  overview.append(text('p',`Ayıklamada bekleyen: ${cleanup?.sekme_sayisi||0}`));
+  overview.append(text('p',t('pendingCleanup',cleanup?.sekme_sayisi||0)));
   if(cleanup){
     const dates=(await doc(cleanup)).sekmeler.map(t=>t.ayiklama_tarihi).filter(Boolean).sort();
-    overview.append(text('p',`En eski bekleyen: ${dates.length?fullDate(dates[0]):'tarih yok'}`));
+    overview.append(text('p',t('oldestPending',dates.length?fullDate(dates[0]):t('noDate'))));
   }
-  overview.append(text('p',`Yaklaşan hatırlatma: ${data.reminders}`));
+  overview.append(text('p',t('upcomingReminders',data.reminders)));
   for(const item of data.upcoming)overview.append(text('p',`${item.title} · ${fullDate(item.when)}`));
   root.append(overview);
   const sites=text('article');
-  topList(sites,n=>`En çok kaydedilen ${n} site`,data.sites,'siteLimit','siteExpanded',true);root.append(sites);
-  const recent=text('article');recent.append(text('h3','Son açılanlar'));
-  if(!data.recentOpened.length)recent.append(text('p','Henüz veri yok.','muted'));
+  topList(sites,n=>t('topSavedSitesN',n),data.sites,'siteLimit','siteExpanded',true);root.append(sites);
+  const recent=text('article');recent.append(text('h3',t('recentlyOpened')));
+  if(!data.recentOpened.length)recent.append(text('p',t('noData'),'muted'));
   for(const tab of data.recentOpened)recent.append(text('p',`${tab.baslik||tab.adres} · ${fullDate(tab.son_acilis)}`));
   root.append(recent);
   const timeline=text('article');const tHead=text('div','', 'panelhead');const tTitle=text('h3','');
   const tPlot=text('div');const cTitle=text('h3','');const cPlot=text('div');
   const dashRanges=rangeLabels.slice(0,3);
   const drawTime=()=>{const label=dashRanges.find(([v])=>v===uiPrefs.dashRange)[1];
-    tTitle.textContent=`Kaydedilen · son ${label}`;cTitle.textContent=`Toplam sekme · son ${label}`;
+    tTitle.textContent=t('savedLast',label);cTitle.textContent=t('totalTabsLast',label);
     tPlot.replaceChildren(chart(timeBuckets(data,uiPrefs.dashRange),['saved'],true));
     cPlot.replaceChildren(countChart(backup.sayac,uiPrefs.dashRange));};
   tHead.append(tTitle,rangePicker('dashRange',drawTime,dashRanges));
@@ -1238,20 +1310,20 @@ function countChart(entries,range='30d'){
 async function renderStats(root){
   const data=await statistics();
   if(state.view!=='stats')return;
-  root.append(text('h2','İstatistik'));
+  root.append(text('h2',t('statistics')));
   const grid=text('div','', 'statgrid');
-  for(const [label,value] of [['Grup',data.groups],['Sekme',data.tabs],['Site',data.siteCount],
-    ['Kopya adres',data.duplicateAddresses],['Hiç açılmamış',data.neverOpened],['90 gündür açılmayan',data.stale90]]){
+  for(const [label,value] of [[t('statGroups'),data.groups],[t('statTabs'),data.tabs],[t('statSites'),data.siteCount],
+    [t('statDuplicates'),data.duplicateAddresses],[t('statNeverOpened'),data.neverOpened],[t('statStale90'),data.stale90]]){
     const box=text('article','', 'statpanel');box.append(text('strong',String(value)),text('span',label));grid.append(box);
   }
   root.append(grid);
   const cleanup=state.groups.find(g=>g.ozel==='ayiklama');
   const pending=cleanup?(await doc(cleanup)).sekmeler:[];
   const oldest=pending.map(tab=>tab.ayiklama_tarihi).filter(Boolean).sort()[0];
-  root.append(text('p',`Ayıklamada bekleyen: ${pending.length} · En eski: ${oldest?fullDate(oldest):'yok'}`));
+  root.append(text('p',`${t('pendingCleanup',pending.length)} · ${t('oldest',oldest?fullDate(oldest):t('none'))}`));
   const layout=text('div','', 'statlayout');root.append(layout);
   const sites=text('article','', 'statpanel');
-  topList(sites,n=>`En çok kaydedilen siteler · ilk ${n}`,data.sites,'statsSiteLimit','statsSiteExpanded',false);
+  topList(sites,n=>t('topSavedSitesFirst',n),data.sites,'statsSiteLimit','statsSiteExpanded',false);
   sites.addEventListener('click',event=>{
     const row=event.target.closest('.statbar');if(!row)return;
       state.siteFilter=row.firstChild.textContent;state.siteSubdomains=false;
@@ -1259,84 +1331,85 @@ async function renderStats(root){
       state.layout='time';$('layout').value='time';uiPrefs.layout='time';savePrefs();
       state.view='all';render();});
   layout.append(sites);
-  const opened=panel('En çok açılan siteler');distribution(opened,data.openedSites.filter(([,n])=>n>0),10);layout.append(opened);
-  const tabs=panel('En çok açılan sekmeler');
-  if(!data.mostOpened.length)tabs.append(text('p','Henüz veri yok.','muted'));
-  for(const tab of data.mostOpened)tabs.append(text('p',`${tab.baslik||tab.adres} · ${tab.acilma_sayisi} kez · ${tab.son_acilis?fullDate(tab.son_acilis):'tarih yok'}`));
-  tabs.append(text('small','Açılma sayısı yalnız Raf üzerinden açılan sekmeler için tutulur.'));layout.append(tabs);
-  const folders=panel('Klasöre göre dağılım');distribution(folders,data.folders,15);
+  const opened=panel(t('mostOpenedSites'));distribution(opened,data.openedSites.filter(([,n])=>n>0),10);layout.append(opened);
+  const tabs=panel(t('mostOpenedTabs'));
+  if(!data.mostOpened.length)tabs.append(text('p',t('noData'),'muted'));
+  for(const tab of data.mostOpened)tabs.append(text('p',`${tab.baslik||tab.adres} · ${tp('nTimes',tab.acilma_sayisi)} · ${tab.son_acilis?fullDate(tab.son_acilis):t('noDate')}`));
+  tabs.append(text('small',t('openCountNote')));layout.append(tabs);
+  const folders=panel(t('byFolder'));distribution(folders,data.folders,15);
   for(const row of folders.querySelectorAll('.statbar')){
     row.tabIndex=0;row.addEventListener('click',()=>{const id=data.folderIds?.[row.firstChild.textContent];
       state.view=id?'folder:'+id:'all';state.layout='folder';$('layout').value='folder';render();});
   }layout.append(folders);
-  const ratios=panel('Grup işaretleri');distribution(ratios,[['Yıldızlı',data.starred],
-    ...(state.settings.eski_isaretleri_goster?[['Görev',data.tasks]]:[]),['Arşiv',data.archived]],3);layout.append(ratios);
+  const ratios=panel(t('groupMarks'));distribution(ratios,[[t('starred'),data.starred],
+    ...(state.settings.eski_isaretleri_goster?[[t('task'),data.tasks]]:[]),[t('archive'),data.archived]],3);layout.append(ratios);
   const time=text('article','', 'statpanel');const head=text('div','', 'panelhead');
   const plot=text('div');
   const update=()=>{plot.replaceChildren(chart(timeBuckets(data,uiPrefs.statsRange),['saved','opened']));
-    plot.append(text('small',`Kaydedilen · Açılan · Tarihsiz içe aktarılan: ${data.undated}`));};
-  head.append(text('h3','Zaman grafiği'),rangePicker('statsRange',update));
+    plot.append(text('small',t('chartLegend',data.undated)));};
+  head.append(text('h3',t('timeChart')),rangePicker('statsRange',update));
   time.append(head,plot);update();layout.append(time);
 }
 
 async function renderBackups(root){
-  root.append(text('h2','Yedekler'));
+  root.append(text('h2',t('backups')));
   const data=await ask({islem:'yedek_listele'});
-  root.append(text('p',`Toplam boyut: ${(data.toplam_boyut/1024).toFixed(1)} KB`));
-  root.append(button('Şimdi yedekle',async()=>{
+  root.append(text('p',t('totalSize',(data.toplam_boyut/1024).toFixed(1))));
+  root.append(button(t('backupNow'),async()=>{
     await ask({islem:'yedek',neden:'elle'});render();
   }));
   for(const item of data.yedekler){
     const row=text('article','', 'group');
-    row.append(text('h3',`${fullDate(item.tarih)} · ${item.neden}`));
-    row.append(text('p',`${item.grup_sayisi} grup · ${item.sekme_sayisi} sekme · ${(item.boyut/1024).toFixed(1)} KB`));
-    row.append(button('Bu yedeğe dön',async()=>{
-      if(!confirm('Mevcut hâl ayrıca yedeklenecek. Bu yedeğe dönülsün mü?'))return;
+    const reason='backup_'+String(item.neden).replace(/-/g,'_');
+    row.append(text('h3',`${fullDate(item.tarih)} · ${has(reason)?t(reason):item.neden}`));
+    row.append(text('p',`${tp('nGroups',item.grup_sayisi)} · ${tp('nTabs',item.sekme_sayisi)} · ${(item.boyut/1024).toFixed(1)} KB`));
+    row.append(button(t('restoreBackup'),async()=>{
+      if(!confirm(t('confirmRestoreBackup')))return;
       await ask({islem:'yedekten_don',dosya:item.dosya});await refresh();
     }));
     root.append(row);
   }
 }
 async function renderJournals(root){
-  root.append(text('h2','AI düzenlemeleri'));
+  root.append(text('h2',t('aiEdits')));
   const data=await ask({islem:'duzen_gunlukleri'});
   for(const item of data.gunlukler){
     const row=text('article','', 'group');
     row.append(text('h3',`${item.dosya.split('/').at(-1)} · ${item.yazar}`));
-    row.append(text('p',`${item.islemler.filter(x=>x.durum==='uygulandi').length} işlem uygulandı`));
-    if(item.geri_alindi)row.append(text('p',`Geri alındı: ${fullDate(item.geri_alindi)}`));
-    else row.append(button('Geri al',async()=>{
-      if(!confirm('Bu düzenleme geri alınsın mı?'))return;
+    row.append(text('p',tp('opsApplied',item.islemler.filter(x=>x.durum==='uygulandi').length)));
+    if(item.geri_alindi)row.append(text('p',t('undoneAt',fullDate(item.geri_alindi))));
+    else row.append(button(t('undo'),async()=>{
+      if(!confirm(t('confirmUndoEdit')))return;
       await ask({islem:'duzen_geri_al',gunluk:item.dosya});await refresh();
     }));root.append(row);
   }
 }
 async function renderSuggestions(root){
-  root.append(text('h2','AI önerileri'));
+  root.append(text('h2',t('aiSuggestions')));
   const data=await ask({islem:'oneri_listele'});
   for(const item of data.oneriler){
     const row=text('article','', 'group');
-    row.append(text('h3',`${item.yazar} · ${item.plan.islemler.length} işlem`));
+    row.append(text('h3',`${item.yazar} · ${tp('nOps',item.plan.islemler.length)}`));
     const diff=text('pre',JSON.stringify(item.plan.islemler,null,2));
     diff.className='proposal';row.append(diff);
-    row.append(button('Kabul et',async()=>{
+    row.append(button(t('accept'),async()=>{
       await ask({islem:'oneri_kabul',dosya:item.dosya});await refresh();
-    }),button('Reddet',async()=>{
+    }),button(t('reject'),async()=>{
       await ask({islem:'oneri_ret',dosya:item.dosya});render();
     }));root.append(row);
   }
 }
-function setupRev3Ui(){
+function setupExtraUi(){
   const aside=document.querySelector('aside');
   const first=aside.querySelector('hr');
-  for(const [view,label] of [['topics','Konular'],['ai_locked','AI kilitli'],
-    ['journals','AI düzenlemeleri'],['suggestions','AI önerileri']]){
+  for(const [view,label] of [['topics',t('topics')],['ai_locked',t('aiLocked')],
+    ['journals',t('aiEdits')],['suggestions',t('aiSuggestions')]]){
     const item=button(label,()=>{state.view=view;render();});
     item.dataset.view=view;aside.insertBefore(item,first);
   }
   const tags=text('div','', 'sidebar-tags');tags.id='tagFilters';
   const tagSection=document.createElement('details');tagSection.id='tagSection';
-  tagSection.append(text('summary','Etiketler'),tags);
+  tagSection.append(text('summary',t('tags')),tags);
   aside.append(tagSection);
   const palette=text('div','', 'sidebar-colors');
   for(const color of colors){
@@ -1344,74 +1417,87 @@ function setupRev3Ui(){
     item.append(colorDot(color));item.title=colorNames[color];item.dataset.color=color;
     palette.append(item);
   }
-  const colorsBox=text('div','', 'sidebar-color-row');colorsBox.append(text('span','Renkler'),palette);
+  const colorsBox=text('div','', 'sidebar-color-row');colorsBox.append(text('span',t('colors')),palette);
   aside.insertBefore(colorsBox,first);
-  aside.append(button('Süzgeçleri temizle',()=>{
+  aside.append(button(t('clearFilters'),()=>{
     state.colorFilter=null;state.tagFilter=null;render();
   }));
   const folderSection=document.createElement('details');folderSection.id='folderSection';
-  folderSection.open=true;folderSection.append(text('summary','Klasörler'));
+  folderSection.open=true;folderSection.append(text('summary',t('folders')));
   aside.insertBefore(folderSection,$('folders'));folderSection.append($('folders'));
   for(const [id,key] of [['folderSection','foldersOpen'],['tagSection','tagsOpen']])
     $(id).addEventListener('toggle',()=>{uiPrefs[key]=$(id).open;savePrefs();});
-  for(const [value,label] of [['tab_count','Sekme sayısı (çok→az)'],['newest_tab','En yeni sekme'],
-    ['last_opened','Son açılış'],['folder','Klasör'],['importance','Önem'],['color','Renk'],
-    ['topic','Konu/etiket'],['due','Son tarih']]){
+  for(const [value,label] of [['tab_count',t('sortTabCount')],['newest_tab',t('sortNewestTab')],
+    ['last_opened',t('sortLastOpened')],['folder',t('folder')],['importance',t('importance')],['color',t('color')],
+    ['topic',t('sortTopicTag')],['due',t('dueDate')]]){
     const option=text('option',label);option.value=value;$('sort').append(option);
   }
-  $('selectionBar').append(button('Renk',()=>editColor(state.groups.filter(g=>state.selected.has(g.id)))),
-    button('Etiket',()=>editTags(state.groups.filter(g=>state.selected.has(g.id)))),
-    button('AI kilidi',async()=>{
+  $('selectionBar').append(button(t('color'),()=>editColor(state.groups.filter(g=>state.selected.has(g.id)))),
+    button(t('tag'),()=>editTags(state.groups.filter(g=>state.selected.has(g.id)))),
+    button(t('aiLock'),async()=>{
       const groups=state.groups.filter(g=>state.selected.has(g.id));
       const locked=!groups.every(g=>g.ai_kilit);
       for(const group of groups)await change(group,{ai_kilit:locked});
     }));
-  const cleanup=button('Ayıkla',async()=>{
+  const cleanup=button(t('cleanup'),async()=>{
     const data=await ask({islem:'ayiklama_onizle'});
-    if(!data.adaylar.length){$('alert').textContent='Ayıklanacak boş sayfa veya kopya yok.';return;}
-    if(!confirm(`Ayıkla: ${data.bos_sayfa} boş sayfa, ${data.kopya} kopya. Uygulansın mı?`))return;
+    if(!data.adaylar.length){$('alert').textContent=t('nothingToClean');return;}
+    if(!confirm(t('confirmCleanup',data.bos_sayfa,data.kopya)))return;
     await ask({islem:'kuralla_ayikla'});await refresh();
   });document.querySelector('.toolbar').append(cleanup);
   const settings=$('settingsDialog');
   const target=settings.querySelector('.dialogActions');
-  const close=button('✕ Kapat',()=>settings.close());close.id='settingsClose';
+  const close=button('✕ '+t('close'),()=>settings.close());close.id='settingsClose';
   settings.prepend(close);
-  for(const [id,label] of [['settingLegacy','Eski işaretleri göster (Hızlı liste, Görev)'],
-    ['settingOpenAfterSave','Kaydedince kütüphaneyi aç']]){
+  // Arayüz dili tarayıcıya özgü bir tercihtir (chrome.storage.local); seçim hemen uygulanır.
+  const language=text('label',t('language')+' ');
+  const languageSelect=document.createElement('select');languageSelect.id='settingLanguage';
+  for(const [value,label] of [['auto',t('languageAuto')],...LOCALES.map(code=>[code,NATIVE_NAMES[code]])]){
+    const option=text('option',label);option.value=value;languageSelect.append(option);
+  }
+  storedLanguage(chrome).then(value=>{languageSelect.value=value;});
+  languageSelect.addEventListener('change',async()=>{
+    await chrome.storage.local.set({uiLanguage:languageSelect.value});
+    chrome.runtime.sendMessage({type:'settings-changed'}).catch(()=>{});
+    location.reload();
+  });
+  language.append(languageSelect);settings.insertBefore(language,settings.querySelector('h2').nextSibling);
+  for(const [id,label] of [['settingLegacy',t('settingLegacy')],
+    ['settingOpenAfterSave',t('settingOpenAfterSave')]]){
     const line=text('label');const input=document.createElement('input');input.type='checkbox';input.id=id;
     line.append(input,document.createTextNode(' '+label));settings.insertBefore(line,target);
   }
-  const mode=text('label','AI modu');
+  const mode=text('label',t('aiMode'));
   const select=document.createElement('select');select.id='settingAiMode';
-  for(const [value,label] of [['serbest','Serbest'],['onayli','Onaylı']]){
+  for(const [value,label] of [['serbest',t('aiModeFree')],['onayli',t('aiModeApproval')]]){
     const option=text('option',label);option.value=value;select.append(option);
   }
   mode.append(select);settings.insertBefore(mode,target);
-  const meanings=text('label','Renk anlamları (renk: anlam, satır başına bir)');
+  const meanings=text('label',t('settingColorMeanings'));
   const area=document.createElement('textarea');area.id='settingColorMeanings';meanings.append(area);
   settings.insertBefore(meanings,target);
-  const rules=text('label','Boş sayfa adresleri (alan adı/yol, satır başına bir)');
+  const rules=text('label',t('settingCleanupRules'));
   const ruleArea=document.createElement('textarea');ruleArea.id='settingCleanupRules';rules.append(ruleArea);
   settings.insertBefore(rules,target);
-  settings.insertBefore(button('Yedekler',()=>{$('settingsDialog').close();state.view='backups';render();}),target);
-  settings.insertBefore(button('Boş grupları temizle',async()=>{
+  settings.insertBefore(button(t('backups'),()=>{$('settingsDialog').close();state.view='backups';render();}),target);
+  settings.insertBefore(button(t('cleanEmptyGroups'),async()=>{
     const count=state.groups.filter(group=>!group.sekme_sayisi).length;
-    if(!count){$('alert').textContent='Boş grup yok.';return;}
-    if(!confirm(`${count} boş grup yedek alındıktan sonra kalıcı olarak silinsin mi?`))return;
+    if(!count){$('alert').textContent=t('noEmptyGroups');return;}
+    if(!confirm(tp('confirmDeleteEmpty',count)))return;
     const result=await ask({islem:'bos_gruplari_temizle'});
     $('settingsDialog').close();await refresh();
-    $('alert').textContent=`${result.silinen} boş grup kalıcı olarak silindi.`;
+    $('alert').textContent=tp('deletedEmpty',result.silinen);
   }),target);
 }
-setupRev3Ui();
+setupExtraUi();
 
-const layoutLabel=text('label','Görünüm ','view-toggle');
-const compactLabel=text('label','Kompakt ','view-toggle');
+const layoutLabel=text('label',t('view')+' ','view-toggle');
+const compactLabel=text('label',t('compact')+' ','view-toggle');
 const compactToggle=document.createElement('input');compactToggle.type='checkbox';compactToggle.id='compactToggle';
 compactLabel.append(compactToggle);document.querySelector('.toolbar').prepend(compactLabel);
 compactToggle.addEventListener('change',()=>{uiPrefs.compact=compactToggle.checked;savePrefs();render();});
 const layoutSelect=document.createElement('select');layoutSelect.id='layout';
-for(const [value,label] of [['folder','Klasörlü'],['time','Zaman sırası']]){
+for(const [value,label] of [['folder',t('layoutFolders')],['time',t('layoutTime')]]){
   const option=text('option',label);option.value=value;layoutSelect.append(option);
 }
 layoutLabel.append(layoutSelect);
@@ -1421,14 +1507,16 @@ layoutSelect.addEventListener('change',()=>{
   $('sort').hidden=state.layout==='time';$('timeSort').hidden=state.layout!=='time';render();
 });
 const timeSelect=document.createElement('select');timeSelect.id='timeSort';timeSelect.hidden=true;
-for(const [value,label] of [['yeni','En yeni önce'],['eski','En eski önce']]){
+for(const [value,label] of [['yeni',t('newestFirst')],['eski',t('oldestFirst')]]){
   const option=text('option',label);option.value=value;timeSelect.append(option);
 }
 $('sort').after(timeSelect);timeSelect.addEventListener('change',()=>render());
 let resizing=false;
 $('sidebarResize').addEventListener('pointerdown',event=>{resizing=true;event.target.setPointerCapture(event.pointerId);});
 $('sidebarResize').addEventListener('pointermove',event=>{if(!resizing)return;
-  uiPrefs.sidebarWidth=Math.max(240,Math.min(600,event.clientX));
+  // Sağdan sola düzende kenar çubuğu sağdadır; genişlik sağ kenardan ölçülür.
+  const edge=direction()==='rtl'?window.innerWidth-event.clientX:event.clientX;
+  uiPrefs.sidebarWidth=Math.max(240,Math.min(600,edge));
   document.documentElement.style.setProperty('--sidebar-width',`${uiPrefs.sidebarWidth}px`);});
 $('sidebarResize').addEventListener('pointerup',()=>{resizing=false;savePrefs();});
 const siteBadge=button('',()=>{state.siteFilter=null;state.siteSubdomains=false;state.query='';
@@ -1464,15 +1552,16 @@ for(const [id,above] of [['selectAbove',true],['selectBelow',false]]) $(id).addE
   list.forEach((g,i)=>{if(above?i<anchor:i>anchor)state.selected.add(g.id);});render();
 });
 $('merge').addEventListener('click',async()=>{
-  if(state.selected.size<2)throw Error('En az iki grup seçin.');
-  const result=await editFields('Grupları birleştir',[{label:'Birleşik grup adı',
-    value:state.groups.find(g=>state.selected.has(g.id))?.ad||'Birleşik grup'}]);
+  if(state.selected.size<2)throw Error(t('errSelectTwo'));
+  const result=await editFields(t('mergeGroups'),[{label:t('mergedName'),
+    value:state.groups.find(g=>state.selected.has(g.id))?.ad||t('mergedDefault')}]);
   if(!result)return;
   await ask({islem:'birlestir',kimlikler:[...state.selected],ad:result[0].trim()});state.selected.clear();await refresh();
 });
-$('clearSelection').addEventListener('click',()=>{state.selected.clear();render();});
+$('clearSelection').addEventListener('click',()=>{state.selected.clear();state.selectedTabs.clear();render();});
+$('openSelected').addEventListener('click',event=>openSelected(event).catch(report));
 $('bulkTrash').addEventListener('click',async()=>{
-  if(!confirm(`${state.selected.size} grup çöpe taşınsın mı?`))return;
+  if(!confirm(tp('confirmTrashGroups',state.selected.size)))return;
   await ask({islem:'yedek',neden:'toplu-cope-tasi'});
   for(const id of state.selected){
     const group=state.groups.find(item=>item.id===id);
@@ -1481,17 +1570,17 @@ $('bulkTrash').addEventListener('click',async()=>{
   state.selected.clear();await refresh();
 });
 $('bulkFolder').addEventListener('click',async()=>{
-  const result=await editFields('Seçili grupları klasöre taşı',[{label:'Klasör',value:'',
-    options:[['','Kök'],...state.folders.map(folder=>[folder.id,folder.ad])]}]);
+  const result=await editFields(t('moveSelectedToFolder'),[{label:t('folder'),value:'',
+    options:[['',t('root')],...state.folders.map(folder=>[folder.id,folder.ad])]}]);
   if(!result)return;
   const folder=result[0]||null;
   for(const id of state.selected){const group=state.groups.find(item=>item.id===id);
     if(group)await change(group,{klasor:folder});}
   state.selected.clear();await refresh();
 });
-$('undo').addEventListener('click',()=>chrome.runtime.sendMessage({type:'undo-save'},response=>{
-  if(!response?.ok)report(response?.error);else refresh().catch(report);
-}));
+$('undo').addEventListener('click',()=>chrome.runtime.sendMessage({type:'undo-save'}).then(response=>{
+  if(!response?.ok)report(response?.error);else return refresh();
+}).catch(report));
 $('settingsButton').addEventListener('click',()=>{
   const s=state.settings;
   $('settingTracking').checked=!!s.takip_temizle;
@@ -1502,6 +1591,7 @@ $('settingsButton').addEventListener('click',()=>{
   $('settingOpenThreshold').value=s.acma_onay_esigi??8;
   $('settingOpenTarget').value=s.acma_hedefi||'current';
   $('settingDiscard').checked=s.uyuyan_ac!==false;
+  $('settingBackground').checked=s.arka_planda_ac!==false;
   $('settingBatch').value=s.acma_parti_boyutu??5;
   $('settingTrashRetention').value=s.cop_saklama||'30';
   $('settingDuplicate').value=s.kopya||'izin_ver';$('settingTitle').value=s.kopya_baslik||'koru';
@@ -1520,16 +1610,16 @@ $('settingsButton').addEventListener('click',()=>{
 $('exportHtml').addEventListener('click',async()=>{
   const groups=state.groups.filter(visible);
   const chunks=await Promise.all(groups.map(async g=>groupHtml(g,await doc(g))));
-  download('raf-paylasim.html',standaloneHtml(chunks.join('\n')),'text/html');
+  download('raf-export.html',standaloneHtml(chunks.join('\n')),'text/html');
 });
 $('cancelSettings').addEventListener('click',()=>$('settingsDialog').close());
 $('youtubePermission').addEventListener('click',async()=>{
   const allowed=await chrome.permissions.request({permissions:['scripting'],origins:['https://www.youtube.com/*']});
-  $('youtubePermission').textContent=allowed?'YouTube izni verildi':'İzin verilmedi';
+  $('youtubePermission').textContent=allowed?t('youtubeGranted'):t('permissionDenied');
 });
 $('saveSettings').addEventListener('click',async()=>{
   const rules=$('settingRules').value.split('\n').filter(Boolean).map(line=>{
-    const [alan,klasor]=line.split(' | ');if(!alan?.trim()||!klasor?.trim())throw Error('Kural biçimi: alan adı | klasör kimliği');
+    const [alan,klasor]=line.split(' | ');if(!alan?.trim()||!klasor?.trim())throw Error(t('errRuleFormat'));
     return {alan:alan.trim(),klasor:klasor.trim()};
   });
   const settings={...state.settings,takip_temizle:$('settingTracking').checked,
@@ -1540,6 +1630,7 @@ $('saveSettings').addEventListener('click',async()=>{
     acma_onay_esigi:Math.max(1,Number($('settingOpenThreshold').value)||8),
     acma_hedefi:$('settingOpenTarget').value,
     uyuyan_ac:$('settingDiscard').checked,
+    arka_planda_ac:$('settingBackground').checked,
     acma_parti_boyutu:Math.max(1,Number($('settingBatch').value)||5),
     cop_saklama:$('settingTrashRetention').value,
     kopya:$('settingDuplicate').value,kopya_baslik:$('settingTitle').value,
@@ -1558,7 +1649,7 @@ $('saveSettings').addEventListener('click',async()=>{
   render();
 });
 $('sort').addEventListener('change',render);
-$('save').addEventListener('click',()=>chrome.runtime.sendMessage({type:'save-all'},response=>{if(!response?.ok)report(response?.error);else refresh().catch(report);}));
+$('save').addEventListener('click',()=>chrome.runtime.sendMessage({type:'save-all'}).then(response=>{if(!response?.ok)report(response?.error);else return refresh();}).catch(report));
 for(const b of document.querySelectorAll('aside [data-view]'))b.addEventListener('click',()=>{
   state.view=b.dataset.view;
   if(['archive','topics','cleanup'].includes(state.view)){uiPrefs.compact=true;$('compactToggle').checked=true;savePrefs();}
@@ -1567,15 +1658,15 @@ for(const b of document.querySelectorAll('aside [data-view]'))b.addEventListener
   render();
 });
 $('theme').addEventListener('change',e=>{document.documentElement.dataset.theme=e.target.value;chrome.storage.local.set({theme:e.target.value});});
-chrome.storage.local.get('theme',({theme})=>{$('theme').value=theme||'auto';document.documentElement.dataset.theme=theme||'auto';});
+chrome.storage.local.get('theme').then(({theme})=>{$('theme').value=theme||'auto';document.documentElement.dataset.theme=theme||'auto';}).catch(()=>{});
 $('import').addEventListener('click',()=>$('importDialog').showModal());
 $('cancelImport').addEventListener('click',()=>$('importDialog').close());
 $('importFile').addEventListener('change',async e=>{$('importText').value=await e.target.files[0].text();});
 $('previewButton').addEventListener('click',async()=>{
   try{
     const result=await ask({islem:'onetab_onizle',metin:$('importText').value});
-    $('preview').textContent=`${result.grup_sayisi} grup, ${result.sekme_sayisi} sekme, `+
-      `${result.gecersizler.length} geçersiz adres`;
+    $('preview').textContent=[tp('nGroups',result.grup_sayisi),tp('nTabs',result.sekme_sayisi),
+      tp('nInvalid',result.gecersizler.length)].join(', ');
     $('confirmImport').disabled=false;
   }catch(e){report(e);}
 });
@@ -1599,10 +1690,10 @@ async function importBrowser(kind){
     };
     walk(await chrome.bookmarks.getTree());
   }else tabs=(await chrome.readingList.query({})).map(item=>({adres:item.url,baslik:item.title||item.url}));
-  if(!tabs.length)throw Error('İçe aktarılacak kayıt bulunamadı.');
-  if(!confirm(`${tabs.length} bağlantı “${kind==='bookmarks'?'Yer imleri':'Okuma listesi'}” grubuna aktarılacak. Devam edilsin mi?`))return;
+  if(!tabs.length)throw Error(t('errNothingToImport'));
+  const title=kind==='bookmarks'?t('bookmarks'):t('readingList');
+  if(!confirm(t('confirmImportLinks',tabs.length,title)))return;
   await ask({islem:'yedek',neden:kind+'-ice-aktarma'});
-  const title=kind==='bookmarks'?'Yer imleri':'Okuma listesi';
   const importedAt=new Date().toISOString();
   const created=[];
   try{
@@ -1617,15 +1708,16 @@ async function importBrowser(kind){
 }
 $('importBookmarks').addEventListener('click',()=>importBrowser('bookmarks').catch(report));
 $('importReading').addEventListener('click',()=>importBrowser('readingList').catch(report));
+$('importReading').hidden=!supports.readingList;
 function paletteResults(){
-  const q=$('paletteQuery').value.toLocaleLowerCase('tr');
+  const q=$('paletteQuery').value.toLocaleLowerCase(LOCALE);
   const box=$('paletteResults');box.replaceChildren();
-  const actions=[['Arama',()=>{$('palette').close();$('search').focus();}],
-    ['Ayarlar',()=>{$('palette').close();$('settingsButton').click();}],
-    ['İstatistik',()=>{$('palette').close();state.view='stats';render();}],
-    ['HTML dışa aktar',()=>{$('palette').close();$('exportHtml').click();}]];
-  for(const g of state.groups)actions.push([`Grup: ${g.ad}`,()=>{$('palette').close();document.querySelector(`[data-group-id="${g.id}"]`)?.scrollIntoView();}]);
-  for(const [label,action] of actions.filter(([label])=>label.toLocaleLowerCase('tr').includes(q)).slice(0,20))box.append(button(label,action));
+  const actions=[[t('search'),()=>{$('palette').close();$('search').focus();}],
+    [t('settings'),()=>{$('palette').close();$('settingsButton').click();}],
+    [t('statistics'),()=>{$('palette').close();state.view='stats';render();}],
+    [t('exportHtml'),()=>{$('palette').close();$('exportHtml').click();}]];
+  for(const g of state.groups)actions.push([t('paletteGroup',g.ad),()=>{$('palette').close();document.querySelector(`[data-group-id="${g.id}"]`)?.scrollIntoView();}]);
+  for(const [label,action] of actions.filter(([label])=>label.toLocaleLowerCase(LOCALE).includes(q)).slice(0,20))box.append(button(label,action));
 }
 $('paletteQuery').addEventListener('input',paletteResults);
 $('closePalette').addEventListener('click',()=>$('palette').close());
@@ -1648,7 +1740,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Delete'&&document.activeElement.closest('#groups .group')){
     const card=document.activeElement.closest('.group');
     const group=state.groups.find(g=>g.id===card.dataset.groupId);
-    if(group&&confirm(`${group.ad} çöpe taşınsın mı?`))ask({islem:'cope_tasi',id:group.id,beklenen_ozet:group.ozet}).then(refresh).catch(report);
+    if(group&&confirm(t('confirmTrashNamed',group.ad)))ask({islem:'cope_tasi',id:group.id,beklenen_ozet:group.ozet}).then(refresh).catch(report);
   }
 });
 refresh().catch(report);
@@ -1668,7 +1760,7 @@ async function showConflict(path) {
 }
 for(const b of document.querySelectorAll('[data-choice]')) b.addEventListener('click',async()=>{
   if(!activeConflict)return;
-  if(!confirm(`${b.textContent} seçimi uygulansın mı? Çakışma kopyası conflicts/ altında saklanır.`))return;
+  if(!confirm(t('confirmConflict',b.textContent)))return;
   try {await ask({islem:'cakisma_coz',dosya:activeConflict.path,secim:b.dataset.choice,
     sol_ozet:activeConflict.sol_ozet,sag_ozet:activeConflict.sag_ozet});
     $('conflictDialog').close();await refresh();}catch(e){report(e);}

@@ -1,4 +1,9 @@
 import {HOST, saveWindows, eligible, cleanUrl, ensureLibrary, undoGroups, tabGroupMeta, buildLiveTabs, prepareSavedGroups} from './core.js';
+import {initI18n, t, tp, bcp47} from './i18n.js';
+import {api as chrome, supports, openSidePanel} from './platform.js';
+
+// Dil kataloğu arka planda yüklenir; metin kullanan işleyiciler bunu bekler.
+let i18nReady = initI18n(chrome);
 
 let lastSave;
 const windowCache = new Map();
@@ -15,6 +20,7 @@ const libraryUrl = chrome.runtime.getURL('library.html');
   'duzen_geri_al','yedek','yedekten_don','ayiklama_tut','kuralla_ayikla','oneri_kabul','oneri_ret']);
 function announceChanged(){chrome.runtime.sendMessage({type:'changed'}).catch(()=>{});}
 async function showSaveError(error){
+  await i18nReady;
   const message=error?.message||String(error);
   await chrome.action.setBadgeBackgroundColor({color:'#c53030'});
   await chrome.action.setBadgeText({text:'!'});
@@ -23,12 +29,13 @@ async function showSaveError(error){
     const tab=await showLibrary();
     await chrome.tabs.update(tab.id,{url:libraryUrl+'?error='+encodeURIComponent(message)});
   }catch{}
-  await notify(`Kaydetme başarısız: ${message}`).catch(()=>{});
+  await notify(t('saveFailed',message)).catch(()=>{});
 }
 async function showSaveSuccess(count){
+  await i18nReady;
   await chrome.action.setBadgeBackgroundColor({color:'#247a48'});
   await chrome.action.setBadgeText({text:`+${count}`});
-  await chrome.action.setTitle({title:`Raf: ${count} sekme kaydedildi`});
+  await chrome.action.setTitle({title:`Raf: ${tp('tabsSavedTitle',count)}`});
   setTimeout(()=>chrome.action.setBadgeText({text:''}).catch(()=>{}),5000);
 }
 async function sessionToken(){
@@ -157,7 +164,7 @@ async function undoSave() {
   let saved=lastSave;
   if(!saved){
     const record=await call({islem:'son_kayit_oku'});
-    if(!record.gruplar.length)throw Error('Geri alınacak kayıt yok.');
+    if(!record.gruplar.length)throw Error(t('errNothingToUndo'));
     const docs=await Promise.all(record.gruplar.map(g=>call({islem:'oku',id:g.id})));
     saved={groups:record.gruplar,tabs:docs.flatMap(d=>d.sekmeler.map(t=>({url:t.ozgun_adres||t.adres})))};
   }
@@ -165,7 +172,7 @@ async function undoSave() {
     tab => chrome.tabs.create({url:tab.url,active:false}));
   lastSave = null;
   await call({islem:'son_kayit_sil'});
-  await notify('Son kayıt geri alındı; sekmeler yeniden açıldı.');
+  await notify(t('undoDone'));
 }
 
 let nativePort;
@@ -197,13 +204,14 @@ function nativeConnection(){
       entry.resolve(response.sonuc);
       if(mutating.has(entry.request.islem) &&
           (entry.request.islem!=='copu_temizle'||response.sonuc?.silinen))announceChanged();
-    }else entry.reject(Error(response.hata||'Yardımcı yanıt vermedi'));
+    }else entry.reject(Error(response.hata||t('errHelperNoResponse')));
     scheduleNativeIdle();
   });
   port.onDisconnect.addListener(()=>{
     if(nativePort!==port)return;
     nativePort=null;clearTimeout(nativeIdleTimer);
-    const error=Error(chrome.runtime.lastError?.message||'Yardımcı bağlantısı koptu');
+    // Firefox nedeni port.error'da, Chromium runtime.lastError'da verir.
+    const error=Error(port.error?.message||chrome.runtime.lastError?.message||t('errHelperDisconnected'));
     const interrupted=[...pendingNative.values()];pendingNative.clear();
     for(const entry of interrupted){
       if(!mutating.has(entry.request.islem) && !entry.retried){
@@ -220,29 +228,33 @@ function sendNative(entry){
     id=++nextNativeId;
     pendingNative.set(id,entry);
     clearTimeout(nativeIdleTimer);
-    port.postMessage({...entry.request,_raf_id:id});
+    // _dil: yardımcının ürettiği adlar ve hata metinleri arayüz dilinde olsun.
+    port.postMessage({_dil:bcp47(),...entry.request,_raf_id:id});
   }catch(error){if(id)pendingNative.delete(id);entry.reject(error);}
 }
 const call=request=>new Promise((resolve,reject)=>sendNative({request,resolve,reject,retried:false}));
 
 async function notify(message, undo = false) {
+  await i18nReady;
   await chrome.notifications.create('raf-status', {type: 'basic', iconUrl: 'icon.png', title: 'Raf', message,
-    ...(undo ? {buttons: [{title: 'Geri al'}]} : {})});
+    ...(undo && supports.notificationButtons ? {buttons: [{title: t('undo')}]} : {})});
 }
 
 async function saveTabs(tabs, name) {
+  await i18nReady;
   const result = await saveWindows([{tabs}], call, async ids => {
     const all=await chrome.tabs.query({windowId:tabs[0].windowId});
     if(all.length===ids.length)closingForSave.add(tabs[0].windowId);
     await chrome.tabs.remove(ids);
   },
-    {...await saveOptions(), name: name || `Sekmeler ${new Date().toLocaleString('tr-TR')}`});
+    {...await saveOptions(), name: name || t('autoNameTabs',new Date().toLocaleString(bcp47())), autoNamed: !name});
   if (result.groups.length) lastSave = {groups: result.groups, tabs: result.savedTabs};
   if(result.groups.length)await showSaveSuccess(result.groups.reduce((n,g)=>n+g.sekme_sayisi,0));
   return result;
 }
 
 async function saveAll() {
+  await i18nReady;
   const windows = await chrome.windows.getAll({populate: true});
   const result = await saveWindows(windows, call, async ids => {
     const win=windows.find(w=>w.tabs?.some(t=>ids.includes(t.id)));
@@ -252,7 +264,7 @@ async function saveAll() {
   if (result.groups.length) lastSave = {groups: result.groups, tabs: result.savedTabs};
   const count = result.groups.reduce((n, g) => n + g.sekme_sayisi, 0);
   await showSaveSuccess(count);
-  await notify(`${count} sekme kaydedildi. ${result.skipped} sekme atlandı (sabit veya açılamayan).`, !!count).catch(()=>{});
+  await notify(t('savedSummary',tp('nTabs',count),tp('nTabs',result.skipped)), !!count).catch(()=>{});
   return result;
 }
 
@@ -279,14 +291,15 @@ async function saveSelection(mode, info, tab) {
 
 chrome.action.onClicked.addListener(() => saveAll().catch(showSaveError));
 chrome.notifications.onButtonClicked.addListener((id, index) => {if(id === 'raf-status' && index === 0) undoSave().catch(e => notify(e.message));});
-chrome.runtime.onInstalled.addListener(async details => {
+const MENU_IDS=['window','tab','other','left','right','selected','group','link','exclude','library','panel'];
+async function createMenus(){
+  await i18nReady;
   await chrome.contextMenus.removeAll();
-  const labels = {window: 'Bu pencereyi kaydet', tab: 'Bu sekmeyi kaydet', other: 'Bu sekme hariç',
-    left: 'Soldakileri kaydet', right: 'Sağdakileri kaydet', selected: 'Seçili sekmeleri kaydet',
-    group: 'Bu sekme grubunu kaydet', link: 'Bağlantıyı Raf’a ekle', exclude: 'Bu siteyi Raf’tan hariç tut',
-    library:'Raf kütüphanesini aç',panel:'Yan panelde aç'};
-  for (const [id, title] of Object.entries(labels)) chrome.contextMenus.create({id, title,
+  for (const id of MENU_IDS) chrome.contextMenus.create({id, title: t('menu_'+id),
     contexts:['library','panel'].includes(id)?['action']:id === 'link' ? ['link'] : ['page']});
+}
+chrome.runtime.onInstalled.addListener(async details => {
+  await createMenus();
   chrome.alarms.clear('refresh').catch(()=>{});
   chrome.alarms.create('daily-cleanup',{periodInMinutes:1440});
   scheduleAutosave().catch(()=>chrome.alarms.create('autosave',{periodInMinutes:15}));
@@ -301,15 +314,17 @@ chrome.alarms.clear('refresh').catch(()=>{});
 chrome.contextMenus.onClicked.addListener((info, tab) => {
   if(info.menuItemId==='library'){showLibrary().catch(showSaveError);return;}
   if(info.menuItemId==='panel'){
+    // Firefox: sidebarAction.open yalnız kullanıcı eylemi sırasında çalışır; await etmeden çağır.
+    if(chrome.sidebarAction){openSidePanel().catch(showSaveError);return;}
     (async()=>{const windowId=tab?.windowId||(await chrome.windows.getCurrent()).id;
-      await chrome.sidePanel.open({windowId});})().catch(showSaveError);return;
+      await openSidePanel(windowId);})().catch(showSaveError);return;
   }
   if (info.menuItemId === 'exclude') {
     let domain;
-    try { domain = new URL(tab.url).hostname; } catch { notify('Bu sayfanın alan adı yok.'); return; }
-    if(!domain){notify('Bu sayfanın alan adı yok.');return;}
+    try { domain = new URL(tab.url).hostname; } catch { notify(t('errNoDomain')); return; }
+    if(!domain){notify(t('errNoDomain'));return;}
     call({islem:'ayar_oku'}).then(settings => call({islem:'ayar_yaz', ayarlar:{...settings, dislanan_alanlar:[...new Set([...(settings.dislanan_alanlar || []), domain])]}}))
-      .then(() => notify(`${domain} Raf’tan hariç tutuldu.`)).catch(e => notify(e.message));
+      .then(() => notify(t('domainExcluded',domain))).catch(e => notify(e.message));
   } else saveSelection(info.menuItemId, info, tab).catch(e => notify(e.message));
 });
 chrome.commands.onCommand.addListener(command => {
@@ -321,7 +336,11 @@ chrome.runtime.onMessage.addListener((request, sender, reply) => {
   if (request.type === 'native') call(request.payload).then(result => reply({ok: true, result}), e => reply({ok: false, error: e.message}));
   if (request.type === 'save-all') saveAll().then(result => reply({ok: true, result}), e => reply({ok: false, error: e.message}));
   if (request.type === 'undo-save') undoSave().then(() => reply({ok:true}), e => reply({ok:false,error:e.message}));
-  if (request.type === 'settings-changed') scheduleAutosave().then(() => reply({ok:true}), e => reply({ok:false,error:e.message}));
+  if (request.type === 'settings-changed') {
+    // Dil değişmiş olabilir: kataloğu yeniden yükle ve menü başlıklarını yenile.
+    i18nReady = initI18n(chrome);
+    Promise.all([scheduleAutosave(), createMenus()]).then(() => reply({ok:true}), e => reply({ok:false,error:e.message}));
+  }
   if (request.type === 'schedule-reminder') {
     chrome.alarms.create(`reminder:${request.groupId}:${request.tabId || 'all'}`,{when:request.when})
       .then(() => reply({ok:true}), e => reply({ok:false,error:e.message}));
@@ -335,11 +354,11 @@ chrome.alarms.onAlarm.addListener(async alarm => {
     try{
       const doc=await call({islem:'oku',id:groupId});
       const tab=tabId==='all'?null:doc.sekmeler.find(t=>t.id===tabId);
-      await notify(tab?`Erteleme zamanı: ${tab.baslik}`:`Erteleme zamanı: ${doc.alanlar.ad}`);
+      await notify(t('reminderDue',tab?tab.baslik:doc.alanlar.ad));
       const tabs=tab?doc.sekmeler.map(t=>t.id===tabId?{...t,erteleme:null}:t):undefined;
       await call({islem:'degistir',id:groupId,beklenen_revizyon:doc.alanlar.revizyon,
         beklenen_ozet:doc.ozet,alanlar:tab?{}:{erteleme:null},...(tabs?{sekmeler:tabs}:{})});
-    }catch(e){await notify(`Erteleme okunamadı: ${e.message}`);}
+    }catch(e){await notify(t('errReminder',e.message));}
     return;
   }
   if (alarm.name === 'autosave') {
@@ -362,7 +381,7 @@ chrome.alarms.onAlarm.addListener(async alarm => {
 chrome.omnibox.onInputChanged.addListener(async (text, suggest) => {
   try {
     const result = await call({islem: 'listele', boyut: 100});
-    suggest(result.gruplar.filter(g => g.ad.toLocaleLowerCase('tr').includes(text.toLocaleLowerCase('tr')))
+    suggest(result.gruplar.filter(g => g.ad.toLocaleLowerCase(bcp47()).includes(text.toLocaleLowerCase(bcp47())))
       .slice(0, 5).map(g => ({content: g.id, description: g.ad})));
   } catch {}
 });

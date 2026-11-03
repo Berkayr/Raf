@@ -10,15 +10,21 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import patch
 
+from host import mesajlar
 from host.raf import Raf, digest, import_onetab, parse, receive, render, send, uid
 
 
 class RafTests(unittest.TestCase):
     def setUp(self):
+        # These tests check Turkish messages; direct parse() calls use the process language.
+        self.language = mesajlar.language('tr')
+        self.language.__enter__()
+        self.addCleanup(self.language.__exit__, None, None, None)
         self.temp = tempfile.TemporaryDirectory(dir=Path(__file__).parent.parent)
         root = Path(self.temp.name)
         config = root / 'ayar.json'
-        config.write_text(json.dumps({'veri_koku': str(root / 'data'), 'eklenti_kimligi': 'test'}), encoding='utf-8')
+        config.write_text(json.dumps({'veri_koku': str(root / 'data'), 'eklenti_kimligi': 'test',
+                                          'dil': 'tr'}), encoding='utf-8')
         self.config = config
         self.raf = Raf(config)
 

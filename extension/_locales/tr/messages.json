@@ -1,0 +1,1760 @@
+{
+ "accept": {
+  "message": "Kabul et"
+ },
+ "action": {
+  "message": "İşlem"
+ },
+ "actionTitle": {
+  "message": "Sekmeleri Raf'a kaldır"
+ },
+ "addToQuick": {
+  "message": "Hızlı listeye ekle"
+ },
+ "address": {
+  "message": "Adres"
+ },
+ "addressDomain": {
+  "message": "Alan adı"
+ },
+ "addressFull": {
+  "message": "Tam"
+ },
+ "addressShort": {
+  "message": "Kısa"
+ },
+ "aiEdits": {
+  "message": "AI düzenlemeleri"
+ },
+ "aiInstruction": {
+  "message": "AI için talimat"
+ },
+ "aiLock": {
+  "message": "AI kilidi"
+ },
+ "aiLockHint": {
+  "message": "AI bu gruba dokunamaz"
+ },
+ "aiLocked": {
+  "message": "AI kilitli"
+ },
+ "aiMode": {
+  "message": "AI modu"
+ },
+ "aiModeApproval": {
+  "message": "Onaylı"
+ },
+ "aiModeFree": {
+  "message": "Serbest"
+ },
+ "aiNote": {
+  "message": "AI notu"
+ },
+ "aiSuggestions": {
+  "message": "AI önerileri"
+ },
+ "all": {
+  "message": "Tümü"
+ },
+ "allow": {
+  "message": "İzin ver"
+ },
+ "archive": {
+  "message": "Arşiv"
+ },
+ "archiveAction": {
+  "message": "Arşivle"
+ },
+ "autoNameTabs": {
+  "message": "Sekmeler $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "autoNameWindow": {
+  "message": "Pencere $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "backupNow": {
+  "message": "Şimdi yedekle"
+ },
+ "backup_birlestir": {
+  "message": "birleştirme"
+ },
+ "backup_bookmarks_ice_aktarma": {
+  "message": "yer imi içe aktarma"
+ },
+ "backup_bos_gruplari_temizle": {
+  "message": "boş grup temizliği"
+ },
+ "backup_cakisma_coz": {
+  "message": "çakışma çözümü"
+ },
+ "backup_cope_tasi": {
+  "message": "çöpe taşıma"
+ },
+ "backup_copten_sekme_geri_al": {
+  "message": "çöpten sekme geri alma"
+ },
+ "backup_copu_bosalt": {
+  "message": "çöpü boşaltma"
+ },
+ "backup_duzen": {
+  "message": "AI düzenlemesi"
+ },
+ "backup_duzen_geri_al": {
+  "message": "AI düzenlemesini geri alma"
+ },
+ "backup_elle": {
+  "message": "elle"
+ },
+ "backup_geri_donus_oncesi": {
+  "message": "geri dönüş öncesi"
+ },
+ "backup_gunluk": {
+  "message": "günlük"
+ },
+ "backup_kuralla_ayikla": {
+  "message": "kuralla ayıklama"
+ },
+ "backup_oneri_kabul": {
+  "message": "öneri kabulü"
+ },
+ "backup_onetab_aktar": {
+  "message": "OneTab içe aktarma"
+ },
+ "backup_readingList_ice_aktarma": {
+  "message": "okuma listesi içe aktarma"
+ },
+ "backup_toplu_cope_tasi": {
+  "message": "toplu çöpe taşıma"
+ },
+ "backups": {
+  "message": "Yedekler"
+ },
+ "batchDelay": {
+  "message": "Partiler arası bekleme (ms)"
+ },
+ "batchSize": {
+  "message": "Parti boyutu"
+ },
+ "bookmarks": {
+  "message": "Yer imleri"
+ },
+ "bulkOpen": {
+  "message": "Toplu açma"
+ },
+ "byFolder": {
+  "message": "Klasöre göre dağılım"
+ },
+ "cancel": {
+  "message": "Vazgeç"
+ },
+ "chartLegend": {
+  "message": "Kaydedilen · Açılan · Tarihsiz içe aktarılan: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "cleanEmptyGroups": {
+  "message": "Boş grupları temizle"
+ },
+ "cleanup": {
+  "message": "Ayıkla"
+ },
+ "clearFilters": {
+  "message": "Süzgeçleri temizle"
+ },
+ "clearSelection": {
+  "message": "Seçimi kaldır"
+ },
+ "close": {
+  "message": "Kapat"
+ },
+ "cmdOpenLibrary": {
+  "message": "Raf kütüphanesini aç"
+ },
+ "cmdSaveWindow": {
+  "message": "Bu pencereyi kaydet"
+ },
+ "color": {
+  "message": "Renk"
+ },
+ "colorHint": {
+  "message": "Chrome sekme grubu rengi"
+ },
+ "color_blue": {
+  "message": "Mavi"
+ },
+ "color_cyan": {
+  "message": "Camgöbeği"
+ },
+ "color_green": {
+  "message": "Yeşil"
+ },
+ "color_grey": {
+  "message": "Gri"
+ },
+ "color_orange": {
+  "message": "Turuncu"
+ },
+ "color_pink": {
+  "message": "Pembe"
+ },
+ "color_purple": {
+  "message": "Mor"
+ },
+ "color_red": {
+  "message": "Kırmızı"
+ },
+ "color_yellow": {
+  "message": "Sarı"
+ },
+ "colors": {
+  "message": "Renkler"
+ },
+ "commands": {
+  "message": "Komutlar"
+ },
+ "compact": {
+  "message": "Kompakt"
+ },
+ "confirmCleanup": {
+  "message": "Ayıkla: $P1$ boş sayfa, $P2$ kopya. Uygulansın mı?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "confirmConflict": {
+  "message": "$P1$ seçimi uygulansın mı? Çakışma kopyası conflicts/ altında saklanır.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmDeleteEmpty_one": {
+  "message": "$P1$ boş grup yedek alındıktan sonra kalıcı olarak silinsin mi?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmDeleteEmpty_other": {
+  "message": "$P1$ boş grup yedek alındıktan sonra kalıcı olarak silinsin mi?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmDeleteFolder": {
+  "message": "$P1$ klasörü silinsin mi?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmEmptyTrash": {
+  "message": "Çöpteki dosyalar kalıcı olarak silinsin mi?"
+ },
+ "confirmImportLinks": {
+  "message": "$P1$ bağlantı “$P2$” grubuna aktarılacak. Devam edilsin mi?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "confirmOpenTabs_one": {
+  "message": "$P1$ sekme açılacak. Devam edilsin mi?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmOpenTabs_other": {
+  "message": "$P1$ sekme açılacak. Devam edilsin mi?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmRestoreBackup": {
+  "message": "Mevcut hâl ayrıca yedeklenecek. Bu yedeğe dönülsün mü?"
+ },
+ "confirmTrashGroup": {
+  "message": "Grup çöpe taşınsın mı?"
+ },
+ "confirmTrashGroups_one": {
+  "message": "$P1$ grup çöpe taşınsın mı?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmTrashGroups_other": {
+  "message": "$P1$ grup çöpe taşınsın mı?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmTrashNamed": {
+  "message": "$P1$ çöpe taşınsın mı?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmTrashTabs_one": {
+  "message": "$P1$ sekme çöpe taşınsın mı?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmTrashTabs_other": {
+  "message": "$P1$ sekme çöpe taşınsın mı?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmUndoEdit": {
+  "message": "Bu düzenleme geri alınsın mı?"
+ },
+ "conflictCopy": {
+  "message": "Çakışma kopyası"
+ },
+ "conflictKeepBoth": {
+  "message": "İkisini tut"
+ },
+ "conflictKeepLeft": {
+  "message": "Soldakini tut"
+ },
+ "conflictKeepRight": {
+  "message": "Sağdakini tut"
+ },
+ "conflictMerge": {
+  "message": "Sekmelere göre birleştir"
+ },
+ "conflictOriginal": {
+  "message": "Asıl dosya"
+ },
+ "convertToGroup": {
+  "message": "Gruba dönüştür"
+ },
+ "copyLinks": {
+  "message": "Bağlantıları kopyala"
+ },
+ "delete": {
+  "message": "Sil"
+ },
+ "deleteAll": {
+  "message": "Hepsini sil"
+ },
+ "deletedEmpty_one": {
+  "message": "$P1$ boş grup kalıcı olarak silindi.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "deletedEmpty_other": {
+  "message": "$P1$ boş grup kalıcı olarak silindi.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "details": {
+  "message": "Ayrıntılar"
+ },
+ "domainExcluded": {
+  "message": "$P1$ Raf’tan hariç tutuldu.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "downloadHtml": {
+  "message": "HTML olarak indir"
+ },
+ "dueDate": {
+  "message": "Son tarih"
+ },
+ "durationMinutes": {
+  "message": "Süre (dakika)"
+ },
+ "editNote": {
+  "message": "Not ekle / düzenle"
+ },
+ "editTab": {
+  "message": "Sekmeyi düzenle"
+ },
+ "editTitleAddress": {
+  "message": "Başlığı / adresi düzenle"
+ },
+ "emptyGroupsCount": {
+  "message": "Boş gruplar ($P1$)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "emptyTrash": {
+  "message": "Çöpü boşalt"
+ },
+ "errAction": {
+  "message": "İşlem tanınmadı"
+ },
+ "errFormat": {
+  "message": "Biçim tanınmadı"
+ },
+ "errFutureDate": {
+  "message": "Gelecek bir tarih seçin."
+ },
+ "errGroupEmpty": {
+  "message": "Bu grup boş; açılacak sekme yok."
+ },
+ "errHelper": {
+  "message": "Yardımcı hatası"
+ },
+ "errHelperDisconnected": {
+  "message": "Yardımcı bağlantısı koptu"
+ },
+ "errHelperNoResponse": {
+  "message": "Yardımcı yanıt vermedi"
+ },
+ "errInvalidDate": {
+  "message": "Geçersiz tarih"
+ },
+ "errLive": {
+  "message": "Canlı bağlantı kurulamadı"
+ },
+ "errLockedDelete": {
+  "message": "Kilitli gruptan sekme silinemez."
+ },
+ "errLockedMove": {
+  "message": "Kilitli gruptan sekme taşınamaz."
+ },
+ "errMaxTabs": {
+  "message": "En çok $P1$ sekme açılabilir.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errNoDomain": {
+  "message": "Bu sayfanın alan adı yok."
+ },
+ "errNotVerified": {
+  "message": "Dosya doğrulanmadı; sekmeler açık kaldı."
+ },
+ "errNothingToImport": {
+  "message": "İçe aktarılacak kayıt bulunamadı."
+ },
+ "errNothingToUndo": {
+  "message": "Geri alınacak kayıt yok."
+ },
+ "errOpenLimit": {
+  "message": "Açma üst sınırı aşıldı."
+ },
+ "errReminder": {
+  "message": "Erteleme okunamadı: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errRuleFormat": {
+  "message": "Kural biçimi: alan adı | klasör kimliği"
+ },
+ "errSavePartial": {
+  "message": "Kayıt başarısız; $P1$ yarım grup kaldı. $P2$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "errSaveRollbackFailed": {
+  "message": "Kayıt başarısız; geri alma da başarısız: $P1$. $P2$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "errSaveRolledBack": {
+  "message": "Yarım kalan kayıt geri alındı. $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errSelectTwo": {
+  "message": "En az iki grup seçin."
+ },
+ "errSnooze": {
+  "message": "Erteleme kurulamadı"
+ },
+ "errSplitNeedsTwo": {
+  "message": "Bölmek için en az iki sekme gerekli."
+ },
+ "errSplitNoSecond": {
+  "message": "Bölme için ikinci bir bölüm yok."
+ },
+ "errSplitPick": {
+  "message": "Yeni gruba taşınacak sekmeleri seçin."
+ },
+ "errTabMissing": {
+  "message": "Sekme grupta bulunamadı; liste yenilendi."
+ },
+ "errTabNotFound": {
+  "message": "Sekme bulunamadı."
+ },
+ "errTabNotOpened": {
+  "message": "Sekme açılamadı; kayıt korundu."
+ },
+ "errUnopenable": {
+  "message": "Bu adres tarayıcıdan açılamıyor; panoya kopyalandı."
+ },
+ "errWindowNotFound": {
+  "message": "Pencere bulunamadı"
+ },
+ "exportHtml": {
+  "message": "HTML dışa aktar"
+ },
+ "extDescription": {
+  "message": "Sekmelerinizi Markdown dosyalarında saklayın."
+ },
+ "extName": {
+  "message": "Raf"
+ },
+ "folder": {
+  "message": "Klasör"
+ },
+ "folderAction": {
+  "message": "Klasör işlemi"
+ },
+ "folderName": {
+  "message": "Klasör adı"
+ },
+ "folderOrder": {
+  "message": "Klasör sırası"
+ },
+ "folders": {
+  "message": "Klasörler"
+ },
+ "format": {
+  "message": "Biçim"
+ },
+ "from": {
+  "message": "Başlangıç"
+ },
+ "groupDetails": {
+  "message": "Grup ayrıntıları"
+ },
+ "groupMarks": {
+  "message": "Grup işaretleri"
+ },
+ "groupName": {
+  "message": "Grup adı"
+ },
+ "groupNote": {
+  "message": "Grup notu"
+ },
+ "import": {
+  "message": "İçe aktar"
+ },
+ "importHelp": {
+  "message": "Dosyanın içeriğini yapıştırın veya TXT dosyasını seçin. Önizlemeden sonra içe aktarılır."
+ },
+ "importOneTab": {
+  "message": "OneTab içe aktar"
+ },
+ "importPlaceholder": {
+  "message": "ADRES | BAŞLIK"
+ },
+ "importSection": {
+  "message": "İçe aktarma"
+ },
+ "importTitle": {
+  "message": "OneTab TXT içe aktar"
+ },
+ "importance": {
+  "message": "Önem"
+ },
+ "importanceHint": {
+  "message": "1–5 (5 en önemli)"
+ },
+ "importedOn": {
+  "message": "içe aktarma $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "inTrash": {
+  "message": "Çöpte bekleyen: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "justNow": {
+  "message": "az önce"
+ },
+ "keep": {
+  "message": "Tut"
+ },
+ "kind": {
+  "message": "Tür"
+ },
+ "kind_alisveris": {
+  "message": "alışveriş"
+ },
+ "kind_arac": {
+  "message": "araç"
+ },
+ "kind_diger": {
+  "message": "diğer"
+ },
+ "kind_dokuman": {
+  "message": "doküman"
+ },
+ "kind_makale": {
+  "message": "makale"
+ },
+ "kind_sosyal": {
+  "message": "sosyal"
+ },
+ "kind_video": {
+  "message": "video"
+ },
+ "language": {
+  "message": "Dil"
+ },
+ "languageAuto": {
+  "message": "Tarayıcı dili"
+ },
+ "lastBackup": {
+  "message": "Son yedek: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "lastOpenedTooltip_one": {
+  "message": "Son açılış: $P2$ · $P1$ açılış",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "lastOpenedTooltip_other": {
+  "message": "Son açılış: $P2$ · $P1$ açılış",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "layoutFolders": {
+  "message": "Klasörlü"
+ },
+ "layoutTime": {
+  "message": "Zaman sırası"
+ },
+ "less": {
+  "message": "Daha az"
+ },
+ "librarySummary": {
+  "message": "Kütüphane özeti"
+ },
+ "liveBind": {
+  "message": "Pencereye canlı bağla"
+ },
+ "liveUnbind": {
+  "message": "Canlı bağlantıyı kes"
+ },
+ "liveWindow": {
+  "message": "Canlı pencere"
+ },
+ "loading": {
+  "message": "Yükleniyor…"
+ },
+ "localFile": {
+  "message": "(yerel dosya)"
+ },
+ "lock": {
+  "message": "Kilitle"
+ },
+ "locked": {
+  "message": "Kilitli"
+ },
+ "matchCase": {
+  "message": "Büyük/küçük harf"
+ },
+ "menu_exclude": {
+  "message": "Bu siteyi Raf’tan hariç tut"
+ },
+ "menu_group": {
+  "message": "Bu sekme grubunu kaydet"
+ },
+ "menu_left": {
+  "message": "Soldakileri kaydet"
+ },
+ "menu_library": {
+  "message": "Raf kütüphanesini aç"
+ },
+ "menu_link": {
+  "message": "Bağlantıyı Raf’a ekle"
+ },
+ "menu_other": {
+  "message": "Bu sekme hariç"
+ },
+ "menu_panel": {
+  "message": "Yan panelde aç"
+ },
+ "menu_right": {
+  "message": "Sağdakileri kaydet"
+ },
+ "menu_selected": {
+  "message": "Seçili sekmeleri kaydet"
+ },
+ "menu_tab": {
+  "message": "Bu sekmeyi kaydet"
+ },
+ "menu_window": {
+  "message": "Bu pencereyi kaydet"
+ },
+ "merge": {
+  "message": "Birleştir"
+ },
+ "mergeGroups": {
+  "message": "Grupları birleştir"
+ },
+ "mergedDefault": {
+  "message": "Birleşik grup"
+ },
+ "mergedName": {
+  "message": "Birleşik grup adı"
+ },
+ "more": {
+  "message": "Daha fazla"
+ },
+ "moreCount": {
+  "message": "Daha fazla ($P1$)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "moreOptions": {
+  "message": "Diğer seçenekler"
+ },
+ "mostOpenedSites": {
+  "message": "En çok açılan siteler"
+ },
+ "mostOpenedTabs": {
+  "message": "En çok açılan sekmeler"
+ },
+ "moveSelectedToFolder": {
+  "message": "Seçili grupları klasöre taşı"
+ },
+ "moveToFolder": {
+  "message": "Klasöre taşı"
+ },
+ "moveToTrash": {
+  "message": "Çöpe taşı"
+ },
+ "nGroups_one": {
+  "message": "$P1$ grup",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_other": {
+  "message": "$P1$ grup",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nInvalid_one": {
+  "message": "$P1$ geçersiz adres",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nInvalid_other": {
+  "message": "$P1$ geçersiz adres",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nOpens_one": {
+  "message": "$P1$ açılma",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nOpens_other": {
+  "message": "$P1$ açılma",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nOps_one": {
+  "message": "$P1$ işlem",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nOps_other": {
+  "message": "$P1$ işlem",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_one": {
+  "message": "$P1$ sekme",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_other": {
+  "message": "$P1$ sekme",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTimes_one": {
+  "message": "$P1$ kez",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTimes_other": {
+  "message": "$P1$ kez",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "name": {
+  "message": "Ad"
+ },
+ "named": {
+  "message": "Adı olanlar"
+ },
+ "never": {
+  "message": "yok"
+ },
+ "newFolder": {
+  "message": "Yeni klasör"
+ },
+ "newestFirst": {
+  "message": "En yeni önce"
+ },
+ "newestOneTab": {
+  "message": "en yeni: OneTab #$P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "noColor": {
+  "message": "Renk yok"
+ },
+ "noData": {
+  "message": "Henüz veri yok."
+ },
+ "noDate": {
+  "message": "tarih yok"
+ },
+ "noDateHeading": {
+  "message": "Tarih yok"
+ },
+ "noDateImported": {
+  "message": "tarih yok (içe aktarıldı $P1$)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "noEmptyGroups": {
+  "message": "Boş grup yok."
+ },
+ "noFolder": {
+  "message": "Klasörsüz"
+ },
+ "none": {
+  "message": "Yok"
+ },
+ "note": {
+  "message": "Not"
+ },
+ "noteForAi": {
+  "message": "AI’ya not"
+ },
+ "nothingToClean": {
+  "message": "Ayıklanacak boş sayfa veya kopya yok."
+ },
+ "noticeSaveFailed": {
+  "message": "Kaydetme başarısız: $P1$. Yardımcı programa ulaşılamıyorsa KURULUM.md dosyasındaki doktor adımını çalıştırın.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "noticeWelcome": {
+  "message": "Raf’a hoş geldiniz. Araç çubuğu düğmesi açık sekmeleri kaydeder; kütüphaneyi simgeye sağ tıklayarak veya Alt+Shift+K ile açabilirsiniz."
+ },
+ "oldest": {
+  "message": "En eski: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "oldestFirst": {
+  "message": "En eski önce"
+ },
+ "oldestPending": {
+  "message": "En eski bekleyen: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "oneTabImport": {
+  "message": "OneTab içe aktarma"
+ },
+ "oneTabOrder": {
+  "message": "OneTab sırası $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "open": {
+  "message": "Aç"
+ },
+ "openAll": {
+  "message": "Tümünü aç"
+ },
+ "openCountNote": {
+  "message": "Açılma sayısı yalnız Raf üzerinden açılan sekmeler için tutulur."
+ },
+ "openDiscarded": {
+  "message": "Uyuyan olarak aç (tıklanınca yüklenir)"
+ },
+ "openInNewWindow": {
+  "message": "Yeni pencerede aç"
+ },
+ "openSelected": {
+  "message": "Seçilileri aç"
+ },
+ "opsApplied_one": {
+  "message": "$P1$ işlem uygulandı",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "opsApplied_other": {
+  "message": "$P1$ işlem uygulandı",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "order": {
+  "message": "Sıra"
+ },
+ "otherSite": {
+  "message": "(diğer)"
+ },
+ "pageTitle": {
+  "message": "Raf · Kütüphane"
+ },
+ "paletteGroup": {
+  "message": "Grup: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "paletteSearch": {
+  "message": "Komut veya grup ara"
+ },
+ "partNumber": {
+  "message": "Bölüm sırası"
+ },
+ "partTotal": {
+  "message": "Bölüm toplamı"
+ },
+ "pendingCleanup": {
+  "message": "Ayıklamada bekleyen: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "permissionDenied": {
+  "message": "İzin verilmedi"
+ },
+ "pin": {
+  "message": "Sabitle"
+ },
+ "plainList": {
+  "message": "Düz liste"
+ },
+ "preview": {
+  "message": "Önizle"
+ },
+ "quick": {
+  "message": "Hızlı"
+ },
+ "range12m": {
+  "message": "12 ay"
+ },
+ "range30d": {
+  "message": "30 gün"
+ },
+ "range7d": {
+  "message": "7 gün"
+ },
+ "readingList": {
+  "message": "Okuma listesi"
+ },
+ "readingListUnsupported": {
+  "message": "Bu tarayıcıda okuma listesi yok."
+ },
+ "reason_bayat": {
+  "message": "Bayat"
+ },
+ "reason_bos_sayfa": {
+  "message": "Boş sayfa"
+ },
+ "reason_diger": {
+  "message": "Diğer"
+ },
+ "reason_kopya": {
+  "message": "Kopya"
+ },
+ "reason_olu_baglanti": {
+  "message": "Ölü bağlantı"
+ },
+ "recentlyOpened": {
+  "message": "Son açılanlar"
+ },
+ "refuse": {
+  "message": "Reddet"
+ },
+ "reject": {
+  "message": "Reddet"
+ },
+ "reminderDue": {
+  "message": "Erteleme zamanı: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "removeFromList": {
+  "message": "Listeden sil"
+ },
+ "removeFromQuick": {
+  "message": "Hızlı listeden çıkar"
+ },
+ "rename": {
+  "message": "Yeniden adlandır"
+ },
+ "resizeSidebar": {
+  "message": "Menü genişliğini sürükleyin"
+ },
+ "restore": {
+  "message": "Geri al"
+ },
+ "restoreBackup": {
+  "message": "Bu yedeğe dön"
+ },
+ "restoreTab": {
+  "message": "Sekmeyi geri al"
+ },
+ "richText": {
+  "message": "Zengin metin"
+ },
+ "root": {
+  "message": "Kök"
+ },
+ "rowsShown": {
+  "message": "Kaç satır gösterilsin"
+ },
+ "save": {
+  "message": "Kaydet"
+ },
+ "saveFailed": {
+  "message": "Kaydetme başarısız: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "saveOpenTabs": {
+  "message": "Açık sekmeleri kaydet"
+ },
+ "savedLast": {
+  "message": "Kaydedilen · son $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "savedSummary": {
+  "message": "$P1$ kaydedildi. $P2$ atlandı (sabit veya açılamayan).",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "savedThisWeek": {
+  "message": "Bu hafta kaydedilen: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "search": {
+  "message": "Ara"
+ },
+ "searchFilters": {
+  "message": "Arama süzgeçleri"
+ },
+ "searchPlaceholder": {
+  "message": "Başlık, adres, not veya klasör ara…"
+ },
+ "selectAbove": {
+  "message": "Yukarısı"
+ },
+ "selectAll": {
+  "message": "Hepsi"
+ },
+ "selectBelow": {
+  "message": "Aşağısı"
+ },
+ "selectInvert": {
+  "message": "Ters"
+ },
+ "selectItem": {
+  "message": "$P1$ seç",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "selectedGroups": {
+  "message": "$P1$ seçili",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "selectedGroupsTabs": {
+  "message": "$P1$, $P2$ seçili",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "settingAddress": {
+  "message": "Adres gösterimi"
+ },
+ "settingBackground": {
+  "message": "Sekmeleri arka planda aç (odak Raf’ta kalır)"
+ },
+ "settingCleanupRules": {
+  "message": "Boş sayfa adresleri (alan adı/yol, satır başına bir)"
+ },
+ "settingColorMeanings": {
+  "message": "Renk anlamları (renk: anlam, satır başına bir)"
+ },
+ "settingConfirmOpen": {
+  "message": "Çok sekme açarken onay sor"
+ },
+ "settingCount": {
+  "message": "Son kayıt sayısı"
+ },
+ "settingDays": {
+  "message": "Gün sınırı"
+ },
+ "settingDiscard": {
+  "message": "Uyuyan olarak aç"
+ },
+ "settingDuplicate": {
+  "message": "Kopyalar"
+ },
+ "settingExcluded": {
+  "message": "Dışlanan alan adları (satır başına bir)"
+ },
+ "settingLegacy": {
+  "message": "Eski işaretleri göster (Hızlı liste, Görev)"
+ },
+ "settingLimit": {
+  "message": "Açma üst sınırı"
+ },
+ "settingMinutes": {
+  "message": "Anlık kayıt (dakika; 0 kapalı)"
+ },
+ "settingOpenAfterSave": {
+  "message": "Kaydedince kütüphaneyi aç"
+ },
+ "settingOpenTarget": {
+  "message": "Varsayılan açma hedefi"
+ },
+ "settingOpenThreshold": {
+  "message": "Onay eşiği"
+ },
+ "settingRules": {
+  "message": "Otomatik klasör kuralları (alan adı | klasör kimliği)"
+ },
+ "settingTabDate": {
+  "message": "Sekme eklenme tarihini göster"
+ },
+ "settingTracking": {
+  "message": "Takip parametrelerini temizle (özgün adres saklanır)"
+ },
+ "settingTrashRetention": {
+  "message": "Çöp saklama süresi"
+ },
+ "settings": {
+  "message": "Ayarlar"
+ },
+ "shareTitle": {
+  "message": "Raf paylaşımı"
+ },
+ "showMoreTabs_one": {
+  "message": "+$P1$ sekme daha göster",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "showMoreTabs_other": {
+  "message": "+$P1$ sekme daha göster",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "siteExactOnly": {
+  "message": "Yalnız tam alan adı"
+ },
+ "siteWithSubdomains": {
+  "message": "Alt alanlar dahil"
+ },
+ "snooze": {
+  "message": "Ertele"
+ },
+ "snoozeCustom": {
+  "message": "Özel ISO tarih"
+ },
+ "snoozeCustomDate": {
+  "message": "Özel tarih (gerekiyorsa)"
+ },
+ "snoozeHour": {
+  "message": "1 saat"
+ },
+ "snoozeMonday": {
+  "message": "Pazartesi 09:00"
+ },
+ "snoozeTomorrow": {
+  "message": "Yarın 09:00"
+ },
+ "sortLastOpened": {
+  "message": "Son açılış"
+ },
+ "sortName": {
+  "message": "A-Z"
+ },
+ "sortNew": {
+  "message": "Yeni"
+ },
+ "sortNewestTab": {
+  "message": "En yeni sekme"
+ },
+ "sortOld": {
+  "message": "Eski"
+ },
+ "sortOrder": {
+  "message": "Sıralama"
+ },
+ "sortTabCount": {
+  "message": "Sekme sayısı (çok→az)"
+ },
+ "sortTopicTag": {
+  "message": "Konu/etiket"
+ },
+ "sortUpdated": {
+  "message": "Değişiklik"
+ },
+ "sourceOrder": {
+  "message": "Kaynak sırası $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "split": {
+  "message": "Böl"
+ },
+ "splitGroup": {
+  "message": "Grubu böl"
+ },
+ "splitPicked": {
+  "message": "Yalnız seçili sıra numaraları (virgülle; boşsa N’erli)"
+ },
+ "splitSize": {
+  "message": "Kaçar sekme? (varsayılan 12)"
+ },
+ "star": {
+  "message": "Yıldızla"
+ },
+ "starred": {
+  "message": "Yıldızlı"
+ },
+ "statDuplicates": {
+  "message": "Kopya adres"
+ },
+ "statGroups": {
+  "message": "Grup"
+ },
+ "statNeverOpened": {
+  "message": "Hiç açılmamış"
+ },
+ "statSites": {
+  "message": "Site"
+ },
+ "statStale90": {
+  "message": "90 gündür açılmayan"
+ },
+ "statTabs": {
+  "message": "Sekme"
+ },
+ "statistics": {
+  "message": "İstatistik"
+ },
+ "status": {
+  "message": "Durum"
+ },
+ "statusDone": {
+  "message": "Bitti"
+ },
+ "statusInProgress": {
+  "message": "Devam"
+ },
+ "statusToRead": {
+  "message": "Okunacak"
+ },
+ "summary": {
+  "message": "Özet"
+ },
+ "syncConflict": {
+  "message": "Syncthing çakışması"
+ },
+ "syncConflicts_one": {
+  "message": "$P1$ Syncthing çakışması var. ",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "syncConflicts_other": {
+  "message": "$P1$ Syncthing çakışması var. ",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tabFields": {
+  "message": "Sekme alanları"
+ },
+ "tabNote": {
+  "message": "Sekme notu"
+ },
+ "tabsSavedTitle_one": {
+  "message": "$P1$ sekme kaydedildi",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tabsSavedTitle_other": {
+  "message": "$P1$ sekme kaydedildi",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tag": {
+  "message": "Etiket"
+ },
+ "tags": {
+  "message": "Etiketler"
+ },
+ "tagsComma": {
+  "message": "Etiketler (virgülle)"
+ },
+ "tagsHint": {
+  "message": "Virgülle ayırın. Mevcut: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "target": {
+  "message": "Hedef"
+ },
+ "targetCollapsed": {
+  "message": "Daraltılmış sekme grubu"
+ },
+ "targetCurrent": {
+  "message": "Bu pencere"
+ },
+ "targetGroup": {
+  "message": "Sekme grubu"
+ },
+ "targetIncognito": {
+  "message": "Gizli pencere"
+ },
+ "targetNew": {
+  "message": "Yeni pencere"
+ },
+ "targetPinned": {
+  "message": "Sabitlenmiş"
+ },
+ "task": {
+  "message": "Görev"
+ },
+ "taskDone": {
+  "message": "bitti"
+ },
+ "taskMake": {
+  "message": "Görev yap"
+ },
+ "taskMarkDone": {
+  "message": "Görevi bitti yap"
+ },
+ "taskPending": {
+  "message": "bekliyor"
+ },
+ "taskRemove": {
+  "message": "Görevi kaldır"
+ },
+ "theme": {
+  "message": "Tema"
+ },
+ "themeAuto": {
+  "message": "Otomatik"
+ },
+ "themeDark": {
+  "message": "Koyu"
+ },
+ "themeLight": {
+  "message": "Açık"
+ },
+ "thisWeek": {
+  "message": "Bu hafta"
+ },
+ "time": {
+  "message": "Zaman"
+ },
+ "timeChart": {
+  "message": "Zaman grafiği"
+ },
+ "timeRange": {
+  "message": "Zaman aralığı"
+ },
+ "title": {
+  "message": "Başlık"
+ },
+ "titleKeep": {
+  "message": "Koru"
+ },
+ "titleToggleHint": {
+  "message": "Sekmeleri göstermek/gizlemek için tıklayın. Açmak için \"Tümünü aç\"."
+ },
+ "titleUpdate": {
+  "message": "Güncelle"
+ },
+ "to": {
+  "message": "Bitiş"
+ },
+ "toTrash": {
+  "message": "Çöpe"
+ },
+ "topSavedSitesFirst": {
+  "message": "En çok kaydedilen siteler · ilk $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "topSavedSitesN": {
+  "message": "En çok kaydedilen $P1$ site",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "topic": {
+  "message": "Konu"
+ },
+ "topicAndPart": {
+  "message": "Konu ve bölüm"
+ },
+ "topics": {
+  "message": "Konular"
+ },
+ "totalSize": {
+  "message": "Toplam boyut: $P1$ KB",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "totalTabsLast": {
+  "message": "Toplam sekme · son $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "trash30": {
+  "message": "30 gün sonra kalıcı sil"
+ },
+ "trashAll": {
+  "message": "Tümünü çöpe taşı"
+ },
+ "trashNever": {
+  "message": "Hiç silme"
+ },
+ "trashSearch": {
+  "message": "Çöpte başlık veya adres ara…"
+ },
+ "unarchive": {
+  "message": "Arşivden çıkar"
+ },
+ "undo": {
+  "message": "Geri al"
+ },
+ "undoDone": {
+  "message": "Son kayıt geri alındı; sekmeler yeniden açıldı."
+ },
+ "undoLastSave": {
+  "message": "Son kaydı geri al"
+ },
+ "undoneAt": {
+  "message": "Geri alındı: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "unlock": {
+  "message": "Kilidi aç"
+ },
+ "unnamedGroup": {
+  "message": "Adsız grup: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "unstar": {
+  "message": "Yıldızı kaldır"
+ },
+ "upcomingReminders": {
+  "message": "Yaklaşan hatırlatma: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "view": {
+  "message": "Görünüm"
+ },
+ "viewAll": {
+  "message": "Tümü"
+ },
+ "viewArchive": {
+  "message": "Arşiv"
+ },
+ "viewCleanup": {
+  "message": "Silinmeye uygun"
+ },
+ "viewEmpty": {
+  "message": "Boş gruplar"
+ },
+ "viewQuick": {
+  "message": "Hızlı liste"
+ },
+ "viewStarred": {
+  "message": "Yıldızlı"
+ },
+ "viewTasks": {
+  "message": "Görevler"
+ },
+ "viewTimeline": {
+  "message": "Zaman çizelgesi"
+ },
+ "viewTrash": {
+  "message": "Çöp"
+ },
+ "wholeWord": {
+  "message": "Tam kelime"
+ },
+ "willOpenTabs_one": {
+  "message": "$P1$ sekme açılacak.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "willOpenTabs_other": {
+  "message": "$P1$ sekme açılacak.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "window": {
+  "message": "Pencere"
+ },
+ "withNotes": {
+  "message": "Notlu"
+ },
+ "youtubeGranted": {
+  "message": "YouTube izni verildi"
+ },
+ "youtubePermission": {
+  "message": "YouTube oynatma zamanına izin ver"
+ }
+}

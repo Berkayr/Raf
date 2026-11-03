@@ -1,0 +1,1721 @@
+{
+ "accept": {
+  "message": "قبول"
+ },
+ "action": {
+  "message": "الإجراء"
+ },
+ "actionTitle": {
+  "message": "حفظ علامات التبويب في Raf"
+ },
+ "addToQuick": {
+  "message": "إضافة إلى القائمة السريعة"
+ },
+ "address": {
+  "message": "الرابط"
+ },
+ "addressDomain": {
+  "message": "النطاق"
+ },
+ "addressFull": {
+  "message": "كامل"
+ },
+ "addressShort": {
+  "message": "مختصر"
+ },
+ "aiEdits": {
+  "message": "تعديلات الذكاء الاصطناعي"
+ },
+ "aiInstruction": {
+  "message": "تعليمات للذكاء الاصطناعي"
+ },
+ "aiLock": {
+  "message": "قفل الذكاء الاصطناعي"
+ },
+ "aiLockHint": {
+  "message": "لا يمكن للذكاء الاصطناعي تعديل هذه المجموعة"
+ },
+ "aiLocked": {
+  "message": "مقفلة أمام الذكاء الاصطناعي"
+ },
+ "aiMode": {
+  "message": "وضع الذكاء الاصطناعي"
+ },
+ "aiModeApproval": {
+  "message": "يتطلب الموافقة"
+ },
+ "aiModeFree": {
+  "message": "حر"
+ },
+ "aiNote": {
+  "message": "ملاحظة الذكاء الاصطناعي"
+ },
+ "aiSuggestions": {
+  "message": "اقتراحات الذكاء الاصطناعي"
+ },
+ "all": {
+  "message": "الكل"
+ },
+ "allow": {
+  "message": "السماح"
+ },
+ "archive": {
+  "message": "الأرشيف"
+ },
+ "archiveAction": {
+  "message": "أرشفة"
+ },
+ "autoNameTabs": {
+  "message": "علامات تبويب $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "autoNameWindow": {
+  "message": "نافذة $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "backupNow": {
+  "message": "نسخ احتياطي الآن"
+ },
+ "backup_birlestir": {
+  "message": "دمج"
+ },
+ "backup_bookmarks_ice_aktarma": {
+  "message": "استيراد الإشارات المرجعية"
+ },
+ "backup_bos_gruplari_temizle": {
+  "message": "تنظيف المجموعات الفارغة"
+ },
+ "backup_cakisma_coz": {
+  "message": "حل تعارض"
+ },
+ "backup_cope_tasi": {
+  "message": "نقل إلى المهملات"
+ },
+ "backup_copten_sekme_geri_al": {
+  "message": "استعادة علامة تبويب من المهملات"
+ },
+ "backup_copu_bosalt": {
+  "message": "إفراغ سلة المهملات"
+ },
+ "backup_duzen": {
+  "message": "تعديل بالذكاء الاصطناعي"
+ },
+ "backup_duzen_geri_al": {
+  "message": "التراجع عن تعديل الذكاء الاصطناعي"
+ },
+ "backup_elle": {
+  "message": "يدوية"
+ },
+ "backup_geri_donus_oncesi": {
+  "message": "قبل الاستعادة"
+ },
+ "backup_gunluk": {
+  "message": "يومية"
+ },
+ "backup_kuralla_ayikla": {
+  "message": "تنظيف بالقواعد"
+ },
+ "backup_oneri_kabul": {
+  "message": "قبول اقتراح"
+ },
+ "backup_onetab_aktar": {
+  "message": "استيراد OneTab"
+ },
+ "backup_readingList_ice_aktarma": {
+  "message": "استيراد قائمة القراءة"
+ },
+ "backup_toplu_cope_tasi": {
+  "message": "قبل النقل الجماعي إلى المهملات"
+ },
+ "backups": {
+  "message": "النسخ الاحتياطية"
+ },
+ "batchDelay": {
+  "message": "المهلة بين الدفعات (مللي ثانية)"
+ },
+ "batchSize": {
+  "message": "حجم الدفعة"
+ },
+ "bookmarks": {
+  "message": "الإشارات المرجعية"
+ },
+ "bulkOpen": {
+  "message": "فتح علامات تبويب كثيرة"
+ },
+ "byFolder": {
+  "message": "المجموعات حسب المجلد"
+ },
+ "cancel": {
+  "message": "إلغاء"
+ },
+ "chartLegend": {
+  "message": "المحفوظة · المفتوحة · المستوردة بلا تاريخ: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "cleanEmptyGroups": {
+  "message": "حذف المجموعات الفارغة"
+ },
+ "cleanup": {
+  "message": "تنظيف"
+ },
+ "clearFilters": {
+  "message": "مسح عوامل التصفية"
+ },
+ "clearSelection": {
+  "message": "إلغاء التحديد"
+ },
+ "close": {
+  "message": "إغلاق"
+ },
+ "cmdOpenLibrary": {
+  "message": "فتح مكتبة Raf"
+ },
+ "cmdSaveWindow": {
+  "message": "حفظ هذه النافذة"
+ },
+ "color": {
+  "message": "اللون"
+ },
+ "colorHint": {
+  "message": "لون مجموعة علامات التبويب في المتصفح"
+ },
+ "color_blue": {
+  "message": "أزرق"
+ },
+ "color_cyan": {
+  "message": "سماوي"
+ },
+ "color_green": {
+  "message": "أخضر"
+ },
+ "color_grey": {
+  "message": "رمادي"
+ },
+ "color_orange": {
+  "message": "برتقالي"
+ },
+ "color_pink": {
+  "message": "وردي"
+ },
+ "color_purple": {
+  "message": "بنفسجي"
+ },
+ "color_red": {
+  "message": "أحمر"
+ },
+ "color_yellow": {
+  "message": "أصفر"
+ },
+ "colors": {
+  "message": "الألوان"
+ },
+ "commands": {
+  "message": "الأوامر"
+ },
+ "compact": {
+  "message": "مضغوط"
+ },
+ "confirmCleanup": {
+  "message": "تنظيف: $P1$ صفحة فارغة، $P2$ مكررة. هل تريد التطبيق؟",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "confirmConflict": {
+  "message": "هل تريد تطبيق «$P1$»؟ تُحفظ نسخة التعارض في conflicts/.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmDeleteEmpty_one": {
+  "message": "هل تريد حذف مجموعة فارغة واحدة نهائيًا بعد أخذ نسخة احتياطية؟"
+ },
+ "confirmDeleteEmpty_other": {
+  "message": "هل تريد حذف المجموعات الفارغة ($P1$) نهائيًا بعد أخذ نسخة احتياطية؟",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmDeleteFolder": {
+  "message": "هل تريد حذف المجلد «$P1$»؟",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmEmptyTrash": {
+  "message": "هل تريد حذف الملفات الموجودة في سلة المهملات نهائيًا؟"
+ },
+ "confirmImportLinks": {
+  "message": "سيُستورد $P1$ رابط إلى «$P2$». هل تريد المتابعة؟",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "confirmOpenTabs_one": {
+  "message": "ستُفتح علامة تبويب واحدة. هل تريد المتابعة؟"
+ },
+ "confirmOpenTabs_other": {
+  "message": "عدد علامات التبويب التي ستُفتح: $P1$. هل تريد المتابعة؟",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmRestoreBackup": {
+  "message": "سيُنسخ الوضع الحالي احتياطيًا أولًا. هل تريد استعادة هذه النسخة؟"
+ },
+ "confirmTrashGroup": {
+  "message": "هل تريد نقل هذه المجموعة إلى سلة المهملات؟"
+ },
+ "confirmTrashGroups_one": {
+  "message": "هل تريد نقل مجموعة واحدة إلى سلة المهملات؟"
+ },
+ "confirmTrashGroups_other": {
+  "message": "هل تريد نقل المجموعات ($P1$) إلى سلة المهملات؟",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmTrashNamed": {
+  "message": "هل تريد نقل «$P1$» إلى سلة المهملات؟",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmTrashTabs_one": {
+  "message": "هل تريد نقل علامة تبويب واحدة إلى سلة المهملات؟"
+ },
+ "confirmTrashTabs_other": {
+  "message": "هل تريد نقل علامات التبويب ($P1$) إلى سلة المهملات؟",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmUndoEdit": {
+  "message": "هل تريد التراجع عن هذا التعديل؟"
+ },
+ "conflictCopy": {
+  "message": "نسخة التعارض"
+ },
+ "conflictKeepBoth": {
+  "message": "الإبقاء على الاثنين"
+ },
+ "conflictKeepLeft": {
+  "message": "الإبقاء على الأيسر"
+ },
+ "conflictKeepRight": {
+  "message": "الإبقاء على الأيمن"
+ },
+ "conflictMerge": {
+  "message": "الدمج حسب علامات التبويب"
+ },
+ "conflictOriginal": {
+  "message": "الملف الأصلي"
+ },
+ "convertToGroup": {
+  "message": "تحويل إلى مجموعة"
+ },
+ "copyLinks": {
+  "message": "نسخ الروابط"
+ },
+ "delete": {
+  "message": "حذف"
+ },
+ "deleteAll": {
+  "message": "حذف الكل"
+ },
+ "deletedEmpty_one": {
+  "message": "حُذفت مجموعة فارغة واحدة نهائيًا."
+ },
+ "deletedEmpty_other": {
+  "message": "عدد المجموعات الفارغة المحذوفة نهائيًا: $P1$.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "details": {
+  "message": "التفاصيل"
+ },
+ "domainExcluded": {
+  "message": "أصبح $P1$ مستبعدًا من Raf.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "downloadHtml": {
+  "message": "تنزيل بصيغة HTML"
+ },
+ "dueDate": {
+  "message": "تاريخ الاستحقاق"
+ },
+ "durationMinutes": {
+  "message": "المدة (بالدقائق)"
+ },
+ "editNote": {
+  "message": "إضافة ملاحظة / تعديلها"
+ },
+ "editTab": {
+  "message": "تعديل علامة التبويب"
+ },
+ "editTitleAddress": {
+  "message": "تعديل العنوان / الرابط"
+ },
+ "emptyGroupsCount": {
+  "message": "المجموعات الفارغة ($P1$)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "emptyTrash": {
+  "message": "إفراغ سلة المهملات"
+ },
+ "errAction": {
+  "message": "إجراء غير معروف"
+ },
+ "errFormat": {
+  "message": "تنسيق غير معروف"
+ },
+ "errFutureDate": {
+  "message": "اختر تاريخًا في المستقبل."
+ },
+ "errGroupEmpty": {
+  "message": "هذه المجموعة فارغة؛ لا يوجد ما يُفتح."
+ },
+ "errHelper": {
+  "message": "خطأ في البرنامج المساعد"
+ },
+ "errHelperDisconnected": {
+  "message": "انقطع الاتصال بالبرنامج المساعد"
+ },
+ "errHelperNoResponse": {
+  "message": "لم يستجب البرنامج المساعد"
+ },
+ "errInvalidDate": {
+  "message": "تاريخ غير صالح"
+ },
+ "errLive": {
+  "message": "تعذّر ربط النافذة"
+ },
+ "errLockedDelete": {
+  "message": "لا يمكن إزالة علامات التبويب من مجموعة مقفلة."
+ },
+ "errLockedMove": {
+  "message": "لا يمكن نقل علامات التبويب من مجموعة مقفلة."
+ },
+ "errMaxTabs": {
+  "message": "يمكن فتح $P1$ علامة تبويب كحد أقصى دفعة واحدة.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errNoDomain": {
+  "message": "لا يوجد اسم نطاق لهذه الصفحة."
+ },
+ "errNotVerified": {
+  "message": "تعذّر التحقق من الملف؛ تُركت علامات التبويب مفتوحة."
+ },
+ "errNothingToImport": {
+  "message": "لم يُعثر على شيء لاستيراده."
+ },
+ "errNothingToUndo": {
+  "message": "لا يوجد حفظ للتراجع عنه."
+ },
+ "errOpenLimit": {
+  "message": "تم تجاوز الحد الأقصى لعلامات التبويب التي يمكن فتحها."
+ },
+ "errReminder": {
+  "message": "تعذّرت قراءة التذكير: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errRuleFormat": {
+  "message": "صيغة القاعدة: النطاق | معرّف المجلد"
+ },
+ "errSavePartial": {
+  "message": "تعذّر الحفظ؛ بقيت مجموعات غير مكتملة: $P1$. $P2$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "errSaveRollbackFailed": {
+  "message": "تعذّر الحفظ وتعذّر التراجع أيضًا: $P1$. $P2$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "errSaveRolledBack": {
+  "message": "تم التراجع عن الحفظ غير المكتمل. $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errSelectTwo": {
+  "message": "حدّد مجموعتين على الأقل."
+ },
+ "errSnooze": {
+  "message": "تعذّر ضبط التذكير"
+ },
+ "errSplitNeedsTwo": {
+  "message": "تحتاج المجموعة إلى علامتي تبويب على الأقل لتقسيمها."
+ },
+ "errSplitNoSecond": {
+  "message": "لا يوجد جزء ثانٍ لفصله."
+ },
+ "errSplitPick": {
+  "message": "اختر علامات التبويب التي ستنتقل إلى المجموعة الجديدة."
+ },
+ "errTabMissing": {
+  "message": "لم تعد علامة التبويب في المجموعة؛ تم تحديث القائمة."
+ },
+ "errTabNotFound": {
+  "message": "لم يُعثر على علامة التبويب."
+ },
+ "errTabNotOpened": {
+  "message": "تعذّر فتح علامة التبويب؛ تم الاحتفاظ بالإدخال."
+ },
+ "errUnopenable": {
+  "message": "لا يستطيع المتصفح فتح هذا الرابط؛ نُسخ إلى الحافظة."
+ },
+ "errWindowNotFound": {
+  "message": "لم يُعثر على النافذة"
+ },
+ "exportHtml": {
+  "message": "تصدير HTML"
+ },
+ "extDescription": {
+  "message": "احفظ علامات التبويب في ملفات Markdown على قرصك الخاص."
+ },
+ "extName": {
+  "message": "Raf"
+ },
+ "folder": {
+  "message": "مجلد"
+ },
+ "folderAction": {
+  "message": "إجراء على المجلد"
+ },
+ "folderName": {
+  "message": "اسم المجلد"
+ },
+ "folderOrder": {
+  "message": "ترتيب المجلد"
+ },
+ "folders": {
+  "message": "المجلدات"
+ },
+ "format": {
+  "message": "التنسيق"
+ },
+ "from": {
+  "message": "من"
+ },
+ "groupDetails": {
+  "message": "تفاصيل المجموعة"
+ },
+ "groupMarks": {
+  "message": "علامات المجموعات"
+ },
+ "groupName": {
+  "message": "اسم المجموعة"
+ },
+ "groupNote": {
+  "message": "ملاحظة المجموعة"
+ },
+ "import": {
+  "message": "استيراد"
+ },
+ "importHelp": {
+  "message": "الصق النص المُصدَّر أو اختر ملف TXT. لا يُستورد شيء قبل المعاينة."
+ },
+ "importOneTab": {
+  "message": "استيراد من OneTab"
+ },
+ "importPlaceholder": {
+  "message": "الرابط | العنوان"
+ },
+ "importSection": {
+  "message": "استيراد"
+ },
+ "importTitle": {
+  "message": "استيراد ملف TXT من OneTab"
+ },
+ "importance": {
+  "message": "الأهمية"
+ },
+ "importanceHint": {
+  "message": "من 1 إلى 5 (5 الأهم)"
+ },
+ "importedOn": {
+  "message": "استُوردت في $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "inTrash": {
+  "message": "في سلة المهملات: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "justNow": {
+  "message": "الآن"
+ },
+ "keep": {
+  "message": "إبقاء"
+ },
+ "kind": {
+  "message": "النوع"
+ },
+ "kind_alisveris": {
+  "message": "تسوق"
+ },
+ "kind_arac": {
+  "message": "أداة"
+ },
+ "kind_diger": {
+  "message": "أخرى"
+ },
+ "kind_dokuman": {
+  "message": "مستند"
+ },
+ "kind_makale": {
+  "message": "مقالة"
+ },
+ "kind_sosyal": {
+  "message": "اجتماعي"
+ },
+ "kind_video": {
+  "message": "فيديو"
+ },
+ "language": {
+  "message": "اللغة"
+ },
+ "languageAuto": {
+  "message": "لغة المتصفح"
+ },
+ "lastBackup": {
+  "message": "آخر نسخة احتياطية: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "lastOpenedTooltip_one": {
+  "message": "آخر فتح: $P2$ · فُتحت مرة واحدة",
+  "placeholders": {
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "lastOpenedTooltip_other": {
+  "message": "آخر فتح: $P2$ · عدد مرات الفتح: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "layoutFolders": {
+  "message": "حسب المجلد"
+ },
+ "layoutTime": {
+  "message": "حسب الوقت"
+ },
+ "less": {
+  "message": "أقل"
+ },
+ "librarySummary": {
+  "message": "ملخص المكتبة"
+ },
+ "liveBind": {
+  "message": "ربط مباشر بنافذة"
+ },
+ "liveUnbind": {
+  "message": "إيقاف الربط المباشر"
+ },
+ "liveWindow": {
+  "message": "نافذة مباشرة"
+ },
+ "loading": {
+  "message": "جارٍ التحميل…"
+ },
+ "localFile": {
+  "message": "(ملف محلي)"
+ },
+ "lock": {
+  "message": "قفل"
+ },
+ "locked": {
+  "message": "مقفلة"
+ },
+ "matchCase": {
+  "message": "مطابقة حالة الأحرف"
+ },
+ "menu_exclude": {
+  "message": "استبعاد هذا الموقع من Raf"
+ },
+ "menu_group": {
+  "message": "حفظ مجموعة علامات التبويب هذه"
+ },
+ "menu_left": {
+  "message": "حفظ علامات التبويب على اليسار"
+ },
+ "menu_library": {
+  "message": "فتح مكتبة Raf"
+ },
+ "menu_link": {
+  "message": "إضافة الرابط إلى Raf"
+ },
+ "menu_other": {
+  "message": "حفظ الكل عدا هذه"
+ },
+ "menu_panel": {
+  "message": "فتح في اللوحة الجانبية"
+ },
+ "menu_right": {
+  "message": "حفظ علامات التبويب على اليمين"
+ },
+ "menu_selected": {
+  "message": "حفظ علامات التبويب المحددة"
+ },
+ "menu_tab": {
+  "message": "حفظ علامة التبويب هذه"
+ },
+ "menu_window": {
+  "message": "حفظ هذه النافذة"
+ },
+ "merge": {
+  "message": "دمج"
+ },
+ "mergeGroups": {
+  "message": "دمج المجموعات"
+ },
+ "mergedDefault": {
+  "message": "مجموعة مدمجة"
+ },
+ "mergedName": {
+  "message": "اسم المجموعة المدمجة"
+ },
+ "more": {
+  "message": "المزيد"
+ },
+ "moreCount": {
+  "message": "المزيد ($P1$)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "moreOptions": {
+  "message": "خيارات إضافية"
+ },
+ "mostOpenedSites": {
+  "message": "أكثر المواقع فتحًا"
+ },
+ "mostOpenedTabs": {
+  "message": "أكثر علامات التبويب فتحًا"
+ },
+ "moveSelectedToFolder": {
+  "message": "نقل المجموعات المحددة إلى مجلد"
+ },
+ "moveToFolder": {
+  "message": "نقل إلى مجلد"
+ },
+ "moveToTrash": {
+  "message": "نقل إلى سلة المهملات"
+ },
+ "nGroups_few": {
+  "message": "$P1$ مجموعات",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_many": {
+  "message": "$P1$ مجموعة",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_one": {
+  "message": "مجموعة واحدة"
+ },
+ "nGroups_other": {
+  "message": "$P1$ مجموعة",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_two": {
+  "message": "مجموعتان"
+ },
+ "nGroups_zero": {
+  "message": "لا مجموعات"
+ },
+ "nInvalid_one": {
+  "message": "رابط واحد غير صالح"
+ },
+ "nInvalid_other": {
+  "message": "روابط غير صالحة: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nOpens_one": {
+  "message": "فتح واحد"
+ },
+ "nOpens_other": {
+  "message": "عدد مرات الفتح: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nOps_one": {
+  "message": "عملية واحدة"
+ },
+ "nOps_other": {
+  "message": "العمليات: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_few": {
+  "message": "$P1$ علامات تبويب",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_many": {
+  "message": "$P1$ علامة تبويب",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_one": {
+  "message": "علامة تبويب واحدة"
+ },
+ "nTabs_other": {
+  "message": "$P1$ علامة تبويب",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_two": {
+  "message": "علامتا تبويب"
+ },
+ "nTabs_zero": {
+  "message": "لا علامات تبويب"
+ },
+ "nTimes_one": {
+  "message": "مرة واحدة"
+ },
+ "nTimes_other": {
+  "message": "$P1$ مرة",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "name": {
+  "message": "الاسم"
+ },
+ "named": {
+  "message": "المسمّاة فقط"
+ },
+ "never": {
+  "message": "أبدًا"
+ },
+ "newFolder": {
+  "message": "مجلد جديد"
+ },
+ "newestFirst": {
+  "message": "الأحدث أولًا"
+ },
+ "newestOneTab": {
+  "message": "الأحدث: OneTab رقم $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "noColor": {
+  "message": "بلا لون"
+ },
+ "noData": {
+  "message": "لا توجد بيانات بعد."
+ },
+ "noDate": {
+  "message": "بلا تاريخ"
+ },
+ "noDateHeading": {
+  "message": "بلا تاريخ"
+ },
+ "noDateImported": {
+  "message": "بلا تاريخ (استُوردت في $P1$)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "noEmptyGroups": {
+  "message": "لا توجد مجموعات فارغة."
+ },
+ "noFolder": {
+  "message": "بلا مجلد"
+ },
+ "none": {
+  "message": "لا شيء"
+ },
+ "note": {
+  "message": "ملاحظة"
+ },
+ "noteForAi": {
+  "message": "ملاحظة للذكاء الاصطناعي"
+ },
+ "nothingToClean": {
+  "message": "لا توجد صفحات فارغة أو مكررات لتنظيفها."
+ },
+ "noticeSaveFailed": {
+  "message": "تعذّر الحفظ: $P1$. إذا تعذّر الوصول إلى البرنامج المساعد، فشغّل خطوة doctor الموضحة في دليل التثبيت.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "noticeWelcome": {
+  "message": "مرحبًا بك في Raf. يحفظ زر شريط الأدوات علامات التبويب المفتوحة؛ افتح المكتبة بالنقر بزر الفأرة الأيمن على الأيقونة أو بالاختصار Alt+Shift+K."
+ },
+ "oldest": {
+  "message": "الأقدم: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "oldestFirst": {
+  "message": "الأقدم أولًا"
+ },
+ "oldestPending": {
+  "message": "أقدم عنصر منتظر: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "oneTabImport": {
+  "message": "استيراد OneTab"
+ },
+ "oneTabOrder": {
+  "message": "الموضع في OneTab: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "open": {
+  "message": "فتح"
+ },
+ "openAll": {
+  "message": "فتح الكل"
+ },
+ "openCountNote": {
+  "message": "يُحسب عدد مرات الفتح فقط لعلامات التبويب المفتوحة عبر Raf."
+ },
+ "openDiscarded": {
+  "message": "الفتح كعلامات تبويب خاملة (تُحمَّل عند النقر)"
+ },
+ "openInNewWindow": {
+  "message": "فتح في نافذة جديدة"
+ },
+ "openSelected": {
+  "message": "فتح المحدد"
+ },
+ "opsApplied_one": {
+  "message": "طُبّقت عملية واحدة"
+ },
+ "opsApplied_other": {
+  "message": "العمليات المطبّقة: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "order": {
+  "message": "الترتيب"
+ },
+ "otherSite": {
+  "message": "(أخرى)"
+ },
+ "pageTitle": {
+  "message": "Raf · المكتبة"
+ },
+ "paletteGroup": {
+  "message": "مجموعة: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "paletteSearch": {
+  "message": "ابحث عن أمر أو مجموعة"
+ },
+ "partNumber": {
+  "message": "رقم الجزء"
+ },
+ "partTotal": {
+  "message": "عدد الأجزاء"
+ },
+ "pendingCleanup": {
+  "message": "بانتظار التنظيف: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "permissionDenied": {
+  "message": "لم يُمنح الإذن"
+ },
+ "pin": {
+  "message": "تثبيت"
+ },
+ "plainList": {
+  "message": "قائمة نصية"
+ },
+ "preview": {
+  "message": "معاينة"
+ },
+ "quick": {
+  "message": "سريعة"
+ },
+ "range12m": {
+  "message": "12 شهرًا"
+ },
+ "range30d": {
+  "message": "30 يومًا"
+ },
+ "range7d": {
+  "message": "7 أيام"
+ },
+ "readingList": {
+  "message": "قائمة القراءة"
+ },
+ "readingListUnsupported": {
+  "message": "لا توجد قائمة قراءة في هذا المتصفح."
+ },
+ "reason_bayat": {
+  "message": "قديمة"
+ },
+ "reason_bos_sayfa": {
+  "message": "صفحة فارغة"
+ },
+ "reason_diger": {
+  "message": "أخرى"
+ },
+ "reason_kopya": {
+  "message": "مكررة"
+ },
+ "reason_olu_baglanti": {
+  "message": "رابط معطّل"
+ },
+ "recentlyOpened": {
+  "message": "المفتوحة مؤخرًا"
+ },
+ "refuse": {
+  "message": "الرفض"
+ },
+ "reject": {
+  "message": "رفض"
+ },
+ "reminderDue": {
+  "message": "تذكير: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "removeFromList": {
+  "message": "إزالة من القائمة"
+ },
+ "removeFromQuick": {
+  "message": "إزالة من القائمة السريعة"
+ },
+ "rename": {
+  "message": "إعادة التسمية"
+ },
+ "resizeSidebar": {
+  "message": "اسحب لتغيير عرض القائمة"
+ },
+ "restore": {
+  "message": "استعادة"
+ },
+ "restoreBackup": {
+  "message": "استعادة هذه النسخة"
+ },
+ "restoreTab": {
+  "message": "استعادة علامة التبويب"
+ },
+ "richText": {
+  "message": "نص منسّق"
+ },
+ "root": {
+  "message": "الجذر"
+ },
+ "rowsShown": {
+  "message": "عدد الصفوف المعروضة"
+ },
+ "save": {
+  "message": "حفظ"
+ },
+ "saveFailed": {
+  "message": "تعذّر الحفظ: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "saveOpenTabs": {
+  "message": "حفظ علامات التبويب المفتوحة"
+ },
+ "savedLast": {
+  "message": "المحفوظ · آخر $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "savedSummary": {
+  "message": "المحفوظ: $P1$. المتخطّى: $P2$ (مثبتة أو لا يمكن إعادة فتحها).",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "savedThisWeek": {
+  "message": "المحفوظ هذا الأسبوع: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "search": {
+  "message": "بحث"
+ },
+ "searchFilters": {
+  "message": "عوامل تصفية البحث"
+ },
+ "searchPlaceholder": {
+  "message": "ابحث في العناوين أو الروابط أو الملاحظات أو المجلدات…"
+ },
+ "selectAbove": {
+  "message": "ما فوق"
+ },
+ "selectAll": {
+  "message": "الكل"
+ },
+ "selectBelow": {
+  "message": "ما تحت"
+ },
+ "selectInvert": {
+  "message": "عكس التحديد"
+ },
+ "selectItem": {
+  "message": "تحديد $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "selectedGroups": {
+  "message": "المحدد: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "selectedGroupsTabs": {
+  "message": "المحدد: $P1$، $P2$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "settingAddress": {
+  "message": "عرض الرابط"
+ },
+ "settingBackground": {
+  "message": "فتح علامات التبويب في الخلفية (يبقى التركيز على Raf)"
+ },
+ "settingCleanupRules": {
+  "message": "روابط الصفحات الفارغة (النطاق/المسار، واحد في كل سطر)"
+ },
+ "settingColorMeanings": {
+  "message": "معاني الألوان (اللون: المعنى، واحد في كل سطر)"
+ },
+ "settingConfirmOpen": {
+  "message": "السؤال قبل فتح علامات تبويب كثيرة"
+ },
+ "settingCount": {
+  "message": "عدد اللقطات المحفوظة"
+ },
+ "settingDays": {
+  "message": "أيام الاحتفاظ باللقطات"
+ },
+ "settingDiscard": {
+  "message": "الفتح كعلامات تبويب خاملة"
+ },
+ "settingDuplicate": {
+  "message": "التكرارات"
+ },
+ "settingExcluded": {
+  "message": "النطاقات المستبعدة (واحد في كل سطر)"
+ },
+ "settingLegacy": {
+  "message": "إظهار العلامات القديمة (القائمة السريعة، المهمة)"
+ },
+ "settingLimit": {
+  "message": "الحد الأقصى لعلامات التبويب المفتوحة دفعة واحدة"
+ },
+ "settingMinutes": {
+  "message": "لقطة تلقائية (بالدقائق؛ 0 = متوقفة)"
+ },
+ "settingOpenAfterSave": {
+  "message": "فتح المكتبة بعد الحفظ"
+ },
+ "settingOpenTarget": {
+  "message": "الوجهة الافتراضية عند الفتح"
+ },
+ "settingOpenThreshold": {
+  "message": "حد التأكيد"
+ },
+ "settingRules": {
+  "message": "قواعد المجلدات التلقائية (النطاق | معرّف المجلد)"
+ },
+ "settingTabDate": {
+  "message": "إظهار تاريخ إضافة كل علامة تبويب"
+ },
+ "settingTracking": {
+  "message": "إزالة معلمات التتبع (يُحتفظ بالرابط الأصلي)"
+ },
+ "settingTrashRetention": {
+  "message": "مدة الاحتفاظ في سلة المهملات"
+ },
+ "settings": {
+  "message": "الإعدادات"
+ },
+ "shareTitle": {
+  "message": "مُشارَك من Raf"
+ },
+ "showMoreTabs_one": {
+  "message": "إظهار علامة تبويب أخرى"
+ },
+ "showMoreTabs_other": {
+  "message": "إظهار المزيد من علامات التبويب ($P1$)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "siteExactOnly": {
+  "message": "النطاق المطابق فقط"
+ },
+ "siteWithSubdomains": {
+  "message": "مع النطاقات الفرعية"
+ },
+ "snooze": {
+  "message": "تأجيل"
+ },
+ "snoozeCustom": {
+  "message": "تاريخ ISO مخصص"
+ },
+ "snoozeCustomDate": {
+  "message": "تاريخ مخصص (عند الحاجة)"
+ },
+ "snoozeHour": {
+  "message": "بعد ساعة"
+ },
+ "snoozeMonday": {
+  "message": "الاثنين 09:00"
+ },
+ "snoozeTomorrow": {
+  "message": "غدًا 09:00"
+ },
+ "sortLastOpened": {
+  "message": "آخر فتح"
+ },
+ "sortName": {
+  "message": "أ–ي"
+ },
+ "sortNew": {
+  "message": "الأحدث"
+ },
+ "sortNewestTab": {
+  "message": "أحدث علامة تبويب"
+ },
+ "sortOld": {
+  "message": "الأقدم"
+ },
+ "sortOrder": {
+  "message": "الترتيب"
+ },
+ "sortTabCount": {
+  "message": "عدد علامات التبويب (الأكثر أولًا)"
+ },
+ "sortTopicTag": {
+  "message": "الموضوع/الوسم"
+ },
+ "sortUpdated": {
+  "message": "المعدّلة مؤخرًا"
+ },
+ "sourceOrder": {
+  "message": "الموضع في المصدر: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "split": {
+  "message": "تقسيم"
+ },
+ "splitGroup": {
+  "message": "تقسيم المجموعة"
+ },
+ "splitPicked": {
+  "message": "هذه المواضع فقط (مفصولة بفواصل؛ فارغ = أجزاء بحجم ثابت)"
+ },
+ "splitSize": {
+  "message": "علامات التبويب في كل جزء (الافتراضي 12)"
+ },
+ "star": {
+  "message": "تمييز بنجمة"
+ },
+ "starred": {
+  "message": "المميزة بنجمة"
+ },
+ "statDuplicates": {
+  "message": "روابط مكررة"
+ },
+ "statGroups": {
+  "message": "المجموعات"
+ },
+ "statNeverOpened": {
+  "message": "لم تُفتح قط"
+ },
+ "statSites": {
+  "message": "المواقع"
+ },
+ "statStale90": {
+  "message": "لم تُفتح منذ 90 يومًا"
+ },
+ "statTabs": {
+  "message": "علامات التبويب"
+ },
+ "statistics": {
+  "message": "الإحصاءات"
+ },
+ "status": {
+  "message": "الحالة"
+ },
+ "statusDone": {
+  "message": "منجزة"
+ },
+ "statusInProgress": {
+  "message": "قيد التنفيذ"
+ },
+ "statusToRead": {
+  "message": "للقراءة"
+ },
+ "summary": {
+  "message": "الملخص"
+ },
+ "syncConflict": {
+  "message": "تعارض Syncthing"
+ },
+ "syncConflicts_one": {
+  "message": "تعارض واحد في Syncthing. "
+ },
+ "syncConflicts_other": {
+  "message": "تعارضات Syncthing: $P1$. ",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tabFields": {
+  "message": "حقول علامة التبويب"
+ },
+ "tabNote": {
+  "message": "ملاحظة علامة التبويب"
+ },
+ "tabsSavedTitle_one": {
+  "message": "حُفظت علامة تبويب واحدة"
+ },
+ "tabsSavedTitle_other": {
+  "message": "علامات التبويب المحفوظة: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tag": {
+  "message": "وسم"
+ },
+ "tags": {
+  "message": "الوسوم"
+ },
+ "tagsComma": {
+  "message": "الوسوم (مفصولة بفواصل)"
+ },
+ "tagsHint": {
+  "message": "افصل بفواصل. الموجودة: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "target": {
+  "message": "الوجهة"
+ },
+ "targetCollapsed": {
+  "message": "مجموعة علامات تبويب مطوية"
+ },
+ "targetCurrent": {
+  "message": "هذه النافذة"
+ },
+ "targetGroup": {
+  "message": "مجموعة علامات تبويب"
+ },
+ "targetIncognito": {
+  "message": "نافذة خاصة"
+ },
+ "targetNew": {
+  "message": "نافذة جديدة"
+ },
+ "targetPinned": {
+  "message": "مثبتة"
+ },
+ "task": {
+  "message": "مهمة"
+ },
+ "taskDone": {
+  "message": "منجزة"
+ },
+ "taskMake": {
+  "message": "تحويل إلى مهمة"
+ },
+ "taskMarkDone": {
+  "message": "تعليم المهمة كمنجزة"
+ },
+ "taskPending": {
+  "message": "قيد الانتظار"
+ },
+ "taskRemove": {
+  "message": "إزالة المهمة"
+ },
+ "theme": {
+  "message": "السمة"
+ },
+ "themeAuto": {
+  "message": "تلقائي"
+ },
+ "themeDark": {
+  "message": "داكن"
+ },
+ "themeLight": {
+  "message": "فاتح"
+ },
+ "thisWeek": {
+  "message": "هذا الأسبوع"
+ },
+ "time": {
+  "message": "الوقت"
+ },
+ "timeChart": {
+  "message": "المخطط الزمني"
+ },
+ "timeRange": {
+  "message": "النطاق الزمني"
+ },
+ "title": {
+  "message": "العنوان"
+ },
+ "titleKeep": {
+  "message": "الإبقاء"
+ },
+ "titleToggleHint": {
+  "message": "انقر لإظهار علامات التبويب أو إخفائها. استخدم «فتح الكل» لفتحها."
+ },
+ "titleUpdate": {
+  "message": "التحديث"
+ },
+ "to": {
+  "message": "إلى"
+ },
+ "toTrash": {
+  "message": "المهملات"
+ },
+ "topSavedSitesFirst": {
+  "message": "أكثر المواقع حفظًا · أول $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "topSavedSitesN": {
+  "message": "أكثر $P1$ مواقع حفظًا",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "topic": {
+  "message": "الموضوع"
+ },
+ "topicAndPart": {
+  "message": "الموضوع والجزء"
+ },
+ "topics": {
+  "message": "المواضيع"
+ },
+ "totalSize": {
+  "message": "الحجم الإجمالي: $P1$ كيلوبايت",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "totalTabsLast": {
+  "message": "إجمالي علامات التبويب · آخر $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "trash30": {
+  "message": "الحذف النهائي بعد 30 يومًا"
+ },
+ "trashAll": {
+  "message": "نقل الكل إلى سلة المهملات"
+ },
+ "trashNever": {
+  "message": "عدم الحذف أبدًا"
+ },
+ "trashSearch": {
+  "message": "ابحث عن عنوان أو رابط في سلة المهملات…"
+ },
+ "unarchive": {
+  "message": "إخراج من الأرشيف"
+ },
+ "undo": {
+  "message": "تراجع"
+ },
+ "undoDone": {
+  "message": "تم التراجع عن آخر حفظ وأُعيد فتح علامات التبويب الخاصة به."
+ },
+ "undoLastSave": {
+  "message": "التراجع عن آخر حفظ"
+ },
+ "undoneAt": {
+  "message": "تم التراجع: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "unlock": {
+  "message": "إلغاء القفل"
+ },
+ "unnamedGroup": {
+  "message": "مجموعة بلا اسم: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "unstar": {
+  "message": "إزالة النجمة"
+ },
+ "upcomingReminders": {
+  "message": "التذكيرات القادمة: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "view": {
+  "message": "العرض"
+ },
+ "viewAll": {
+  "message": "الكل"
+ },
+ "viewArchive": {
+  "message": "الأرشيف"
+ },
+ "viewCleanup": {
+  "message": "جاهزة للحذف"
+ },
+ "viewEmpty": {
+  "message": "المجموعات الفارغة"
+ },
+ "viewQuick": {
+  "message": "القائمة السريعة"
+ },
+ "viewStarred": {
+  "message": "المميزة بنجمة"
+ },
+ "viewTasks": {
+  "message": "المهام"
+ },
+ "viewTimeline": {
+  "message": "اللقطات"
+ },
+ "viewTrash": {
+  "message": "سلة المهملات"
+ },
+ "wholeWord": {
+  "message": "كلمة كاملة"
+ },
+ "willOpenTabs_one": {
+  "message": "ستُفتح علامة تبويب واحدة."
+ },
+ "willOpenTabs_other": {
+  "message": "عدد علامات التبويب التي ستُفتح: $P1$.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "window": {
+  "message": "النافذة"
+ },
+ "withNotes": {
+  "message": "بها ملاحظات"
+ },
+ "youtubeGranted": {
+  "message": "تم منح إذن YouTube"
+ },
+ "youtubePermission": {
+  "message": "السماح بحفظ موضع التشغيل في YouTube"
+ }
+}

@@ -1,0 +1,1760 @@
+{
+ "accept": {
+  "message": "स्वीकार करें"
+ },
+ "action": {
+  "message": "कार्रवाई"
+ },
+ "actionTitle": {
+  "message": "टैब Raf में सहेजें"
+ },
+ "addToQuick": {
+  "message": "त्वरित सूची में जोड़ें"
+ },
+ "address": {
+  "message": "पता"
+ },
+ "addressDomain": {
+  "message": "डोमेन"
+ },
+ "addressFull": {
+  "message": "पूरा"
+ },
+ "addressShort": {
+  "message": "छोटा"
+ },
+ "aiEdits": {
+  "message": "AI संपादन"
+ },
+ "aiInstruction": {
+  "message": "AI के लिए निर्देश"
+ },
+ "aiLock": {
+  "message": "AI लॉक"
+ },
+ "aiLockHint": {
+  "message": "AI इस समूह को नहीं बदल सकता"
+ },
+ "aiLocked": {
+  "message": "AI के लिए लॉक"
+ },
+ "aiMode": {
+  "message": "AI मोड"
+ },
+ "aiModeApproval": {
+  "message": "स्वीकृति आवश्यक"
+ },
+ "aiModeFree": {
+  "message": "मुक्त"
+ },
+ "aiNote": {
+  "message": "AI नोट"
+ },
+ "aiSuggestions": {
+  "message": "AI सुझाव"
+ },
+ "all": {
+  "message": "सभी"
+ },
+ "allow": {
+  "message": "अनुमति दें"
+ },
+ "archive": {
+  "message": "संग्रह"
+ },
+ "archiveAction": {
+  "message": "संग्रहित करें"
+ },
+ "autoNameTabs": {
+  "message": "टैब $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "autoNameWindow": {
+  "message": "विंडो $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "backupNow": {
+  "message": "अभी बैकअप लें"
+ },
+ "backup_birlestir": {
+  "message": "मिलान"
+ },
+ "backup_bookmarks_ice_aktarma": {
+  "message": "बुकमार्क आयात"
+ },
+ "backup_bos_gruplari_temizle": {
+  "message": "खाली समूहों की सफ़ाई"
+ },
+ "backup_cakisma_coz": {
+  "message": "विरोध समाधान"
+ },
+ "backup_cope_tasi": {
+  "message": "ट्रैश में ले जाना"
+ },
+ "backup_copten_sekme_geri_al": {
+  "message": "ट्रैश से पुनर्स्थापित टैब"
+ },
+ "backup_copu_bosalt": {
+  "message": "ट्रैश खाली करना"
+ },
+ "backup_duzen": {
+  "message": "AI संपादन"
+ },
+ "backup_duzen_geri_al": {
+  "message": "AI संपादन पूर्ववत"
+ },
+ "backup_elle": {
+  "message": "मैन्युअल"
+ },
+ "backup_geri_donus_oncesi": {
+  "message": "पुनर्स्थापना से पहले"
+ },
+ "backup_gunluk": {
+  "message": "दैनिक"
+ },
+ "backup_kuralla_ayikla": {
+  "message": "नियम आधारित सफ़ाई"
+ },
+ "backup_oneri_kabul": {
+  "message": "स्वीकृत सुझाव"
+ },
+ "backup_onetab_aktar": {
+  "message": "OneTab आयात"
+ },
+ "backup_readingList_ice_aktarma": {
+  "message": "पठन सूची आयात"
+ },
+ "backup_toplu_cope_tasi": {
+  "message": "एक साथ ट्रैश में ले जाने से पहले"
+ },
+ "backups": {
+  "message": "बैकअप"
+ },
+ "batchDelay": {
+  "message": "बैचों के बीच विराम (ms)"
+ },
+ "batchSize": {
+  "message": "बैच का आकार"
+ },
+ "bookmarks": {
+  "message": "बुकमार्क"
+ },
+ "bulkOpen": {
+  "message": "कई टैब खोलें"
+ },
+ "byFolder": {
+  "message": "फ़ोल्डर के अनुसार समूह"
+ },
+ "cancel": {
+  "message": "रद्द करें"
+ },
+ "chartLegend": {
+  "message": "सहेजे गए · खोले गए · बिना तारीख आयात किए गए: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "cleanEmptyGroups": {
+  "message": "खाली समूह हटाएँ"
+ },
+ "cleanup": {
+  "message": "सफ़ाई करें"
+ },
+ "clearFilters": {
+  "message": "फ़िल्टर साफ़ करें"
+ },
+ "clearSelection": {
+  "message": "चयन हटाएँ"
+ },
+ "close": {
+  "message": "बंद करें"
+ },
+ "cmdOpenLibrary": {
+  "message": "Raf लाइब्रेरी खोलें"
+ },
+ "cmdSaveWindow": {
+  "message": "यह विंडो सहेजें"
+ },
+ "color": {
+  "message": "रंग"
+ },
+ "colorHint": {
+  "message": "ब्राउज़र टैब समूह का रंग"
+ },
+ "color_blue": {
+  "message": "नीला"
+ },
+ "color_cyan": {
+  "message": "आसमानी"
+ },
+ "color_green": {
+  "message": "हरा"
+ },
+ "color_grey": {
+  "message": "धूसर"
+ },
+ "color_orange": {
+  "message": "नारंगी"
+ },
+ "color_pink": {
+  "message": "गुलाबी"
+ },
+ "color_purple": {
+  "message": "बैंगनी"
+ },
+ "color_red": {
+  "message": "लाल"
+ },
+ "color_yellow": {
+  "message": "पीला"
+ },
+ "colors": {
+  "message": "रंग"
+ },
+ "commands": {
+  "message": "आदेश"
+ },
+ "compact": {
+  "message": "संक्षिप्त"
+ },
+ "confirmCleanup": {
+  "message": "सफ़ाई: $P1$ खाली पेज, $P2$ डुप्लिकेट। लागू करें?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "confirmConflict": {
+  "message": "“$P1$” लागू करें? विरोध प्रति conflicts/ में रखी जाती है।",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmDeleteEmpty_one": {
+  "message": "बैकअप लेने के बाद $P1$ खाली समूह स्थायी रूप से हटाएँ?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmDeleteEmpty_other": {
+  "message": "बैकअप लेने के बाद $P1$ खाली समूह स्थायी रूप से हटाएँ?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmDeleteFolder": {
+  "message": "फ़ोल्डर “$P1$” हटाएँ?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmEmptyTrash": {
+  "message": "ट्रैश की फ़ाइलें स्थायी रूप से हटाएँ?"
+ },
+ "confirmImportLinks": {
+  "message": "$P1$ लिंक “$P2$” में आयात किए जाएँगे। जारी रखें?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "confirmOpenTabs_one": {
+  "message": "$P1$ टैब खोला जाएगा। जारी रखें?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmOpenTabs_other": {
+  "message": "$P1$ टैब खोले जाएँगे। जारी रखें?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmRestoreBackup": {
+  "message": "पहले वर्तमान स्थिति का बैकअप लिया जाएगा। यह बैकअप पुनर्स्थापित करें?"
+ },
+ "confirmTrashGroup": {
+  "message": "इस समूह को ट्रैश में ले जाएँ?"
+ },
+ "confirmTrashGroups_one": {
+  "message": "$P1$ समूह को ट्रैश में ले जाएँ?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmTrashGroups_other": {
+  "message": "$P1$ समूहों को ट्रैश में ले जाएँ?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmTrashNamed": {
+  "message": "“$P1$” को ट्रैश में ले जाएँ?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmTrashTabs_one": {
+  "message": "$P1$ टैब को ट्रैश में ले जाएँ?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmTrashTabs_other": {
+  "message": "$P1$ टैब को ट्रैश में ले जाएँ?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmUndoEdit": {
+  "message": "यह संपादन पूर्ववत करें?"
+ },
+ "conflictCopy": {
+  "message": "विरोध प्रति"
+ },
+ "conflictKeepBoth": {
+  "message": "दोनों रखें"
+ },
+ "conflictKeepLeft": {
+  "message": "बायाँ रखें"
+ },
+ "conflictKeepRight": {
+  "message": "दायाँ रखें"
+ },
+ "conflictMerge": {
+  "message": "टैब के अनुसार मिलाएँ"
+ },
+ "conflictOriginal": {
+  "message": "मूल फ़ाइल"
+ },
+ "convertToGroup": {
+  "message": "समूह में बदलें"
+ },
+ "copyLinks": {
+  "message": "लिंक कॉपी करें"
+ },
+ "delete": {
+  "message": "हटाएँ"
+ },
+ "deleteAll": {
+  "message": "सभी हटाएँ"
+ },
+ "deletedEmpty_one": {
+  "message": "$P1$ खाली समूह स्थायी रूप से हटाया गया।",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "deletedEmpty_other": {
+  "message": "$P1$ खाली समूह स्थायी रूप से हटाए गए।",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "details": {
+  "message": "विवरण"
+ },
+ "domainExcluded": {
+  "message": "$P1$ अब Raf से बाहर रखा गया है।",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "downloadHtml": {
+  "message": "HTML के रूप में डाउनलोड करें"
+ },
+ "dueDate": {
+  "message": "नियत तारीख"
+ },
+ "durationMinutes": {
+  "message": "अवधि (मिनट)"
+ },
+ "editNote": {
+  "message": "नोट जोड़ें / संपादित करें"
+ },
+ "editTab": {
+  "message": "टैब संपादित करें"
+ },
+ "editTitleAddress": {
+  "message": "शीर्षक / पता संपादित करें"
+ },
+ "emptyGroupsCount": {
+  "message": "खाली समूह ($P1$)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "emptyTrash": {
+  "message": "ट्रैश खाली करें"
+ },
+ "errAction": {
+  "message": "अज्ञात कार्रवाई"
+ },
+ "errFormat": {
+  "message": "अज्ञात प्रारूप"
+ },
+ "errFutureDate": {
+  "message": "भविष्य की कोई तारीख चुनें।"
+ },
+ "errGroupEmpty": {
+  "message": "यह समूह खाली है; खोलने के लिए कुछ नहीं है।"
+ },
+ "errHelper": {
+  "message": "सहायक प्रोग्राम त्रुटि"
+ },
+ "errHelperDisconnected": {
+  "message": "सहायक प्रोग्राम से कनेक्शन टूट गया"
+ },
+ "errHelperNoResponse": {
+  "message": "सहायक प्रोग्राम ने जवाब नहीं दिया"
+ },
+ "errInvalidDate": {
+  "message": "अमान्य तारीख"
+ },
+ "errLive": {
+  "message": "विंडो से लिंक नहीं हो सका"
+ },
+ "errLockedDelete": {
+  "message": "लॉक किए गए समूह से टैब नहीं हटाए जा सकते।"
+ },
+ "errLockedMove": {
+  "message": "लॉक किए गए समूह से टैब नहीं हटाए जा सकते।"
+ },
+ "errMaxTabs": {
+  "message": "एक साथ अधिकतम $P1$ टैब खोले जा सकते हैं।",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errNoDomain": {
+  "message": "इस पेज का कोई डोमेन नाम नहीं है।"
+ },
+ "errNotVerified": {
+  "message": "फ़ाइल सत्यापित नहीं हो सकी; टैब खुले छोड़ दिए गए।"
+ },
+ "errNothingToImport": {
+  "message": "आयात करने के लिए कुछ नहीं मिला।"
+ },
+ "errNothingToUndo": {
+  "message": "पूर्ववत करने के लिए कोई सहेजना नहीं है।"
+ },
+ "errOpenLimit": {
+  "message": "खोले जा सकने वाले टैब की अधिकतम सीमा पार हो गई।"
+ },
+ "errReminder": {
+  "message": "रिमाइंडर पढ़ा नहीं जा सका: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errRuleFormat": {
+  "message": "नियम का प्रारूप: डोमेन | फ़ोल्डर आईडी"
+ },
+ "errSavePartial": {
+  "message": "सहेजना विफल; $P1$ अधूरे समूह बचे हैं। $P2$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "errSaveRollbackFailed": {
+  "message": "सहेजना विफल और वापस लौटाना भी विफल: $P1$। $P2$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "errSaveRolledBack": {
+  "message": "अधूरा सहेजना वापस लौटा दिया गया। $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errSelectTwo": {
+  "message": "कम से कम दो समूह चुनें।"
+ },
+ "errSnooze": {
+  "message": "रिमाइंडर सेट नहीं हो सका"
+ },
+ "errSplitNeedsTwo": {
+  "message": "किसी समूह को बाँटने के लिए कम से कम दो टैब चाहिए।"
+ },
+ "errSplitNoSecond": {
+  "message": "अलग करने के लिए कोई दूसरा भाग नहीं है।"
+ },
+ "errSplitPick": {
+  "message": "नए समूह में ले जाने के लिए टैब चुनें।"
+ },
+ "errTabMissing": {
+  "message": "टैब अब समूह में नहीं है; सूची ताज़ा की गई।"
+ },
+ "errTabNotFound": {
+  "message": "टैब नहीं मिला।"
+ },
+ "errTabNotOpened": {
+  "message": "टैब नहीं खुल सका; प्रविष्टि सुरक्षित रखी गई।"
+ },
+ "errUnopenable": {
+  "message": "ब्राउज़र यह पता नहीं खोल सकता; इसे क्लिपबोर्ड पर कॉपी किया गया।"
+ },
+ "errWindowNotFound": {
+  "message": "विंडो नहीं मिली"
+ },
+ "exportHtml": {
+  "message": "HTML निर्यात करें"
+ },
+ "extDescription": {
+  "message": "अपने टैब अपनी डिस्क पर Markdown फ़ाइलों के रूप में सहेजें।"
+ },
+ "extName": {
+  "message": "Raf"
+ },
+ "folder": {
+  "message": "फ़ोल्डर"
+ },
+ "folderAction": {
+  "message": "फ़ोल्डर कार्रवाई"
+ },
+ "folderName": {
+  "message": "फ़ोल्डर का नाम"
+ },
+ "folderOrder": {
+  "message": "फ़ोल्डर का क्रम"
+ },
+ "folders": {
+  "message": "फ़ोल्डर"
+ },
+ "format": {
+  "message": "प्रारूप"
+ },
+ "from": {
+  "message": "से"
+ },
+ "groupDetails": {
+  "message": "समूह का विवरण"
+ },
+ "groupMarks": {
+  "message": "समूह चिह्न"
+ },
+ "groupName": {
+  "message": "समूह का नाम"
+ },
+ "groupNote": {
+  "message": "समूह नोट"
+ },
+ "import": {
+  "message": "आयात करें"
+ },
+ "importHelp": {
+  "message": "निर्यात किया गया पाठ चिपकाएँ या TXT फ़ाइल चुनें। पूर्वावलोकन से पहले कुछ भी आयात नहीं होता।"
+ },
+ "importOneTab": {
+  "message": "OneTab आयात करें"
+ },
+ "importPlaceholder": {
+  "message": "पता | शीर्षक"
+ },
+ "importSection": {
+  "message": "आयात"
+ },
+ "importTitle": {
+  "message": "OneTab TXT आयात करें"
+ },
+ "importance": {
+  "message": "महत्व"
+ },
+ "importanceHint": {
+  "message": "1–5 (5 सबसे महत्वपूर्ण)"
+ },
+ "importedOn": {
+  "message": "$P1$ को आयात किया गया",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "inTrash": {
+  "message": "ट्रैश में: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "justNow": {
+  "message": "अभी"
+ },
+ "keep": {
+  "message": "रखें"
+ },
+ "kind": {
+  "message": "प्रकार"
+ },
+ "kind_alisveris": {
+  "message": "ख़रीदारी"
+ },
+ "kind_arac": {
+  "message": "टूल"
+ },
+ "kind_diger": {
+  "message": "अन्य"
+ },
+ "kind_dokuman": {
+  "message": "दस्तावेज़"
+ },
+ "kind_makale": {
+  "message": "लेख"
+ },
+ "kind_sosyal": {
+  "message": "सोशल"
+ },
+ "kind_video": {
+  "message": "वीडियो"
+ },
+ "language": {
+  "message": "भाषा"
+ },
+ "languageAuto": {
+  "message": "ब्राउज़र की भाषा"
+ },
+ "lastBackup": {
+  "message": "पिछला बैकअप: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "lastOpenedTooltip_one": {
+  "message": "पिछली बार खोला गया: $P2$ · $P1$ बार खोला गया",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "lastOpenedTooltip_other": {
+  "message": "पिछली बार खोला गया: $P2$ · $P1$ बार खोला गया",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "layoutFolders": {
+  "message": "फ़ोल्डर के अनुसार"
+ },
+ "layoutTime": {
+  "message": "समय के अनुसार"
+ },
+ "less": {
+  "message": "कम"
+ },
+ "librarySummary": {
+  "message": "लाइब्रेरी का सारांश"
+ },
+ "liveBind": {
+  "message": "किसी विंडो से लाइव लिंक करें"
+ },
+ "liveUnbind": {
+  "message": "लाइव लिंक रोकें"
+ },
+ "liveWindow": {
+  "message": "लाइव विंडो"
+ },
+ "loading": {
+  "message": "लोड हो रहा है…"
+ },
+ "localFile": {
+  "message": "(स्थानीय फ़ाइल)"
+ },
+ "lock": {
+  "message": "लॉक करें"
+ },
+ "locked": {
+  "message": "लॉक है"
+ },
+ "matchCase": {
+  "message": "अक्षर का आकार मिलाएँ"
+ },
+ "menu_exclude": {
+  "message": "इस साइट को Raf से बाहर रखें"
+ },
+ "menu_group": {
+  "message": "यह टैब समूह सहेजें"
+ },
+ "menu_left": {
+  "message": "बाईं ओर के टैब सहेजें"
+ },
+ "menu_library": {
+  "message": "Raf लाइब्रेरी खोलें"
+ },
+ "menu_link": {
+  "message": "लिंक को Raf में जोड़ें"
+ },
+ "menu_other": {
+  "message": "इस टैब को छोड़कर बाकी सहेजें"
+ },
+ "menu_panel": {
+  "message": "साइड पैनल में खोलें"
+ },
+ "menu_right": {
+  "message": "दाईं ओर के टैब सहेजें"
+ },
+ "menu_selected": {
+  "message": "चयनित टैब सहेजें"
+ },
+ "menu_tab": {
+  "message": "यह टैब सहेजें"
+ },
+ "menu_window": {
+  "message": "यह विंडो सहेजें"
+ },
+ "merge": {
+  "message": "मिलाएँ"
+ },
+ "mergeGroups": {
+  "message": "समूह मिलाएँ"
+ },
+ "mergedDefault": {
+  "message": "मिलाया गया समूह"
+ },
+ "mergedName": {
+  "message": "मिलाए गए समूह का नाम"
+ },
+ "more": {
+  "message": "और"
+ },
+ "moreCount": {
+  "message": "और ($P1$)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "moreOptions": {
+  "message": "और विकल्प"
+ },
+ "mostOpenedSites": {
+  "message": "सबसे ज़्यादा खोली गई साइटें"
+ },
+ "mostOpenedTabs": {
+  "message": "सबसे ज़्यादा खोले गए टैब"
+ },
+ "moveSelectedToFolder": {
+  "message": "चयनित समूहों को फ़ोल्डर में ले जाएँ"
+ },
+ "moveToFolder": {
+  "message": "फ़ोल्डर में ले जाएँ"
+ },
+ "moveToTrash": {
+  "message": "ट्रैश में ले जाएँ"
+ },
+ "nGroups_one": {
+  "message": "$P1$ समूह",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_other": {
+  "message": "$P1$ समूह",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nInvalid_one": {
+  "message": "$P1$ अमान्य पता",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nInvalid_other": {
+  "message": "$P1$ अमान्य पते",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nOpens_one": {
+  "message": "$P1$ बार खोला गया",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nOpens_other": {
+  "message": "$P1$ बार खोला गया",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nOps_one": {
+  "message": "$P1$ कार्रवाई",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nOps_other": {
+  "message": "$P1$ कार्रवाइयाँ",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_one": {
+  "message": "$P1$ टैब",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_other": {
+  "message": "$P1$ टैब",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTimes_one": {
+  "message": "$P1$ बार",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTimes_other": {
+  "message": "$P1$ बार",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "name": {
+  "message": "नाम"
+ },
+ "named": {
+  "message": "केवल नामित"
+ },
+ "never": {
+  "message": "कभी नहीं"
+ },
+ "newFolder": {
+  "message": "नया फ़ोल्डर"
+ },
+ "newestFirst": {
+  "message": "सबसे नए पहले"
+ },
+ "newestOneTab": {
+  "message": "सबसे नया: OneTab #$P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "noColor": {
+  "message": "कोई रंग नहीं"
+ },
+ "noData": {
+  "message": "अभी कोई डेटा नहीं है।"
+ },
+ "noDate": {
+  "message": "कोई तारीख नहीं"
+ },
+ "noDateHeading": {
+  "message": "कोई तारीख नहीं"
+ },
+ "noDateImported": {
+  "message": "कोई तारीख नहीं ($P1$ को आयात किया गया)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "noEmptyGroups": {
+  "message": "कोई खाली समूह नहीं है।"
+ },
+ "noFolder": {
+  "message": "कोई फ़ोल्डर नहीं"
+ },
+ "none": {
+  "message": "कोई नहीं"
+ },
+ "note": {
+  "message": "नोट"
+ },
+ "noteForAi": {
+  "message": "AI के लिए नोट"
+ },
+ "nothingToClean": {
+  "message": "साफ़ करने के लिए कोई खाली पेज या डुप्लिकेट नहीं है।"
+ },
+ "noticeSaveFailed": {
+  "message": "सहेजना विफल: $P1$. यदि सहायक प्रोग्राम तक नहीं पहुँचा जा सकता, तो इंस्टॉलेशन गाइड में बताया गया doctor चरण चलाएँ।",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "noticeWelcome": {
+  "message": "Raf में आपका स्वागत है। टूलबार बटन आपके खुले टैब सहेजता है; आइकन पर राइट-क्लिक करके या Alt+Shift+K से लाइब्रेरी खोलें।"
+ },
+ "oldest": {
+  "message": "सबसे पुराना: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "oldestFirst": {
+  "message": "सबसे पुराने पहले"
+ },
+ "oldestPending": {
+  "message": "सबसे पुराना लंबित: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "oneTabImport": {
+  "message": "OneTab आयात"
+ },
+ "oneTabOrder": {
+  "message": "OneTab स्थान $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "open": {
+  "message": "खोलें"
+ },
+ "openAll": {
+  "message": "सभी खोलें"
+ },
+ "openCountNote": {
+  "message": "खोलने की गिनती केवल Raf से खोले गए टैब के लिए रखी जाती है।"
+ },
+ "openDiscarded": {
+  "message": "निष्क्रिय टैब के रूप में खोलें (क्लिक करने पर लोड होंगे)"
+ },
+ "openInNewWindow": {
+  "message": "नई विंडो में खोलें"
+ },
+ "openSelected": {
+  "message": "चयनित खोलें"
+ },
+ "opsApplied_one": {
+  "message": "$P1$ कार्रवाई लागू की गई",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "opsApplied_other": {
+  "message": "$P1$ कार्रवाइयाँ लागू की गईं",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "order": {
+  "message": "क्रम"
+ },
+ "otherSite": {
+  "message": "(अन्य)"
+ },
+ "pageTitle": {
+  "message": "Raf · लाइब्रेरी"
+ },
+ "paletteGroup": {
+  "message": "समूह: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "paletteSearch": {
+  "message": "आदेश या समूह खोजें"
+ },
+ "partNumber": {
+  "message": "भाग संख्या"
+ },
+ "partTotal": {
+  "message": "कुल भाग"
+ },
+ "pendingCleanup": {
+  "message": "सफ़ाई के लिए लंबित: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "permissionDenied": {
+  "message": "अनुमति नहीं दी गई"
+ },
+ "pin": {
+  "message": "पिन करें"
+ },
+ "plainList": {
+  "message": "सादी सूची"
+ },
+ "preview": {
+  "message": "पूर्वावलोकन"
+ },
+ "quick": {
+  "message": "त्वरित"
+ },
+ "range12m": {
+  "message": "12 महीने"
+ },
+ "range30d": {
+  "message": "30 दिन"
+ },
+ "range7d": {
+  "message": "7 दिन"
+ },
+ "readingList": {
+  "message": "पठन सूची"
+ },
+ "readingListUnsupported": {
+  "message": "इस ब्राउज़र में पठन सूची नहीं है।"
+ },
+ "reason_bayat": {
+  "message": "पुराना"
+ },
+ "reason_bos_sayfa": {
+  "message": "खाली पेज"
+ },
+ "reason_diger": {
+  "message": "अन्य"
+ },
+ "reason_kopya": {
+  "message": "डुप्लिकेट"
+ },
+ "reason_olu_baglanti": {
+  "message": "टूटा लिंक"
+ },
+ "recentlyOpened": {
+  "message": "हाल में खोले गए"
+ },
+ "refuse": {
+  "message": "अस्वीकार करें"
+ },
+ "reject": {
+  "message": "अस्वीकार करें"
+ },
+ "reminderDue": {
+  "message": "रिमाइंडर: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "removeFromList": {
+  "message": "सूची से हटाएँ"
+ },
+ "removeFromQuick": {
+  "message": "त्वरित सूची से हटाएँ"
+ },
+ "rename": {
+  "message": "नाम बदलें"
+ },
+ "resizeSidebar": {
+  "message": "मेनू की चौड़ाई बदलने के लिए खींचें"
+ },
+ "restore": {
+  "message": "पुनर्स्थापित करें"
+ },
+ "restoreBackup": {
+  "message": "यह बैकअप पुनर्स्थापित करें"
+ },
+ "restoreTab": {
+  "message": "टैब पुनर्स्थापित करें"
+ },
+ "richText": {
+  "message": "रिच टेक्स्ट"
+ },
+ "root": {
+  "message": "मूल"
+ },
+ "rowsShown": {
+  "message": "दिखाई जाने वाली पंक्तियाँ"
+ },
+ "save": {
+  "message": "सहेजें"
+ },
+ "saveFailed": {
+  "message": "सहेजना विफल: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "saveOpenTabs": {
+  "message": "खुले टैब सहेजें"
+ },
+ "savedLast": {
+  "message": "सहेजे गए · पिछले $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "savedSummary": {
+  "message": "सहेजे गए: $P1$। छोड़े गए: $P2$ (पिन किए गए या दोबारा न खुलने वाले)।",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "savedThisWeek": {
+  "message": "इस सप्ताह सहेजे गए: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "search": {
+  "message": "खोजें"
+ },
+ "searchFilters": {
+  "message": "खोज फ़िल्टर"
+ },
+ "searchPlaceholder": {
+  "message": "शीर्षक, पते, नोट या फ़ोल्डर खोजें…"
+ },
+ "selectAbove": {
+  "message": "ऊपर वाले"
+ },
+ "selectAll": {
+  "message": "सभी"
+ },
+ "selectBelow": {
+  "message": "नीचे वाले"
+ },
+ "selectInvert": {
+  "message": "उलटें"
+ },
+ "selectItem": {
+  "message": "$P1$ चुनें",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "selectedGroups": {
+  "message": "$P1$ चयनित",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "selectedGroupsTabs": {
+  "message": "$P1$, $P2$ चयनित",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "settingAddress": {
+  "message": "पता दिखाना"
+ },
+ "settingBackground": {
+  "message": "टैब पृष्ठभूमि में खोलें (फ़ोकस Raf पर रहे)"
+ },
+ "settingCleanupRules": {
+  "message": "खाली पेज के पते (डोमेन/पथ, प्रति पंक्ति एक)"
+ },
+ "settingColorMeanings": {
+  "message": "रंगों के अर्थ (रंग: अर्थ, प्रति पंक्ति एक)"
+ },
+ "settingConfirmOpen": {
+  "message": "कई टैब खोलने से पहले पूछें"
+ },
+ "settingCount": {
+  "message": "रखे जाने वाले स्नैपशॉट"
+ },
+ "settingDays": {
+  "message": "स्नैपशॉट रखने के दिन"
+ },
+ "settingDiscard": {
+  "message": "निष्क्रिय टैब के रूप में खोलें"
+ },
+ "settingDuplicate": {
+  "message": "डुप्लिकेट"
+ },
+ "settingExcluded": {
+  "message": "बाहर रखे गए डोमेन (प्रति पंक्ति एक)"
+ },
+ "settingLegacy": {
+  "message": "पुराने चिह्न दिखाएँ (त्वरित सूची, कार्य)"
+ },
+ "settingLimit": {
+  "message": "एक साथ खोले जाने वाले अधिकतम टैब"
+ },
+ "settingMinutes": {
+  "message": "स्वचालित स्नैपशॉट (मिनट; 0 = बंद)"
+ },
+ "settingOpenAfterSave": {
+  "message": "सहेजने के बाद लाइब्रेरी खोलें"
+ },
+ "settingOpenTarget": {
+  "message": "खोलते समय डिफ़ॉल्ट लक्ष्य"
+ },
+ "settingOpenThreshold": {
+  "message": "पुष्टि की सीमा"
+ },
+ "settingRules": {
+  "message": "स्वचालित फ़ोल्डर नियम (डोमेन | फ़ोल्डर आईडी)"
+ },
+ "settingTabDate": {
+  "message": "दिखाएँ कि हर टैब कब जोड़ा गया"
+ },
+ "settingTracking": {
+  "message": "ट्रैकिंग पैरामीटर हटाएँ (मूल पता सुरक्षित रहता है)"
+ },
+ "settingTrashRetention": {
+  "message": "ट्रैश में रखने की अवधि"
+ },
+ "settings": {
+  "message": "सेटिंग्स"
+ },
+ "shareTitle": {
+  "message": "Raf से साझा किया गया"
+ },
+ "showMoreTabs_one": {
+  "message": "$P1$ और टैब दिखाएँ",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "showMoreTabs_other": {
+  "message": "$P1$ और टैब दिखाएँ",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "siteExactOnly": {
+  "message": "केवल सटीक डोमेन"
+ },
+ "siteWithSubdomains": {
+  "message": "उप-डोमेन सहित"
+ },
+ "snooze": {
+  "message": "स्नूज़ करें"
+ },
+ "snoozeCustom": {
+  "message": "कस्टम ISO तारीख"
+ },
+ "snoozeCustomDate": {
+  "message": "कस्टम तारीख (यदि ज़रूरी हो)"
+ },
+ "snoozeHour": {
+  "message": "1 घंटे में"
+ },
+ "snoozeMonday": {
+  "message": "सोमवार 09:00"
+ },
+ "snoozeTomorrow": {
+  "message": "कल 09:00"
+ },
+ "sortLastOpened": {
+  "message": "पिछली बार खोला गया"
+ },
+ "sortName": {
+  "message": "A–Z"
+ },
+ "sortNew": {
+  "message": "सबसे नए"
+ },
+ "sortNewestTab": {
+  "message": "सबसे नया टैब"
+ },
+ "sortOld": {
+  "message": "सबसे पुराने"
+ },
+ "sortOrder": {
+  "message": "क्रम"
+ },
+ "sortTabCount": {
+  "message": "टैब की संख्या (ज़्यादा पहले)"
+ },
+ "sortTopicTag": {
+  "message": "विषय/टैग"
+ },
+ "sortUpdated": {
+  "message": "हाल में बदले गए"
+ },
+ "sourceOrder": {
+  "message": "स्रोत स्थान $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "split": {
+  "message": "बाँटें"
+ },
+ "splitGroup": {
+  "message": "समूह बाँटें"
+ },
+ "splitPicked": {
+  "message": "केवल ये स्थान (अल्पविराम से अलग; खाली = तय आकार के भाग)"
+ },
+ "splitSize": {
+  "message": "प्रति भाग टैब (डिफ़ॉल्ट 12)"
+ },
+ "star": {
+  "message": "तारांकित करें"
+ },
+ "starred": {
+  "message": "तारांकित"
+ },
+ "statDuplicates": {
+  "message": "डुप्लिकेट पते"
+ },
+ "statGroups": {
+  "message": "समूह"
+ },
+ "statNeverOpened": {
+  "message": "कभी नहीं खोले गए"
+ },
+ "statSites": {
+  "message": "साइटें"
+ },
+ "statStale90": {
+  "message": "90 दिनों से नहीं खोले गए"
+ },
+ "statTabs": {
+  "message": "टैब"
+ },
+ "statistics": {
+  "message": "आँकड़े"
+ },
+ "status": {
+  "message": "स्थिति"
+ },
+ "statusDone": {
+  "message": "पूर्ण"
+ },
+ "statusInProgress": {
+  "message": "जारी"
+ },
+ "statusToRead": {
+  "message": "पढ़ना है"
+ },
+ "summary": {
+  "message": "सारांश"
+ },
+ "syncConflict": {
+  "message": "Syncthing विरोध"
+ },
+ "syncConflicts_one": {
+  "message": "$P1$ Syncthing विरोध। ",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "syncConflicts_other": {
+  "message": "$P1$ Syncthing विरोध। ",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tabFields": {
+  "message": "टैब फ़ील्ड"
+ },
+ "tabNote": {
+  "message": "टैब नोट"
+ },
+ "tabsSavedTitle_one": {
+  "message": "$P1$ टैब सहेजा गया",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tabsSavedTitle_other": {
+  "message": "$P1$ टैब सहेजे गए",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tag": {
+  "message": "टैग"
+ },
+ "tags": {
+  "message": "टैग"
+ },
+ "tagsComma": {
+  "message": "टैग (अल्पविराम से अलग)"
+ },
+ "tagsHint": {
+  "message": "अल्पविराम से अलग करें। मौजूदा: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "target": {
+  "message": "लक्ष्य"
+ },
+ "targetCollapsed": {
+  "message": "संकुचित टैब समूह"
+ },
+ "targetCurrent": {
+  "message": "यह विंडो"
+ },
+ "targetGroup": {
+  "message": "टैब समूह"
+ },
+ "targetIncognito": {
+  "message": "निजी विंडो"
+ },
+ "targetNew": {
+  "message": "नई विंडो"
+ },
+ "targetPinned": {
+  "message": "पिन किए गए"
+ },
+ "task": {
+  "message": "कार्य"
+ },
+ "taskDone": {
+  "message": "पूर्ण"
+ },
+ "taskMake": {
+  "message": "कार्य बनाएँ"
+ },
+ "taskMarkDone": {
+  "message": "कार्य को पूर्ण चिह्नित करें"
+ },
+ "taskPending": {
+  "message": "लंबित"
+ },
+ "taskRemove": {
+  "message": "कार्य हटाएँ"
+ },
+ "theme": {
+  "message": "थीम"
+ },
+ "themeAuto": {
+  "message": "स्वचालित"
+ },
+ "themeDark": {
+  "message": "गहरी"
+ },
+ "themeLight": {
+  "message": "हल्की"
+ },
+ "thisWeek": {
+  "message": "इस सप्ताह"
+ },
+ "time": {
+  "message": "समय"
+ },
+ "timeChart": {
+  "message": "समय चार्ट"
+ },
+ "timeRange": {
+  "message": "समय सीमा"
+ },
+ "title": {
+  "message": "शीर्षक"
+ },
+ "titleKeep": {
+  "message": "रखें"
+ },
+ "titleToggleHint": {
+  "message": "टैब दिखाने या छिपाने के लिए क्लिक करें। उन्हें खोलने के लिए “सभी खोलें” का उपयोग करें।"
+ },
+ "titleUpdate": {
+  "message": "अपडेट करें"
+ },
+ "to": {
+  "message": "तक"
+ },
+ "toTrash": {
+  "message": "ट्रैश"
+ },
+ "topSavedSitesFirst": {
+  "message": "सबसे ज़्यादा सहेजी गई साइटें · शीर्ष $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "topSavedSitesN": {
+  "message": "सबसे ज़्यादा सहेजी गई $P1$ साइटें",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "topic": {
+  "message": "विषय"
+ },
+ "topicAndPart": {
+  "message": "विषय और भाग"
+ },
+ "topics": {
+  "message": "विषय"
+ },
+ "totalSize": {
+  "message": "कुल आकार: $P1$ KB",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "totalTabsLast": {
+  "message": "कुल टैब · पिछले $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "trash30": {
+  "message": "30 दिन बाद स्थायी रूप से हटाएँ"
+ },
+ "trashAll": {
+  "message": "सभी को ट्रैश में ले जाएँ"
+ },
+ "trashNever": {
+  "message": "कभी न हटाएँ"
+ },
+ "trashSearch": {
+  "message": "ट्रैश में शीर्षक या पते खोजें…"
+ },
+ "unarchive": {
+  "message": "संग्रह से निकालें"
+ },
+ "undo": {
+  "message": "पूर्ववत करें"
+ },
+ "undoDone": {
+  "message": "पिछला सहेजना पूर्ववत किया गया; उसके टैब फिर से खोले गए।"
+ },
+ "undoLastSave": {
+  "message": "पिछला सहेजना पूर्ववत करें"
+ },
+ "undoneAt": {
+  "message": "पूर्ववत किया गया: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "unlock": {
+  "message": "अनलॉक करें"
+ },
+ "unnamedGroup": {
+  "message": "बिना नाम का समूह: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "unstar": {
+  "message": "तारा हटाएँ"
+ },
+ "upcomingReminders": {
+  "message": "आगामी रिमाइंडर: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "view": {
+  "message": "दृश्य"
+ },
+ "viewAll": {
+  "message": "सभी"
+ },
+ "viewArchive": {
+  "message": "संग्रह"
+ },
+ "viewCleanup": {
+  "message": "हटाने योग्य"
+ },
+ "viewEmpty": {
+  "message": "खाली समूह"
+ },
+ "viewQuick": {
+  "message": "त्वरित सूची"
+ },
+ "viewStarred": {
+  "message": "तारांकित"
+ },
+ "viewTasks": {
+  "message": "कार्य"
+ },
+ "viewTimeline": {
+  "message": "स्नैपशॉट"
+ },
+ "viewTrash": {
+  "message": "ट्रैश"
+ },
+ "wholeWord": {
+  "message": "पूरा शब्द"
+ },
+ "willOpenTabs_one": {
+  "message": "$P1$ टैब खोला जाएगा।",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "willOpenTabs_other": {
+  "message": "$P1$ टैब खोले जाएँगे।",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "window": {
+  "message": "विंडो"
+ },
+ "withNotes": {
+  "message": "नोट सहित"
+ },
+ "youtubeGranted": {
+  "message": "YouTube अनुमति दी गई"
+ },
+ "youtubePermission": {
+  "message": "YouTube प्लेबैक स्थिति सहेजने की अनुमति दें"
+ }
+}
