@@ -1,0 +1,211 @@
+import json
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+from unittest.mock import patch
+
+from host.raf import Raf, parse, render
+
+
+class RevisionThreeTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory(dir=Path(__file__).parent.parent)
+        base = Path(self.temp.name)
+        config = base / 'config.json'
+        config.write_text(json.dumps({'data_root': str(base / 'data'), 'language': 'tr'}), encoding='utf-8')
+        self.raf = Raf(config)
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def create(self, name='Grup', count=2, fields=None):
+        return self.raf.run({'op': 'create', 'name': name,
+            'fields': fields or {}, 'tabs': [
+                {'title': f'Sekme {i}', 'url': f'https://example.org/{name}/{i}'}
+                for i in range(count)]})
+
+    def document(self, group):
+        return self.raf.run({'op': 'read', 'id': group['id']})
+
+    def plan(self, *ops, **extra):
+        return self.raf.run({'op': 'organize', 'plan': {'ops': list(ops)},
+                             'author': 'test-agent', **extra})
+
+    def op(self, kind, group, **kwargs):
+        return {'op': kind, 'group': group['id'],
+                'expected_revision': self.document(group)['fields']['revision'], **kwargs}
+
+    def test_backup_restore_and_corruption(self):
+        group = self.create()
+        before = {p.relative_to(self.raf.root): p.read_bytes() for p in self.raf.backup_files()}
+        backup = self.raf.run({'op': 'backup', 'reason': 'test'})
+        p = self.raf.group_path(group['id'])
+        p.write_text(p.read_text(encoding='utf-8').replace('Grup', 'Değişti'), encoding='utf-8')
+        self.raf.run({'op': 'restore_backup', 'file': backup['file']})
+        self.raf.run({'op': 'restore_backup',
+                      'file': str(self.raf.path(backup['file']))})
+        after = {p.relative_to(self.raf.root): p.read_bytes() for p in self.raf.backup_files()}
+        self.assertEqual(before, after)
+        broken = self.raf.path('backups/2026-01/broken.zip')
+        broken.parent.mkdir(parents=True, exist_ok=True)
+        broken.write_bytes(b'bad')
+        with self.assertRaises(zipfile.BadZipFile):
+            self.raf.run({'op': 'restore_backup', 'file': 'backups/2026-01/broken.zip'})
+
+    def test_backup_failure_stops_import_and_counter_guard(self):
+        self.create()
+        before = self.raf.tab_count()
+        with patch.object(self.raf, 'backup', side_effect=OSError('disk')):
+            with self.assertRaises(OSError):
+                self.raf.run({'op': 'import_onetab', 'text': 'https://a.test | A'})
+        self.assertEqual(self.raf.tab_count(), before)
+        group = self.raf.run({'op': 'list'})['groups'][0]
+        original = self.raf.group_path(group['id']).read_bytes()
+        with self.assertRaisesRegex(ValueError, 'Sekme sayısı'):
+            self.raf.run({'op': 'edit', 'id': group['id'],
+                'expected_revision': group['revision'], 'expected_summary': group['summary'],
+                'tabs': []})
+        self.assertEqual(self.raf.group_path(group['id']).read_bytes(), original)
+
+    def test_new_fields_and_unknown_roundtrip(self):
+        group = self.create(fields={'color': 'red', 'priority': 5, 'topic': 'Kubernetes',
+            'part': {'order': 2, 'total': 3}, 'ai_note': 'Bunu read',
+            'bilinmeyen': {'x': 1}})
+        doc = self.document(group)
+        tab = doc['tabs'][0]
+        tab.update({'tags': ['okul/ag-guvenligi'], 'ai_note': 'virgül, boşluk -->',
+                    'color': 'cyan', 'duration': 25})
+        result = self.raf.run({'op': 'edit', 'id': group['id'],
+            'expected_revision': 1, 'expected_summary': group['summary'],
+            'fields': {'summary': 'Açıklama'}, 'tabs': doc['tabs']})
+        reread = self.document(result)
+        self.assertEqual(reread['fields']['bilinmeyen'], {'x': 1})
+        self.assertEqual(reread['tabs'][0]['ai_note'], 'virgül, boşluk -->')
+        self.assertEqual(reread['tabs'][0]['duration'], 25)
+        content = self.raf.group_path(group['id']).read_text(encoding='utf-8')
+        self.assertIn('ai_note=virg%C3%BCl%2C%20bo%C5%9Fluk%20--%3E', content)
+        self.assertIn('tags=okul%2Fag-guvenligi', content)
+
+    def test_plan_operations_dry_run_undo_and_revision(self):
+        first = self.create('Bir')
+        second = self.create('İki')
+        one = self.document(first)
+        two = self.document(second)
+        tab_id = one['tabs'][0]['id']
+        target_id = two['tabs'][0]['id']
+        ops = [
+            self.op('update_group', first, fields={'name': 'Yeni name', 'color': 'blue',
+                'tags': ['okul']}),
+            self.op('update_tab', first, tab=tab_id, fields={'kind': 'article'}),
+            self.op('move_tab', first, tab=tab_id, target=second['id']),
+            self.op('sort_tabs', second, order=[target_id, two['tabs'][1]['id']]),
+            self.op('move_to_folder', first, folder='folder'),
+            self.op('archive', first),
+            {'op': 'new_group', 'name': 'Boş'},
+        ]
+        before = {p: p.read_bytes() for p in self.raf.backup_files()}
+        dry = self.plan(*ops, dry_run=True)
+        self.assertTrue(dry['dry_run'])
+        self.assertEqual(before, {p: p.read_bytes() for p in self.raf.backup_files()})
+        result = self.plan(*ops)
+        self.assertEqual(result['ops'][3]['status'], 'rejected')
+        self.assertEqual(self.raf.tab_count(), 4)
+        self.assertEqual(self.document(first)['fields']['name'], 'Yeni name')
+        self.raf.run({'op': 'undo_organize', 'journal': result['journal']})
+        self.assertEqual(self.raf.group_path(first['id']).read_bytes(), before[self.raf.group_path(first['id'])])
+        self.assertEqual(self.raf.tab_count(), 4)
+        stale = self.plan({'op': 'update_group', 'group': first['id'],
+            'expected_revision': 0, 'fields': {'name': 'Hatalı'}},
+            self.op('update_group', second, fields={'name': 'Geçerli'}))
+        self.assertEqual([x['status'] for x in stale['ops']], ['rejected', 'applied'])
+
+    def test_lock_rejection_ai_note_and_approved_mode(self):
+        locked = self.create('Kilit', fields={'ai_locked': True})
+        other = self.create('Diğer')
+        tid = self.document(locked)['tabs'][0]['id']
+        for op in [self.op('update_group', locked, fields={'name': 'X'}),
+                   self.op('update_tab', locked, tab=tid, fields={'kind': 'article'}),
+                   self.op('move_tab', locked, tab=tid, target=other['id']),
+                   self.op('archive', locked),
+                   self.op('move_to_folder', locked, folder='x'),
+                   self.op('split_group', locked, clusters=[]),
+                   self.op('sort_tabs', locked, order=[t['id'] for t in self.document(locked)['tabs']])]:
+            self.assertIn('AI kilidi', self.plan(op)['ops'][0]['error'])
+        incoming = self.op('move_tab', other, tab=self.document(other)['tabs'][0]['id'],
+                           target=locked['id'])
+        self.assertIn('AI kilidi', self.plan(incoming)['ops'][0]['error'])
+        forbidden = self.op('update_group', other, fields={'ai_note': 'Yaz'})
+        self.assertEqual(self.plan(forbidden)['ops'][0]['status'], 'rejected')
+        self.raf.run({'op': 'write_settings', 'settings': {'ai_mode': 'approval'}})
+        before = self.raf.group_path(other['id']).read_bytes()
+        backups_before = [item['file'] for item in self.raf.backup_list()]
+        proposal = self.plan(self.op('update_group', other, fields={'name': 'Öneri'}))
+        self.assertIn('suggestion', proposal)
+        self.assertEqual(self.raf.group_path(other['id']).read_bytes(), before)
+        self.assertEqual([item['file'] for item in self.raf.backup_list()], backups_before)
+        user_change = self.raf.run({'op': 'organize', 'author': 'user',
+            'plan': {'ops': [self.op('update_group', other,
+                fields={'name': 'Kullanıcı adı'})]}})
+        self.assertIn('journal', user_change)
+        self.assertEqual(self.document(other)['fields']['name'], 'Kullanıcı adı')
+
+    def test_cleanup_candidate_keep_and_reject_repeat(self):
+        group = self.raf.run({'op': 'create', 'name': 'Linkler', 'tabs': [
+            {'title': 'Ana', 'url': 'https://www.youtube.com/'},
+            {'title': 'Video', 'url': 'https://www.youtube.com/watch?v=abc'}]})
+        candidates = self.raf.run({'op': 'preview_cleanup'})['candidates']
+        self.assertEqual(len(candidates), 1)
+        self.assertEqual(candidates[0]['reason'], 'blank_page')
+        self.raf.run({'op': 'cleanup_by_rules'})
+        cleanup = next(g for g in self.raf.run({'op': 'list'})['groups']
+                       if g['special'] == 'cleanup')
+        tab = self.document(cleanup)['tabs'][0]
+        self.assertEqual(tab['cleanup_source'], group['id'])
+        self.raf.run({'op': 'keep_cleanup', 'group': cleanup['id'], 'tab': tab['id']})
+        self.assertTrue(next(t for t in self.document(group)['tabs'] if t['id'] == tab['id'])['cleanup_rejected'])
+        self.assertEqual(self.raf.run({'op': 'preview_cleanup'})['candidates'], [])
+
+    def test_sort_split_merge_and_locked_source(self):
+        first = self.create('A', 3)
+        second = self.create('B', 1)
+        tabs = self.document(first)['tabs']
+        dates = {t['id']: t['added'] for t in tabs}
+        sorted_ids = [t['id'] for t in reversed(tabs)]
+        result = self.plan(self.op('sort_tabs', first, order=sorted_ids))
+        self.assertEqual(result['ops'][0]['status'], 'applied')
+        self.assertEqual([t['id'] for t in self.document(first)['tabs']], sorted_ids)
+        split = self.plan(self.op('split_group', first, topic='Konu', clusters=[
+            {'existing': True, 'part': {'order': 1, 'total': 2}},
+            {'name': 'Konu 2', 'part': {'order': 2, 'total': 2}, 'tabs': sorted_ids[1:]}]))
+        self.assertEqual(split['ops'][0]['status'], 'applied')
+        new = next(g for g in self.raf.run({'op': 'list'})['groups'] if g['name'] == 'Konu 2')
+        self.assertEqual(new['part'], {'order': 2, 'total': 2})
+        for group in (first, new):
+            for tab in self.document(group)['tabs']:
+                self.assertEqual(tab['added'], dates[tab['id']])
+        merge = self.plan({'op': 'merge_groups', 'groups': [second['id'], new['id']],
+                           'expected_revision': self.document(second)['fields']['revision']})
+        self.assertEqual(merge['ops'][0]['status'], 'applied')
+        self.assertIn(new['id'], self.document(second)['fields']['merged_from'])
+        self.assertEqual(self.raf.tab_count(), 4)
+        self.raf.run({'op': 'edit', 'id': first['id'],
+            'expected_revision': self.document(first)['fields']['revision'],
+            'expected_summary': self.document(first)['summary'], 'fields': {'locked': True}})
+        blocked = self.plan(self.op('move_tab', first,
+            tab=self.document(first)['tabs'][0]['id'], target=second['id'],
+            expected_revision={first['id']: self.document(first)['fields']['revision'],
+                               second['id']: self.document(second)['fields']['revision']}))
+        self.assertIn('Kilitli', blocked['ops'][0]['error'])
+
+    def test_example_plan_has_all_operation_types(self):
+        example = json.loads((Path(__file__).parent / 'sample-plan.json').read_text(encoding='utf-8'))
+        self.assertGreaterEqual(len(example['ops']), 20)
+        self.assertEqual({item['op'] for item in example['ops']},
+            {'update_group', 'update_tab', 'move_tab', 'sort_tabs',
+             'split_group', 'merge_groups', 'new_group', 'move_to_folder',
+             'archive', 'cleanup_candidate'})
+
+
+if __name__ == '__main__':
+    unittest.main()

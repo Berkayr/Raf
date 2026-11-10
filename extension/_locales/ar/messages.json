@@ -1,4 +1,7 @@
 {
+ "accentColor": {
+  "message": "لون التمييز"
+ },
  "accept": {
   "message": "قبول"
  },
@@ -59,6 +62,9 @@
  "allow": {
   "message": "السماح"
  },
+ "appearance": {
+  "message": "المظهر"
+ },
  "archive": {
   "message": "الأرشيف"
  },
@@ -81,59 +87,71 @@
    }
   }
  },
+ "background": {
+  "message": "الخلفية"
+ },
+ "backgroundColor": {
+  "message": "لون"
+ },
+ "backgroundImage": {
+  "message": "صورة"
+ },
+ "backgroundTint": {
+  "message": "صبغة"
+ },
  "backupNow": {
   "message": "نسخ احتياطي الآن"
  },
- "backup_birlestir": {
-  "message": "دمج"
- },
- "backup_bookmarks_ice_aktarma": {
-  "message": "استيراد الإشارات المرجعية"
- },
- "backup_bos_gruplari_temizle": {
-  "message": "تنظيف المجموعات الفارغة"
- },
- "backup_cakisma_coz": {
-  "message": "حل تعارض"
- },
- "backup_cope_tasi": {
-  "message": "نقل إلى المهملات"
- },
- "backup_copten_sekme_geri_al": {
-  "message": "استعادة علامة تبويب من المهملات"
- },
- "backup_copu_bosalt": {
-  "message": "إفراغ سلة المهملات"
- },
- "backup_duzen": {
-  "message": "تعديل بالذكاء الاصطناعي"
- },
- "backup_duzen_geri_al": {
-  "message": "التراجع عن تعديل الذكاء الاصطناعي"
- },
- "backup_elle": {
-  "message": "يدوية"
- },
- "backup_geri_donus_oncesi": {
-  "message": "قبل الاستعادة"
- },
- "backup_gunluk": {
-  "message": "يومية"
- },
- "backup_kuralla_ayikla": {
-  "message": "تنظيف بالقواعد"
- },
- "backup_oneri_kabul": {
+ "backup_accept_suggestion": {
   "message": "قبول اقتراح"
  },
- "backup_onetab_aktar": {
+ "backup_before_restore": {
+  "message": "قبل الاستعادة"
+ },
+ "backup_bookmarks_imported": {
+  "message": "استيراد الإشارات المرجعية"
+ },
+ "backup_bulk_move_to_trash": {
+  "message": "قبل النقل الجماعي إلى المهملات"
+ },
+ "backup_cleanup_by_rules": {
+  "message": "تنظيف بالقواعد"
+ },
+ "backup_daily": {
+  "message": "يومية"
+ },
+ "backup_delete_empty_groups": {
+  "message": "تنظيف المجموعات الفارغة"
+ },
+ "backup_empty_trash": {
+  "message": "إفراغ سلة المهملات"
+ },
+ "backup_import_onetab": {
   "message": "استيراد OneTab"
  },
- "backup_readingList_ice_aktarma": {
+ "backup_manual": {
+  "message": "يدوية"
+ },
+ "backup_merge": {
+  "message": "دمج"
+ },
+ "backup_move_to_trash": {
+  "message": "نقل إلى المهملات"
+ },
+ "backup_organize": {
+  "message": "تعديل بالذكاء الاصطناعي"
+ },
+ "backup_readingList_imported": {
   "message": "استيراد قائمة القراءة"
  },
- "backup_toplu_cope_tasi": {
-  "message": "قبل النقل الجماعي إلى المهملات"
+ "backup_resolve_conflict": {
+  "message": "حل تعارض"
+ },
+ "backup_restore_trash_tab": {
+  "message": "استعادة علامة تبويب من المهملات"
+ },
+ "backup_undo_organize": {
+  "message": "التراجع عن تعديل الذكاء الاصطناعي"
  },
  "backups": {
   "message": "النسخ الاحتياطية"
@@ -163,6 +181,9 @@
     "content": "$1"
    }
   }
+ },
+ "chooseImage": {
+  "message": "اختر صورة…"
  },
  "cleanEmptyGroups": {
   "message": "حذف المجموعات الفارغة"
@@ -352,6 +373,9 @@
  },
  "copyLinks": {
   "message": "نسخ الروابط"
+ },
+ "customColor": {
+  "message": "لون مخصص"
  },
  "delete": {
   "message": "حذف"
@@ -579,6 +603,9 @@
  "groupNote": {
   "message": "ملاحظة المجموعة"
  },
+ "imageDim": {
+  "message": "تعتيم الصورة"
+ },
  "import": {
   "message": "استيراد"
  },
@@ -628,23 +655,23 @@
  "kind": {
   "message": "النوع"
  },
- "kind_alisveris": {
-  "message": "تسوق"
- },
- "kind_arac": {
-  "message": "أداة"
- },
- "kind_diger": {
-  "message": "أخرى"
- },
- "kind_dokuman": {
-  "message": "مستند"
- },
- "kind_makale": {
+ "kind_article": {
   "message": "مقالة"
  },
- "kind_sosyal": {
+ "kind_document": {
+  "message": "مستند"
+ },
+ "kind_other": {
+  "message": "أخرى"
+ },
+ "kind_shopping": {
+  "message": "تسوق"
+ },
+ "kind_social": {
   "message": "اجتماعي"
+ },
+ "kind_tool": {
+  "message": "أداة"
  },
  "kind_video": {
   "message": "فيديو"
@@ -852,6 +879,44 @@
  },
  "nOps_other": {
   "message": "العمليات: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_few": {
+  "message": "$P1$ مواقع",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_many": {
+  "message": "$P1$ موقعًا",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_one": {
+  "message": "موقع واحد"
+ },
+ "nSites_other": {
+  "message": "$P1$ موقع",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_two": {
+  "message": "موقعان"
+ },
+ "nSites_zero": {
+  "message": "$P1$ موقع",
   "placeholders": {
    "p1": {
     "content": "$1"
@@ -1097,20 +1162,20 @@
  "readingListUnsupported": {
   "message": "لا توجد قائمة قراءة في هذا المتصفح."
  },
- "reason_bayat": {
-  "message": "قديمة"
- },
- "reason_bos_sayfa": {
+ "reason_blank_page": {
   "message": "صفحة فارغة"
  },
- "reason_diger": {
-  "message": "أخرى"
+ "reason_dead_link": {
+  "message": "رابط معطّل"
  },
- "reason_kopya": {
+ "reason_duplicates": {
   "message": "مكررة"
  },
- "reason_olu_baglanti": {
-  "message": "رابط معطّل"
+ "reason_other": {
+  "message": "أخرى"
+ },
+ "reason_stale": {
+  "message": "قديمة"
  },
  "recentlyOpened": {
   "message": "المفتوحة مؤخرًا"
@@ -1679,6 +1744,9 @@
  },
  "viewQuick": {
   "message": "القائمة السريعة"
+ },
+ "viewSites": {
+  "message": "المواقع"
  },
  "viewStarred": {
   "message": "المميزة بنجمة"

@@ -18,15 +18,17 @@ from urllib.parse import quote, unquote, urlsplit
 from collections import Counter
 
 try:
-    from . import mesajlar
+    from . import messages, legacy, migration
 except ImportError:
-    import mesajlar
-t = mesajlar.t
+    import messages
+    import legacy
+    import migration
+t = messages.t
 
-HOST = 'tr.berkay.raf'
-# Firefox/LibreWolf eklenti kimliği (manifest.json -> browser_specific_settings.gecko.id).
+HOST = 'raf_host'
+# Firefox/LibreWolf add-on ID (manifest.json -> browser_specific_settings.gecko.id).
 FIREFOX_ID = 'raf@raf.local'
-# Yerel yardımcı kaydının tarayıcıya göre konumları (Windows: HKCU kayıt anahtarı, diğer: dosya dizini).
+# Native host locations: registry keys on Windows, manifest directories elsewhere.
 REGISTRY_KEYS = [('Brave', r'Software\BraveSoftware\Brave-Browser\NativeMessagingHosts'),
                  ('Chrome', r'Software\Google\Chrome\NativeMessagingHosts'),
                  ('Firefox', r'Software\Mozilla\NativeMessagingHosts'),
@@ -38,12 +40,12 @@ MANIFEST_DIRS = [('Brave', '.config/BraveSoftware/Brave-Browser/NativeMessagingH
                  ('LibreWolf', '.librewolf/native-messaging-hosts')]
 LIMIT = 900_000
 GROUP = re.compile(r'^([0-9A-HJKMNP-TV-Z]{26})--[\w-]+\.md$')
-# Başlıkta kaçışlı karakter (\] \[ \\) ve kaçışsız [ olabilir; "[GitHub] ..." veya "n8n[DEV]"
-# gibi başlıklar da okunmalı, yoksa sekme dosyada kalır ama görünmez olur.
+# Titles may contain escaped brackets and backslashes, or an unescaped opening bracket.
+# Preserve titles such as "[GitHub] ..." and "n8n[DEV]" when reading links.
 LINK = re.compile(r'^- \[((?:\\.|[^\]\\])*)\]\((?:<([^>]*)>|([^)]*))\)(.*)$')
 TITLE_UNESCAPE = re.compile(r'\\([\[\]\\])')
-COMMENT_FIELDS = ('etiketler', 'renk', 'onem', 'tur', 'sure', 'durum', 'ai_not',
-                  'ayiklama_nedeni', 'ayiklama_kaynak', 'ayiklama_red')
+COMMENT_FIELDS = ('tags', 'color', 'priority', 'kind', 'duration', 'status', 'ai_note',
+                  'cleanup_reason', 'cleanup_source', 'cleanup_rejected')
 
 
 _last_uid = 0
@@ -79,6 +81,7 @@ def val(raw):
 
 
 def parse(text):
+    text = legacy.markdown(text)
     if not text.startswith('---\n'):
         raise ValueError(t('yaml_missing'))
     pos = text.find('\n---\n', 4)
@@ -91,7 +94,7 @@ def parse(text):
                 raise ValueError(t('header_line_broken'))
             k, v = line.split(':', 1)
             fields[k.strip()] = val(v.strip())
-    if fields.get('schema') != 'raf/v1':
+    if fields.get('schema') != 'raf/v2':
         raise ValueError(t('schema_unsupported', schema=fields.get('schema')))
     tabs = []
     for line in text[pos + 5:].splitlines():
@@ -105,30 +108,31 @@ def parse(text):
         if m:
             comment = m.group(4)
             ident = re.search(r'\bid=([0-9A-HJKMNP-TV-Z]{26})', comment)
-            note = re.search(r'\bnot=("(?:\\.|[^"\\])*")', comment)
-            added = re.search(r'\beklendi=([^\s>]+)', comment)
-            item = {'id': ident.group(1) if ident else None, 'baslik': TITLE_UNESCAPE.sub(r'\1', m.group(1)),
-                         'adres': m.group(2) if m.group(2) is not None else m.group(3),
-                         'not': json.loads(note.group(1)) if note else '',
-                         'eklendi': added.group(1) if added else None, 'raw': line}
+            note = re.search(r'\bnote=("(?:\\.|[^"\\])*")', comment)
+            added = re.search(r'\badded=([^\s>]+)', comment)
+            item = {'id': ident.group(1) if ident else None, 'title': TITLE_UNESCAPE.sub(r'\1', m.group(1)),
+                         'url': m.group(2) if m.group(2) is not None else m.group(3),
+                         'note': json.loads(note.group(1)) if note else '',
+                         'added': added.group(1) if added else None, 'raw': line}
             for key in COMMENT_FIELDS:
                 encoded = re.search(r'\b' + key + r'=([^\s>]+)', comment)
                 if not encoded:
                     continue
                 raw = encoded.group(1)
-                if key == 'etiketler':
+                if key == 'tags':
                     item[key] = [unquote(part) for part in raw.split(',')]
-                elif key in ('onem', 'sure'):
+                elif key in ('priority', 'duration'):
                     item[key] = int(unquote(raw))
-                elif key == 'ayiklama_red':
+                elif key == 'cleanup_rejected':
                     item[key] = raw == 'true'
                 else:
                     item[key] = unquote(raw)
             tabs.append(item)
-    return {'alanlar': fields, 'sekmeler': tabs, 'govde': text[pos + 5:]}
+    return legacy.normalize({'fields': fields, 'tabs': tabs, 'body': text[pos + 5:]})
 
 
 def update_header(old, updates):
+    old = legacy.markdown(old)
     pos = old.find('\n---\n', 4)
     lines = old[4:pos].splitlines()
     result, used, skip = [], set(), False
@@ -155,19 +159,19 @@ def scalar(v):
 
 
 def render(fields, tabs, body_extra=''):
-    lines = ['---'] + [f'{k}: {scalar(v)}' for k, v in fields.items()] + ['---', '', '# ' + str(fields.get('ad', 'Grup')), '']
+    lines = ['---'] + [f'{k}: {scalar(v)}' for k, v in fields.items()] + ['---', '', '# ' + str(fields.get('name', t('name_new_group'))), '']
     for tab in tabs:
-        title = re.sub(r'([\[\]\\])', r'\\\1', str(tab.get('baslik') or tab.get('adres') or '').replace('\n', ' '))
-        url = str(tab.get('adres') or '').replace('>', '%3E')
+        title = re.sub(r'([\[\]\\])', r'\\\1', str(tab.get('title') or tab.get('url') or '').replace('\n', ' '))
+        url = str(tab.get('url') or '').replace('>', '%3E')
         meta = f"id={tab.get('id') or uid()}"
-        if tab.get('not'):
-            note = str(tab['not']).replace('\n', ' ')
-            meta += ' not=' + json.dumps(note, ensure_ascii=False)
+        if tab.get('note'):
+            note = str(tab['note']).replace('\n', ' ')
+            meta += ' note=' + json.dumps(note, ensure_ascii=False)
         for key in COMMENT_FIELDS:
             value = tab.get(key)
             if value is None or value == '' or value == []:
                 continue
-            if key == 'etiketler':
+            if key == 'tags':
                 encoded = ','.join(quote(str(part), safe='') for part in value)
             elif isinstance(value, bool):
                 encoded = 'true' if value else 'false'
@@ -175,12 +179,12 @@ def render(fields, tabs, body_extra=''):
                 encoded = quote(str(value), safe='')
             meta += f' {key}={encoded}'
         lines.append(f'- [{title}](<{url}>) <!-- {meta} -->')
-        details = {k: tab[k] for k in ('eklendi', 'ice_aktarma', 'kaynak', 'son_acilis',
-                  'acilma_sayisi', 'kaynak_pencere', 'sekme_grubu', 'sistem', 'ozgun_adres',
-                  'erteleme', 'ayiklama_tarihi', 'ayiklama_aciklama')
+        details = {k: tab[k] for k in ('added', 'imported', 'source', 'last_opened',
+                  'open_count', 'source_window', 'tab_group', 'system', 'original_url',
+                  'snooze_until', 'cleanup_date', 'cleanup_description')
                    if k in tab and tab[k] is not None}
         details.update({k: v for k, v in tab.items() if k not in
-                        {'id', 'baslik', 'adres', 'not', 'raw', 'gecerli', *COMMENT_FIELDS}
+                        {'id', 'title', 'url', 'note', 'raw', 'valid', *COMMENT_FIELDS}
                         and k not in details
                         and v is not None})
         if details:
@@ -203,21 +207,21 @@ def import_onetab(text):
         address = address.strip()
         title = title.strip() if sep else address
         valid = bool(urlsplit(address).scheme in ('https', 'http', 'file', 'chrome', 'chrome-extension'))
-        tab = {'id': uid(), 'baslik': title, 'adres': address, 'gecerli': valid,
-               'kaynak_sira': source_order}
+        tab = {'id': uid(), 'title': title, 'url': address, 'valid': valid,
+               'source_order': source_order}
         source_order += 1
         group.append(tab)
         if not valid:
-            invalid.append({'satir': n, 'metin': raw})
+            invalid.append({'line': n, 'text': raw})
     if group:
         groups.append(group)
-    return {'gruplar': groups, 'gecersizler': invalid, 'grup_sayisi': len(groups),
-            'sekme_sayisi': sum(map(len, groups))}
+    return {'groups': groups, 'invalid': invalid, 'group_count': len(groups),
+            'tab_count': sum(map(len, groups))}
 
 
 def effective_time(tab, fields):
     """Return a sortable UTC instant, with imported tabs at their import instant."""
-    value = tab.get('eklendi') or tab.get('ice_aktarma') or fields.get('ice_aktarma')
+    value = tab.get('added') or tab.get('imported') or fields.get('imported')
     if not value:
         return 0.0
     try:
@@ -228,34 +232,42 @@ def effective_time(tab, fields):
 
 
 class Raf:
-    def __init__(self, config):
+    def __init__(self, config, auto_migrate=True):
         self.config_path = Path(config).resolve()
-        cfg = json.loads(self.config_path.read_text(encoding='utf-8'))
-        self.root = Path(cfg['veri_koku']).expanduser().resolve()
-        self.extension_id = cfg.get('eklenti_kimligi', '')
-        self.manifest_path = cfg.get('manifest_yolu')
-        self.firefox_id = cfg.get('firefox_kimligi', FIREFOX_ID)
-        self.firefox_manifest_path = cfg.get('firefox_manifest_yolu')
-        # Hata ve varsayılan ad dili; istekteki _dil bunu geçersiz kılar (bkz. mesajlar.py).
-        self.language = mesajlar.normalize(cfg.get('dil')) or mesajlar.default_language()
-        self.signature_path = self.config_path.with_name('imzalar.json')
-        self.undo_path = self.config_path.with_name('son-kayit.json')
+        if not self.config_path.exists() and self.config_path.name == 'config.json':
+            self.config_path = self.config_path.with_name(next(k for k,v in legacy.PATHS.items() if v == 'config.json'))
+        cfg = legacy.normalize(json.loads(self.config_path.read_text(encoding='utf-8')))
+        self.root = Path(cfg['data_root']).expanduser().resolve()
+        self.language = messages.normalize(cfg.get('language')) or messages.default_language()
+        if auto_migrate:
+            with messages.language(self.language):
+                migration.migrate(self.root)
+        self.extension_id = cfg.get('extension_id', '')
+        self.manifest_path = cfg.get('manifest_path')
+        self.firefox_id = cfg.get('firefox_id', FIREFOX_ID)
+        self.firefox_manifest_path = cfg.get('firefox_manifest_path')
+        # The request locale overrides the configured message language.
+        self.signature_path = self.config_path.with_name('signatures.json')
+        self.undo_path = self.config_path.with_name('last-save.json')
+        self.legacy_undo_path = self.config_path.with_name(next(k for k,v in legacy.PATHS.items() if v == 'last-save.json'))
+        self.legacy_signature_path = self.config_path.with_name(next(k for k,v in legacy.PATHS.items() if v == 'signatures.json'))
         try:
-            self.changes = json.loads(self.signature_path.read_text(encoding='utf-8'))
+            source = self.signature_path if self.signature_path.exists() else self.legacy_signature_path
+            self.changes = {legacy.path_name(k): v for k,v in json.loads(source.read_text(encoding='utf-8')).items()}
         except (OSError, ValueError):
             self.changes = {}
         self._group_cache = {}
         self._statistics_cache = None
         self._today_backup = None
         self._file_list_cache = None
-        counter_cache = self.root / 'yedek' / 'sayim-onbellek.json'
+        counter_cache = self.root / 'backups' / 'count-cache.json'
         try:
-            self._count_cache = json.loads(counter_cache.read_text(encoding='utf-8'))
+            self._count_cache = legacy.normalize(json.loads(counter_cache.read_text(encoding='utf-8')))
         except (OSError, ValueError):
             self._count_cache = {}
         self._count_cache_dirty = False
         try:
-            self._index_entries = json.loads((self.root / 'yedek' / 'indeks.json').read_text(encoding='utf-8'))
+            self._index_entries = json.loads((self.root / 'backups' / 'index.json').read_text(encoding='utf-8'))
         except (OSError, ValueError):
             self._index_entries = {}
 
@@ -271,23 +283,26 @@ class Raf:
             temp.unlink(missing_ok=True)
 
     def settings(self):
-        path = self.path('ayarlar.md')
-        defaults = {'takip_temizle': False, 'dislanan_alanlar': [], 'kopya': 'izin_ver',
-                    'kopya_baslik': 'koru', 'anlik_dakika': 15, 'anlik_sayi': 50,
-                    'anlik_gun': 14, 'kurallar': [], 'acma_ust_sinir': 100,
-                    'sekme_tarih_goster': True, 'acma_onayi': True,
-                    'acma_onay_esigi': 8, 'acma_hedefi': 'current', 'uyuyan_ac': True,
-                    'arka_planda_ac': True,
-                    'acma_parti_boyutu': 5, 'cop_saklama': '30',
-                    'kaydedince_kutuphane_ac': False, 'eski_isaretleri_goster': False,
-                    'renk_anlamlari': {}, 'ai_modu': 'serbest', 'ayiklama_kurallari': []}
-        if not path.exists():
-            return defaults
-        return {**defaults, **json.loads(path.read_text(encoding='utf-8'))}
+        paths = [self.path(name) for name in ('settings.md', next(k for k,v in legacy.PATHS.items() if v == 'settings.md'))]
+        defaults = {'clean_tracking': False, 'excluded_domains': [], 'duplicates': 'allow',
+                    'duplicate_title': 'keep', 'autosave_minutes': 15, 'autosave_count': 50,
+                    'autosave_days': 14, 'rules': [], 'open_limit': 100,
+                    'show_tab_date': True, 'confirm_open': True,
+                    'open_confirmation_threshold': 8, 'open_target': 'current', 'discard_tabs': True,
+                    'open_in_background': True,
+                    'open_batch_size': 5, 'trash_retention': '30',
+                    'open_library_after_save': False, 'show_legacy_marks': False,
+                    'color_meanings': {}, 'ai_mode': 'free', 'cleanup_rules': []}
+        values = dict(defaults)
+        for path in sorted((p for p in paths if p.exists()), key=lambda p:(p.stat().st_mtime_ns,p.name)):
+            values.update(legacy.normalize(json.loads(path.read_text(encoding='utf-8'))))
+        return values
 
     def folder_files(self):
-        folder = self.path('klasorler')
-        return [p for p in folder.glob('*.md') if p.resolve().is_relative_to(self.root)] if folder.exists() else []
+        directories = [self.root / name for name in ('folders', next(k for k,v in legacy.PATHS.items() if v == 'folders'))]
+        return [p for directory in directories for p in directory.glob('*')
+                if re.fullmatch(r'[0-9A-HJKMNP-TV-Z]{26}\.(md|json)', p.name) and not p.is_symlink()
+                and p.resolve().is_relative_to(self.root)]
 
     @contextmanager
     def lock(self):
@@ -327,11 +342,11 @@ class Raf:
 
     def atomic(self, p, data):
         parsed = parse(data)
-        # Yazılan her "- [" satırı geri okunmalı; okunamayan satır yeniden yazımda kaybolur.
+        # Every emitted tab link must be readable to prevent data loss on rewrite.
         body = data[data.find('\n---\n', 4) + 5:]
         link_lines = sum(1 for line in body.splitlines() if line.startswith('- ['))
-        if link_lines != len(parsed['sekmeler']):
-            raise ValueError(t('write_unreadable_lines', lines=link_lines, read=len(parsed['sekmeler'])))
+        if link_lines != len(parsed['tabs']):
+            raise ValueError(t('write_unreadable_lines', lines=link_lines, read=len(parsed['tabs'])))
         p.parent.mkdir(parents=True, exist_ok=True)
         temp = None
         backup = None
@@ -381,14 +396,12 @@ class Raf:
             temp.unlink(missing_ok=True)
 
     def files(self):
-        folder = self.path('gruplar')
-        if not folder.exists():
-            return []
-        stamp = folder.stat().st_mtime_ns
+        directories = [self.root / name for name in ('groups', next(k for k,v in legacy.PATHS.items() if v == 'groups'))]
+        stamp = tuple(p.stat().st_mtime_ns if p.exists() else None for p in directories)
         if self._file_list_cache and self._file_list_cache[0] == stamp:
             return self._file_list_cache[1]
-        files = sorted(p for p in folder.glob('*.md') if p.is_file() and GROUP.fullmatch(p.name)
-                       and not p.is_symlink())
+        files = sorted(p for folder in directories for p in folder.glob('*.md')
+                       if p.is_file() and GROUP.fullmatch(p.name) and not p.is_symlink())
         self._file_list_cache = (stamp, files, {p.name[:26]: p for p in files})
         return files
 
@@ -406,13 +419,13 @@ class Raf:
             return []
         return sorted(p for p in self.root.rglob('*') if p.is_file()
                       and p.resolve().is_relative_to(self.root)
-                      and 'yedek' not in p.relative_to(self.root).parts
+                      and 'backups' not in p.relative_to(self.root).parts
                       and p.name != '.raf.lock' and not p.name.startswith('.raf-'))
 
-    def backup(self, reason='elle'):
-        reason = re.sub(r'[^a-zA-Z0-9_-]+', '-', str(reason)).strip('-')[:50] or 'elle'
+    def backup(self, reason='manual'):
+        reason = re.sub(r'[^a-zA-Z0-9_-]+', '-', str(reason)).strip('-')[:50] or 'manual'
         stamp = datetime.now().strftime('%Y-%m/%Y-%m-%dT%H-%M-%S-%f')
-        dest = self.path(f'yedek/{stamp}--{reason}.zip')
+        dest = self.path(f'backups/{stamp}--{reason}.zip')
         dest.parent.mkdir(parents=True, exist_ok=True)
         sources = {p.relative_to(self.root).as_posix(): p.read_bytes()
                    for p in self.backup_files()}
@@ -431,16 +444,18 @@ class Raf:
         finally:
             temp.unlink(missing_ok=True)
         self.prune_backups()
-        return {'dosya': dest.relative_to(self.root).as_posix(),
-                'dosya_sayisi': len(sources), 'boyut': dest.stat().st_size,
-                'tarih': now(), 'neden': reason, 'grup_sayisi': len(self.files()),
-                'sekme_sayisi': self.tab_count()}
+        return {'file': dest.relative_to(self.root).as_posix(),
+                'file_count': len(sources), 'size': dest.stat().st_size,
+                'date': now(), 'reason': reason, 'group_count': len(self.files()),
+                'tab_count': self.tab_count()}
 
     def prune_backups(self):
-        folder = self.path('yedek')
+        folder = self.path('backups')
         cutoff = datetime.now().timestamp() - 30 * 86400
         months = set()
         for p in sorted(folder.rglob('*.zip')):
+            if p.name.startswith('migration-') or any(part.startswith('v1-') for part in p.relative_to(folder).parts):
+                continue
             if p.stat().st_mtime >= cutoff:
                 continue
             month = p.parent.name
@@ -450,18 +465,18 @@ class Raf:
                 months.add(month)
 
     def backup_list(self):
-        folder = self.path('yedek')
+        folder = self.path('backups')
         result = []
         for p in sorted(folder.rglob('*.zip'), reverse=True) if folder.exists() else []:
             with zipfile.ZipFile(p) as archive:
-                groups = [name for name in archive.namelist() if name.startswith('gruplar/')
-                          and name.endswith('.md')]
-                tabs = sum(len(parse(archive.read(name).decode('utf-8'))['sekmeler'])
+                groups = [name for name in archive.namelist() if legacy.path_name(name).startswith('groups/')
+                          and GROUP.fullmatch(Path(name).name)]
+                tabs = sum(len(parse(archive.read(name).decode('utf-8'))['tabs'])
                            for name in groups)
-            result.append({'dosya': p.relative_to(self.root).as_posix(),
-                           'tarih': datetime.fromtimestamp(p.stat().st_mtime).astimezone().isoformat(),
-                           'neden': p.stem.split('--', 1)[-1], 'boyut': p.stat().st_size,
-                           'grup_sayisi': len(groups), 'sekme_sayisi': tabs})
+            result.append({'file': p.relative_to(self.root).as_posix(),
+                           'date': datetime.fromtimestamp(p.stat().st_mtime).astimezone().isoformat(),
+                           'reason': p.stem.split('--', 1)[-1], 'size': p.stat().st_size,
+                           'group_count': len(groups), 'tab_count': tabs})
         return result
 
     def restore_backup(self, relative, save_current=True):
@@ -470,7 +485,7 @@ class Raf:
                 relative = Path(relative).resolve().relative_to(self.root).as_posix()
             except ValueError:
                 raise ValueError(t('backup_outside_root')) from None
-        if not isinstance(relative, str) or not relative.startswith('yedek/') or not relative.endswith('.zip'):
+        if not isinstance(relative, str) or not relative.startswith('backups/') or not relative.endswith('.zip'):
             raise ValueError(t('backup_path_invalid'))
         archive_path = self.path(relative)
         with zipfile.ZipFile(archive_path) as archive:
@@ -479,14 +494,18 @@ class Raf:
                 raise ValueError(t('backup_duplicate_entry'))
             data = {}
             for name in names:
-                if name.startswith('/') or '\\' in name or name.startswith('yedek/'):
+                if name.startswith('/') or '\\' in name:
                     raise ValueError(t('backup_entry_invalid'))
                 path = self.path(name)
+                # Full migration snapshots include historical backups and lock files.
+                # Restore live data while keeping the current recovery history intact.
+                if legacy.path_name(name).startswith('backups/') or Path(name).name == '.raf.lock' or Path(name).name.startswith('.raf-'):
+                    continue
                 if archive.getinfo(name).is_dir():
                     raise ValueError(t('backup_dir_entry'))
                 data[path] = archive.read(name)
         if save_current:
-            self.backup('geri-donus-oncesi')
+            self.backup('before-restore')
         before = {p: p.read_bytes() for p in self.backup_files()}
         try:
             for p in before.keys() - data.keys():
@@ -508,7 +527,7 @@ class Raf:
                 p.parent.mkdir(parents=True, exist_ok=True)
                 p.write_bytes(content)
             raise
-        return {'geri_yuklendi': len(data)}
+        return {'restored': len(data)}
 
     def tab_count(self):
         total = 0
@@ -521,7 +540,7 @@ class Raf:
             if cached and cached[:2] == [stat.st_mtime_ns, stat.st_size]:
                 total += cached[2]
             else:
-                count = len(self.group_document(p)['sekmeler'])
+                count = len(self.group_document(p)['tabs'])
                 self._count_cache[key] = [stat.st_mtime_ns, stat.st_size, count]
                 self._count_cache_dirty = True
                 total += count
@@ -534,20 +553,20 @@ class Raf:
         stat = p.stat()
         key = (stat.st_mtime_ns, stat.st_size)
         cached = self._group_cache.get(p)
-        if cached and cached[0] == key and (not full or 'metin' in cached[1]):
+        if cached and cached[0] == key and (not full or 'text' in cached[1]):
             return cached[1]
         entry = self._index_entries.get(p.name)
-        # Dizindeki belgede 'ozet' yok; özetten alınamıyorsa dosyayı oku. Eski sürümlerin
-        # yazdığı dizin kayıtlarında yeni özet alanları yoktur; bunlar KeyError ile açılışı kilitlememeli.
+        # Fall back to the file when older index entries lack the required summary fields.
+        # Incomplete cached summaries must not prevent startup.
         if (not full and entry and entry['mtime'] == key[0] and entry['size'] == key[1]
-                and entry.get('summary', {}).get('ozet')):
-            doc = dict(entry['document'], ozet=entry['summary']['ozet'])
+                and entry.get('summary', {}).get('summary')):
+            doc = dict(entry['document'], summary=entry['summary']['summary'])
             self._group_cache[p] = (key, doc)
             return doc
         data = p.read_text(encoding='utf-8')
         doc = parse(data)
-        doc['ozet'] = digest(data)
-        doc['metin'] = data
+        doc['summary'] = digest(data)
+        doc['text'] = data
         self._group_cache[p] = (key, doc)
         return doc
 
@@ -563,301 +582,301 @@ class Raf:
             doc = self.group_document(p, full=True)
             entries[p.name] = {'mtime': stat.st_mtime_ns, 'size': stat.st_size,
                                'summary': self.summary(p),
-                               'document': {'alanlar': doc['alanlar'],
-                                            'sekmeler': [{k: v for k, v in tab.items()
+                               'document': {'fields': doc['fields'],
+                                            'tabs': [{k: v for k, v in tab.items()
                                                          if k != 'raw' or not tab.get('id')}
-                                                         for tab in doc['sekmeler']]}}
+                                                         for tab in doc['tabs']]}}
         if entries != self._index_entries:
-            self.write_json(self.path('yedek/indeks.json'), entries)
+            self.write_json(self.path('backups/index.json'), entries)
             self._index_entries = entries
 
     def record_count(self):
-        p = self.path('yedek/sayac.json')
+        p = self.path('backups/counter.json')
         entries = []
         if p.exists():
-            entries = json.loads(p.read_text(encoding='utf-8'))
+            entries = legacy.normalize(json.loads(p.read_text(encoding='utf-8')))
         count = self.tab_count()
-        if entries and entries[-1]['sekme'] == count:
+        if entries and entries[-1]['tab'] == count:
             return
-        entries.append({'tarih': now(), 'sekme': count})
+        entries.append({'date': now(), 'tab': count})
         self.write_json(p, entries[-100:])
-        self.write_json(self.path('yedek/sayim-onbellek.json'), self._count_cache)
+        self.write_json(self.path('backups/count-cache.json'), self._count_cache)
         self._count_cache_dirty = False
 
     def cleanup_candidates(self):
-        roots = set(self.settings().get('ayiklama_kurallari') or [
+        roots = set(self.settings().get('cleanup_rules') or [
             'youtube.com/', 'www.youtube.com/', 'google.com/', 'www.google.com/'])
         seen = set()
         result = []
         for p in self.files():
             doc = self.group_document(p)
-            f = doc['alanlar']
-            if f.get('ai_kilit') or f.get('ozel') == 'ayiklama':
+            f = doc['fields']
+            if f.get('ai_locked') or f.get('special') == 'cleanup':
                 continue
-            for tab in doc['sekmeler']:
-                if tab.get('ayiklama_red') or not tab.get('id'):
+            for tab in doc['tabs']:
+                if tab.get('cleanup_rejected') or not tab.get('id'):
                     continue
-                address = tab.get('adres', '')
+                address = tab.get('url', '')
                 parsed = urlsplit(address)
                 key = (parsed.netloc.lower() + parsed.path).lower().rstrip('/') + '/'
                 reason = None
                 if address.startswith(('chrome://newtab', 'about:newtab')) or key in roots:
-                    reason = 'bos_sayfa'
+                    reason = 'blank_page'
                 elif parsed.hostname in ('google.com', 'www.google.com') and parsed.path == '/search':
-                    reason = 'bos_sayfa'
+                    reason = 'blank_page'
                 elif address in seen:
-                    reason = 'kopya'
+                    reason = 'duplicates'
                 seen.add(address)
                 if reason:
-                    result.append({'grup': f['id'], 'sekme': tab['id'], 'neden': reason,
-                                   'beklenen_revizyon': f['revizyon']})
+                    result.append({'group': f['id'], 'tab': tab['id'], 'reason': reason,
+                                   'expected_revision': f['revision']})
         return result
 
     def summary(self, p):
         entry = self._index_entries.get(p.name)
         if entry:
             stat = p.stat()
-            if entry['mtime'] == stat.st_mtime_ns and entry['size'] == stat.st_size and 'en_yeni_sekme' in entry['summary']:
+            if entry['mtime'] == stat.st_mtime_ns and entry['size'] == stat.st_size and 'newest_tab' in entry['summary']:
                 return entry['summary']
         doc = self.group_document(p)
-        f = doc['alanlar']
-        result = {'id': f['id'], 'ad': f.get('ad'), 'dosya': p.relative_to(self.root).as_posix(),
-                'ozet': doc['ozet'], 'revizyon': f.get('revizyon'), 'sekme_sayisi': len(doc['sekmeler']),
-                'klasor': f.get('klasor'), 'yildiz': f.get('yildiz'), 'kilit': f.get('kilit'),
-                'arsiv': f.get('arsiv'), 'gorev': f.get('gorev'), 'hizli_liste': f.get('hizli_liste'),
-                'olusturma': f.get('olusturma'), 'guncelleme': f.get('guncelleme'), 'not': f.get('not'),
-                'canli_pencere': f.get('canli_pencere'), 'canli_oturum': f.get('canli_oturum'),
-                'erteleme': f.get('erteleme'), 'ice_aktarma': f.get('ice_aktarma')}
-        tabs = doc['sekmeler']
-        result['en_yeni_sekme'] = max((effective_time(t, f) for t in tabs), default=0)
-        result['en_yeni_kaynak_sira'] = min((t['kaynak_sira'] for t in tabs
-            if type(t.get('kaynak_sira')) is int), default=None)
-        result['en_yeni_kaynak'] = next((t.get('kaynak_sira_kaynak') for t in tabs
-            if t.get('kaynak_sira_kaynak')), None)
-        result['son_acilis'] = max((t.get('son_acilis') or '' for t in tabs), default='')
-        result['aciklama'] = f.get('ozet')
-        for key in ('ad_kaynak', 'renk', 'onem', 'etiketler', 'konu', 'bolum',
-                    'durum', 'son_tarih', 'ai', 'ai_kilit', 'ai_notu', 'ozel'):
+        f = doc['fields']
+        result = {'id': f['id'], 'name': f.get('name'), 'file': p.relative_to(self.root).as_posix(),
+                'summary': doc['summary'], 'revision': f.get('revision'), 'tab_count': len(doc['tabs']),
+                'folder': f.get('folder'), 'starred': f.get('starred'), 'locked': f.get('locked'),
+                'archived': f.get('archived'), 'task': f.get('task'), 'quick_list': f.get('quick_list'),
+                'created': f.get('created'), 'updated': f.get('updated'), 'note': f.get('note'),
+                'live_window': f.get('live_window'), 'live_session': f.get('live_session'),
+                'snooze_until': f.get('snooze_until'), 'imported': f.get('imported')}
+        tabs = doc['tabs']
+        result['newest_tab'] = max((effective_time(t, f) for t in tabs), default=0)
+        result['newest_source_order'] = min((t['source_order'] for t in tabs
+            if type(t.get('source_order')) is int), default=None)
+        result['newest_source'] = next((t.get('source_order_source') for t in tabs
+            if t.get('source_order_source')), None)
+        result['last_opened'] = max((t.get('last_opened') or '' for t in tabs), default='')
+        result['description'] = f.get('summary')
+        for key in ('name_source', 'color', 'priority', 'tags', 'topic', 'part',
+                    'status', 'due_date', 'ai', 'ai_locked', 'ai_note', 'special'):
             result[key] = f.get(key)
         if 'trash' in p.relative_to(self.root).parts:
             try:
-                result['cope_atildi'] = json.loads(p.with_suffix('.trash.json').read_text(encoding='utf-8'))['cope_atildi']
+                result['trashed_at'] = legacy.normalize(json.loads(p.with_suffix('.trash.json').read_text(encoding='utf-8')))['trashed_at']
             except (OSError, ValueError, KeyError):
-                result['cope_atildi'] = None
+                result['trashed_at'] = None
         return result
 
     def create(self, a):
         ident = uid()
-        name = a.get('ad') or t('name_new_group')
+        name = a.get('name') or t('name_new_group')
         settings = self.settings()
-        tabs_in = list(a.get('sekmeler', []))
-        if tabs_in and not a.get('kopya_atla'):
-            known = {tab['adres']:tab['baslik'] for p in self.files()
-                     for tab in self.group_document(p)['sekmeler']}
-            if settings.get('kopya') == 'reddet' and any(tab.get('adres') in known for tab in tabs_in):
+        tabs_in = list(a.get('tabs', []))
+        if tabs_in and not a.get('skip_duplicates'):
+            known = {tab['url']:tab['title'] for p in self.files()
+                     for tab in self.group_document(p)['tabs']}
+            if settings.get('duplicates') == 'refuse' and any(tab.get('url') in known for tab in tabs_in):
                 raise ValueError(t('duplicate_refused'))
-            if settings.get('kopya_baslik') == 'koru':
-                tabs_in = [{**tab, 'baslik':known.get(tab.get('adres'),tab.get('baslik'))} for tab in tabs_in]
-        folder = a.get('klasor')
+            if settings.get('duplicate_title') == 'keep':
+                tabs_in = [{**tab, 'title':known.get(tab.get('url'),tab.get('title'))} for tab in tabs_in]
+        folder = a.get('folder')
         if not folder and tabs_in:
-            for rule in settings.get('kurallar', []):
-                domain = str(rule.get('alan', '')).lower()
+            for rule in settings.get('rules', []):
+                domain = str(rule.get('domain', '')).lower()
                 if domain and any((lambda host: host == domain or host.endswith('.' + domain))(
-                        (urlsplit(t.get('adres', '')).hostname or '').lower()) for t in tabs_in):
-                    folder = rule.get('klasor')
+                        (urlsplit(t.get('url', '')).hostname or '').lower()) for t in tabs_in):
+                    folder = rule.get('folder')
                     break
-        imported = a.get('kaynak') in ('onetab-import', 'bookmarks', 'readingList')
-        imported_at = (a.get('ice_aktarma') or now()) if imported else None
+        imported = a.get('source') in ('onetab-import', 'bookmarks', 'readingList')
+        imported_at = (a.get('imported') or now()) if imported else None
         if imported:
             try:
                 datetime.fromisoformat(imported_at)
             except (TypeError, ValueError):
                 raise ValueError(t('import_date_invalid')) from None
-        fields = {'schema': 'raf/v1', 'id': ident, 'ad': name, 'olusturma': now(), 'guncelleme': now(),
-                  'revizyon': 1, 'yazar': a.get('yazar', 'brave'), 'klasor': folder,
-                  'yildiz': False, 'kilit': False, 'arsiv': False, 'gorev': None,
-                  'hizli_liste': False, 'sekme_grubu': {'ad': None, 'renk': None, 'daraltilmis': False},
-                  'etiketler': [], 'not': '', 'kaynak': a.get('kaynak', 'raf'), 'birlesen': [],
-                  'geri_acma_gecmisi': [], 'sistem': a.get('sistem'),
-                  'ad_kaynak': 'otomatik' if name.startswith('Pencere ') else 'kullanici',
-                  'ozet': '', 'renk': None, 'onem': None, 'konu': None, 'bolum': None,
-                  'durum': None, 'son_tarih': None, 'ai': None, 'ai_kilit': False,
-                  'ai_notu': ''}
+        fields = {'schema': 'raf/v2', 'id': ident, 'name': name, 'created': now(), 'updated': now(),
+                  'revision': 1, 'author': a.get('author', 'brave'), 'folder': folder,
+                  'starred': False, 'locked': False, 'archived': False, 'task': None,
+                  'quick_list': False, 'tab_group': {'name': None, 'color': None, 'collapsed': False},
+                  'tags': [], 'note': '', 'source': a.get('source', 'raf'), 'merged_from': [],
+                  'reopen_history': [], 'system': a.get('system'),
+                  'name_source': 'automatic' if name.startswith(legacy.AUTO_NAME_PREFIXES[:1]) else 'user',
+                  'summary': '', 'color': None, 'priority': None, 'topic': None, 'part': None,
+                  'status': None, 'due_date': None, 'ai': None, 'ai_locked': False,
+                  'ai_note': ''}
         if imported:
-            fields['ice_aktarma'] = imported_at
-        fields.update(a.get('alanlar', {}))
-        fields.update(id=ident, schema='raf/v1', revizyon=1)
-        slug = re.sub(r'[^a-z0-9]+', '-', name.lower()).strip('-')[:40] or 'grup'
-        p = self.path(f'gruplar/{ident}--{slug}.md')
-        tabs = [{**tab, 'eklendi': tab.get('eklendi') if 'eklendi' in tab else (None if imported else now()),
-                 'ice_aktarma': tab.get('ice_aktarma') or imported_at,
-                 'kaynak': tab.get('kaynak') or (a.get('kaynak') if imported else None),
-                 **({'kaynak_sira': tab.get('kaynak_sira', a.get('kaynak_sira_baslangic', 0) + index),
-                     'kaynak_sira_kaynak': tab.get('kaynak_sira_kaynak') or
-                         ('onetab-' + imported_at[:10] if a.get('kaynak') == 'onetab-import'
-                          else a.get('kaynak'))} if imported else {}),
-                 'acilma_sayisi': tab.get('acilma_sayisi', 0),
-                 'sistem': tab.get('sistem') or fields.get('sistem')}
+            fields['imported'] = imported_at
+        fields.update(a.get('fields', {}))
+        fields.update(id=ident, schema='raf/v2', revision=1)
+        slug = re.sub(r'[^a-z0-9]+', '-', name.lower()).strip('-')[:40] or 'group'
+        p = self.path(f'groups/{ident}--{slug}.md')
+        tabs = [{**tab, 'added': tab.get('added') if 'added' in tab else (None if imported else now()),
+                 'imported': tab.get('imported') or imported_at,
+                 'source': tab.get('source') or (a.get('source') if imported else None),
+                 **({'source_order': tab.get('source_order', a.get('source_order_start', 0) + index),
+                     'source_order_source': tab.get('source_order_source') or
+                         ('onetab-' + imported_at[:10] if a.get('source') == 'onetab-import'
+                          else a.get('source'))} if imported else {}),
+                 'open_count': tab.get('open_count', 0),
+                 'system': tab.get('system') or fields.get('system')}
                 for index, tab in enumerate(tabs_in)]
-        data = render(fields, tabs, a.get('ek_govde', ''))
+        data = render(fields, tabs, a.get('extra_body', ''))
         self.atomic(p, data)
         return self.summary(p)
 
-    def sira_gocu(self, a):
-        """Legacy, one-off migration: write original source positions (kaynak_sira) onto tabs.
+    def migrate_order(self, a):
+        """Legacy, one-off migration: write original source positions (source_order) onto tabs.
 
-        Input maps tab ids to {"sira": n}; it was used once to restore OneTab order for tabs
-        imported before kaynak_sira existed. The source label must be given explicitly
-        (the CLI derives it from the file name '<source>-sira.json')."""
-        order = a.get('sira')
+        Input maps tab ids to {"order": n}; it was used once to restore OneTab order for tabs
+        imported before source_order existed. The source label must be given explicitly
+        (the CLI derives it from the file name '<source>-order.json')."""
+        order = a.get('order')
         if not isinstance(order, dict) or any(
-                not isinstance(item, dict) or type(item.get('sira')) is not int or
-                item['sira'] < 0 for item in order.values()):
+                not isinstance(item, dict) or type(item.get('order')) is not int or
+                item['order'] < 0 for item in order.values()):
             raise ValueError(t('order_file_invalid'))
-        source = a.get('kaynak')
+        source = a.get('source')
         if not isinstance(source, str) or not re.fullmatch(r'[a-zA-Z0-9_-]+', source):
             raise ValueError(t('order_source_invalid'))
         matches, revisions = {}, {}
         found = set()
         for p in self.files():
             doc = self.group_document(p)
-            tabs = {tab.get('id') for tab in doc['sekmeler']}
-            selected = {tid: order[tid]['sira'] for tid in tabs & order.keys()}
+            tabs = {tab.get('id') for tab in doc['tabs']}
+            selected = {tid: order[tid]['order'] for tid in tabs & order.keys()}
             if selected:
-                gid = doc['alanlar']['id']
+                gid = doc['fields']['id']
                 matches[gid] = selected
-                revisions[gid] = doc['alanlar']['revizyon']
+                revisions[gid] = doc['fields']['revision']
                 found.update(selected)
         missing = sorted(order.keys() - found)
         if not matches:
-            return {'kuru': bool(a.get('kuru')), 'eslesen': 0, 'eslesmeyen': missing,
-                    'degisen': 0}
-        plan = {'islemler': [{'islem': 'kaynak_sirasi_gocu', 'gruplar': matches,
-                             'kaynak': source, 'beklenen_revizyon': revisions}]}
-        result = self.run({'islem': 'duzen', 'plan': plan, 'yazar': 'kullanici',
-                           'kuru': bool(a.get('kuru'))})
-        return {'kuru': bool(a.get('kuru')), 'eslesen': len(found),
-                'eslesmeyen': missing, **result}
+            return {'dry_run': bool(a.get('dry_run')), 'matched': 0, 'unmatched': missing,
+                    'changed': 0}
+        plan = {'ops': [{'op': 'source_order_migration', 'groups': matches,
+                             'source': source, 'expected_revision': revisions}]}
+        result = self.run({'op': 'organize', 'plan': plan, 'author': 'user',
+                           'dry_run': bool(a.get('dry_run'))})
+        return {'dry_run': bool(a.get('dry_run')), 'matched': len(found),
+                'unmatched': missing, **result}
 
     def time_list(self, a):
-        direction = a.get('sirala', 'yeni')
-        if direction not in ('yeni', 'eski'):
+        direction = a.get('sort', 'newest')
+        if direction not in ('newest', 'oldest'):
             raise ValueError(t('sort_invalid'))
-        page = a.get('sayfa', 0)
+        page = a.get('page', 0)
         if type(page) is not int or page < 0:
             raise ValueError(t('page_invalid'))
-        filt = a.get('suzgec') or {}
+        filt = a.get('filter') or {}
         if not isinstance(filt, dict):
             raise ValueError(t('filter_invalid'))
-        group_ids = filt.get('gruplar')
+        group_ids = filt.get('groups')
         if group_ids is not None and (not isinstance(group_ids, list) or
                                       any(not isinstance(x, str) for x in group_ids)):
             raise ValueError(t('group_filter_invalid'))
         allowed = set(group_ids) if group_ids is not None else None
-        query = str(filt.get('sorgu') or '')
-        case = bool(filt.get('buyuk_kucuk'))
+        query = str(filt.get('query') or '')
+        case = bool(filt.get('case_sensitive'))
         needle = query if case else query.casefold()
         site = str(filt.get('site') or '').lower().strip('. ')
-        site_subdomains = bool(filt.get('alt_alanlar', False))
+        site_subdomains = bool(filt.get('subdomains', False))
         rows = []
         for p in self.files():
             doc = self.group_document(p)
-            fields = doc['alanlar']
+            fields = doc['fields']
             gid = fields['id']
             if allowed is not None and gid not in allowed:
                 continue
-            for position, tab in enumerate(doc['sekmeler']):
+            for position, tab in enumerate(doc['tabs']):
                 if site:
-                    hostname = (urlsplit(tab.get('adres') or '').hostname or '').lower()
+                    hostname = (urlsplit(tab.get('url') or '').hostname or '').lower()
                     if hostname != site and not (site_subdomains and hostname.endswith('.' + site)):
                         continue
-                if filt.get('notlu') and not (fields.get('not') or tab.get('not')):
+                if filt.get('with_notes') and not (fields.get('note') or tab.get('note')):
                     continue
                 if needle:
-                    values = (fields.get('ad'), fields.get('not'), fields.get('klasor'),
-                              tab.get('baslik'), tab.get('adres'), tab.get('not'))
+                    values = (fields.get('name'), fields.get('note'), fields.get('folder'),
+                              tab.get('title'), tab.get('url'), tab.get('note'))
                     values = [str(value or '') if case else str(value or '').casefold()
                               for value in values]
                     if not any(re.search(r'(?<!\w)' + re.escape(needle) + r'(?!\w)', value)
-                               if filt.get('tam_kelime') else needle in value for value in values):
+                               if filt.get('whole_word') else needle in value for value in values):
                         continue
                 stamp = effective_time(tab, fields)
-                source_order = tab.get('kaynak_sira')
-                source_order = 0 if tab.get('eklendi') else (
+                source_order = tab.get('source_order')
+                source_order = 0 if tab.get('added') else (
                     source_order if type(source_order) is int else 2**31)
-                row = {'id': tab.get('id'), 'grup': gid, 'grup_adi': fields.get('ad'),
-                       'klasor': fields.get('klasor'), 'grup_renk': fields.get('renk'),
-                       'baslik': tab.get('baslik'), 'adres': tab.get('adres'),
-                       'eklendi': tab.get('eklendi'),
-                       'ice_aktarma': tab.get('ice_aktarma') or fields.get('ice_aktarma'),
-                       'kaynak_sira': tab.get('kaynak_sira'),
-                       'kaynak_sira_kaynak': tab.get('kaynak_sira_kaynak'),
-                       'not': tab.get('not'), 'renk': tab.get('renk'),
-                       'etiketler': tab.get('etiketler') or []}
+                row = {'id': tab.get('id'), 'group': gid, 'group_name': fields.get('name'),
+                       'folder': fields.get('folder'), 'group_color': fields.get('color'),
+                       'title': tab.get('title'), 'url': tab.get('url'),
+                       'added': tab.get('added'),
+                       'imported': tab.get('imported') or fields.get('imported'),
+                       'source_order': tab.get('source_order'),
+                       'source_order_source': tab.get('source_order_source'),
+                       'note': tab.get('note'), 'color': tab.get('color'),
+                       'tags': tab.get('tags') or []}
                 rows.append((stamp, source_order, gid, position, row))
-        # Bir içe aktarma birkaç saniye sürebilir; aynı kaynaktaki tarihsiz sekmeler tek an sayılır,
-        # yoksa saniye farkı kaynak sırasını ezer ve en eski içe aktarılanlar en üste çıkar.
+        # An import can span several seconds; undated tabs from one source share an instant.
+        # Otherwise timestamp differences would override the original source order.
         batch = {}
         for stamp, _, _, _, row in rows:
-            if not row['eklendi'] and row['kaynak_sira_kaynak'] and type(row['kaynak_sira']) is int:
-                key = row['kaynak_sira_kaynak']
+            if not row['added'] and row['source_order_source'] and type(row['source_order']) is int:
+                key = row['source_order_source']
                 batch[key] = min(batch.get(key, stamp), stamp)
-        rows = [(batch.get(row['kaynak_sira_kaynak'], stamp)
-                 if not row['eklendi'] and type(row['kaynak_sira']) is int else stamp,
+        rows = [(batch.get(row['source_order_source'], stamp)
+                 if not row['added'] and type(row['source_order']) is int else stamp,
                  order, gid, position, row) for stamp, order, gid, position, row in rows]
         # Timestamps have one-second resolution, so ties are common (one save writes many tabs,
         # several windows are saved within a second). Ties are broken deterministically:
         # newer group first (group ids are time-ordered), then the tab's position in its file.
-        # 'eski' is the exact reverse of 'yeni'. Sorting is stable, so sort by the least
+        # 'oldest' is the exact reverse of 'newest'. Sorting is stable, so sort by the least
         # significant key first.
         rows.sort(key=lambda item: item[3])
         rows.sort(key=lambda item: item[2], reverse=True)
         rows.sort(key=lambda item: (-item[0], item[1]))
-        if direction == 'eski':
+        if direction == 'oldest':
             rows.reverse()
         start = page * 200
-        result = {'satirlar': [item[4] for item in rows[start:start + 200]],
-                  'toplam': len(rows), 'sonraki_sayfa': page + 1 if start + 200 < len(rows) else None}
+        result = {'rows': [item[4] for item in rows[start:start + 200]],
+                  'total': len(rows), 'next_page': page + 1 if start + 200 < len(rows) else None}
         if len(json.dumps(result, ensure_ascii=False).encode('utf-8')) > LIMIT:
             raise ValueError(t('time_page_too_large'))
         return result
 
     def operation_files(self, op, a):
         """Only files an operation can overwrite or remove need rollback bytes."""
-        if op == 'degistir' or op == 'cope_tasi':
+        if op == 'edit' or op == 'move_to_trash':
             return [self.group_path(a['id'])]
-        if op in ('ayar_yaz',):
-            return [self.path('ayarlar.md')]
-        if op in ('son_kayit_yaz', 'son_kayit_sil'):
+        if op in ('write_settings',):
+            return [self.path('settings.md')]
+        if op in ('write_last_save', 'delete_last_save'):
             return [self.undo_path]
-        if op in ('klasor_degistir', 'klasor_sil'):
-            return [self.path('klasorler/' + a['id'] + '.md')]
-        if op == 'copu_geri_al':
-            p = self.path(a['dosya'])
+        if op in ('edit_folder', 'delete_folder'):
+            return [self.path('folders/' + a['id'] + '.md')]
+        if op == 'restore_trash':
+            p = self.path(a['file'])
             return [p, p.with_suffix('.trash.json')]
-        if op == 'copten_sekme_geri_al':
-            p = self.path(a['dosya'])
+        if op == 'restore_trash_tab':
+            p = self.path(a['file'])
             return [p, p.with_suffix('.trash.json')]
-        if op == 'ayiklama_tut':
-            source = self.group_path(a['grup'])
+        if op == 'keep_cleanup':
+            source = self.group_path(a['group'])
             doc = self.group_document(source)
-            tab = next(t for t in doc['sekmeler'] if t['id'] == a['sekme'])
-            return [source, self.group_path(tab['ayiklama_kaynak'])]
-        if op in ('olustur', 'klasor_olustur', 'anlik_kaydet', 'son_kayit_sil'):
+            tab = next(t for t in doc['tabs'] if t['id'] == a['tab'])
+            return [source, self.group_path(tab['cleanup_source'])]
+        if op in ('create', 'create_folder', 'save_snapshot', 'delete_last_save'):
             return []
         # Bulk operations can touch several groups; leave autosave and trash out.
         return self.files()
 
     def is_noop(self, op, a):
-        if op == 'bos_gruplari_temizle':
-            return not any(not self.group_document(p)['sekmeler'] for p in self.files())
-        if op == 'anlik_kaydet':
-            return not any(w.get('sekmeler') for w in a.get('pencereler', []))
-        if op == 'copu_bosalt':
+        if op == 'delete_empty_groups':
+            return not any(not self.group_document(p)['tabs'] for p in self.files())
+        if op == 'save_snapshot':
+            return not any(w.get('tabs') for w in a.get('windows', []))
+        if op == 'empty_trash':
             trash = self.path('trash')
             return not trash.exists() or not next(trash.rglob('*.md'), None)
-        if op == 'copu_temizle':
-            if self.settings().get('cop_saklama') != '30':
+        if op == 'prune_trash':
+            if self.settings().get('trash_retention') != '30':
                 return True
             trash = self.path('trash')
             cutoff = time.time() - 30 * 86400
@@ -865,23 +884,23 @@ class Raf:
                 return True
             for p in trash.rglob('*.trash.json'):
                 try:
-                    timestamp = datetime.fromisoformat(json.loads(p.read_text(encoding='utf-8'))['cope_atildi']).timestamp()
+                    timestamp = datetime.fromisoformat(legacy.normalize(json.loads(p.read_text(encoding='utf-8')))['trashed_at']).timestamp()
                     if timestamp < cutoff:
                         return False
                 except (OSError, ValueError, KeyError):
                     pass
             return True
-        if op == 'kuralla_ayikla':
+        if op == 'cleanup_by_rules':
             return not self.cleanup_candidates()
-        if op == 'ayar_yaz':
-            return {**self.settings(), **a['ayarlar']} == self.settings()
+        if op == 'write_settings':
+            return {**self.settings(), **a['settings']} == self.settings()
         return False
 
     def has_today_backup(self):
         today = datetime.now().strftime('%Y-%m-%d')
         if self._today_backup == today:
             return True
-        folder = self.path('yedek/' + today[:7])
+        folder = self.path('backups/' + today[:7])
         found = folder.exists() and next(folder.glob(today + '*.zip'), None) is not None
         if found:
             self._today_backup = today
@@ -894,13 +913,13 @@ class Raf:
         signature = tuple((p.name, p.stat().st_mtime_ns, p.stat().st_size) for p in files)
         if self._statistics_cache and self._statistics_cache[0] == signature:
             return self._statistics_cache[1]
-        groups = [self.summary(p) for p in files if self.summary(p)['sekme_sayisi']]
+        groups = [self.summary(p) for p in files if self.summary(p)['tab_count']]
         sites, opened_sites, addresses, folders = Counter(), Counter(), Counter(), Counter()
         saved_dates, opened_dates, most_opened, recent_opened, upcoming = [], [], [], [], []
         never_opened = stale90 = undated = this_week = reminders = 0
         current = time.time() * 1000
         folder_map = {item['id']: item for item in
-                      (json.loads(p.read_text(encoding='utf-8')) for p in self.folder_files())}
+                      (legacy.normalize(json.loads(p.read_text(encoding='utf-8'))) for p in self.folder_files())}
         def folder_label(ident):
             if not ident:
                 return t('no_folder')
@@ -911,25 +930,25 @@ class Raf:
                 if not item:
                     parts.append(ident)
                     break
-                parts.append(item['ad'])
-                ident = item.get('ust')
+                parts.append(item['name'])
+                ident = item.get('parent')
             return ' / '.join(reversed(parts))
         for p in files:
             group = self.summary(p)
-            if not group['sekme_sayisi']:
+            if not group['tab_count']:
                 continue
-            folders[folder_label(group.get('klasor'))] += 1
-            if group.get('erteleme') and datetime.fromisoformat(group['erteleme']).timestamp() * 1000 > current:
+            folders[folder_label(group.get('folder'))] += 1
+            if group.get('snooze_until') and datetime.fromisoformat(group['snooze_until']).timestamp() * 1000 > current:
                 reminders += 1
-                upcoming.append({'title': group['ad'], 'when': group['erteleme']})
-            for tab in self.group_document(p)['sekmeler']:
-                address = tab.get('adres') or ''
+                upcoming.append({'title': group['name'], 'when': group['snooze_until']})
+            for tab in self.group_document(p)['tabs']:
+                address = tab.get('url') or ''
                 addresses[address] += 1
                 site = urlsplit(address).hostname or (t('local_file') if address.startswith('file:') else t('other_site'))
                 sites[site] += 1
-                opened_sites[site] += int(tab.get('acilma_sayisi') or 0)
+                opened_sites[site] += int(tab.get('open_count') or 0)
                 try:
-                    added = datetime.fromisoformat(tab['eklendi']).timestamp() * 1000 if tab.get('eklendi') else None
+                    added = datetime.fromisoformat(tab['added']).timestamp() * 1000 if tab.get('added') else None
                 except ValueError:
                     added = None
                 if added:
@@ -938,7 +957,7 @@ class Raf:
                 else:
                     undated += 1
                 try:
-                    opened = datetime.fromisoformat(tab['son_acilis']).timestamp() * 1000 if tab.get('son_acilis') else None
+                    opened = datetime.fromisoformat(tab['last_opened']).timestamp() * 1000 if tab.get('last_opened') else None
                 except ValueError:
                     opened = None
                 if opened:
@@ -947,87 +966,87 @@ class Raf:
                     recent_opened.append(tab)
                 else:
                     never_opened += 1
-                if tab.get('acilma_sayisi'):
+                if tab.get('open_count'):
                     most_opened.append(tab)
-                if tab.get('erteleme'):
+                if tab.get('snooze_until'):
                     try:
-                        if datetime.fromisoformat(tab['erteleme']).timestamp() * 1000 > current:
+                        if datetime.fromisoformat(tab['snooze_until']).timestamp() * 1000 > current:
                             reminders += 1
-                            upcoming.append({'title': tab.get('baslik') or address, 'when': tab['erteleme']})
+                            upcoming.append({'title': tab.get('title') or address, 'when': tab['snooze_until']})
                     except ValueError:
                         pass
         descending = lambda counter: sorted(counter.items(), key=lambda row: (-row[1], row[0]))
-        result = {'groups': len(groups), 'tabs': sum(g['sekme_sayisi'] for g in groups),
+        result = {'groups': len(groups), 'tabs': sum(g['tab_count'] for g in groups),
                   'siteCount': len(sites), 'duplicateAddresses': sum(n > 1 for n in addresses.values()),
                   'neverOpened': never_opened, 'stale90': stale90, 'undated': undated,
                   'thisWeek': this_week, 'reminders': reminders,
                   'upcoming': sorted(upcoming, key=lambda x: x['when'])[:5],
                   'sites': descending(sites), 'openedSites': descending(opened_sites),
                   'folders': descending(folders),
-                  'folderIds': {folder_label(g.get('klasor')): g.get('klasor') for g in groups},
-                  'mostOpened': sorted(most_opened, key=lambda t: -int(t.get('acilma_sayisi') or 0))[:10],
-                  'recentOpened': sorted(recent_opened, key=lambda t: t.get('son_acilis') or '', reverse=True)[:5],
+                  'folderIds': {folder_label(g.get('folder')): g.get('folder') for g in groups},
+                  'mostOpened': sorted(most_opened, key=lambda t: -int(t.get('open_count') or 0))[:10],
+                  'recentOpened': sorted(recent_opened, key=lambda t: t.get('last_opened') or '', reverse=True)[:5],
                   'savedDates': saved_dates, 'openedDates': opened_dates,
-                  'starred': sum(bool(g['yildiz']) for g in groups),
-                  'tasks': sum(bool(g['gorev']) for g in groups),
-                  'archived': sum(bool(g['arsiv']) for g in groups)}
+                  'starred': sum(bool(g['starred']) for g in groups),
+                  'tasks': sum(bool(g['task']) for g in groups),
+                  'archived': sum(bool(g['archived']) for g in groups)}
         self._statistics_cache = (signature, result, time.monotonic())
         return result
 
     def run(self, a):
-        with mesajlar.language((a.get('_dil') if isinstance(a, dict) else None) or self.language):
+        with messages.language((a.get('_locale') if isinstance(a, dict) else None) or self.language):
             return self._dispatch(a)
 
     def _dispatch(self, a):
-        op = a.get('islem')
-        if op == 'sira_gocu':
-            return self.sira_gocu(a)
-        if op == 'duzen' and a.get('kuru'):
+        op = a.get('op')
+        if op == 'migrate_order':
+            return self.migrate_order(a)
+        if op == 'organize' and a.get('dry_run'):
             return self._run(a)
-        if op == 'duzen' and self.settings().get('ai_modu') == 'onayli' and (
-                a.get('yazar') != 'kullanici' and not a.get('onayla')):
+        if op == 'organize' and self.settings().get('ai_mode') == 'approval' and (
+                a.get('author') != 'user' and not a.get('approve')):
             with self.lock():
                 return self._run(a)
-        if op in {'olustur','degistir','cope_tasi','copu_bosalt','copu_geri_al','copu_temizle',
-                              'onetab_aktar','anlik_kaydet','cakisma_coz','ayar_yaz',
-                              'klasor_olustur','klasor_degistir','klasor_sil','birlestir',
-                              'son_kayit_yaz','son_kayit_sil','duzen','duzen_geri_al',
-                              'yedek','yedekten_don','ayiklama_tut','kuralla_ayikla',
-                              'oneri_kabul','oneri_ret','bos_gruplari_temizle',
-                              'copten_sekme_geri_al'}:
+        if op in {'create','edit','move_to_trash','empty_trash','restore_trash','prune_trash',
+                              'import_onetab','save_snapshot','resolve_conflict','write_settings',
+                              'create_folder','edit_folder','delete_folder','merge',
+                              'write_last_save','delete_last_save','organize','undo_organize',
+                              'backup','restore_backup','keep_cleanup','cleanup_by_rules',
+                              'accept_suggestion','reject_suggestion','delete_empty_groups',
+                              'restore_trash_tab'}:
             with self.lock():
-                if op == 'yedek':
-                    return self.backup(a.get('neden', 'elle'))
-                if op == 'yedekten_don':
-                    result = self.restore_backup(a['dosya'])
+                if op == 'backup':
+                    return self.backup(a.get('reason', 'manual'))
+                if op == 'restore_backup':
+                    result = self.restore_backup(a['file'])
                     self.rebuild_index()
                     self.record_count()
                     return result
-                if op == 'duzen':
-                    preview = self._run({**a, 'kuru': True})
-                    if not preview['degisecek_gruplar']:
-                        return {'islemler': preview['islemler'], 'degisen': 0}
+                if op == 'organize':
+                    preview = self._run({**a, 'dry_run': True})
+                    if not preview['changed_groups']:
+                        return {'ops': preview['ops'], 'changed': 0}
                 if self.is_noop(op, a):
-                    if op == 'anlik_kaydet': return {'kaydedildi': False}
-                    if op in ('copu_bosalt', 'copu_temizle'): return {'silinen': 0}
-                    if op == 'kuralla_ayikla': return {'islemler': [], 'degisen': 0}
-                    if op == 'ayar_yaz': return self.settings()
-                    if op == 'bos_gruplari_temizle': return {'silinen': 0}
-                critical = op in {'onetab_aktar', 'birlestir', 'copu_bosalt', 'cakisma_coz',
-                                  'duzen', 'duzen_geri_al', 'kuralla_ayikla', 'oneri_kabul',
-                                  'bos_gruplari_temizle', 'copten_sekme_geri_al'}
-                if op == 'cope_tasi' and a.get('toplu'):
+                    if op == 'save_snapshot': return {'saved': False}
+                    if op in ('empty_trash', 'prune_trash'): return {'deleted': 0}
+                    if op == 'cleanup_by_rules': return {'ops': [], 'changed': 0}
+                    if op == 'write_settings': return self.settings()
+                    if op == 'delete_empty_groups': return {'deleted': 0}
+                critical = op in {'import_onetab', 'merge', 'empty_trash', 'resolve_conflict',
+                                  'organize', 'undo_organize', 'cleanup_by_rules', 'accept_suggestion',
+                                  'delete_empty_groups', 'restore_trash_tab'}
+                if op == 'move_to_trash' and a.get('bulk'):
                     critical = True
                 if critical or not self.has_today_backup():
-                    self.backup(op if critical else 'gunluk')
+                    self.backup(op if critical else 'daily')
                     self._today_backup = datetime.now().strftime('%Y-%m-%d')
                 before_paths = set(self.files())
                 snapshot = {p: p.read_bytes() for p in self.operation_files(op, a) if p.exists()}
                 before = self.tab_count()
                 expected_trash = 0
-                if op == 'cope_tasi':
+                if op == 'move_to_trash':
                     expected_trash = len(parse(self.group_path(a['id']).read_text(
-                        encoding='utf-8'))['sekmeler'])
+                        encoding='utf-8'))['tabs'])
                 result = self._run(a)
                 # The file list is cached by the folder's mtime, which on Windows (NTFS) does not
                 # always change in the same tick when a file is moved out. This process just wrote,
@@ -1035,13 +1054,13 @@ class Raf:
                 self._file_list_cache = None
                 after = self.tab_count()
                 allowed = 0
-                if op == 'cope_tasi':
+                if op == 'move_to_trash':
                     allowed = expected_trash
-                elif op == 'degistir':
-                    allowed = int(a.get('izinli_azalma', 0))
-                elif op == 'copu_bosalt':
+                elif op == 'edit':
+                    allowed = int(a.get('allowed_decrease', 0))
+                elif op == 'empty_trash':
                     allowed = before
-                elif op == 'bos_gruplari_temizle':
+                elif op == 'delete_empty_groups':
                     allowed = 0
                 if before - after > allowed:
                     for p in set(self.files()) - before_paths:
@@ -1053,13 +1072,13 @@ class Raf:
                 if before != after:
                     self.record_count()
                 if self._count_cache_dirty:
-                    self.write_json(self.path('yedek/sayim-onbellek.json'), self._count_cache)
+                    self.write_json(self.path('backups/count-cache.json'), self._count_cache)
                     self._count_cache_dirty = False
-                if op in {'olustur', 'degistir', 'cope_tasi', 'copu_geri_al', 'onetab_aktar',
-                          'birlestir', 'duzen', 'duzen_geri_al', 'cakisma_coz',
-                          'kuralla_ayikla', 'ayiklama_tut', 'oneri_kabul',
-                          'bos_gruplari_temizle', 'copten_sekme_geri_al',
-                          'klasor_olustur', 'klasor_degistir', 'klasor_sil'}:
+                if op in {'create', 'edit', 'move_to_trash', 'restore_trash', 'import_onetab',
+                          'merge', 'organize', 'undo_organize', 'resolve_conflict',
+                          'cleanup_by_rules', 'keep_cleanup', 'accept_suggestion',
+                          'delete_empty_groups', 'restore_trash_tab',
+                          'create_folder', 'edit_folder', 'delete_folder'}:
                     self._statistics_cache = None
                     self.rebuild_index()
                     current = {p.relative_to(self.root).as_posix():
@@ -1069,280 +1088,292 @@ class Raf:
         return self._run(a)
 
     def _run(self, a):
-        op = a.get('islem')
-        if op == 'zaman_listesi':
+        op = a.get('op')
+        if op == 'time_list':
             return self.time_list(a)
-        if op == 'bos_gruplari_temizle':
-            candidates = [p for p in self.files() if not self.group_document(p)['sekmeler']]
+        if op == 'delete_empty_groups':
+            candidates = [p for p in self.files() if not self.group_document(p)['tabs']]
             for p in candidates:
                 p.unlink()
-            log = self.path('yedek/bos-grup-temizleme.jsonl')
+            log = self.path('backups/empty-group-cleanup.jsonl')
             log.parent.mkdir(parents=True, exist_ok=True)
             with log.open('a', encoding='utf-8') as stream:
-                stream.write(json.dumps({'tarih': now(), 'silinen': len(candidates),
-                    'kimlikler': [p.stem.split('--')[0] for p in candidates]}, ensure_ascii=False) + '\n')
-            return {'silinen': len(candidates)}
-        if op == 'baslangic':
+                stream.write(json.dumps({'date': now(), 'deleted': len(candidates),
+                    'ids': [p.stem.split('--')[0] for p in candidates]}, ensure_ascii=False) + '\n')
+            return {'deleted': len(candidates)}
+        if op == 'startup':
             groups = [self.summary(p) for p in self.files()]
             trash = self.path('trash')
-            backup_dir = self.path('yedek')
+            backup_dir = self.path('backups')
             backups = sorted(backup_dir.glob('*/*.zip'), reverse=True) if backup_dir.exists() else []
-            counter = self.path('yedek/sayac.json')
-            result = {'ayarlar': self.settings(),
-                      'klasorler': self._run({'islem': 'klasor_listele'})['klasorler'],
-                      'gruplar': groups,
-                      'cakismalar': self._run({'islem': 'cakismalar'})['dosyalar'],
-                      'toplam': len(groups),
-                      'cop_toplam': sum(1 for _ in trash.rglob('*.md')) if trash.exists() else 0,
-                      'son_yedek': datetime.fromtimestamp(backups[0].stat().st_mtime).astimezone().isoformat() if backups else None,
-                      'sayac': json.loads(counter.read_text(encoding='utf-8')) if counter.exists() else []}
+            counter = self.path('backups/counter.json')
+            result = {'settings': self.settings(),
+                      'folders': self._run({'op': 'list_folders'})['folders'],
+                      'groups': groups,
+                      'conflicts': self._run({'op': 'conflicts'})['files'],
+                      'total': len(groups),
+                      'trash_total': sum(1 for _ in trash.rglob('*.md')) if trash.exists() else 0,
+                      'last_backup': datetime.fromtimestamp(backups[0].stat().st_mtime).astimezone().isoformat() if backups else None,
+                      'counter': legacy.normalize(json.loads(counter.read_text(encoding='utf-8'))) if counter.exists() else []}
             if len(json.dumps(result, ensure_ascii=False).encode('utf-8')) > LIMIT:
                 raise ValueError(t('startup_too_large'))
             return result
-        if op == 'istatistik':
+        if op == 'statistics':
             return self.statistics()
-        if op == 'oku_coklu':
-            ids = a.get('idler', [])
+        if op == 'read_many':
+            ids = a.get('ids', [])
             if not isinstance(ids, list) or len(ids) > 30:
                 raise ValueError(t('read_max_30'))
             docs = {}
             for ident in ids:
                 p = self.group_path(ident)
                 doc = self.group_document(p)
-                docs[ident] = {'alanlar': doc['alanlar'], 'sekmeler': doc['sekmeler'],
-                               'ozet': self.summary(p)['ozet']}
+                docs[ident] = {'fields': doc['fields'], 'tabs': doc['tabs'],
+                               'summary': self.summary(p)['summary']}
             if len(json.dumps(docs, ensure_ascii=False).encode('utf-8')) > LIMIT:
                 raise ValueError(t('batch_too_large'))
-            return {'belgeler': docs}
-        if op == 'durum':
-            return {'host': HOST, 'veri_koku': str(self.root), 'eklenti_kimligi': self.extension_id,
+            return {'documents': docs}
+        if op == 'status':
+            return {'host': HOST, 'data_root': str(self.root), 'extension_id': self.extension_id,
                     'platform': 'windows' if sys.platform.startswith('win') else 'linux'}
-        if op == 'ayar_oku':
+        if op == 'read_settings':
             return self.settings()
-        if op == 'yedek_listele':
-            return {'yedekler': self.backup_list(), 'toplam_boyut': sum(
-                item['boyut'] for item in self.backup_list())}
-        if op == 'yedek_durum':
-            counter = self.path('yedek/sayac.json')
-            entries = json.loads(counter.read_text(encoding='utf-8')) if counter.exists() else []
+        if op == 'list_backups':
+            return {'backups': self.backup_list(), 'total_size': sum(
+                item['size'] for item in self.backup_list())}
+        if op == 'backup_status':
+            counter = self.path('backups/counter.json')
+            entries = legacy.normalize(json.loads(counter.read_text(encoding='utf-8'))) if counter.exists() else []
             backups = self.backup_list()
-            return {'son_yedek': backups[0]['tarih'] if backups else None,
-                    'sayac': entries[-2000:], 'toplam_boyut': sum(x['boyut'] for x in backups)}
-        if op == 'oneri_listele':
-            folder = self.path('oneriler')
+            return {'last_backup': backups[0]['date'] if backups else None,
+                    'counter': entries[-2000:], 'total_size': sum(x['size'] for x in backups)}
+        if op == 'list_suggestions':
+            folder = self.path('suggestions')
             paths = sorted(folder.rglob('*.json'), reverse=True) if folder.exists() else []
-            return {'oneriler': [{'dosya': p.relative_to(self.root).as_posix(),
-                                 **json.loads(p.read_text(encoding='utf-8'))} for p in paths]}
-        if op in ('oneri_kabul', 'oneri_ret'):
-            relative = a['dosya']
-            if not relative.startswith('oneriler/') or not relative.endswith('.json'):
+            return {'suggestions': [{'file': p.relative_to(self.root).as_posix(),
+                                 **legacy.normalize(json.loads(p.read_text(encoding='utf-8')))} for p in paths]}
+        if op in ('accept_suggestion', 'reject_suggestion'):
+            relative = a['file']
+            if not relative.startswith('suggestions/') or not relative.endswith('.json'):
                 raise ValueError(t('suggestion_path_invalid'))
             p = self.path(relative)
-            if op == 'oneri_ret':
+            if op == 'reject_suggestion':
                 p.unlink()
-                return {'reddedildi': relative}
-            item = json.loads(p.read_text(encoding='utf-8'))
-            result = self._run({'islem': 'duzen', 'plan': item['plan'],
-                                'yazar': item['yazar'], 'onayla': True})
+                return {'rejected': relative}
+            item = legacy.normalize(json.loads(p.read_text(encoding='utf-8')))
+            result = self._run({'op': 'organize', 'plan': item['plan'],
+                                'author': item['author'], 'approve': True})
             p.unlink()
             return result
-        if op == 'ayiklama_onizle':
+        if op == 'preview_cleanup':
             candidates = self.cleanup_candidates()
-            return {'adaylar': candidates, 'bos_sayfa': sum(x['neden'] == 'bos_sayfa' for x in candidates),
-                    'kopya': sum(x['neden'] == 'kopya' for x in candidates)}
-        if op == 'kuralla_ayikla':
-            return self._run({'islem': 'duzen', 'plan': {'islemler': [
-                {'islem': 'ayiklamaya_aday', **item} for item in self.cleanup_candidates()]},
-                'yazar': 'raf-kurallar'})
-        if op == 'duzen' or op == 'duzen_geri_al':
+            return {'candidates': candidates, 'blank_page': sum(x['reason'] == 'blank_page' for x in candidates),
+                    'duplicates': sum(x['reason'] == 'duplicates' for x in candidates)}
+        if op == 'cleanup_by_rules':
+            return self._run({'op': 'organize', 'plan': {'ops': [
+                {'op': 'cleanup_candidate', **item} for item in self.cleanup_candidates()]},
+                'author': 'raf-rules'})
+        if op == 'organize' or op == 'undo_organize':
             try:
-                from . import duzen
+                from . import organize
             except ImportError:
-                import duzen
-            return duzen.apply_plan(self, a) if op == 'duzen' else duzen.undo_plan(self, a['gunluk'])
-        if op == 'duzen_gunlukleri':
-            folder = self.path('duzen-gunlugu')
+                import organize
+            return organize.apply_plan(self, a) if op == 'organize' else organize.undo_plan(self, a['journal'])
+        if op == 'organize_journals':
+            folder = self.path('organize-log')
             entries = []
             for p in sorted(folder.rglob('*.json'), reverse=True) if folder.exists() else []:
-                item = json.loads(p.read_text(encoding='utf-8'))
-                entries.append({'dosya': p.relative_to(self.root).as_posix(),
-                                'yazar': item['yazar'], 'islemler': item['islemler'],
-                                'geri_alindi': item.get('geri_alindi')})
-            return {'gunlukler': entries}
-        if op == 'ayiklama_tut':
-            source = self.group_path(a['grup'])
+                item = legacy.normalize(json.loads(p.read_text(encoding='utf-8')))
+                entries.append({'file': p.relative_to(self.root).as_posix(),
+                                'author': item['author'], 'ops': item['ops'],
+                                'undone': item.get('undone')})
+            return {'journals': entries}
+        if op == 'keep_cleanup':
+            source = self.group_path(a['group'])
             doc = parse(source.read_text(encoding='utf-8'))
-            if doc['alanlar'].get('ozel') != 'ayiklama':
+            if doc['fields'].get('special') != 'cleanup':
                 raise ValueError(t('not_cleanup_group'))
-            tab = next(t for t in doc['sekmeler'] if t['id'] == a['sekme'])
-            target = self.group_path(tab['ayiklama_kaynak'])
+            tab = next(t for t in doc['tabs'] if t['id'] == a['tab'])
+            target = self.group_path(tab['cleanup_source'])
             target_doc = parse(target.read_text(encoding='utf-8'))
-            tab['ayiklama_red'] = True
-            tab.pop('ayiklama_nedeni', None)
-            tab.pop('ayiklama_kaynak', None)
-            target_doc['sekmeler'].append(tab)
-            doc['sekmeler'].remove(tab)
+            tab['cleanup_rejected'] = True
+            tab.pop('cleanup_reason', None)
+            tab.pop('cleanup_source', None)
+            target_doc['tabs'].append(tab)
+            doc['tabs'].remove(tab)
             source_old, target_old = source.read_bytes(), target.read_bytes()
             try:
                 for item in (doc, target_doc):
-                    item['alanlar']['revizyon'] += 1
-                    item['alanlar']['guncelleme'] = now()
-                self.atomic(target, render(target_doc['alanlar'], target_doc['sekmeler']))
-                self.atomic(source, render(doc['alanlar'], doc['sekmeler']))
+                    item['fields']['revision'] += 1
+                    item['fields']['updated'] = now()
+                self.atomic(target, render(target_doc['fields'], target_doc['tabs']))
+                self.atomic(source, render(doc['fields'], doc['tabs']))
             except Exception:
                 source.write_bytes(source_old)
                 target.write_bytes(target_old)
                 raise
-            return {'tutuldu': a['sekme']}
-        if op == 'son_kayit_yaz':
-            groups=a.get('gruplar',[])
-            if not isinstance(groups,list) or any(not isinstance(g,dict) or not g.get('id') or not g.get('ozet') for g in groups):
+            return {'kept': a['tab']}
+        if op == 'write_last_save':
+            groups=a.get('groups',[])
+            if not isinstance(groups,list) or any(not isinstance(g,dict) or not g.get('id') or not g.get('summary') for g in groups):
                 raise ValueError(t('last_save_invalid'))
-            self.write_json(self.undo_path,{'gruplar':groups})
-            return {'grup_sayisi':len(groups)}
-        if op == 'son_kayit_oku':
-            if not self.undo_path.exists():return {'gruplar':[]}
-            return json.loads(self.undo_path.read_text(encoding='utf-8'))
-        if op == 'son_kayit_sil':
+            self.write_json(self.undo_path,{'groups':groups})
+            return {'group_count':len(groups)}
+        if op == 'read_last_save':
+            source = self.undo_path if self.undo_path.exists() else self.legacy_undo_path
+            if not source.exists():return {'groups':[]}
+            record = legacy.normalize(json.loads(source.read_text(encoding='utf-8')))
+            if source == self.legacy_undo_path:
+                for group in record.get('groups', []):
+                    current = self.group_path(group['id']).read_text(encoding='utf-8')
+                    # Translate a checksum only when the archived original matches it.
+                    directory = next(k for k,v in legacy.PATHS.items() if v == 'groups')
+                    originals = (self.root / 'backups').glob('v1-*/' + directory + '/' + group['id'] + '--*.md')
+                    if any(digest(p.read_text(encoding='utf-8')) == group.get('summary')
+                           and legacy.markdown(p.read_text(encoding='utf-8')) == current for p in originals if GROUP.fullmatch(p.name)):
+                        group['summary'] = digest(current)
+            return record
+        if op == 'delete_last_save':
             self.undo_path.unlink(missing_ok=True)
-            return {'silindi':True}
-        if op == 'ayar_yaz':
-            value = a['ayarlar']
+            self.legacy_undo_path.unlink(missing_ok=True)
+            return {'deleted':True}
+        if op == 'write_settings':
+            value = a['settings']
             if not isinstance(value, dict): raise ValueError(t('setting_invalid'))
             value = {**self.settings(), **value}
-            self.write_json(self.path('ayarlar.md'), value)
+            self.write_json(self.path('settings.md'), value)
             return value
-        if op == 'klasor_listele':
-            return {'klasorler': [json.loads(p.read_text(encoding='utf-8')) for p in self.folder_files()]}
-        if op == 'klasor_olustur':
+        if op == 'list_folders':
+            return {'folders': [legacy.normalize(json.loads(p.read_text(encoding='utf-8'))) for p in self.folder_files()]}
+        if op == 'create_folder':
             ident = uid()
-            parent = a.get('ust')
+            parent = a.get('parent')
             if parent and (not re.fullmatch(r'[0-9A-HJKMNP-TV-Z]{26}', parent)
-                           or not self.path(f'klasorler/{parent}.md').exists()):
+                           or not self.path(f'folders/{parent}.md').exists()):
                 raise ValueError(t('parent_folder_missing'))
-            item = {'id': ident, 'ad': str(a['ad']), 'ust': a.get('ust'), 'sira': int(a.get('sira', 0)), 'sabit': False}
-            self.write_json(self.path(f'klasorler/{ident}.md'), item)
+            item = {'schema': 'raf/v2', 'id': ident, 'name': str(a['name']), 'parent': a.get('parent'), 'order': int(a.get('order', 0)), 'pinned': False}
+            self.write_json(self.path(f'folders/{ident}.md'), item)
             return item
-        if op in ('klasor_degistir', 'klasor_sil'):
+        if op in ('edit_folder', 'delete_folder'):
             ident = a['id']
             if not re.fullmatch(r'[0-9A-HJKMNP-TV-Z]{26}', ident): raise ValueError(t('folder_invalid'))
-            p = self.path(f'klasorler/{ident}.md')
-            item = json.loads(p.read_text(encoding='utf-8'))
-            if op == 'klasor_sil':
-                if any(g.get('klasor') == ident for g in (self.summary(x) for x in self.files())) or any(
-                        json.loads(x.read_text(encoding='utf-8')).get('ust') == ident for x in self.folder_files()):
+            p = self.path(f'folders/{ident}.md')
+            item = legacy.normalize(json.loads(p.read_text(encoding='utf-8')))
+            if op == 'delete_folder':
+                if any(g.get('folder') == ident for g in (self.summary(x) for x in self.files())) or any(
+                        legacy.normalize(json.loads(x.read_text(encoding='utf-8'))).get('parent') == ident for x in self.folder_files()):
                     raise ValueError(t('folder_not_empty'))
-                p.unlink(); return {'silindi': ident}
-            item.update({k: a[k] for k in ('ad', 'ust', 'sira', 'sabit') if k in a})
-            parent = item.get('ust')
+                p.unlink(); return {'deleted': ident}
+            item.update({k: a[k] for k in ('name', 'parent', 'order', 'pinned') if k in a})
+            parent = item.get('parent')
             visited = {ident}
             while parent:
                 if parent in visited: raise ValueError(t('folder_cycle'))
                 visited.add(parent)
-                parent_file = self.path(f'klasorler/{parent}.md')
+                parent_file = self.path(f'folders/{parent}.md')
                 if not parent_file.exists(): raise ValueError(t('parent_folder_missing'))
-                parent = json.loads(parent_file.read_text(encoding='utf-8')).get('ust')
+                parent = legacy.normalize(json.loads(parent_file.read_text(encoding='utf-8'))).get('parent')
             self.write_json(p, item)
             return item
-        if op == 'olustur':
+        if op == 'create':
             return self.create(a)
-        if op == 'birlestir':
-            ids = a.get('kimlikler', [])
+        if op == 'merge':
+            ids = a.get('ids', [])
             if len(set(ids)) < 2: raise ValueError(t('merge_needs_two'))
-            originals = [(self.group_path(ident), self._run({'islem':'oku','id':ident})) for ident in ids]
-            if any(doc['alanlar'].get('kilit') for _, doc in originals): raise ValueError(t('merge_locked'))
-            tabs = [tab for _, doc in originals for tab in doc['sekmeler']]
-            created = self.create({'ad':a.get('ad') or originals[0][1]['alanlar']['ad'],
-                                   'sekmeler':tabs, 'alanlar':{'birlesen':ids}, 'kopya_atla':True})
+            originals = [(self.group_path(ident), self._run({'op':'read','id':ident})) for ident in ids]
+            if any(doc['fields'].get('locked') for _, doc in originals): raise ValueError(t('merge_locked'))
+            tabs = [tab for _, doc in originals for tab in doc['tabs']]
+            created = self.create({'name':a.get('name') or originals[0][1]['fields']['name'],
+                                   'tabs':tabs, 'fields':{'merged_from':ids}, 'skip_duplicates':True})
             moved = []
             try:
                 for p, doc in originals:
-                    result = self._run({'islem':'cope_tasi','id':doc['alanlar']['id'],'beklenen_ozet':doc['ozet']})
-                    moved.append((p,self.path(result['dosya'])))
+                    result = self._run({'op':'move_to_trash','id':doc['fields']['id'],'expected_summary':doc['summary']})
+                    moved.append((p,self.path(result['file'])))
             except Exception:
                 for p, trash in moved: os.replace(trash,p)
                 self.group_path(created['id']).unlink(missing_ok=True)
                 raise
             return created
-        if op == 'listele':
-            page = max(0, int(a.get('sayfa', 0)))
-            size = min(100, max(1, int(a.get('boyut', 30))))
+        if op == 'list':
+            page = max(0, int(a.get('page', 0)))
+            size = min(100, max(1, int(a.get('size', 30))))
             fs = self.files()
             items = [self.summary(p) for p in fs[page * size:(page + 1) * size]]
             while len(json.dumps(items, ensure_ascii=False).encode()) > LIMIT and items:
                 items.pop()
-            return {'gruplar': items, 'sonraki_sayfa': page + 1 if (page * size + len(items)) < len(fs) else None,
-                    'toplam': len(fs)}
-        if op == 'oku':
+            return {'groups': items, 'next_page': page + 1 if (page * size + len(items)) < len(fs) else None,
+                    'total': len(fs)}
+        if op == 'read':
             p = self.group_path(a['id'])
             doc = self.group_document(p, full=True)
-            data = doc['metin']
+            data = doc['text']
             if len(data.encode()) > LIMIT:
                 raise ValueError(t('group_too_large'))
-            return {'metin': data, **doc}
-        if op == 'ara':
-            query = str(a.get('sorgu', ''))
-            if not a.get('buyuk_kucuk'): query = query.casefold()
+            return {'text': data, **doc}
+        if op == 'search':
+            query = str(a.get('query', ''))
+            if not a.get('case_sensitive'): query = query.casefold()
             hits = []
             for p in self.files():
                 doc = self.group_document(p)
-                f = doc['alanlar']
-                if a.get('yildiz') and not f.get('yildiz'): continue
-                if a.get('notlu') and not (f.get('not') or any(t.get('not') for t in doc['sekmeler'])): continue
-                if a.get('gorev') and not f.get('gorev'): continue
-                if a.get('arsiv') and not f.get('arsiv'): continue
-                if a.get('adli') and (not f.get('ad') or f.get('ad_kaynak') == 'otomatik'
-                                      or f['ad'].startswith(('Pencere ', 'Sekmeler '))): continue
-                if a.get('klasor') and f.get('klasor') != a['klasor']: continue
-                if a.get('baslangic') and (f.get('olusturma') or '')[:10] < a['baslangic']: continue
-                if a.get('bitis') and (f.get('olusturma') or '')[:10] > a['bitis']: continue
-                search = [f.get('ad'), f.get('not'), f.get('klasor')]
-                search += [x for tab in doc['sekmeler'] for x in (tab['baslik'], tab['adres'], tab.get('not'))]
-                if not a.get('buyuk_kucuk'): search = [str(v or '').casefold() for v in search]
-                if any((re.search(r'(?<!\w)' + re.escape(query) + r'(?!\w)', str(v or '')) if a.get('tam_kelime') else query in str(v or '')) for v in search):
+                f = doc['fields']
+                if a.get('starred') and not f.get('starred'): continue
+                if a.get('with_notes') and not (f.get('note') or any(t.get('note') for t in doc['tabs'])): continue
+                if a.get('task') and not f.get('task'): continue
+                if a.get('archived') and not f.get('archived'): continue
+                if a.get('named') and (not f.get('name') or f.get('name_source') == 'automatic'
+                                      or f['name'].startswith(legacy.AUTO_NAME_PREFIXES)): continue
+                if a.get('folder') and f.get('folder') != a['folder']: continue
+                if a.get('startup') and (f.get('created') or '')[:10] < a['startup']: continue
+                if a.get('end') and (f.get('created') or '')[:10] > a['end']: continue
+                search = [f.get('name'), f.get('note'), f.get('folder')]
+                search += [x for tab in doc['tabs'] for x in (tab['title'], tab['url'], tab.get('note'))]
+                if not a.get('case_sensitive'): search = [str(v or '').casefold() for v in search]
+                if any((re.search(r'(?<!\w)' + re.escape(query) + r'(?!\w)', str(v or '')) if a.get('whole_word') else query in str(v or '')) for v in search):
                     hits.append(f['id'])
-            return {'kimlikler': hits[:500], 'sinir': len(hits) > 500}
-        if op == 'degistir':
+            return {'ids': hits[:500], 'limited': len(hits) > 500}
+        if op == 'edit':
             p = self.group_path(a['id'])
             old = p.read_text(encoding='utf-8')
             doc = parse(old)
-            if doc['alanlar']['revizyon'] != a.get('beklenen_revizyon') or digest(old) != a.get('beklenen_ozet'):
+            if doc['fields']['revision'] != a.get('expected_revision') or digest(old) != a.get('expected_summary'):
                 raise ValueError(t('revision_conflict'))
-            fields = doc['alanlar']
-            if any(k in a.get('alanlar', {}) for k in ('id', 'schema', 'revizyon')):
+            fields = doc['fields']
+            if any(k in a.get('fields', {}) for k in ('id', 'schema', 'revision')):
                 raise ValueError(t('fixed_field'))
-            fields.update(a.get('alanlar', {}))
-            if 'ad' in a.get('alanlar', {}) and 'ad_kaynak' not in a['alanlar']:
-                fields['ad_kaynak'] = 'kullanici'
-            fields['revizyon'] += 1
-            fields['guncelleme'] = now()
-            fields['yazar'] = a.get('yazar', 'brave')
-            updates = dict(a.get('alanlar', {}), revizyon=fields['revizyon'],
-                           guncelleme=fields['guncelleme'], yazar=fields['yazar'])
-            tabs = a.get('sekmeler')
+            fields.update(a.get('fields', {}))
+            if 'name' in a.get('fields', {}) and 'name_source' not in a['fields']:
+                fields['name_source'] = 'user'
+            fields['revision'] += 1
+            fields['updated'] = now()
+            fields['author'] = a.get('author', 'brave')
+            updates = dict(a.get('fields', {}), revision=fields['revision'],
+                           updated=fields['updated'], author=fields['author'])
+            tabs = a.get('tabs')
             if tabs is None:
-                body = doc['govde']
-                for tab in doc['sekmeler']:
+                body = doc['body']
+                for tab in doc['tabs']:
                     if not tab['id']:
                         body = body.replace(tab['raw'], tab['raw'] + f' <!-- id={uid()} -->', 1)
                 data = update_header(old, updates) + body
             else:
-                extra = a.get('ek_govde')
+                extra = a.get('extra_body')
                 if extra is None:
-                    extra = '\n'.join(line for line in doc['govde'].splitlines()
+                    extra = '\n'.join(line for line in doc['body'].splitlines()
                                       if line.strip() and not line.startswith('# ')
                                       and not LINK.match(line) and not line.startswith('  - meta: '))
                 rendered = render(fields, tabs, extra)
                 data = update_header(old, updates) + rendered.split('\n---\n', 1)[1]
-                if len(tabs) < len(doc['sekmeler']):
-                    trash = self.path('trash/' + datetime.now().strftime('%Y-%m') + '/' + p.stem + '--onceki-' + uid() + '.md')
+                if len(tabs) < len(doc['tabs']):
+                    trash = self.path('trash/' + datetime.now().strftime('%Y-%m') + '/' + p.stem + '--previous-' + uid() + '.md')
                     self.atomic(trash, old)
-                    self.write_json(trash.with_suffix('.trash.json'), {'cope_atildi': now()})
+                    self.write_json(trash.with_suffix('.trash.json'), {'trashed_at': now()})
             self.atomic(p, data)
             return self.summary(p)
-        if op == 'cope_tasi':
+        if op == 'move_to_trash':
             p = self.group_path(a['id'])
-            if a.get('beklenen_ozet') and digest(p.read_text(encoding='utf-8')) != a['beklenen_ozet']:
+            if a.get('expected_summary') and digest(p.read_text(encoding='utf-8')) != a['expected_summary']:
                 raise ValueError(t('revision_conflict'))
             destination = self.path('trash/' + datetime.now().strftime('%Y-%m') + '/' + p.name)
             destination.parent.mkdir(parents=True, exist_ok=True)
@@ -1350,144 +1381,144 @@ class Raf:
                 destination = destination.with_name(destination.stem + '-' + uid() + '.md')
             os.replace(p, destination)
             self._file_list_cache = None
-            self.write_json(destination.with_suffix('.trash.json'), {'cope_atildi': now()})
-            return {'dosya': destination.relative_to(self.root).as_posix()}
-        if op == 'copu_temizle':
-            if self.settings().get('cop_saklama') != '30':
-                return {'silinen': 0}
+            self.write_json(destination.with_suffix('.trash.json'), {'trashed_at': now()})
+            return {'file': destination.relative_to(self.root).as_posix()}
+        if op == 'prune_trash':
+            if self.settings().get('trash_retention') != '30':
+                return {'deleted': 0}
             cutoff = datetime.now(timezone.utc).timestamp() - 30 * 86400
             trash = self.path('trash')
             deleted = 0
             for p in trash.rglob('*.md') if trash.exists() else []:
                 marker = p.with_suffix('.trash.json')
                 try:
-                    timestamp = datetime.fromisoformat(json.loads(marker.read_text(encoding='utf-8'))['cope_atildi']).timestamp()
+                    timestamp = datetime.fromisoformat(legacy.normalize(json.loads(marker.read_text(encoding='utf-8')))['trashed_at']).timestamp()
                 except (OSError, ValueError, KeyError):
                     continue
                 if timestamp < cutoff:
                     p.unlink(); marker.unlink(missing_ok=True); deleted += 1
-            return {'silinen': deleted}
-        if op == 'copu_bosalt':
+            return {'deleted': deleted}
+        if op == 'empty_trash':
             n = 0
             trash = self.path('trash')
             if trash.exists():
                 for p in trash.rglob('*.md'):
                     p.unlink(); p.with_suffix('.trash.json').unlink(missing_ok=True); n += 1
-            return {'silinen': n}
-        if op == 'copu_listele':
+            return {'deleted': n}
+        if op == 'list_trash':
             trash = self.path('trash')
             files = sorted(trash.rglob('*.md'),
-                key=lambda p: self.summary(p).get('cope_atildi') or '', reverse=True) if trash.exists() else []
-            query = str(a.get('sorgu') or '').casefold()
+                key=lambda p: self.summary(p).get('trashed_at') or '', reverse=True) if trash.exists() else []
+            query = str(a.get('query') or '').casefold()
             if query:
-                files = [p for p in files if query in str(self.summary(p).get('ad') or '').casefold()
-                         or any(query in str(t.get('baslik') or '').casefold()
-                                or query in str(t.get('adres') or '').casefold()
-                                for t in self.group_document(p)['sekmeler'])]
-            page = int(a.get('sayfa') or 0)
+                files = [p for p in files if query in str(self.summary(p).get('name') or '').casefold()
+                         or any(query in str(t.get('title') or '').casefold()
+                                or query in str(t.get('url') or '').casefold()
+                                for t in self.group_document(p)['tabs'])]
+            page = int(a.get('page') or 0)
             if page < 0:
                 raise ValueError(t('page_invalid'))
-            return {'gruplar':[self.summary(p) for p in files[page*100:(page+1)*100]],
-                    'toplam':len(files), 'sonraki_sayfa':page+1 if (page+1)*100<len(files) else None}
-        if op == 'copu_oku':
-            relative = a['dosya']
+            return {'groups':[self.summary(p) for p in files[page*100:(page+1)*100]],
+                    'total':len(files), 'next_page':page+1 if (page+1)*100<len(files) else None}
+        if op == 'read_trash':
+            relative = a['file']
             if not relative.startswith('trash/') or not relative.endswith('.md'):
                 raise ValueError(t('trash_path_invalid'))
             doc = self.group_document(self.path(relative))
-            return {'sekmeler': [{'id': t.get('id'), 'baslik': t.get('baslik'),
-                    'adres': t.get('adres')} for t in doc['sekmeler']]}
-        if op == 'copten_sekme_geri_al':
-            relative = a['dosya']
+            return {'tabs': [{'id': t.get('id'), 'title': t.get('title'),
+                    'url': t.get('url')} for t in doc['tabs']]}
+        if op == 'restore_trash_tab':
+            relative = a['file']
             if not relative.startswith('trash/') or not relative.endswith('.md'):
                 raise ValueError(t('trash_path_invalid'))
             p = self.path(relative)
             doc = self.group_document(p)
-            picked = next((t for t in doc['sekmeler'] if t.get('id') == a['sekme']), None)
+            picked = next((t for t in doc['tabs'] if t.get('id') == a['tab']), None)
             if picked is None:
                 raise ValueError(t('tab_not_found'))
-            fields = {k:v for k,v in doc['alanlar'].items() if k not in ('id','schema','revizyon')}
-            created = self.create({'ad': fields.get('ad', t('name_recovered_tab')),
-                'alanlar': fields, 'sekmeler': [picked], 'kopya_atla': True})
-            remaining = [t for t in doc['sekmeler'] if t.get('id') != a['sekme']]
+            fields = {k:v for k,v in doc['fields'].items() if k not in ('id','schema','revision')}
+            created = self.create({'name': fields.get('name', t('name_recovered_tab')),
+                'fields': fields, 'tabs': [picked], 'skip_duplicates': True})
+            remaining = [t for t in doc['tabs'] if t.get('id') != a['tab']]
             if remaining:
-                extra = '\n'.join(line for line in doc['govde'].splitlines()
+                extra = '\n'.join(line for line in doc['body'].splitlines()
                     if not LINK.match(line) and not line.startswith('  - meta:')
-                    and line != '# ' + str(doc['alanlar'].get('ad', 'Grup'))).strip()
-                self.atomic(p, render(doc['alanlar'], remaining, extra))
+                    and line != '# ' + str(doc['fields'].get('name', t('name_new_group')))).strip()
+                self.atomic(p, render(doc['fields'], remaining, extra))
             else:
                 p.unlink()
                 p.with_suffix('.trash.json').unlink(missing_ok=True)
             return created
-        if op == 'copu_geri_al':
-            relative = a['dosya']
+        if op == 'restore_trash':
+            relative = a['file']
             if not relative.startswith('trash/') or not relative.endswith('.md'):
                 raise ValueError(t('trash_path_invalid'))
             p = self.path(relative)
             doc = parse(p.read_text(encoding='utf-8'))
-            fields = {k:v for k,v in doc['alanlar'].items() if k not in ('id','schema','revizyon')}
-            created = self.create({'ad':fields.get('ad',t('name_recovered_group')),'alanlar':fields,
-                                   'sekmeler':doc['sekmeler'],'kopya_atla':True})
+            fields = {k:v for k,v in doc['fields'].items() if k not in ('id','schema','revision')}
+            created = self.create({'name':fields.get('name',t('name_recovered_group')),'fields':fields,
+                                   'tabs':doc['tabs'],'skip_duplicates':True})
             p.unlink()
             p.with_suffix('.trash.json').unlink(missing_ok=True)
             return created
-        if op == 'onetab_onizle' or op == 'onetab_aktar':
-            parsed = import_onetab(a['metin'])
-            if op == 'onetab_onizle':
-                return {k: v for k, v in parsed.items() if k != 'gruplar'}
+        if op == 'preview_onetab' or op == 'import_onetab':
+            parsed = import_onetab(a['text'])
+            if op == 'preview_onetab':
+                return {k: v for k, v in parsed.items() if k != 'groups'}
             created = []
             folder_id = None
             imported_at = now()
             try:
                 folder = t('name_onetab_folder', date=datetime.now().strftime('%Y-%m-%d'))
-                folder_id = self._run({'islem':'klasor_olustur','ad':folder})['id']
-                for i, tabs in enumerate(parsed['gruplar'], 1):
-                    result = self.create({'ad': t('name_onetab_group', n=i), 'kaynak': 'onetab-import',
-                                          'klasor': folder_id, 'sekmeler': tabs,
-                                          'ice_aktarma': imported_at})
+                folder_id = self._run({'op':'create_folder','name':folder})['id']
+                for i, tabs in enumerate(parsed['groups'], 1):
+                    result = self.create({'name': t('name_onetab_group', n=i), 'source': 'onetab-import',
+                                          'folder': folder_id, 'tabs': tabs,
+                                          'imported': imported_at})
                     created.append(self.group_path(result['id']))
             except Exception:
                 for p in created:
                     p.unlink(missing_ok=True)
                 if folder_id:
-                    self.path(f'klasorler/{folder_id}.md').unlink(missing_ok=True)
+                    self.path(f'folders/{folder_id}.md').unlink(missing_ok=True)
                 raise
-            return {'grup_sayisi': len(created), 'sekme_sayisi': parsed['sekme_sayisi']}
-        if op == 'anlik_kaydet':
-            windows = a.get('pencereler', [])
-            tabs = [tab for window in windows for tab in window.get('sekmeler', [])]
+            return {'group_count': len(created), 'tab_count': parsed['tab_count']}
+        if op == 'save_snapshot':
+            windows = a.get('windows', [])
+            tabs = [tab for window in windows for tab in window.get('tabs', [])]
             if not tabs:
-                return {'kaydedildi': False}
+                return {'saved': False}
             ident = uid()
-            fields = {'schema':'raf/v1', 'id':ident, 'ad':t('name_autosave', time=now()),
-                      'olusturma':now(), 'guncelleme':now(), 'revizyon':1,
-                      'yazar':'brave-autosave', 'kaynak':'raf',
-                      'pencere_sayisi':len(windows), 'pencereler': [len(w.get('sekmeler', [])) for w in windows]}
+            fields = {'schema':'raf/v2', 'id':ident, 'name':t('name_autosave', time=now()),
+                      'created':now(), 'updated':now(), 'revision':1,
+                      'author':'brave-autosave', 'source':'raf',
+                      'window_count':len(windows), 'windows': [len(w.get('tabs', [])) for w in windows]}
             p = self.path('autosave/'+datetime.now().strftime('%Y-%m')+'/'+ident+'.md')
             self.atomic(p,render(fields,tabs))
             all_snapshots = sorted(self.path('autosave').rglob('*.md'), key=lambda x:x.stat().st_mtime, reverse=True)
             settings = self.settings()
-            cutoff = time.time() - int(settings['anlik_gun']) * 86400
+            cutoff = time.time() - int(settings['autosave_days']) * 86400
             for old in all_snapshots:
-                if old not in all_snapshots[:int(settings['anlik_sayi'])] or old.stat().st_mtime < cutoff:
+                if old not in all_snapshots[:int(settings['autosave_count'])] or old.stat().st_mtime < cutoff:
                     old.unlink()
-            return {'kaydedildi':True, 'dosya':p.relative_to(self.root).as_posix(), 'sekme_sayisi':len(tabs)}
-        if op == 'anlik_listele':
+            return {'saved':True, 'file':p.relative_to(self.root).as_posix(), 'tab_count':len(tabs)}
+        if op == 'list_snapshots':
             directory = self.path('autosave')
             files = sorted(directory.rglob('*.md'), reverse=True) if directory.exists() else []
-            return {'kayitlar':[self.summary(p) for p in files[:50]]}
-        if op == 'anlik_oku':
-            relative = a['dosya']
+            return {'records':[self.summary(p) for p in files[:50]]}
+        if op == 'read_snapshot':
+            relative = a['file']
             if not relative.startswith('autosave/') or not relative.endswith('.md'):
                 raise ValueError(t('snapshot_path_invalid'))
             p = self.path(relative)
             data = p.read_text(encoding='utf-8')
-            return {'metin':data, **parse(data)}
-        if op == 'cakismalar':
-            return {'dosyalar': [p.relative_to(self.root).as_posix() for p in self.root.rglob('*')
+            return {'text':data, **parse(data)}
+        if op == 'conflicts':
+            return {'files': [p.relative_to(self.root).as_posix() for p in self.root.rglob('*')
                                  if p.is_file() and '.sync-conflict-' in p.name] if self.root.exists() else []}
-        if op == 'cakisma_oku' or op == 'cakisma_coz':
-            relative = a['dosya']
-            if '.sync-conflict-' not in relative or not relative.startswith('gruplar/'):
+        if op == 'read_conflict' or op == 'resolve_conflict':
+            relative = a['file']
+            if '.sync-conflict-' not in relative or not relative.startswith('groups/'):
                 raise ValueError(t('conflict_path_invalid'))
             conflict = self.path(relative)
             original = conflict.with_name(conflict.name.split('.sync-conflict-', 1)[0] + '.md')
@@ -1496,52 +1527,52 @@ class Raf:
             left = original.read_text(encoding='utf-8')
             right = conflict.read_text(encoding='utf-8')
             ldoc, rdoc = parse(left), parse(right)
-            if op == 'cakisma_oku':
-                return {'sol':left, 'sag':right, 'sol_ozet':digest(left), 'sag_ozet':digest(right)}
-            if digest(left) != a.get('sol_ozet') or digest(right) != a.get('sag_ozet'):
+            if op == 'read_conflict':
+                return {'left':left, 'right':right, 'left_summary':digest(left), 'right_summary':digest(right)}
+            if digest(left) != a.get('left_summary') or digest(right) != a.get('right_summary'):
                 raise ValueError(t('conflict_changed'))
-            choice = a.get('secim')
-            if choice == 'sag':
+            choice = a.get('choice')
+            if choice == 'right':
                 self.atomic(original, right)
-            elif choice == 'ikisi':
-                self.create({'ad':t('name_conflict_suffix', name=rdoc['alanlar'].get('ad', t('name_conflict_copy'))),
-                             'sekmeler':rdoc['sekmeler'], 'kopya_atla':True, 'alanlar':{k:v for k,v in rdoc['alanlar'].items()
-                                                                      if k not in ('id','schema','revizyon')}})
-            elif choice == 'birlestir':
-                tabs = list(ldoc['sekmeler'])
+            elif choice == 'both':
+                self.create({'name':t('name_conflict_suffix', name=rdoc['fields'].get('name', t('name_conflict_copy'))),
+                             'tabs':rdoc['tabs'], 'skip_duplicates':True, 'fields':{k:v for k,v in rdoc['fields'].items()
+                                                                      if k not in ('id','schema','revision')}})
+            elif choice == 'merge':
+                tabs = list(ldoc['tabs'])
                 known = {t['id'] for t in tabs if t['id']}
-                for tab in rdoc['sekmeler']:
+                for tab in rdoc['tabs']:
                     if not tab['id'] or tab['id'] not in known:
                         tabs.append(tab)
-                fields = ldoc['alanlar']
-                fields['revizyon'] = max(fields['revizyon'], rdoc['alanlar'].get('revizyon', 1)) + 1
-                fields['guncelleme'] = now()
+                fields = ldoc['fields']
+                fields['revision'] = max(fields['revision'], rdoc['fields'].get('revision', 1)) + 1
+                fields['updated'] = now()
                 self.atomic(original, render(fields, tabs))
-            elif choice != 'sol':
+            elif choice != 'left':
                 raise ValueError(t('conflict_choice_invalid'))
             quarantine = self.path('conflicts/' + conflict.name)
             quarantine.parent.mkdir(parents=True, exist_ok=True)
             if quarantine.exists(): quarantine = quarantine.with_name(quarantine.stem + '-' + uid() + '.md')
             os.replace(conflict, quarantine)
-            return {'secim':choice, 'dosya':original.relative_to(self.root).as_posix(),
-                    'karantina':quarantine.relative_to(self.root).as_posix()}
-        if op == 'degisenler':
+            return {'choice':choice, 'file':original.relative_to(self.root).as_posix(),
+                    'quarantine':quarantine.relative_to(self.root).as_posix()}
+        if op == 'changes':
             changes = []
             current = {}
             for p in self.files():
                 relative = p.relative_to(self.root).as_posix()
                 current[relative] = (p.stat().st_mtime_ns, p.stat().st_size)
-                previous = a.get('imza', {k: list(v) for k, v in self.changes.items()})
+                previous = a.get('signature', {k: list(v) for k, v in self.changes.items()})
                 if previous.get(relative) != list(current[relative]):
                     changes.append(relative)
-            previous = a.get('imza', self.changes)
+            previous = a.get('signature', self.changes)
             changes += [p for p in previous if p not in current]
             self.changes = current
-            return {'dosyalar': changes, 'imza': {k: list(v) for k, v in current.items()},
-                    'cakismalar': self.run({'islem': 'cakismalar'})['dosyalar']}
-        if op == 'doktor':
+            return {'files': changes, 'signature': {k: list(v) for k, v in current.items()},
+                    'conflicts': self.run({'op': 'conflicts'})['files']}
+        if op == 'doctor':
             self.root.mkdir(parents=True, exist_ok=True)
-            p = self.path('.raf-doktor-' + uid())
+            p = self.path('.raf-doctor-' + uid())
             p.write_text('test', encoding='utf-8')
             read_ok = p.read_text(encoding='utf-8') == 'test'
             p.unlink()
@@ -1550,7 +1581,7 @@ class Raf:
                 try:
                     parse(file.read_text(encoding='utf-8'))
                 except Exception as e:
-                    broken.append({'dosya': file.name, 'hata': str(e)})
+                    broken.append({'file': file.name, 'error': str(e)})
             def manifest_matches(path, key, allowed):
                 try:
                     manifest = json.loads(Path(path).read_text(encoding='utf-8'))
@@ -1574,12 +1605,12 @@ class Raf:
                 for browser, folder in MANIFEST_DIRS:
                     path = Path.home() / folder / (HOST + '.json')
                     host_locations[browser] = str(path) if path.exists() else None
-            return {'yaz_oku_sil': read_ok, 'veri_koku': str(self.root),
-                    'eklenti_kimligi': self.extension_id, 'manifest_yolu': self.manifest_path,
-                    'manifest_uyumlu': manifest_ok, 'firefox_manifest_yolu': self.firefox_manifest_path,
-                    'firefox_manifest_uyumlu': firefox_ok, 'host_kayitlari': host_locations,
-                    'cakismalar': self.run({'islem': 'cakismalar'})['dosyalar'],
-                    'bozuklar': broken}
+            return {'write_read_delete': read_ok, 'data_root': str(self.root),
+                    'extension_id': self.extension_id, 'manifest_path': self.manifest_path,
+                    'manifest_matches': manifest_ok, 'firefox_manifest_path': self.firefox_manifest_path,
+                    'firefox_manifest_matches': firefox_ok, 'host_locations': host_locations,
+                    'conflicts': self.run({'op': 'conflicts'})['files'],
+                    'broken': broken}
         raise ValueError(t('unknown_operation'))
 
 
@@ -1598,7 +1629,7 @@ def receive(stream):
 def send(stream, obj):
     data = json.dumps(obj, ensure_ascii=False).encode('utf-8')
     if len(data) > 1_000_000:
-        error = {'ok': False, 'hata': t('response_too_large')}
+        error = {'ok': False, 'error': t('response_too_large')}
         if '_raf_id' in obj:
             error['_raf_id'] = obj['_raf_id']
         data = json.dumps(error).encode()
@@ -1626,42 +1657,47 @@ def command_line(argv):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--config', default=str((Path(os.environ.get('LOCALAPPDATA', '')) / 'Raf' / 'ayar.json') if os.name == 'nt' else (Path.home() / '.local/share/raf/ayar.json')))
-    parser.add_argument('--doktor', action='store_true')
-    parser.add_argument('komut', nargs='?')
-    parser.add_argument('hedef', nargs='?')
+    parser.add_argument('--config', default=str((Path(os.environ.get('LOCALAPPDATA', '')) / 'Raf' / 'config.json') if os.name == 'nt' else (Path.home() / '.local/share/raf/config.json')))
+    parser.add_argument('--doctor', action='store_true')
+    parser.add_argument('command', nargs='?')
+    parser.add_argument('target', nargs='?')
     parser.add_argument('--plan')
-    parser.add_argument('--dosya')
-    parser.add_argument('--kuru', action='store_true')
-    parser.add_argument('--yazar', default='ai')
-    parser.add_argument('--neden', default='elle')
-    parser.add_argument('--dil', help='message language: ' + ', '.join(mesajlar.LOCALES))
+    parser.add_argument('--file')
+    parser.add_argument('--dry-run', action='store_true')
+    parser.add_argument('--author', default='ai')
+    parser.add_argument('--reason', default='manual')
+    parser.add_argument('--language', help='message language: ' + ', '.join(messages.LOCALES))
     args, _ = parser.parse_known_args(command_line(sys.argv[1:]))
-    raf = Raf(args.config)
-    raf.language = mesajlar.normalize(args.dil) or raf.language
-    if args.doktor:
-        print(json.dumps(raf.run({'islem': 'doktor'}), ensure_ascii=False, indent=2))
+    raf = Raf(args.config, auto_migrate=args.command != 'migrate')
+    raf.language = messages.normalize(args.language) or raf.language
+    if args.doctor:
+        print(json.dumps(raf.run({'op': 'doctor'}), ensure_ascii=False, indent=2))
         return
-    if args.komut:
-        if args.komut == 'yedek':
-            command = {'islem': 'yedek', 'neden': args.neden}
-        elif args.komut == 'yedekten-don':
-            command = {'islem': 'yedekten_don', 'dosya': args.hedef}
-        elif args.komut == 'duzen':
+    if args.command == 'migrate':
+        with messages.language(raf.language):
+            result = migration.migrate(raf.root, dry_run=args.dry_run)
+        print(json.dumps(result, indent=2))
+        return
+    if args.command:
+        if args.command == 'backup':
+            command = {'op': 'backup', 'reason': args.reason}
+        elif args.command == 'restore-backup':
+            command = {'op': 'restore_backup', 'file': args.target}
+        elif args.command == 'organize':
             if not args.plan:
                 parser.error(t('cli_plan_required'))
-            command = {'islem': 'duzen', 'plan': json.loads(Path(args.plan).read_text(encoding='utf-8')),
-                       'kuru': args.kuru, 'yazar': args.yazar}
-        elif args.komut == 'duzen-geri-al':
-            command = {'islem': 'duzen_geri_al', 'gunluk': args.hedef}
-        elif args.komut == 'sira-gocu':
-            if not args.dosya:
+            command = {'op': 'organize', 'plan': json.loads(Path(args.plan).read_text(encoding='utf-8')),
+                       'dry_run': args.dry_run, 'author': args.author}
+        elif args.command == 'undo-organize':
+            command = {'op': 'undo_organize', 'journal': args.target}
+        elif args.command == 'migrate-order':
+            if not args.file:
                 parser.error(t('cli_file_required'))
-            source_file = Path(args.dosya)
-            payload = json.loads(source_file.read_text(encoding='utf-8'))
-            source = re.sub(r'-sira$', '', source_file.stem)
-            command = {'islem': 'sira_gocu', 'sira': payload.get('sira'),
-                       'kaynak': source, 'kuru': args.kuru}
+            source_file = Path(args.file)
+            payload = legacy.normalize(json.loads(source_file.read_text(encoding='utf-8')))
+            source = re.sub(r'-order$', '', source_file.stem)
+            command = {'op': 'migrate_order', 'order': payload.get('order'),
+                       'source': source, 'dry_run': args.dry_run}
         else:
             parser.error(t('cli_unknown_command'))
         print(json.dumps(raf.run(command), ensure_ascii=False, indent=2))
@@ -1671,9 +1707,9 @@ def main():
         if message is None:
             break
         try:
-            result = {'ok': True, 'sonuc': raf.run(message)}
+            result = {'ok': True, 'result': raf.run(message)}
         except Exception as exc:
-            result = {'ok': False, 'hata': str(exc)}
+            result = {'ok': False, 'error': str(exc)}
         if isinstance(message, dict) and '_raf_id' in message:
             result['_raf_id'] = message['_raf_id']
         send(sys.stdout.buffer, result)

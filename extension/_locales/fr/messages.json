@@ -1,4 +1,7 @@
 {
+ "accentColor": {
+  "message": "Couleur d'accent"
+ },
  "accept": {
   "message": "Accepter"
  },
@@ -59,6 +62,9 @@
  "allow": {
   "message": "Autoriser"
  },
+ "appearance": {
+  "message": "Apparence"
+ },
  "archive": {
   "message": "Archives"
  },
@@ -81,59 +87,71 @@
    }
   }
  },
+ "background": {
+  "message": "Arrière-plan"
+ },
+ "backgroundColor": {
+  "message": "Couleur"
+ },
+ "backgroundImage": {
+  "message": "Image"
+ },
+ "backgroundTint": {
+  "message": "Teinte"
+ },
  "backupNow": {
   "message": "Sauvegarder maintenant"
  },
- "backup_birlestir": {
-  "message": "fusion"
- },
- "backup_bookmarks_ice_aktarma": {
-  "message": "import de marque-pages"
- },
- "backup_bos_gruplari_temizle": {
-  "message": "nettoyage des groupes vides"
- },
- "backup_cakisma_coz": {
-  "message": "résolution de conflit"
- },
- "backup_cope_tasi": {
-  "message": "mise à la corbeille"
- },
- "backup_copten_sekme_geri_al": {
-  "message": "onglet restauré de la corbeille"
- },
- "backup_copu_bosalt": {
-  "message": "vidage de la corbeille"
- },
- "backup_duzen": {
-  "message": "modification IA"
- },
- "backup_duzen_geri_al": {
-  "message": "annulation de modification IA"
- },
- "backup_elle": {
-  "message": "manuelle"
- },
- "backup_geri_donus_oncesi": {
-  "message": "avant restauration"
- },
- "backup_gunluk": {
-  "message": "quotidienne"
- },
- "backup_kuralla_ayikla": {
-  "message": "nettoyage par règles"
- },
- "backup_oneri_kabul": {
+ "backup_accept_suggestion": {
   "message": "suggestion acceptée"
  },
- "backup_onetab_aktar": {
+ "backup_before_restore": {
+  "message": "avant restauration"
+ },
+ "backup_bookmarks_imported": {
+  "message": "import de marque-pages"
+ },
+ "backup_bulk_move_to_trash": {
+  "message": "avant mise à la corbeille groupée"
+ },
+ "backup_cleanup_by_rules": {
+  "message": "nettoyage par règles"
+ },
+ "backup_daily": {
+  "message": "quotidienne"
+ },
+ "backup_delete_empty_groups": {
+  "message": "nettoyage des groupes vides"
+ },
+ "backup_empty_trash": {
+  "message": "vidage de la corbeille"
+ },
+ "backup_import_onetab": {
   "message": "import OneTab"
  },
- "backup_readingList_ice_aktarma": {
+ "backup_manual": {
+  "message": "manuelle"
+ },
+ "backup_merge": {
+  "message": "fusion"
+ },
+ "backup_move_to_trash": {
+  "message": "mise à la corbeille"
+ },
+ "backup_organize": {
+  "message": "modification IA"
+ },
+ "backup_readingList_imported": {
   "message": "import de la liste de lecture"
  },
- "backup_toplu_cope_tasi": {
-  "message": "avant mise à la corbeille groupée"
+ "backup_resolve_conflict": {
+  "message": "résolution de conflit"
+ },
+ "backup_restore_trash_tab": {
+  "message": "onglet restauré de la corbeille"
+ },
+ "backup_undo_organize": {
+  "message": "annulation de modification IA"
  },
  "backups": {
   "message": "Sauvegardes"
@@ -163,6 +181,9 @@
     "content": "$1"
    }
   }
+ },
+ "chooseImage": {
+  "message": "Choisir une image…"
  },
  "cleanEmptyGroups": {
   "message": "Supprimer les groupes vides"
@@ -372,6 +393,9 @@
  },
  "copyLinks": {
   "message": "Copier les liens"
+ },
+ "customColor": {
+  "message": "Couleur personnalisée"
  },
  "delete": {
   "message": "Supprimer"
@@ -604,6 +628,9 @@
  "groupNote": {
   "message": "Note du groupe"
  },
+ "imageDim": {
+  "message": "Atténuer l'image"
+ },
  "import": {
   "message": "Importer"
  },
@@ -653,23 +680,23 @@
  "kind": {
   "message": "Type"
  },
- "kind_alisveris": {
-  "message": "Achats"
- },
- "kind_arac": {
-  "message": "Outil"
- },
- "kind_diger": {
-  "message": "Autre"
- },
- "kind_dokuman": {
-  "message": "Document"
- },
- "kind_makale": {
+ "kind_article": {
   "message": "Article"
  },
- "kind_sosyal": {
+ "kind_document": {
+  "message": "Document"
+ },
+ "kind_other": {
+  "message": "Autre"
+ },
+ "kind_shopping": {
+  "message": "Achats"
+ },
+ "kind_social": {
   "message": "Social"
+ },
+ "kind_tool": {
+  "message": "Outil"
  },
  "kind_video": {
   "message": "Vidéo"
@@ -820,6 +847,22 @@
  "moveToTrash": {
   "message": "Mettre à la corbeille"
  },
+ "nGroups_few": {
+  "message": "$P1$ groupes",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_many": {
+  "message": "$P1$ groupes",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
  "nGroups_one": {
   "message": "$P1$ groupe",
   "placeholders": {
@@ -829,6 +872,22 @@
   }
  },
  "nGroups_other": {
+  "message": "$P1$ groupes",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_two": {
+  "message": "$P1$ groupes",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_zero": {
   "message": "$P1$ groupes",
   "placeholders": {
    "p1": {
@@ -884,6 +943,70 @@
    }
   }
  },
+ "nSites_few": {
+  "message": "$P1$ sites",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_many": {
+  "message": "$P1$ sites",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_one": {
+  "message": "$P1$ site",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_other": {
+  "message": "$P1$ sites",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_two": {
+  "message": "$P1$ sites",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_zero": {
+  "message": "$P1$ sites",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_few": {
+  "message": "$P1$ onglets",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_many": {
+  "message": "$P1$ onglets",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
  "nTabs_one": {
   "message": "$P1$ onglet",
   "placeholders": {
@@ -893,6 +1016,22 @@
   }
  },
  "nTabs_other": {
+  "message": "$P1$ onglets",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_two": {
+  "message": "$P1$ onglets",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_zero": {
   "message": "$P1$ onglets",
   "placeholders": {
    "p1": {
@@ -1116,20 +1255,20 @@
  "readingListUnsupported": {
   "message": "Ce navigateur n’a pas de liste de lecture."
  },
- "reason_bayat": {
-  "message": "Périmé"
- },
- "reason_bos_sayfa": {
+ "reason_blank_page": {
   "message": "Page vide"
  },
- "reason_diger": {
-  "message": "Autre"
+ "reason_dead_link": {
+  "message": "Lien mort"
  },
- "reason_kopya": {
+ "reason_duplicates": {
   "message": "Doublon"
  },
- "reason_olu_baglanti": {
-  "message": "Lien mort"
+ "reason_other": {
+  "message": "Autre"
+ },
+ "reason_stale": {
+  "message": "Périmé"
  },
  "recentlyOpened": {
   "message": "Ouverts récemment"
@@ -1713,6 +1852,9 @@
  },
  "viewQuick": {
   "message": "Liste rapide"
+ },
+ "viewSites": {
+  "message": "Sites"
  },
  "viewStarred": {
   "message": "Favoris"

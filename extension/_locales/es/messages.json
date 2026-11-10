@@ -1,4 +1,7 @@
 {
+ "accentColor": {
+  "message": "Color de acento"
+ },
  "accept": {
   "message": "Aceptar"
  },
@@ -59,6 +62,9 @@
  "allow": {
   "message": "Permitir"
  },
+ "appearance": {
+  "message": "Apariencia"
+ },
  "archive": {
   "message": "Archivo"
  },
@@ -81,59 +87,71 @@
    }
   }
  },
+ "background": {
+  "message": "Fondo"
+ },
+ "backgroundColor": {
+  "message": "Color"
+ },
+ "backgroundImage": {
+  "message": "Imagen"
+ },
+ "backgroundTint": {
+  "message": "Tinte"
+ },
  "backupNow": {
   "message": "Hacer copia ahora"
  },
- "backup_birlestir": {
-  "message": "combinación"
- },
- "backup_bookmarks_ice_aktarma": {
-  "message": "importación de marcadores"
- },
- "backup_bos_gruplari_temizle": {
-  "message": "limpieza de grupos vacíos"
- },
- "backup_cakisma_coz": {
-  "message": "resolución de conflicto"
- },
- "backup_cope_tasi": {
-  "message": "mover a la papelera"
- },
- "backup_copten_sekme_geri_al": {
-  "message": "pestaña restaurada de la papelera"
- },
- "backup_copu_bosalt": {
-  "message": "vaciado de papelera"
- },
- "backup_duzen": {
-  "message": "edición de IA"
- },
- "backup_duzen_geri_al": {
-  "message": "deshacer edición de IA"
- },
- "backup_elle": {
-  "message": "manual"
- },
- "backup_geri_donus_oncesi": {
-  "message": "antes de restaurar"
- },
- "backup_gunluk": {
-  "message": "diaria"
- },
- "backup_kuralla_ayikla": {
-  "message": "limpieza por reglas"
- },
- "backup_oneri_kabul": {
+ "backup_accept_suggestion": {
   "message": "sugerencia aceptada"
  },
- "backup_onetab_aktar": {
+ "backup_before_restore": {
+  "message": "antes de restaurar"
+ },
+ "backup_bookmarks_imported": {
+  "message": "importación de marcadores"
+ },
+ "backup_bulk_move_to_trash": {
+  "message": "antes de enviar a la papelera"
+ },
+ "backup_cleanup_by_rules": {
+  "message": "limpieza por reglas"
+ },
+ "backup_daily": {
+  "message": "diaria"
+ },
+ "backup_delete_empty_groups": {
+  "message": "limpieza de grupos vacíos"
+ },
+ "backup_empty_trash": {
+  "message": "vaciado de papelera"
+ },
+ "backup_import_onetab": {
   "message": "importación de OneTab"
  },
- "backup_readingList_ice_aktarma": {
+ "backup_manual": {
+  "message": "manual"
+ },
+ "backup_merge": {
+  "message": "combinación"
+ },
+ "backup_move_to_trash": {
+  "message": "mover a la papelera"
+ },
+ "backup_organize": {
+  "message": "edición de IA"
+ },
+ "backup_readingList_imported": {
   "message": "importación de la lista de lectura"
  },
- "backup_toplu_cope_tasi": {
-  "message": "antes de enviar a la papelera"
+ "backup_resolve_conflict": {
+  "message": "resolución de conflicto"
+ },
+ "backup_restore_trash_tab": {
+  "message": "pestaña restaurada de la papelera"
+ },
+ "backup_undo_organize": {
+  "message": "deshacer edición de IA"
  },
  "backups": {
   "message": "Copias de seguridad"
@@ -163,6 +181,9 @@
     "content": "$1"
    }
   }
+ },
+ "chooseImage": {
+  "message": "Elegir imagen…"
  },
  "cleanEmptyGroups": {
   "message": "Eliminar grupos vacíos"
@@ -372,6 +393,9 @@
  },
  "copyLinks": {
   "message": "Copiar enlaces"
+ },
+ "customColor": {
+  "message": "Color personalizado"
  },
  "delete": {
   "message": "Eliminar"
@@ -604,6 +628,9 @@
  "groupNote": {
   "message": "Nota del grupo"
  },
+ "imageDim": {
+  "message": "Atenuar imagen"
+ },
  "import": {
   "message": "Importar"
  },
@@ -653,23 +680,23 @@
  "kind": {
   "message": "Tipo"
  },
- "kind_alisveris": {
-  "message": "Compras"
- },
- "kind_arac": {
-  "message": "Herramienta"
- },
- "kind_diger": {
-  "message": "Otro"
- },
- "kind_dokuman": {
-  "message": "Documento"
- },
- "kind_makale": {
+ "kind_article": {
   "message": "Artículo"
  },
- "kind_sosyal": {
+ "kind_document": {
+  "message": "Documento"
+ },
+ "kind_other": {
+  "message": "Otro"
+ },
+ "kind_shopping": {
+  "message": "Compras"
+ },
+ "kind_social": {
   "message": "Social"
+ },
+ "kind_tool": {
+  "message": "Herramienta"
  },
  "kind_video": {
   "message": "Vídeo"
@@ -820,6 +847,22 @@
  "moveToTrash": {
   "message": "Mover a la papelera"
  },
+ "nGroups_few": {
+  "message": "$P1$ grupos",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_many": {
+  "message": "$P1$ grupos",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
  "nGroups_one": {
   "message": "$P1$ grupo",
   "placeholders": {
@@ -829,6 +872,22 @@
   }
  },
  "nGroups_other": {
+  "message": "$P1$ grupos",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_two": {
+  "message": "$P1$ grupos",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_zero": {
   "message": "$P1$ grupos",
   "placeholders": {
    "p1": {
@@ -884,6 +943,70 @@
    }
   }
  },
+ "nSites_few": {
+  "message": "$P1$ sitios",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_many": {
+  "message": "$P1$ sitios",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_one": {
+  "message": "$P1$ sitio",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_other": {
+  "message": "$P1$ sitios",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_two": {
+  "message": "$P1$ sitios",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_zero": {
+  "message": "$P1$ sitios",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_few": {
+  "message": "$P1$ pestañas",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_many": {
+  "message": "$P1$ pestañas",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
  "nTabs_one": {
   "message": "$P1$ pestaña",
   "placeholders": {
@@ -893,6 +1016,22 @@
   }
  },
  "nTabs_other": {
+  "message": "$P1$ pestañas",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_two": {
+  "message": "$P1$ pestañas",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_zero": {
   "message": "$P1$ pestañas",
   "placeholders": {
    "p1": {
@@ -1116,20 +1255,20 @@
  "readingListUnsupported": {
   "message": "Este navegador no tiene lista de lectura."
  },
- "reason_bayat": {
-  "message": "Obsoleto"
- },
- "reason_bos_sayfa": {
+ "reason_blank_page": {
   "message": "Página vacía"
  },
- "reason_diger": {
-  "message": "Otro"
+ "reason_dead_link": {
+  "message": "Enlace roto"
  },
- "reason_kopya": {
+ "reason_duplicates": {
   "message": "Duplicado"
  },
- "reason_olu_baglanti": {
-  "message": "Enlace roto"
+ "reason_other": {
+  "message": "Otro"
+ },
+ "reason_stale": {
+  "message": "Obsoleto"
  },
  "recentlyOpened": {
   "message": "Abiertas recientemente"
@@ -1713,6 +1852,9 @@
  },
  "viewQuick": {
   "message": "Lista rápida"
+ },
+ "viewSites": {
+  "message": "Sitios"
  },
  "viewStarred": {
   "message": "Destacados"

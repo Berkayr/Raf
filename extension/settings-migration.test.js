@@ -1,0 +1,39 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {migrateSettings,migrateStoredSettings} from './settings-migration.js';
+
+test('v1 settings migrate keys and enums without changing defaults or user text',()=>{
+  const old={kopya:'reddet',kopya_baslik:'koru',anlik_dakika:9,arka_planda_ac:false,
+    ai_modu:'onayli',uiPrefs:{layout:'klasor',compact:true},
+    kurallar:[{alan:'example.test',klasor:'FOLDER'}],custom:'koru'};
+  assert.deepEqual(migrateSettings(old),{duplicates:'refuse',duplicate_title:'keep',autosave_minutes:9,
+    open_in_background:false,ai_mode:'approval',uiPrefs:{layout:'folder',compact:true},
+    rules:[{domain:'example.test',folder:'FOLDER'}],custom:'koru'});
+  assert.deepEqual(migrateSettings({kopya:'reddet',duplicates:'allow'}).duplicates,'allow');
+  assert.deepEqual(migrateSettings({duplicates:'allow',kopya:'reddet'}).duplicates,'allow');
+  assert.deepEqual(migrateSettings({}),{});
+});
+
+test('storage settings upgrade once and commit before removing old keys',async()=>{
+  let stored={kopya:'izin_ver',uiPrefs:{layout:'zaman'},theme:'koyu'};
+  let writes=0,removals=0;
+  const api={storage:{local:{get:async()=>({...stored}),set:async value=>{writes++;Object.assign(stored,value);},
+    remove:async keys=>{removals++;for(const key of keys)delete stored[key];}}}};
+  await Promise.all([migrateStoredSettings(api),migrateStoredSettings(api)]);
+  assert.equal(writes,1);assert.equal(removals,1);
+  assert.equal(stored.duplicates,'allow');assert.equal(stored.uiPrefs.layout,'time');
+  assert.equal(stored.theme,'dark');assert.equal(stored.settingsSchema,'raf/v2');
+  assert.ok(!('kopya' in stored));
+  await migrateStoredSettings({storage:api.storage});
+  assert.equal(writes,1);
+});
+
+test('failed settings write retains original keys and can be retried',async()=>{
+  let stored={kopya:'reddet'},fail=true;
+  const api={storage:{local:{get:async()=>({...stored}),set:async value=>{
+    if(fail)throw Error('injected');Object.assign(stored,value);},remove:async keys=>{for(const key of keys)delete stored[key];}}}};
+  await assert.rejects(migrateStoredSettings(api),/injected/);
+  assert.deepEqual(stored,{kopya:'reddet'});
+  fail=false;await migrateStoredSettings(api);
+  assert.equal(stored.duplicates,'refuse');assert.equal(stored.settingsSchema,'raf/v2');
+});

@@ -6,14 +6,14 @@ import {LOCALES, formatMessage, normalizeLocale, setMessages, t, tp, has, direct
 
 const read = code => JSON.parse(readFileSync(new URL(`./_locales/${code}/messages.json`, import.meta.url), 'utf8'));
 
-test('chrome.i18n biçimi: adlı yer tutucu, $n ve $$',()=>{
+test('chrome.i18n named, positional and escaped dollar substitutions',()=>{
   const entry={message:'$P1$ / $P2$ cost $$5',placeholders:{p1:{content:'$1'},P2:{content:'$2'}}};
   assert.equal(formatMessage(entry,['a','b']),'a / b cost $5');
   assert.equal(formatMessage({message:'x $1 y'},'z'),'x z y');
   assert.equal(formatMessage(undefined,[]),null);
 });
 
-test('dil etiketleri desteklenen dillere eşlenir',()=>{
+test('language tags normalize to supported locales',()=>{
   assert.equal(normalizeLocale('tr-TR'),'tr');
   assert.equal(normalizeLocale('zh-CN'),'zh_CN');
   assert.equal(normalizeLocale('zh-TW'),'zh_CN');
@@ -22,7 +22,7 @@ test('dil etiketleri desteklenen dillere eşlenir',()=>{
   assert.deepEqual(LOCALES,['en','tr','zh_CN','hi','es','fr','ar']);
 });
 
-test('her dilde her anahtar çözülür; eksik anahtar İngilizceye düşer',()=>{
+test('all keys resolve and missing translations fall back to English',()=>{
   const english=read('en');
   for(const code of LOCALES){
     setMessages(code,read(code),english);
@@ -38,7 +38,7 @@ test('her dilde her anahtar çözülür; eksik anahtar İngilizceye düşer',()=
   assert.equal(t('noSuchKey'),'noSuchKey');
 });
 
-test('çoğul biçimler ve sağdan sola yön',()=>{
+test('plural categories and right-to-left direction',()=>{
   setMessages('en',read('en'));
   assert.equal(tp('nTabs',1),'1 tab');
   assert.equal(tp('nTabs',3),'3 tabs');
@@ -54,7 +54,7 @@ test('çoğul biçimler ve sağdan sola yön',()=>{
   assert.equal(tp('nGroups',2),'2 groupes');
 });
 
-test('applyI18n metinleri, öznitelikleri, lang ve dir değerini ayarlar',()=>{
+test('applyI18n updates text, attributes, language and direction',()=>{
   setMessages('ar',read('ar'),read('en'));
   const element=(dataset,attributes={})=>({dataset,attributes,textContent:'',
     getAttribute(name){return this.attributes[name];},setAttribute(name,value){this.attributes[name]=value;}});
@@ -72,7 +72,7 @@ test('applyI18n metinleri, öznitelikleri, lang ve dir değerini ayarlar',()=>{
   assert.equal(root.documentElement.lang,'ar');
 });
 
-test('initI18n kullanıcı seçimini tarayıcı dilinden önce uygular ve hata vermez',async()=>{
+test('initialization prefers user language and survives API errors',async()=>{
   const fetchOld=globalThis.fetch;
   globalThis.fetch=async url=>({ok:true,json:async()=>read(String(url).match(/_locales\/(\w+)\//)[1])});
   try{
@@ -81,7 +81,7 @@ test('initI18n kullanıcı seçimini tarayıcı dilinden önce uygular ve hata v
     assert.equal(await initI18n(api('hi')),'hi');
     assert.equal(t('save'),read('hi').save.message);
     assert.equal(await initI18n(api('auto')),'fr');
-    // Bozuk API: reddetmez, desteklenen bir dile (navigator.language ya da en) düşer.
+    // Broken browser APIs fall back to a supported locale without rejecting.
     assert.ok(LOCALES.includes(await initI18n({runtime:{getURL:()=>{throw Error('x');}}})));
   }finally{globalThis.fetch=fetchOld;}
 });

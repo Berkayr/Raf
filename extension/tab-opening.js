@@ -1,11 +1,11 @@
-// Kütüphaneden sekme açma kuralları.
-// Varsayılan olarak sekmeler arka planda açılır ve odak Raf'ta kalır (ayar: arka_planda_ac).
-// Ayar kapalıysa tek bir sekmeye sol tık onu öne getirir; toplu açılış her zaman arka plandadır.
+// Rules for opening tabs from the library.
+// Tabs open in the background by default, keeping focus on Raf.
+// With that setting disabled, a single left click focuses the tab.
 
 import {t} from './i18n.js';
 
 export const opensInBackground = (settings = {}, mode = {}) =>
-  Boolean(mode.background) || settings.arka_planda_ac !== false;
+  Boolean(mode.background) || settings.open_in_background !== false;
 
 export function discardWhenCommitted(chrome, tabId, timeout=8000){
   return new Promise(resolve=>{
@@ -27,18 +27,18 @@ export function discardWhenCommitted(chrome, tabId, timeout=8000){
 }
 
 export async function createLibraryTab(chrome, tab, mode, windowId, options={}, settings={}, clipboard){
-  const url=tab.adres;
+  const url=tab.url;
   if(!/^(https?:|file:)/i.test(url)){
     await clipboard.writeText(url);
     throw Error(t('errUnopenable'));
   }
-  const target=options.target||settings.acma_hedefi||'current';
-  const discard=options.discard??(settings.uyuyan_ac!==false);
+  const target=options.target||settings.open_target||'current';
+  const discard=options.discard??(settings.discard_tabs!==false);
   const single=options.single===true;
   const foreground=single&&!opensInBackground(settings,mode);
   const existing=(await chrome.tabs.query({})).find(t=>t.url===url);
   if(existing&&target==='current'&&!mode.background){
-    // Zaten açık: yalnız öne getirme istendiyse odakla; arka plan modunda odağı değiştirme.
+    // Focus an existing tab only when foreground opening was requested.
     if(foreground){
       await chrome.windows.update(existing.windowId,{focused:true});
       await chrome.tabs.update(existing.id,{active:true});
@@ -51,8 +51,8 @@ export async function createLibraryTab(chrome, tab, mode, windowId, options={}, 
   return created;
 }
 
-// Yeni/gizli pencere hedefi. Arka plan modunda pencere odaksız açılır; tarayıcı
-// focused:false desteklemiyorsa normal açılır ve çağıran keepFocus ile odağı geri alır.
+// Create target windows without focus when opening in the background.
+// If focused:false is unsupported, the caller restores focus with keepFocus.
 export async function openTargetWindow(chrome, {incognito=false}={}, background=true){
   if(background){
     try{return await chrome.windows.create({url:'about:blank',incognito,focused:false});}catch{}
@@ -60,7 +60,7 @@ export async function openTargetWindow(chrome, {incognito=false}={}, background=
   return chrome.windows.create({url:'about:blank',incognito});
 }
 
-// Raf sekmesini (yan panelde değilse) yeniden öne getirir.
+// Restore focus to the Raf tab when running outside the sidebar.
 export async function keepFocus(chrome, self){
   if(!self?.id)return false;
   try{

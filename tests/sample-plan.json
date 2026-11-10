@@ -1,0 +1,27 @@
+{
+  "description": "Example IDs are placeholders; replace them with actual group IDs and revisions.",
+  "ops": [
+    {"op":"update_group","group":"01K6A000000000000000000001","expected_revision":3,"fields":{"name":"Kubernetes basics","summary":"Installation and core concepts.","color":"blue","priority":4,"topic":"Kubernetes","add_tags":["school/network-security"]}},
+    {"op":"update_group","group":"01K6A000000000000000000002","expected_revision":2,"fields":{"name":"Kubernetes networking","topic":"Kubernetes","part":{"order":2,"total":3},"color":"cyan"}},
+    {"op":"update_group","group":"01K6A000000000000000000003","expected_revision":1,"fields":{"status":"to_read","due_date":"2026-10-15"}},
+    {"op":"update_group","group":"01K6A000000000000000000004","expected_revision":6,"fields":{"remove_tags":["oldest"],"add_tags":["project"]}},
+    {"op":"update_tab","group":"01K6A000000000000000000001","tab":"01K6B000000000000000000001","expected_revision":3,"fields":{"kind":"document","duration":20,"priority":4}},
+    {"op":"update_tab","group":"01K6A000000000000000000001","tab":"01K6B000000000000000000002","expected_revision":3,"fields":{"tags":["school/network-security"],"color":"blue"}},
+    {"op":"update_tab","group":"01K6A000000000000000000003","tab":"01K6B000000000000000000003","expected_revision":1,"fields":{"kind":"video","duration":35}},
+    {"op":"move_tab","group":"01K6A000000000000000000001","tab":"01K6B000000000000000000004","target":"01K6A000000000000000000002","order":0,"expected_revision":{"01K6A000000000000000000001":3,"01K6A000000000000000000002":2}},
+    {"op":"move_tab","group":"01K6A000000000000000000003","tab":"01K6B000000000000000000005","new_group":"Network security tools","expected_revision":1},
+    {"op":"sort_tabs","group":"01K6A000000000000000000004","expected_revision":6,"order":["01K6B000000000000000000006","01K6B000000000000000000007"]},
+    {"op":"split_group","group":"01K6A000000000000000000001","expected_revision":3,"topic":"Kubernetes","clusters":[{"existing":true,"part":{"order":1,"total":2}},{"name":"Kubernetes practice","part":{"order":2,"total":2},"tabs":["01K6B000000000000000000008","01K6B000000000000000000009"]}]},
+    {"op":"merge_groups","groups":["01K6A000000000000000000005","01K6A000000000000000000006"],"expected_revision":{"01K6A000000000000000000005":2,"01K6A000000000000000000006":1}},
+    {"op":"new_group","name":"Articles to read","fields":{"color":"yellow","priority":2,"tags":["to_read"]}},
+    {"op":"move_to_folder","group":"01K6A000000000000000000003","expected_revision":1,"folder":"01K6C000000000000000000001"},
+    {"op":"move_to_folder","group":"01K6A000000000000000000004","expected_revision":6,"folder":"01K6C000000000000000000002"},
+    {"op":"archive","group":"01K6A000000000000000000007","expected_revision":3},
+    {"op":"archive","group":"01K6A000000000000000000008","expected_revision":1},
+    {"op":"cleanup_candidate","group":"01K6A000000000000000000009","tab":"01K6B000000000000000000010","expected_revision":2,"reason":"blank_page","description":"YouTube home page"},
+    {"op":"cleanup_candidate","group":"01K6A000000000000000000009","tab":"01K6B000000000000000000011","expected_revision":2,"reason":"duplicates","description":"Same URL in another group"},
+    {"op":"update_group","group":"01K6A000000000000000000010","expected_revision":4,"fields":{"ai":{"model":"example-model","time":"2026-09-30T12:00:00+02:00","confidence":0.91,"rationale":"Titles and URLs indicate the same topic"}}},
+    {"op":"update_group","group":"01K6A000000000000000000011","expected_revision":1,"fields":{"color":"green","status":"done"}},
+    {"op":"update_tab","group":"01K6A000000000000000000012","tab":"01K6B000000000000000000012","expected_revision":2,"fields":{"ai_note":"Read this source first"}}
+  ]
+}

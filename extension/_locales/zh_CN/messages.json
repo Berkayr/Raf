@@ -1,4 +1,7 @@
 {
+ "accentColor": {
+  "message": "强调色"
+ },
  "accept": {
   "message": "接受"
  },
@@ -59,6 +62,9 @@
  "allow": {
   "message": "允许"
  },
+ "appearance": {
+  "message": "外观"
+ },
  "archive": {
   "message": "归档"
  },
@@ -81,59 +87,71 @@
    }
   }
  },
+ "background": {
+  "message": "背景"
+ },
+ "backgroundColor": {
+  "message": "颜色"
+ },
+ "backgroundImage": {
+  "message": "图片"
+ },
+ "backgroundTint": {
+  "message": "淡色"
+ },
  "backupNow": {
   "message": "立即备份"
  },
- "backup_birlestir": {
-  "message": "合并"
- },
- "backup_bookmarks_ice_aktarma": {
-  "message": "书签导入"
- },
- "backup_bos_gruplari_temizle": {
-  "message": "清理空分组"
- },
- "backup_cakisma_coz": {
-  "message": "解决冲突"
- },
- "backup_cope_tasi": {
-  "message": "移到回收站"
- },
- "backup_copten_sekme_geri_al": {
-  "message": "从回收站恢复标签页"
- },
- "backup_copu_bosalt": {
-  "message": "清空回收站"
- },
- "backup_duzen": {
-  "message": "AI 编辑"
- },
- "backup_duzen_geri_al": {
-  "message": "撤销 AI 编辑"
- },
- "backup_elle": {
-  "message": "手动"
- },
- "backup_geri_donus_oncesi": {
-  "message": "恢复之前"
- },
- "backup_gunluk": {
-  "message": "每日"
- },
- "backup_kuralla_ayikla": {
-  "message": "按规则清理"
- },
- "backup_oneri_kabul": {
+ "backup_accept_suggestion": {
   "message": "接受建议"
  },
- "backup_onetab_aktar": {
+ "backup_before_restore": {
+  "message": "恢复之前"
+ },
+ "backup_bookmarks_imported": {
+  "message": "书签导入"
+ },
+ "backup_bulk_move_to_trash": {
+  "message": "批量移到回收站之前"
+ },
+ "backup_cleanup_by_rules": {
+  "message": "按规则清理"
+ },
+ "backup_daily": {
+  "message": "每日"
+ },
+ "backup_delete_empty_groups": {
+  "message": "清理空分组"
+ },
+ "backup_empty_trash": {
+  "message": "清空回收站"
+ },
+ "backup_import_onetab": {
   "message": "OneTab 导入"
  },
- "backup_readingList_ice_aktarma": {
+ "backup_manual": {
+  "message": "手动"
+ },
+ "backup_merge": {
+  "message": "合并"
+ },
+ "backup_move_to_trash": {
+  "message": "移到回收站"
+ },
+ "backup_organize": {
+  "message": "AI 编辑"
+ },
+ "backup_readingList_imported": {
   "message": "阅读清单导入"
  },
- "backup_toplu_cope_tasi": {
-  "message": "批量移到回收站之前"
+ "backup_resolve_conflict": {
+  "message": "解决冲突"
+ },
+ "backup_restore_trash_tab": {
+  "message": "从回收站恢复标签页"
+ },
+ "backup_undo_organize": {
+  "message": "撤销 AI 编辑"
  },
  "backups": {
   "message": "备份"
@@ -163,6 +181,9 @@
     "content": "$1"
    }
   }
+ },
+ "chooseImage": {
+  "message": "选择图片…"
  },
  "cleanEmptyGroups": {
   "message": "删除空分组"
@@ -372,6 +393,9 @@
  },
  "copyLinks": {
   "message": "复制链接"
+ },
+ "customColor": {
+  "message": "自定义颜色"
  },
  "delete": {
   "message": "删除"
@@ -604,6 +628,9 @@
  "groupNote": {
   "message": "分组备注"
  },
+ "imageDim": {
+  "message": "调暗图片"
+ },
  "import": {
   "message": "导入"
  },
@@ -653,23 +680,23 @@
  "kind": {
   "message": "类型"
  },
- "kind_alisveris": {
-  "message": "购物"
- },
- "kind_arac": {
-  "message": "工具"
- },
- "kind_diger": {
-  "message": "其他"
- },
- "kind_dokuman": {
-  "message": "文档"
- },
- "kind_makale": {
+ "kind_article": {
   "message": "文章"
  },
- "kind_sosyal": {
+ "kind_document": {
+  "message": "文档"
+ },
+ "kind_other": {
+  "message": "其他"
+ },
+ "kind_shopping": {
+  "message": "购物"
+ },
+ "kind_social": {
   "message": "社交"
+ },
+ "kind_tool": {
+  "message": "工具"
  },
  "kind_video": {
   "message": "视频"
@@ -820,6 +847,22 @@
  "moveToTrash": {
   "message": "移到回收站"
  },
+ "nGroups_few": {
+  "message": "$P1$ 个分组",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_many": {
+  "message": "$P1$ 个分组",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
  "nGroups_one": {
   "message": "$P1$ 个分组",
   "placeholders": {
@@ -829,6 +872,22 @@
   }
  },
  "nGroups_other": {
+  "message": "$P1$ 个分组",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_two": {
+  "message": "$P1$ 个分组",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_zero": {
   "message": "$P1$ 个分组",
   "placeholders": {
    "p1": {
@@ -884,6 +943,70 @@
    }
   }
  },
+ "nSites_few": {
+  "message": "$P1$ 个网站",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_many": {
+  "message": "$P1$ 个网站",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_one": {
+  "message": "$P1$ 个网站",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_other": {
+  "message": "$P1$ 个网站",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_two": {
+  "message": "$P1$ 个网站",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_zero": {
+  "message": "$P1$ 个网站",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_few": {
+  "message": "$P1$ 个标签页",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_many": {
+  "message": "$P1$ 个标签页",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
  "nTabs_one": {
   "message": "$P1$ 个标签页",
   "placeholders": {
@@ -893,6 +1016,22 @@
   }
  },
  "nTabs_other": {
+  "message": "$P1$ 个标签页",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_two": {
+  "message": "$P1$ 个标签页",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_zero": {
   "message": "$P1$ 个标签页",
   "placeholders": {
    "p1": {
@@ -1116,20 +1255,20 @@
  "readingListUnsupported": {
   "message": "此浏览器没有阅读清单。"
  },
- "reason_bayat": {
-  "message": "过时"
- },
- "reason_bos_sayfa": {
+ "reason_blank_page": {
   "message": "空白页"
  },
- "reason_diger": {
-  "message": "其他"
+ "reason_dead_link": {
+  "message": "失效链接"
  },
- "reason_kopya": {
+ "reason_duplicates": {
   "message": "重复"
  },
- "reason_olu_baglanti": {
-  "message": "失效链接"
+ "reason_other": {
+  "message": "其他"
+ },
+ "reason_stale": {
+  "message": "过时"
  },
  "recentlyOpened": {
   "message": "最近打开"
@@ -1713,6 +1852,9 @@
  },
  "viewQuick": {
   "message": "快速列表"
+ },
+ "viewSites": {
+  "message": "网站"
  },
  "viewStarred": {
   "message": "已加星标"

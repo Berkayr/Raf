@@ -4,7 +4,7 @@ import {eligible, tabGroupMeta, restoreGroups} from './core.js';
 
 const event = () => ({listeners: [], addListener(fn) { this.listeners.push(fn); }});
 
-// Firefox/LibreWolf benzeri API: söz tabanlı `browser`, sidePanel/tabGroups/readingList yok.
+// Mock a Firefox Promise API without Chromium-specific features.
 function firefoxApi(calls) {
   return {
     runtime: {getBrowserInfo: async () => ({name: 'Firefox'}), getURL: path => 'moz-extension://raf/' + path,
@@ -24,11 +24,11 @@ function firefoxApi(calls) {
   };
 }
 
-// platform.js modül önbelleğinde kalır; bu dosyadaki testler aynı Firefox nesnesini paylaşır.
+// Tests in this file share the cached platform module and Firefox mock.
 const calls = [];
 const browser = firefoxApi(calls);
 
-test('Firefox: browser ad alanı seçilir, Chromium’a özgü özellikler kapatılır', async () => {
+test('Firefox selects the browser namespace and disables unsupported features', async () => {
   globalThis.browser = browser;
   try {
     const {api, isFirefox, supports, openSidePanel} = await import('./platform.js');
@@ -40,7 +40,7 @@ test('Firefox: browser ad alanı seçilir, Chromium’a özgü özellikler kapat
   } finally { delete globalThis.browser; }
 });
 
-test('Firefox: arka plan betiği yüklenir; yan panel menüsü kenar çubuğunu açar', async () => {
+test('Firefox background loads and the panel menu opens the sidebar', async () => {
   globalThis.browser = browser;
   try {
     await import('./background.js?firefox');
@@ -52,13 +52,13 @@ test('Firefox: arka plan betiği yüklenir; yan panel menüsü kenar çubuğunu 
   } finally { delete globalThis.browser; }
 });
 
-test('Firefox iç sayfaları (Raf’ın moz-extension sayfası dahil) kaydedilmez', () => {
+test('Firefox internal and extension pages are excluded', () => {
   for (const url of ['moz-extension://abc/library.html', 'about:addons', 'resource://gre/x', 'view-source:https://a.test'])
     assert.equal(eligible({url}), false, url);
   assert.equal(eligible({url: 'https://a.test'}), true);
 });
 
-test('sekme grubu API’si yoksa grup bilgisi boş kalır ve gruplama atlanır', async () => {
-  assert.deepEqual(await tabGroupMeta({tabs: {}}, {groupId: 4}), {sekme_grubu: null});
+test('missing tab group APIs leave metadata empty and skip grouping', async () => {
+  assert.deepEqual(await tabGroupMeta({tabs: {}}, {groupId: 4}), {tab_group: null});
   await restoreGroups([{tab: {}, result: {id: 1}}], {tabs: {}}, 'Ad');
 });

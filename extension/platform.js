@@ -1,23 +1,23 @@
-// Tarayıcı farkları tek yerde. Firefox/LibreWolf söz (Promise) tabanlı `browser` ad alanını,
-// Chromium tabanlılar (Brave, Chrome) `chrome` ad alanını sağlar; API adları aynıdır.
+// Normalize browser differences in one module.
+// Firefox uses the Promise-based browser namespace; Chromium uses chrome.
 export const api = globalThis.browser ?? globalThis.chrome;
 
-// Yalnız Firefox'ta runtime.getBrowserInfo vardır.
+// Only Firefox provides runtime.getBrowserInfo.
 export const isFirefox = typeof globalThis.browser?.runtime?.getBrowserInfo === 'function';
 
 export const supports = {
-  // Chromium'un yerel favicon önbelleği (_favicon/, "favicon" izni). Firefox'ta yoktur;
-  // ağdan favicon çekmek gizlilik ilkesine aykırı olduğu için simge gösterilmez.
+  // Chromium provides a local favicon cache; Firefox does not.
+  // Do not fetch remote favicons, to preserve privacy.
   favicon: !isFirefox,
-  // Bildirim düğmeleri (Son kaydı geri al) Firefox'ta desteklenmez.
+  // Firefox does not support notification action buttons.
   notificationButtons: !isFirefox,
-  // Okuma listesi yalnız Chromium'da vardır.
+  // The reading list API is Chromium-only.
   readingList: !isFirefox,
-  // Sekme grupları: Chromium tabGroups; Firefox sürüme göre olmayabilir.
+  // Tab group support depends on the browser version.
   tabGroups: Boolean(api?.tabGroups && api?.tabs?.group)
 };
 
-// Yan panel: Chromium sidePanel.open, Firefox sidebarAction.open (kullanıcı eylemi içinde).
+// Open the sidebar within a user gesture using the appropriate browser API.
 export async function openSidePanel(windowId) {
   if (api.sidebarAction?.open) return api.sidebarAction.open();
   return api.sidePanel.open({windowId});

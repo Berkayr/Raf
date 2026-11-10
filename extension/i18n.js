@@ -1,12 +1,13 @@
-// Raf arayüz dilleri.
-// Mesajlar _locales/<dil>/messages.json dosyalarındadır (chrome.i18n biçimi). Bildirim
-// metinleri tarayıcıdan bağımsız olarak bu modülle okunur; böylece kullanıcı Raf için
-// tarayıcı dilinden farklı bir dil seçebilir ve Chrome/Firefox aynı davranır.
-// Manifest metinleri (__MSG_...__) tarayıcının kendi chrome.i18n desteğiyle çözülür.
+import {migrateStoredSettings} from './settings-migration.js';
+// Languages supported by the Raf UI.
+// Catalogs use the chrome.i18n format in _locales/<language>/messages.json.
+// This module loads notifications independently of browser language.
+// Users can choose a Raf language independently of the browser.
+// The browser resolves manifest messages using chrome.i18n.
 
 export const LOCALES = ['en', 'tr', 'zh_CN', 'hi', 'es', 'fr', 'ar'];
 export const DEFAULT_LOCALE = 'en';
-// Dil seçicide her dil kendi adıyla gösterilir (çevrilmez).
+// Display language names in their own language.
 export const NATIVE_NAMES = {en: 'English', tr: 'Türkçe', zh_CN: '中文（简体）', hi: 'हिन्दी',
   es: 'Español', fr: 'Français', ar: 'العربية'};
 const RTL = new Set(['ar']);
@@ -25,8 +26,8 @@ export function normalizeLocale(tag) {
   return LOCALES.find(locale => locale.toLowerCase() === base) || null;
 }
 
-// chrome.i18n ile aynı kurallar: $AD$ yer tutucusu "content" değerine, $1..$9 sırayla
-// verilen değerlere, $$ tek $ işaretine dönüşür.
+// Follow chrome.i18n substitution rules for named and positional placeholders.
+// A doubled dollar sign produces a literal dollar sign.
 export function formatMessage(entry, substitutions = []) {
   if (!entry || typeof entry.message !== 'string') return null;
   const values = (Array.isArray(substitutions) ? substitutions : [substitutions]).map(value => String(value ?? ''));
@@ -50,7 +51,7 @@ export function t(key, ...substitutions) {
   return entry ? formatMessage(entry, substitutions) : key;
 }
 
-// Sayıya göre çoğul biçim: önce key_<kategori> (one, few, many...), yoksa key_other.
+// Choose a locale plural category, falling back to key_other.
 export function tp(key, count, ...rest) {
   let category = 'other';
   try { category = new Intl.PluralRules(bcp47()).select(Number(count)); } catch {}
@@ -72,9 +73,10 @@ export async function storedLanguage(api) {
   try { return (await api.storage.local.get('uiLanguage')).uiLanguage || 'auto'; } catch { return 'auto'; }
 }
 
-// Hiçbir koşulda reddedilmez; katalog yüklenemezse t() anahtarı döndürür.
+// Catalog failures fall back to message keys without rejecting initialization.
 export async function initI18n(api = globalThis.browser ?? globalThis.chrome) {
   try {
+    await migrateStoredSettings(api).catch(()=>{});
     const chosen = await storedLanguage(api);
     let browserTag = globalThis.navigator?.language;
     try { browserTag = api.i18n.getUILanguage() || browserTag; } catch {}
@@ -86,7 +88,7 @@ export async function initI18n(api = globalThis.browser ?? globalThis.chrome) {
   return active;
 }
 
-// data-i18n="anahtar" → metin; data-i18n-title / -placeholder / -aria-label → öznitelik.
+// Apply translated text and attributes to annotated elements.
 export function applyI18n(root = globalThis.document) {
   for (const element of root.querySelectorAll('[data-i18n]')) element.textContent = t(element.dataset.i18n);
   for (const attribute of ['title', 'placeholder', 'aria-label']) {

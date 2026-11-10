@@ -11,8 +11,8 @@
  "batch_too_large": "The batch response exceeds the 1 MB limit",
  "cleanup_reason_invalid": "Invalid cleanup reason",
  "cleanup_rejected": "This cleanup suggestion was rejected before",
- "cli_file_required": "sira-gocu needs --dosya",
- "cli_plan_required": "duzen needs --plan",
+ "cli_file_required": "migrate-order needs --file",
+ "cli_plan_required": "organize needs --plan",
  "cli_unknown_command": "Unknown command",
  "color_invalid": "Invalid color",
  "conflict_changed": "The conflict file changed again",
@@ -95,5 +95,11 @@
  "write_unreadable_lines": "Only {read} of the {lines} tab lines to be written could be read back; the write was cancelled",
  "write_verify_failed": "Write verification failed",
  "yaml_missing": "The YAML header is missing",
- "yaml_unclosed": "The YAML header is not closed"
+ "yaml_unclosed": "The YAML header is not closed",
+ "migration_failed": "Migration failed; original data is unchanged: {error}",
+ "migration_verify_failed": "Migration verification failed: document contents or counts differ",
+ "migration_backup_failed": "Migration backup verification failed: {detail}",
+ "migration_timestamp_failed": "Migration timestamp verification failed: {file}",
+ "migration_source_changed": "Migration interrupted: source files changed during conversion; retry",
+ "migration_destination_conflict": "Migration destination already contains different data: {file}"
 }

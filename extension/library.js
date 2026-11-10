@@ -1,13 +1,15 @@
+import {LEGACY_AUTO_NAME} from './settings-migration.js';
 import {openMode, restoreTabs, restoreGroups, reminderTime, reconcileGroupCards,
   computeStatistics, timeBuckets, openingPlan, matchesColorAndTag, sortGroups,
-  requireOpenTabs, toggleGroupList, hasTabs} from './core.js';
+  requireOpenTabs, toggleGroupList, hasTabs, mergeSites} from './core.js';
 import {createLibraryTab,opensInBackground,openTargetWindow,keepFocus} from './tab-opening.js';
 import {initI18n,applyI18n,t,tp,has,bcp47,direction,LOCALES,NATIVE_NAMES,storedLanguage} from './i18n.js';
 import {api as chrome,supports} from './platform.js';
+import {ACCENTS,loadAppearance,saveAppearance,imageToDataUrl} from './appearance.js';
 
 await initI18n(chrome);
 applyI18n(document);
-// Tarih ve sayı biçimleri arayüz diliyle aynı yerel ayarı kullanır.
+// Use the UI locale for dates and numbers.
 const LOCALE=bcp47();
 
 const $ = id => document.getElementById(id);
@@ -41,9 +43,9 @@ function scheduleDocumentBatch(){
     const batch=[...pendingDocuments].slice(0,30);
     for(const [id] of batch)pendingDocuments.delete(id);
     try{
-      const response=await ask({islem:'oku_coklu',idler:batch.map(([id])=>id)});
+      const response=await ask({op:'read_many',ids:batch.map(([id])=>id)});
       for(const [id,callbacks] of batch){
-        const value=response.belgeler[id];state.docs.set(id,value);
+        const value=response.documents[id];state.docs.set(id,value);
         if(state.docs.size>90)state.docs.delete(state.docs.keys().next().value);
         for(const callback of callbacks)callback.resolve(value);
       }
@@ -62,9 +64,9 @@ function loadDocument(group){
 const initialParams=new URLSearchParams(location.search);
 const openingNotice=initialParams.get('error') ? t('noticeSaveFailed',initialParams.get('error')) :
   initialParams.has('welcome') ? t('noticeWelcome') : '';
-// Yardımcıya giden her istek arayüz dilini taşır (_dil); hata metinleri bu dilde döner.
+// Host requests carry the UI locale so errors use the same language.
 const ask = async payload => {
-  const response = await chrome.runtime.sendMessage({type: 'native', payload: {...payload, _dil: LOCALE}});
+  const response = await chrome.runtime.sendMessage({type: 'native', payload: {...payload, _locale: LOCALE}});
   if (!response?.ok) throw Error(response?.error || t('errHelper'));
   return response.result;
 };
@@ -90,10 +92,10 @@ const text = (tag, value, className) => {
 const colors=['grey','blue','red','yellow','green','pink','purple','cyan','orange'];
 const colorNames=Object.fromEntries(colors.map(color=>[color,t('color_'+color)]));
 const colorOptions=[['',t('none')],...colors.map(color=>[color,colorNames[color]])];
-const statusOptions=[['',t('none')],['okunacak',t('statusToRead')],['devam',t('statusInProgress')],['bitti',t('statusDone')]];
-const reasonLabel=code=>has('reason_'+code)?t('reason_'+code):code||t('reason_diger');
-// Otomatik adlı (pencere kaydı) gruplar; eski Türkçe adlar da tanınır.
-const isAutoNamed=group=>group.ad_kaynak==='otomatik'||/^(Pencere|Sekmeler)\s+\d/.test(group.ad||'');
+const statusOptions=[['',t('none')],['to_read',t('statusToRead')],['in_progress',t('statusInProgress')],['done',t('statusDone')]];
+const reasonLabel=code=>has('reason_'+code)?t('reason_'+code):code||t('reason_other');
+// Legacy automatic window names remain recognizable.
+const isAutoNamed=group=>group.name_source==='automatic'||LEGACY_AUTO_NAME.test(group.name||'');
 const tagText=value=>(value||[]).join(', ');
 const parseTags=value=>[...new Set(value.split(',').map(x=>x.trim().toLocaleLowerCase(LOCALE))
   .filter(Boolean))];
@@ -103,36 +105,36 @@ const colorDot=(color,meaning='')=>{
   return dot;
 };
 async function editTags(groups){
-  const all=[...new Set(state.groups.flatMap(g=>g.etiketler||[]))].sort();
-  const current=groups.length===1?tagText(groups[0].etiketler):'';
+  const all=[...new Set(state.groups.flatMap(g=>g.tags||[]))].sort();
+  const current=groups.length===1?tagText(groups[0].tags):'';
   const answer=await editFields(t('tags'),[{label:t('tagsHint',all.join(', ')),
     value:current,suggestions:all}]);
   if(!answer)return;
   const labels=parseTags(answer[0]);
-  for(const group of groups)await change(group,{etiketler:labels});
+  for(const group of groups)await change(group,{tags:labels});
 }
 async function editColor(groups){
   const answer=await editFields(t('color'),[{label:t('colorHint'),
-    value:groups.length===1?groups[0].renk||'':'',options:colorOptions}]);
+    value:groups.length===1?groups[0].color||'':'',options:colorOptions}]);
   if(!answer)return;
-  for(const group of groups)await change(group,{renk:answer[0]||null});
+  for(const group of groups)await change(group,{color:answer[0]||null});
 }
 async function editImportance(group){
   const options=[['',t('none')],...[1,2,3,4,5].map(n=>[String(n),String(n)])];
   const answer=await editFields(t('importance'),[{label:t('importanceHint'),
-    value:String(group.onem||''),options}]);
-  if(answer)await change(group,{onem:answer[0]?Number(answer[0]):null});
+    value:String(group.priority||''),options}]);
+  if(answer)await change(group,{priority:answer[0]?Number(answer[0]):null});
 }
 async function splitGroup(group){
   const current=await doc(group);
-  if(current.sekmeler.length<2)throw Error(t('errSplitNeedsTwo'));
+  if(current.tabs.length<2)throw Error(t('errSplitNeedsTwo'));
   const answer=await editFields(t('splitGroup'),[
-    {label:t('topic'),value:group.konu||group.ad},
+    {label:t('topic'),value:group.topic||group.name},
     {label:t('splitSize'),value:'12',type:'number'},
     {label:t('splitPicked'),value:''}]);
   if(!answer)return;
   const size=Math.max(1,Number(answer[1])||12);
-  const tabs=current.sekmeler;
+  const tabs=current.tabs;
   let parts=[];
   if(answer[2].trim()){
     const indices=new Set(answer[2].split(',').map(x=>Number(x.trim())-1));
@@ -143,12 +145,12 @@ async function splitGroup(group){
     for(let i=0;i<tabs.length;i+=size)parts.push(tabs.slice(i,i+size));
   }
   if(parts.length<2)throw Error(t('errSplitNoSecond'));
-  const topic=answer[0].trim()||group.ad;
-  const kumeler=parts.map((part,i)=>({mevcut:i===0,ad:group.ad,
-    bolum:{sira:i+1,toplam:parts.length},sekmeler:part.map(t=>t.id)}));
-  await ask({islem:'duzen',yazar:'kullanici',plan:{islemler:[
-    {islem:'grup_bol',grup:group.id,beklenen_revizyon:current.alanlar.revizyon,
-      konu:topic,kumeler}]}});
+  const topic=answer[0].trim()||group.name;
+  const clusters=parts.map((part,i)=>({existing:i===0,name:group.name,
+    part:{order:i+1,total:parts.length},tabs:part.map(t=>t.id)}));
+  await ask({op:'organize',author:'user',plan:{ops:[
+    {op:'split_group',group:group.id,expected_revision:current.fields.revision,
+      topic:topic,clusters}]}});
   await refresh();
 }
 function editFields(title, fields) {
@@ -201,7 +203,7 @@ function editFields(title, fields) {
     controls[0]?.focus();
   });
 }
-const folderName = id => state.folders.find(f=>f.id===id)?.ad || id || t('noFolder');
+const folderName = id => state.folders.find(f=>f.id===id)?.name || id || t('noFolder');
 const relativeDate = value => {
   if(!value)return '';
   const minutes=Math.max(0,Math.floor((Date.now()-new Date(value).getTime())/60000));
@@ -215,7 +217,7 @@ const relativeDate = value => {
   const months=Math.floor(days/30);
   return months<12?format.format(-months,'month'):format.format(-Math.floor(months/12),'year');
 };
-// Göreli ve tam tarih birlikte: "3 gün önce · 27.09.2026 14:05"
+// Display relative and full timestamps together.
 const dateTimeFormat=new Intl.DateTimeFormat(LOCALE,{dateStyle:'short',timeStyle:'short'});
 const dateFormat=new Intl.DateTimeFormat(LOCALE,{dateStyle:'short'});
 const fullDate = value => {
@@ -233,28 +235,34 @@ const dateLabel = (value, className='datelabel') => {
   el.title=value;
   return el;
 };
-const iconButton = (glyph, label, fn, active=false) => {
-  const b=button('',fn);
-  b.className='icon'+(active?' on':'');
-  b.title=label;
-  b.setAttribute('aria-label',label);
-  const shapes={
+const ICON_SHAPES={
     '★':'M12 2l3 6 6.5 1-4.7 4.6 1.1 6.5L12 17l-5.9 3.1 1.1-6.5L2.5 9 9 8z',
     '☆':'M12 2l3 6 6.5 1-4.7 4.6 1.1 6.5L12 17l-5.9 3.1 1.1-6.5L2.5 9 9 8z',
     '🔒':'M5 10V7a7 7 0 0114 0v3 M4 10h16v12H4z',
     '🔓':'M5 10V7a7 7 0 0113-3 M4 10h16v12H4z',
     '🗑':'M4 6h16 M9 6V3h6v3 M6 6l1 15h10l1-15 M10 10v7 M14 10v7',
     'AI🔒':'M3 7h13v10H3z M5 11h2 M12 11h2 M6 15h7 M9 7V4 M18 13v-2a2 2 0 014 0v2 M17 13h6v8h-6z',
-    '⋯':'M5 12h.1 M12 12h.1 M19 12h.1'
-  };
-  if(shapes[glyph]){
-    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-    svg.setAttribute('viewBox','0 0 24 24');
-    const path=document.createElementNS('http://www.w3.org/2000/svg','path');
-    path.setAttribute('d',shapes[glyph]);
-    svg.append(path);
-    b.append(svg);
-  }else b.textContent=glyph;
+    '⋯':'M5 12h.1 M12 12h.1 M19 12h.1',
+    '✎':'M4 20h4L19 9l-4-4L4 16z M13.5 6.5l4 4',
+    '📝':'M5 3h10l4 4v14H5z M14 3v5h5 M8 13h8 M8 17h5',
+    '⏰':'M12 21a8 8 0 100-16 8 8 0 000 16z M12 9v4l2.5 2 M4 4l3-2 M20 4l-3-2',
+    '✕':'M6 6l12 12 M18 6L6 18',
+    '⚙':'M12 15a3 3 0 100-6 3 3 0 000 6z M19.4 13.5l1.6 1.2-2 3.4-1.9-.7a7 7 0 01-2.1 1.2L14.7 21h-4l-.3-2.4a7 7 0 01-2.1-1.2l-1.9.7-2-3.4 1.6-1.2a7 7 0 010-2.4L4.4 9.9l2-3.4 1.9.7a7 7 0 012.1-1.2L10.7 3h4l.3 2.4a7 7 0 012.1 1.2l1.9-.7 2 3.4-1.6 1.2a7 7 0 010 2.4z',
+    '↶':'M9 14L4 9l5-5 M4 9h10.5a5.5 5.5 0 010 11H11'
+};
+function iconSvg(glyph){
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
+  const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+  path.setAttribute('d',ICON_SHAPES[glyph]);svg.append(path);
+  return svg;
+}
+const iconButton = (glyph, label, fn, active=false) => {
+  const b=button('',fn);
+  b.className='icon'+(active?' on':'')+(glyph==='★'?' filled':'');
+  b.title=label;
+  b.setAttribute('aria-label',label);
+  if(ICON_SHAPES[glyph])b.append(iconSvg(glyph));else b.textContent=glyph;
   return b;
 };
 function closeMenus(){
@@ -277,7 +285,7 @@ const menuButton = items => {
   wrap.append(toggle,menu);
   return wrap;
 };
-// Brave/Chrome'un yerel favicon önbelleği ("favicon" izni); ağa çıkmaz. Firefox'ta yoktur.
+// Use the local Chromium favicon cache; Firefox has no equivalent.
 const faviconUrl = address => {
   const u=new URL(chrome.runtime.getURL('/_favicon/'));
   u.searchParams.set('pageUrl',address);
@@ -289,7 +297,7 @@ const setFavicon=(img,address)=>{
   else img.hidden=true;
 };
 const addressLabel = address => {
-  const mode = state.settings.adres_gorunumu || 'full';
+  const mode = state.settings.address_display || 'full';
   if (mode === 'none') return '';
   try {
     const url = new URL(address);
@@ -305,18 +313,18 @@ async function refresh() {
   const previous = new Map(state.groups.map(group => [group.id, group]));
   const oldSettings = JSON.stringify(state.settings);
   const oldFolders = JSON.stringify(state.folders);
-  const initial=await ask({islem:'baslangic'});
-  const {gruplar:groups,ayarlar:settings,klasorler:folders}=initial;
-  const conflicts={dosyalar:initial.cakismalar};
+  const initial=await ask({op:'startup'});
+  const {groups:groups,settings:settings,folders:folders}=initial;
+  const conflicts={files:initial.conflicts};
   if(sequence!==refreshSequence)return;
   $('alert').textContent = openingNotice;
-  if (conflicts.dosyalar.length) {
-    $('alert').textContent = tp('syncConflicts',conflicts.dosyalar.length);
-    for(const path of conflicts.dosyalar) $('alert').append(button(path,()=>showConflict(path)));
+  if (conflicts.files.length) {
+    $('alert').textContent = tp('syncConflicts',conflicts.files.length);
+    for(const path of conflicts.files) $('alert').append(button(path,()=>showConflict(path)));
   }
   const changed = new Set(groups.filter(group => {
     const old = previous.get(group.id);
-    return !old || old.ozet !== group.ozet || old.guncelleme !== group.guncelleme;
+    return !old || old.summary !== group.summary || old.updated !== group.updated;
   }).map(group => group.id));
   for (const id of previous.keys()) if (!groups.some(group => group.id === id)) state.docs.delete(id);
   for (const id of changed) state.docs.delete(id);
@@ -324,7 +332,7 @@ async function refresh() {
   state.settings = settings;
   state.folders = folders;
   state.dashboardMeta=initial;
-  state.statsPromise=ask({islem:'istatistik'});
+  state.statsPromise=ask({op:'statistics'});
   $('status').textContent = tp('nGroups',groups.length);
   updateViewCounts();
   state.selected=new Set([...state.selected].filter(id=>state.groups.some(g=>g.id===id)));
@@ -348,10 +356,10 @@ async function refresh() {
 }
 
 function searchPayload(){
-  return {islem:'ara',sorgu:state.query,yildiz:$('filterStar').checked,notlu:$('filterNote').checked,
-    gorev:$('filterTask').checked,arsiv:$('filterArchive').checked,adli:$('filterNamed').checked,
-    buyuk_kucuk:$('filterCase').checked,tam_kelime:$('filterWord').checked,
-    baslangic:$('filterFrom').value,bitis:$('filterTo').value};
+  return {op:'search',query:state.query,starred:$('filterStar').checked,with_notes:$('filterNote').checked,
+    task:$('filterTask').checked,archived:$('filterArchive').checked,named:$('filterNamed').checked,
+    case_sensitive:$('filterCase').checked,whole_word:$('filterWord').checked,
+    startup:$('filterFrom').value,end:$('filterTo').value};
 }
 async function searchNow(redraw=true){
   if(state.layout==='time'){
@@ -360,8 +368,8 @@ async function searchNow(redraw=true){
     return;
   }
   const payload=searchPayload();
-  state.searchIds=(state.query || Object.entries(payload).some(([k,v])=>!['islem','sorgu','klasor'].includes(k)&&!!v))?
-    new Set((await ask(payload)).kimlikler):null;
+  state.searchIds=(state.query || Object.entries(payload).some(([k,v])=>!['op','query','folder'].includes(k)&&!!v))?
+    new Set((await ask(payload)).ids):null;
   if(redraw)render();
 }
 
@@ -371,9 +379,9 @@ async function doc(group) {
 
 async function change(group, fields = {}, tabs = undefined, allowedRemoval = 0) {
   const current = await doc(group);
-  const payload = {islem:'degistir',id:group.id,beklenen_revizyon:current.alanlar.revizyon,beklenen_ozet:current.ozet,alanlar:fields};
-  if (tabs !== undefined) payload.sekmeler = tabs;
-  if(allowedRemoval)payload.izinli_azalma=allowedRemoval;
+  const payload = {op:'edit',id:group.id,expected_revision:current.fields.revision,expected_summary:current.summary,fields:fields};
+  if (tabs !== undefined) payload.tabs = tabs;
+  if(allowedRemoval)payload.allowed_decrease=allowedRemoval;
   await ask(payload);
   await refresh();
 }
@@ -406,14 +414,14 @@ async function open(group, selected, event = {}) {
   return openItems([{group,tabs:selected?[selected]:null}],event,!!selected);
 }
 
-// Birden çok grup/sekmeyi tek onay ve tek hedef pencereyle açar. Sekmeler sırayla ve
-// (varsayılan) arka planda açılır; odak Raf'ta kalır.
+// Open multiple groups or tabs with one confirmation and one target window.
+// Tabs open sequentially, in the background by default, keeping focus on Raf.
 async function openItems(items, event = {}, single = false) {
   const prepared=[];
   for(const item of items){
     const current=await doc(item.group);
-    const tabs=item.tabs?current.sekmeler.filter(t=>item.tabs.some(s=>matchesSelection(t,s))):current.sekmeler;
-    // Boş grubun açılması onu çöpe taşımamalı; açılacak sekme yoksa hiçbir şey yapma.
+    const tabs=item.tabs?current.tabs.filter(t=>item.tabs.some(s=>matchesSelection(t,s))):current.tabs;
+    // Opening an empty group must not move it to trash.
     requireOpenTabs(tabs,!!item.tabs);
     prepared.push({group:item.group,current,tabs});
   }
@@ -436,7 +444,7 @@ async function openItems(items, event = {}, single = false) {
   let count=0;
   const all=[];
   for(const {group,current,tabs} of prepared){
-    const mode = openMode(event, current.alanlar.kilit);
+    const mode = openMode(event, current.fields.locked);
     const created = [];
     const opened = await restoreTabs(tabs, async tab => {
       if(count && count%options.batch===0 && options.delay)await new Promise(resolve=>setTimeout(resolve,options.delay));
@@ -444,9 +452,9 @@ async function openItems(items, event = {}, single = false) {
       created.push({tab, result});
       count++;
       return result;
-    }, async()=>{}, {...mode, keep:true}, current.alanlar.kilit);
+    }, async()=>{}, {...mode, keep:true}, current.fields.locked);
     if (target === 'group' || target === 'collapsed') {
-      await restoreGroups(created,chrome,group.ad,target==='collapsed',group.renk||'grey');
+      await restoreGroups(created,chrome,group.name,target==='collapsed',group.color||'grey');
     }
     await recordOpened(group,current,opened,mode);
     all.push(...opened);
@@ -458,17 +466,17 @@ async function openItems(items, event = {}, single = false) {
 
 async function recordOpened(group,current,opened,mode){
   const time = new Date().toISOString();
-  const fields = {geri_acma_gecmisi:[...(current.alanlar.geri_acma_gecmisi || []),
-    {tarih:time, sekme_sayisi:opened.length, tut:mode.keep || current.alanlar.kilit || mode.archive}]};
-  if (mode.archive) fields.arsiv=true;
-  const keep = mode.keep || current.alanlar.kilit || mode.archive;
-  const updated = current.sekmeler.map(tab => opened.includes(tab) ?
-    {...tab, son_acilis:time, acilma_sayisi:Number(tab.acilma_sayisi || 0)+1} : tab);
-  const remaining = keep ? updated : updated.filter((tab,index) => !opened.includes(current.sekmeler[index]));
-  const changed = await ask({islem:'degistir',id:group.id,beklenen_revizyon:current.alanlar.revizyon,
-    beklenen_ozet:current.ozet,alanlar:fields,sekmeler:remaining.length ? remaining : updated,
-    izinli_azalma:Math.max(0,current.sekmeler.length-remaining.length)});
-  if (!remaining.length) await ask({islem:'cope_tasi',id:group.id,beklenen_ozet:changed.ozet});
+  const fields = {reopen_history:[...(current.fields.reopen_history || []),
+    {date:time, tab_count:opened.length, keep:mode.keep || current.fields.locked || mode.archive}]};
+  if (mode.archive) fields.archived=true;
+  const keep = mode.keep || current.fields.locked || mode.archive;
+  const updated = current.tabs.map(tab => opened.includes(tab) ?
+    {...tab, last_opened:time, open_count:Number(tab.open_count || 0)+1} : tab);
+  const remaining = keep ? updated : updated.filter((tab,index) => !opened.includes(current.tabs[index]));
+  const changed = await ask({op:'edit',id:group.id,expected_revision:current.fields.revision,
+    expected_summary:current.summary,fields:fields,tabs:remaining.length ? remaining : updated,
+    allowed_decrease:Math.max(0,current.tabs.length-remaining.length)});
+  if (!remaining.length) await ask({op:'move_to_trash',id:group.id,expected_summary:changed.summary});
 }
 
 function selectedTabCount(){
@@ -477,7 +485,7 @@ function selectedTabCount(){
 function tabSelector(group,tab){
   const box=text('input','', 'tabselect');box.type='checkbox';
   box.checked=!!state.selectedTabs.get(group.id)?.has(tab.id);
-  box.setAttribute('aria-label',t('selectItem',tab.baslik||tab.adres));
+  box.setAttribute('aria-label',t('selectItem',tab.title||tab.url));
   box.disabled=!tab.id;
   box.addEventListener('change',()=>{
     const ids=state.selectedTabs.get(group.id)||new Set();
@@ -500,26 +508,26 @@ async function openSelected(event){
 }
 
 async function snooze(group, tab=null){
-  // Seçenek değerleri core.reminderTime için sabit kimliklerdir; yalnız etiketler çevrilir.
+  // Reminder option values are stable identifiers; labels are translated.
   const answer=await editFields(t('snooze'),[
-    {label:t('time'),value:'yarın 09:00',options:[['1 saat',t('snoozeHour')],
-      ['yarın 09:00',t('snoozeTomorrow')],['pazartesi 09:00',t('snoozeMonday')],
-      ['özel',t('snoozeCustom')]]},
+    {label:t('time'),value:'tomorrow_09',options:[['one_hour',t('snoozeHour')],
+      ['tomorrow_09',t('snoozeTomorrow')],['monday_09',t('snoozeMonday')],
+      ['custom',t('snoozeCustom')]]},
     {label:t('snoozeCustomDate'),value:''}]);
   if(!answer)return;
-  const choice=answer[0]==='özel'?answer[1]:answer[0];
+  const choice=answer[0]==='custom'?answer[1]:answer[0];
   const when=reminderTime(choice);
   if(when<=Date.now())throw Error(t('errFutureDate'));
   const d=await doc(group);
   const iso=new Date(when).toISOString();
-  if(tab)await change(group,{},d.sekmeler.map(t=>t.id===tab.id?{...t,erteleme:iso}:t));
-  else await change(group,{erteleme:iso});
+  if(tab)await change(group,{},d.tabs.map(t=>t.id===tab.id?{...t,snooze_until:iso}:t));
+  else await change(group,{snooze_until:iso});
   const result=await chrome.runtime.sendMessage({type:'schedule-reminder',groupId:group.id,tabId:tab?.id,when});
   if(!result?.ok)throw Error(result?.error||t('errSnooze'));
 }
 async function toggleLive(group){
   let windowId=null;
-  if(group.canli_pencere==null){
+  if(group.live_window==null){
     const windows=await chrome.windows.getAll({populate:true});
     const answer=await editFields(t('liveWindow'),[{label:t('window'),
       value:String(windows[0]?.id||''),options:windows.map(w=>[
@@ -535,13 +543,13 @@ async function toggleLive(group){
 
 const escapeHtml = value => String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function groupHtml(group,d){
-  const links=d.sekmeler.map(t=>{
-    const title=escapeHtml(t.baslik||t.adres);
-    const label=/^(https?:|file:)/i.test(t.adres) ?
-      `<a href="${escapeHtml(t.adres)}">${title}</a>` : title;
+  const links=d.tabs.map(t=>{
+    const title=escapeHtml(t.title||t.url);
+    const label=/^(https?:|file:)/i.test(t.url) ?
+      `<a href="${escapeHtml(t.url)}">${title}</a>` : title;
     return `<li>${label}</li>`;
   }).join('');
-  return `<section><h2>${escapeHtml(group.ad)}</h2><ul>${links}</ul></section>`;
+  return `<section><h2>${escapeHtml(group.name)}</h2><ul>${links}</ul></section>`;
 }
 function standaloneHtml(body){
   return `<!doctype html><html lang="${LOCALE}" dir="${direction()}"><meta charset="utf-8">`+
@@ -560,8 +568,8 @@ async function copyGroup(group){
     value:'markdown',options:[['markdown','Markdown'],['liste',t('plainList')],['zengin',t('richText')]]}]);
   if(!answer)return;
   const format=answer[0];
-  const markdown=`# ${group.ad}\n\n${d.sekmeler.map(t=>`- [${t.baslik||t.adres}](<${t.adres}>)`).join('\n')}`;
-  const plain=d.sekmeler.map(t=>`${t.adres} | ${t.baslik||t.adres}`).join('\n');
+  const markdown=`# ${group.name}\n\n${d.tabs.map(t=>`- [${t.title||t.url}](<${t.url}>)`).join('\n')}`;
+  const plain=d.tabs.map(t=>`${t.url} | ${t.title||t.url}`).join('\n');
   if(format==='markdown')await navigator.clipboard.writeText(markdown);
   else if(format==='liste')await navigator.clipboard.writeText(plain);
   else if(format==='zengin')await navigator.clipboard.write([new ClipboardItem({
@@ -576,32 +584,32 @@ function renderFolders() {
     const result=await editFields(t('newFolder'),[{label:t('folderName'),value:''}]);
     const name=result?.[0];if(!name?.trim())return;
     const parent=state.view.startsWith('folder:') ? state.view.slice(7) : null;
-    await ask({islem:'klasor_olustur',ad:name.trim(),ust:state.folders.some(f=>f.id===parent)?parent:null,
-      sira:state.folders.length}); await refresh();
+    await ask({op:'create_folder',name:name.trim(),parent:state.folders.some(f=>f.id===parent)?parent:null,
+      order:state.folders.length}); await refresh();
   }));
   const children = new Map();
-  for(const f of state.folders){const parent=f.ust||'';if(!children.has(parent))children.set(parent,[]);children.get(parent).push(f);}
+  for(const f of state.folders){const parent=f.parent||'';if(!children.has(parent))children.set(parent,[]);children.get(parent).push(f);}
   const seen=new Set();
   const draw=(parent,depth)=>{
-    for(const f of (children.get(parent)||[]).sort((a,b)=>Number(b.sabit)-Number(a.sabit)||a.sira-b.sira||a.ad.localeCompare(b.ad,LOCALE))){
+    for(const f of (children.get(parent)||[]).sort((a,b)=>Number(b.pinned)-Number(a.pinned)||a.order-b.order||a.name.localeCompare(b.name,LOCALE))){
       if(seen.has(f.id))continue; seen.add(f.id);
       const row=text('div','', 'folderrow'); row.style.paddingInlineStart=`${depth*12}px`;
-      const folderButton=button('📁 '+f.ad,()=>{state.view='folder:'+f.id;render();});
-      folderButton.title=f.ad;row.append(folderButton);
+      const folderButton=button('📁 '+f.name,()=>{state.view='folder:'+f.id;render();});
+      folderButton.title=f.name;row.append(folderButton);
       row.append(button('⋯',async()=>{
-        const result=await editFields(t('folderAction'),[{label:t('action'),value:'ad',options:[['ad',t('name')],['sıra',t('order')],['sabitle',t('pin')],['sil',t('delete')]]}]);
+        const result=await editFields(t('folderAction'),[{label:t('action'),value:'name',options:[['name',t('name')],['order',t('order')],['sabitle',t('pin')],['sil',t('delete')]]}]);
         const action=result?.[0];if(!action)return;
         if(action==='sil'){
-          if(confirm(t('confirmDeleteFolder',f.ad)))await ask({islem:'klasor_sil',id:f.id});
-        }else if(action==='sabitle')await ask({islem:'klasor_degistir',id:f.id,sabit:!f.sabit});
-        else if(action==='sıra'){
-          const result=await editFields(t('folderOrder'),[{label:t('order'),value:String(f.sira),type:'number'}]);
+          if(confirm(t('confirmDeleteFolder',f.name)))await ask({op:'delete_folder',id:f.id});
+        }else if(action==='sabitle')await ask({op:'edit_folder',id:f.id,pinned:!f.pinned});
+        else if(action==='order'){
+          const result=await editFields(t('folderOrder'),[{label:t('order'),value:String(f.order),type:'number'}]);
           const order=result?.[0];if(order===undefined)return;
-          await ask({islem:'klasor_degistir',id:f.id,sira:Number(order)});
-        }else if(action==='ad'){
-          const result=await editFields(t('folderName'),[{label:t('name'),value:f.ad}]);
+          await ask({op:'edit_folder',id:f.id,order:Number(order)});
+        }else if(action==='name'){
+          const result=await editFields(t('folderName'),[{label:t('name'),value:f.name}]);
           const name=result?.[0];if(name===undefined)return;
-          await ask({islem:'klasor_degistir',id:f.id,ad:name.trim()||f.ad});
+          await ask({op:'edit_folder',id:f.id,name:name.trim()||f.name});
         }else throw Error(t('errAction'));
         await refresh();
       }));
@@ -609,43 +617,43 @@ function renderFolders() {
     }
   };
   draw('',0);
-  const legacy=[...new Set(state.groups.map(g=>g.klasor).filter(v=>v&&!state.folders.some(f=>f.id===v)))].sort();
+  const legacy=[...new Set(state.groups.map(g=>g.folder).filter(v=>v&&!state.folders.some(f=>f.id===v)))].sort();
   for(const folder of legacy) box.append(button('📁 '+folder,()=>{state.view='folder:'+folder;render();}));
 }
 
 function visible(group, skipSearch = false) {
   if(!hasTabs(group))return false;
   if(!matchesColorAndTag(group,state.colorFilter,state.tagFilter))return false;
-  if(state.view==='cleanup'&&group.ozel!=='ayiklama')return false;
-  if(state.view==='ai_locked'&&!group.ai_kilit)return false;
-  if(state.view==='topics'&&!group.konu)return false;
-  if (state.view === 'quick' && !group.hizli_liste) return false;
-  if (state.view === 'star' && !group.yildiz) return false;
-  if (state.view === 'tasks' && !group.gorev) return false;
-  if (state.view === 'archive' && !group.arsiv) return false;
-  if (state.view.startsWith('folder:') && group.klasor !== state.view.slice(7)) {
-    let parent=group.klasor, matched=false;
+  if(state.view==='cleanup'&&group.special!=='cleanup')return false;
+  if(state.view==='ai_locked'&&!group.ai_locked)return false;
+  if(state.view==='topics'&&!group.topic)return false;
+  if (state.view === 'quick' && !group.quick_list) return false;
+  if (state.view === 'star' && !group.starred) return false;
+  if (state.view === 'tasks' && !group.task) return false;
+  if (state.view === 'archive' && !group.archived) return false;
+  if (state.view.startsWith('folder:') && group.folder !== state.view.slice(7)) {
+    let parent=group.folder, matched=false;
     while(parent && state.folders.some(f=>f.id===parent)){
       const folder=state.folders.find(f=>f.id===parent);
-      if(folder.ust===state.view.slice(7)){matched=true;break;}
-      parent=folder.ust;
+      if(folder.parent===state.view.slice(7)){matched=true;break;}
+      parent=folder.parent;
     }
     if(!matched)return false;
   }
-  if (state.view === 'all' && group.arsiv && !$('filterArchive').checked) return false;
+  if (state.view === 'all' && group.archived && !$('filterArchive').checked) return false;
   const q=state.query.toLocaleLowerCase(LOCALE);
   if(skipSearch)return true;
-  return state.searchIds ? state.searchIds.has(group.id) : (!q || [group.ad,group.not,group.klasor].some(v => String(v||'').toLocaleLowerCase(LOCALE).includes(q)));
+  return state.searchIds ? state.searchIds.has(group.id) : (!q || [group.name,group.note,group.folder].some(v => String(v||'').toLocaleLowerCase(LOCALE).includes(q)));
 }
 
 function render(incremental = false, changed = new Set()) {
   document.body.classList.toggle('compact',!!uiPrefs.compact);
   for(const view of ['quick','tasks']){
     const item=document.querySelector(`aside [data-view="${view}"]`);
-    if(item)item.hidden=!state.settings.eski_isaretleri_goster;
+    if(item)item.hidden=!state.settings.show_legacy_marks;
   }
-  $('filterTask').closest('label').hidden=!state.settings.eski_isaretleri_goster;
-  if(!state.settings.eski_isaretleri_goster)$('filterTask').checked=false;
+  $('filterTask').closest('label').hidden=!state.settings.show_legacy_marks;
+  if(!state.settings.show_legacy_marks)$('filterTask').checked=false;
   $('sort').hidden=state.layout==='time';$('timeSort').hidden=state.layout!=='time';
   if($('siteBadge')){$('siteBadge').hidden=!state.siteFilter;
     $('siteBadge').textContent=state.siteFilter?`site:${state.siteFilter} ✕`:'';}
@@ -655,13 +663,13 @@ function render(incremental = false, changed = new Set()) {
   const displayKey=JSON.stringify([state.layout,state.view,state.query,state.colorFilter,state.tagFilter,
     state.searchIds&&[...state.searchIds].sort(),$('sort').value]);
   if(state.displayKey!==displayKey){state.displayKey=displayKey;visibleLimit=30;incremental=false;}
-  if(['timeline','trash','stats','backups','journals','suggestions','topics','cleanup','empty'].includes(state.view))incremental=false;
+  if(['timeline','trash','stats','backups','journals','suggestions','topics','cleanup','empty','sites'].includes(state.view))incremental=false;
   if (!incremental) renderFolders();
   const tagBox=$('tagFilters');
   if(tagBox){
     tagBox.replaceChildren();
     const counts=new Map();
-    for(const group of state.groups.filter(hasTabs))for(const label of group.etiketler||[])
+    for(const group of state.groups.filter(hasTabs))for(const label of group.tags||[])
       counts.set(label,(counts.get(label)||0)+1);
     for(const [label,count] of [...counts].sort((a,b)=>a[0].localeCompare(b[0],LOCALE))){
       const item=button(`${label} ${count}`,()=>{
@@ -675,6 +683,7 @@ function render(incremental = false, changed = new Set()) {
   if (state.view === 'trash') {renderTrash(root).catch(report);return;}
   if (state.view === 'empty') {renderEmpty(root);return;}
   if (state.view === 'stats') {renderStats(root).catch(report);return;}
+  if (state.view === 'sites' && !state.siteFilter) {renderSites(root).catch(report);return;}
   if (state.view === 'backups') {renderBackups(root).catch(report);return;}
   if (state.view === 'journals') {renderJournals(root).catch(report);return;}
   if (state.view === 'suggestions') {renderSuggestions(root).catch(report);return;}
@@ -685,17 +694,17 @@ function render(incremental = false, changed = new Set()) {
   let list=state.groups.filter(visible);
   const sort=$('sort').value;
   list=sortGroups(list,sort);
-  if(state.view==='topics')list.sort((a,b)=>String(a.konu).localeCompare(String(b.konu),LOCALE)||
-    Number(a.bolum?.sira||0)-Number(b.bolum?.sira||0));
-  if(state.view==='cleanup')list.sort((a,b)=>a.ad.localeCompare(b.ad,LOCALE));
+  if(state.view==='topics')list.sort((a,b)=>String(a.topic).localeCompare(String(b.topic),LOCALE)||
+    Number(a.part?.order||0)-Number(b.part?.order||0));
+  if(state.view==='cleanup')list.sort((a,b)=>a.name.localeCompare(b.name,LOCALE));
   $('count').textContent = state.view === 'all' ? '' : tp('nGroups',list.length);
   updateSelectionBar();
   reconcileGroupCards(root,list.slice(0,visibleLimit),changed,group => {
     const card=text('article','', 'group');
     card.dataset.groupId=group.id;
-    if(group.renk)card.style.borderInlineStart=`5px solid var(--color-${group.renk})`;
+    if(group.color)card.style.borderInlineStart=`5px solid var(--color-${group.color})`;
     const selector=text('input'); selector.type='checkbox';selector.checked=state.selected.has(group.id);
-    selector.setAttribute('aria-label',t('selectItem',group.ad));
+    selector.setAttribute('aria-label',t('selectItem',group.name));
     selector.addEventListener('change',()=>{if(selector.checked)state.selected.add(group.id);else state.selected.delete(group.id);updateSelectionBar();});
     card.append(selector);
     card.addEventListener('dragover',e=>e.preventDefault());
@@ -705,103 +714,103 @@ function render(incremental = false, changed = new Set()) {
         const moved=JSON.parse(e.dataTransfer.getData('application/x-raf-tab'));
         if(!moved || moved.group===group.id)return;
         const source=state.groups.find(g=>g.id===moved.group);
-        if(!source || source.kilit)throw Error(t('errLockedMove'));
+        if(!source || source.locked)throw Error(t('errLockedMove'));
         const from=await doc(source),to=await doc(group);
-        const tab=from.sekmeler.find(t=>t.id===moved.tab);
+        const tab=from.tabs.find(t=>t.id===moved.tab);
         if(!tab)throw Error(t('errTabNotFound'));
-        await change(group,{},[...to.sekmeler,tab]);
+        await change(group,{},[...to.tabs,tab]);
         if(!e.ctrlKey) {
           const current=await doc(source);
-          await change(source,{},current.sekmeler.filter(t=>t.id!==moved.tab),1);
+          await change(source,{},current.tabs.filter(t=>t.id!==moved.tab),1);
         }
       } catch(err){report(err);}
     });
     const head=text('div','', 'grouphead');
     const titleBox=text('div','', 'titlebox');
-    const title=text('h2',group.ad+(group.bolum?` · ${group.bolum.sira}/${group.bolum.toplam}`:'')+' · '+tp('nTabs',group.sekme_sayisi));
-    title.title=group.ad+' · '+t('titleToggleHint');
+    const title=text('h2',group.name+(group.part?` · ${group.part.order}/${group.part.total}`:'')+' · '+tp('nTabs',group.tab_count));
+    title.title=group.name+' · '+t('titleToggleHint');
     title.tabIndex=0;
     title.classList.add('toggle-title');
-    // Başlığa tıklamak artık sekmeleri açıp silmiyor; yalnız listeyi katlıyor.
+    // Title clicks collapse the list without opening or removing tabs.
     title.addEventListener('click',()=>{
       toggleGroupList(group.id,ul,title,collapsedGroups,expandedGroups,uiPrefs.compact);
     });
-    const taskLabel={bekliyor:t('taskPending'),bitti:t('taskDone')}[group.gorev]||group.gorev;
-    const flags=[group.kilit?'🔒 '+t('locked'):'',state.settings.eski_isaretleri_goster&&group.gorev?'☑ '+taskLabel:'',state.settings.eski_isaretleri_goster&&group.hizli_liste?'⚡ '+t('quick'):'',group.arsiv?t('archive'):''].filter(Boolean);
-    const summary=text('div',[tp('nTabs',group.sekme_sayisi),folderName(group.klasor),...flags].join(' · '),'meta');
+    const taskLabel={pending:t('taskPending'),done:t('taskDone')}[group.task]||group.task;
+    const flags=[group.locked?'🔒 '+t('locked'):'',state.settings.show_legacy_marks&&group.task?'☑ '+taskLabel:'',state.settings.show_legacy_marks&&group.quick_list?'⚡ '+t('quick'):'',group.archived?t('archive'):''].filter(Boolean);
+    const summary=text('div',[tp('nTabs',group.tab_count),folderName(group.folder),...flags].join(' · '),'meta');
     const titleLine=text('div','', 'titleline');
-    if(group.renk)titleLine.append(colorDot(group.renk,state.settings.renk_anlamlari?.[group.renk]));
+    if(group.color)titleLine.append(colorDot(group.color,state.settings.color_meanings?.[group.color]));
     titleLine.append(title);
-    if(group.onem)titleLine.append(button('▮'.repeat(group.onem),()=>editImportance(group)));
-    if(group.ad_kaynak==='ai'||group.ai){
+    if(group.priority)titleLine.append(button('▮'.repeat(group.priority),()=>editImportance(group)));
+    if(group.name_source==='ai'||group.ai){
       const badge=text('span','AI','ai-badge');
-      badge.title=[group.ai?.model,group.ai?.zaman,group.ai?.guven,group.ai?.gerekce].filter(Boolean).join(' · ');
+      badge.title=[group.ai?.model,group.ai?.time,group.ai?.confidence,group.ai?.rationale].filter(Boolean).join(' · ');
       titleLine.append(badge);
     }
-    if(group.ai_notu){const note=text('span','✎','ai-badge');note.title=group.ai_notu;titleLine.append(note);}
+    if(group.ai_note){const note=text('span','✎','ai-badge');note.title=group.ai_note;titleLine.append(note);}
     titleBox.append(titleLine,summary);
-    if(group.aciklama)titleBox.append(text('p',group.aciklama,'group-summary'));
+    if(group.description)titleBox.append(text('p',group.description,'group-summary'));
     const badges=text('div','', 'tag-list');
-    for(const label of group.etiketler||[])badges.append(button(label,()=>{
+    for(const label of group.tags||[])badges.append(button(label,()=>{
       state.tagFilter=label;render();
     }));
     titleBox.append(badges);
     const side=text('div','', 'groupside');
-    side.append(dateLabel(group.olusturma));
+    side.append(dateLabel(group.created));
     const actions=text('div','', 'actions');
     actions.append(
       button('↗ '+t('openAll'),e=>open(group,null,e)),
-      iconButton(group.yildiz?'★':'☆',group.yildiz?t('unstar'):t('star'),()=>change(group,{yildiz:!group.yildiz}),group.yildiz),
-      iconButton(group.kilit?'🔒':'🔓',group.kilit?t('unlock'):t('lock'),()=>change(group,{kilit:!group.kilit}),group.kilit),
-      iconButton('AI🔒',t('aiLockHint'),()=>change(group,{ai_kilit:!group.ai_kilit}),group.ai_kilit),
-      iconButton('🗑',t('moveToTrash'),async()=>{if(confirm(t('confirmTrashGroup'))){await ask({islem:'cope_tasi',id:group.id,beklenen_ozet:group.ozet});await refresh();}}),
+      iconButton(group.starred?'★':'☆',group.starred?t('unstar'):t('star'),()=>change(group,{starred:!group.starred}),group.starred),
+      iconButton(group.locked?'🔒':'🔓',group.locked?t('unlock'):t('lock'),()=>change(group,{locked:!group.locked}),group.locked),
+      iconButton('AI🔒',t('aiLockHint'),()=>change(group,{ai_locked:!group.ai_locked}),group.ai_locked),
+      iconButton('🗑',t('moveToTrash'),async()=>{if(confirm(t('confirmTrashGroup'))){await ask({op:'move_to_trash',id:group.id,expected_summary:group.summary});await refresh();}}),
       menuButton([
         [t('openInNewWindow'),()=>open(group,null,{shiftKey:true})],
-        [t('rename'),async()=>{const result=await editFields(t('groupName'),[{label:t('name'),value:group.ad}]);
-          if(result?.[0]?.trim())return change(group,{ad:result[0].trim()});}],
+        [t('rename'),async()=>{const result=await editFields(t('groupName'),[{label:t('name'),value:group.name}]);
+          if(result?.[0]?.trim())return change(group,{name:result[0].trim()});}],
         [t('editNote'),async()=>{const d=await doc(group);
-          const result=await editFields(t('groupNote'),[{label:t('note'),value:d.alanlar.not||'',multiline:true}]);
-          if(result)return change(group,{not:result[0]});}],
+          const result=await editFields(t('groupNote'),[{label:t('note'),value:d.fields.note||'',multiline:true}]);
+          if(result)return change(group,{note:result[0]});}],
         [t('color')+'…',()=>editColor([group])],
         [t('importance')+'…',()=>editImportance(group)],
         [t('tags')+'…',()=>editTags([group])],
         [t('details')+'…',async()=>{
           const answer=await editFields(t('groupDetails'),[
-            {label:t('summary'),value:group.aciklama||''},
-            {label:t('status'),value:group.durum||'',options:statusOptions},
-            {label:t('dueDate'),value:group.son_tarih||'',type:'date'}]);
-          if(answer)await change(group,{ozet:answer[0],durum:answer[1]||null,
-            son_tarih:answer[2]||null});
+            {label:t('summary'),value:group.description||''},
+            {label:t('status'),value:group.status||'',options:statusOptions},
+            {label:t('dueDate'),value:group.due_date||'',type:'date'}]);
+          if(answer)await change(group,{summary:answer[0],status:answer[1]||null,
+            due_date:answer[2]||null});
         }],
         [t('noteForAi')+'…',async()=>{
-          const answer=await editFields(t('noteForAi'),[{label:t('aiInstruction'),value:group.ai_notu||'',multiline:true}]);
-          if(answer)await change(group,{ai_notu:answer[0]});
+          const answer=await editFields(t('noteForAi'),[{label:t('aiInstruction'),value:group.ai_note||'',multiline:true}]);
+          if(answer)await change(group,{ai_note:answer[0]});
         }],
         [t('topicAndPart')+'…',async()=>{
           const answer=await editFields(t('topicAndPart'),[
-            {label:t('topic'),value:group.konu||''},{label:t('partNumber'),value:group.bolum?.sira||'',type:'number'},
-            {label:t('partTotal'),value:group.bolum?.toplam||'',type:'number'}]);
-          if(answer)await change(group,{konu:answer[0]||null,
-            bolum:answer[1]&&answer[2]?{sira:Number(answer[1]),toplam:Number(answer[2])}:null});
+            {label:t('topic'),value:group.topic||''},{label:t('partNumber'),value:group.part?.order||'',type:'number'},
+            {label:t('partTotal'),value:group.part?.total||'',type:'number'}]);
+          if(answer)await change(group,{topic:answer[0]||null,
+            part:answer[1]&&answer[2]?{order:Number(answer[1]),total:Number(answer[2])}:null});
         }],
         [t('split')+'…',()=>splitGroup(group)],
         [t('moveToFolder'),async()=>{const result=await editFields(t('moveToFolder'),[{label:t('folder'),
-          value:group.klasor||'',options:[['',t('root')],...state.folders.map(f=>[f.id,f.ad])]}]);
-          if(result)return change(group,{klasor:result[0]||null});}],
-        ...(state.settings.eski_isaretleri_goster?[[group.hizli_liste?t('removeFromQuick'):t('addToQuick'),()=>change(group,{hizli_liste:!group.hizli_liste})],
-        [group.gorev==='bekliyor'?t('taskMarkDone'):
-          group.gorev==='bitti'?t('taskRemove'):t('taskMake'),
-          ()=>change(group,{gorev:group.gorev==='bekliyor'?'bitti':
-            group.gorev==='bitti'?null:'bekliyor'})]]:[]),
-        [group.arsiv?t('unarchive'):t('archiveAction'),()=>change(group,{arsiv:!group.arsiv})],
+          value:group.folder||'',options:[['',t('root')],...state.folders.map(f=>[f.id,f.name])]}]);
+          if(result)return change(group,{folder:result[0]||null});}],
+        ...(state.settings.show_legacy_marks?[[group.quick_list?t('removeFromQuick'):t('addToQuick'),()=>change(group,{quick_list:!group.quick_list})],
+        [group.task==='pending'?t('taskMarkDone'):
+          group.task==='done'?t('taskRemove'):t('taskMake'),
+          ()=>change(group,{task:group.task==='pending'?'done':
+            group.task==='done'?null:'pending'})]]:[]),
+        [group.archived?t('unarchive'):t('archiveAction'),()=>change(group,{archived:!group.archived})],
         [t('snooze')+'…',()=>snooze(group)],
-        [group.canli_pencere==null?t('liveBind'):t('liveUnbind'),()=>toggleLive(group)],
+        [group.live_window==null?t('liveBind'):t('liveUnbind'),()=>toggleLive(group)],
         [t('copyLinks'),()=>copyGroup(group)],
         [t('downloadHtml'),async()=>download('raf-'+group.id+'.html',standaloneHtml(groupHtml(group,await doc(group))),'text/html')],
       ]));
-    if(group.ozel==='ayiklama')actions.append(button(t('trashAll'),async()=>{
-      if(confirm(tp('confirmTrashTabs',group.sekme_sayisi))){
-        await ask({islem:'cope_tasi',id:group.id,beklenen_ozet:group.ozet,toplu:true});
+    if(group.special==='cleanup')actions.append(button(t('trashAll'),async()=>{
+      if(confirm(tp('confirmTrashTabs',group.tab_count))){
+        await ask({op:'move_to_trash',id:group.id,expected_summary:group.summary,bulk:true});
         await refresh();
       }
     }));
@@ -811,27 +820,27 @@ function render(incremental = false, changed = new Set()) {
     title.dataset.collapsed=ul.hidden?'1':''; card.append(ul);
     doc(group).then(d=>{
       if(isAutoNamed(group)){
-        const names=[...new Set(d.sekmeler.map(tab=>{
-          try{const site=new URL(tab.adres).hostname.replace(/^www\./,'').split('.')[0];
+        const names=[...new Set(d.tabs.map(tab=>{
+          try{const site=new URL(tab.url).hostname.replace(/^www\./,'').split('.')[0];
             return site.charAt(0).toLocaleUpperCase(LOCALE)+site.slice(1);}catch{return '';}
         }).filter(Boolean))].slice(0,3);
-        if(names.length){title.textContent=`${names.join(', ')} · ${tp('nTabs',group.sekme_sayisi)}`;title.classList.add('unnamed');
-          title.title=t('unnamedGroup',group.ad);}
+        if(names.length){title.textContent=`${names.join(', ')} · ${tp('nTabs',group.tab_count)}`;title.classList.add('unnamed');
+          title.title=t('unnamedGroup',group.name);}
       }
-      const shown=group.ozel==='ayiklama' ? [...d.sekmeler].sort((a,b)=>
-        String(a.ayiklama_nedeni).localeCompare(String(b.ayiklama_nedeni))) : d.sekmeler;
-      const newest=d.sekmeler.filter(tab=>Number.isInteger(tab.kaynak_sira)&&
-        String(tab.kaynak_sira_kaynak||'').startsWith('onetab'))
-        .reduce((best,tab)=>!best||tab.kaynak_sira<best.kaynak_sira?tab:best,null);
-      if(newest)titleLine.append(text('span',t('newestOneTab',newest.kaynak_sira),'source-order'));
+      const shown=group.special==='cleanup' ? [...d.tabs].sort((a,b)=>
+        String(a.cleanup_reason).localeCompare(String(b.cleanup_reason))) : d.tabs;
+      const newest=d.tabs.filter(tab=>Number.isInteger(tab.source_order)&&
+        String(tab.source_order_source||'').startsWith('onetab'))
+        .reduce((best,tab)=>!best||tab.source_order<best.source_order?tab:best,null);
+      if(newest)titleLine.append(text('span',t('newestOneTab',newest.source_order),'source-order'));
       let lastReason='';
       const displayed=expandedGroups.has(group.id)?shown:shown.slice(0,50);
       for(const [tabIndex,tab] of displayed.entries()){
-        if(group.ozel==='ayiklama'&&tab.ayiklama_nedeni!==lastReason){
-          lastReason=tab.ayiklama_nedeni;
+        if(group.special==='cleanup'&&tab.cleanup_reason!==lastReason){
+          lastReason=tab.cleanup_reason;
           ul.append(text('li',reasonLabel(lastReason),'reason-heading'));
         }
-        const li=text('li'); const a=text('a',tab.baslik||tab.adres);
+        const li=text('li'); const a=text('a',tab.title||tab.url);
         li.dataset.tabId=tab.id||'';
         li.draggable=true;
         li.addEventListener('dragstart',e=>e.dataTransfer.setData('application/x-raf-tab',JSON.stringify({group:group.id,tab:tab.id})));
@@ -841,84 +850,84 @@ function render(incremental = false, changed = new Set()) {
           const moved=JSON.parse(e.dataTransfer.getData('application/x-raf-tab')||'null');
           if(moved?.group!==group.id || moved.tab===tab.id)return;
           const latest=await doc(group);
-          const from=latest.sekmeler.findIndex(t=>t.id===moved.tab);
-          const to=latest.sekmeler.findIndex(t=>t.id===tab.id);
+          const from=latest.tabs.findIndex(t=>t.id===moved.tab);
+          const to=latest.tabs.findIndex(t=>t.id===tab.id);
           if(from<0||to<0)return;
-          const reordered=[...latest.sekmeler];
+          const reordered=[...latest.tabs];
           const [picked]=reordered.splice(from,1);reordered.splice(to,0,picked);
           await change(group,{},reordered);
         });
-        a.href=tab.adres; a.title=`${tab.baslik||tab.adres}\n${tab.adres}\n`+
-          tp('lastOpenedTooltip',tab.acilma_sayisi||0,tab.son_acilis?fullDate(tab.son_acilis):t('never'));
+        a.href=tab.url; a.title=`${tab.title||tab.url}\n${tab.url}\n`+
+          tp('lastOpenedTooltip',tab.open_count||0,tab.last_opened?fullDate(tab.last_opened):t('never'));
         a.addEventListener('click',e=>{e.preventDefault();open(group,tab,e).catch(report);});
         a.addEventListener('auxclick',e=>{if(e.button===1){e.preventDefault();open(group,tab,e).catch(report);}});
         const icon=document.createElement('img');
         icon.className='favicon'; icon.alt=''; icon.loading='lazy';
-        setFavicon(icon,tab.adres);
+        setFavicon(icon,tab.url);
         const number=text('span',String(tabIndex+1),'tabnumber');
         const info=text('div','', 'tabinfo');
         info.append(a);
         const sub=text('div','', 'tabsub');
-        if(addressLabel(tab.adres))sub.append(text('span',addressLabel(tab.adres),'address'));
-        if(state.settings.sekme_tarih_goster!==false){
-          if(tab.eklendi)sub.append(dateLabel(tab.eklendi,'tabdate'));
-          else sub.append(text('span',tab.ice_aktarma?t('noDateImported',fullDate(tab.ice_aktarma)):t('noDate'),'tabdate'));
+        if(addressLabel(tab.url))sub.append(text('span',addressLabel(tab.url),'address'));
+        if(state.settings.show_tab_date!==false){
+          if(tab.added)sub.append(dateLabel(tab.added,'tabdate'));
+          else sub.append(text('span',tab.imported?t('noDateImported',fullDate(tab.imported)):t('noDate'),'tabdate'));
         }
-        if(tab.not)sub.append(text('span','📝 '+tab.not,'tabnote'));
-        if(tab.renk)sub.append(colorDot(tab.renk,state.settings.renk_anlamlari?.[tab.renk]));
-        for(const label of tab.etiketler||[])sub.append(button(label,()=>{
+        if(tab.note)sub.append(text('span','📝 '+tab.note,'tabnote'));
+        if(tab.color)sub.append(colorDot(tab.color,state.settings.color_meanings?.[tab.color]));
+        for(const label of tab.tags||[])sub.append(button(label,()=>{
           state.tagFilter=label;render();
         }));
-        if(tab.ayiklama_nedeni)sub.append(text('span',reasonLabel(tab.ayiklama_nedeni),'meta'));
+        if(tab.cleanup_reason)sub.append(text('span',reasonLabel(tab.cleanup_reason),'meta'));
         info.append(sub);
         const tools=text('div','', 'tabtools');
         tools.append(
           iconButton('⚙',t('tabFields'),async()=>{
             const answer=await editFields(t('tabFields'),[
-              {label:t('tagsComma'),value:tagText(tab.etiketler),
-                suggestions:[...new Set(state.groups.flatMap(g=>g.etiketler||[]))]},
-              {label:t('color'),value:tab.renk||'',options:colorOptions},
-              {label:t('importance'),value:String(tab.onem||''),options:[['',t('none')],
+              {label:t('tagsComma'),value:tagText(tab.tags),
+                suggestions:[...new Set(state.groups.flatMap(g=>g.tags||[]))]},
+              {label:t('color'),value:tab.color||'',options:colorOptions},
+              {label:t('importance'),value:String(tab.priority||''),options:[['',t('none')],
                 ...[1,2,3,4,5].map(n=>[String(n),String(n)])]},
-              {label:t('kind'),value:tab.tur||'',options:[['',t('none')],
-                ...['video','makale','dokuman','arac','alisveris','sosyal','diger']
+              {label:t('kind'),value:tab.kind||'',options:[['',t('none')],
+                ...['video','article','document','tool','shopping','social','other']
                   .map(value=>[value,t('kind_'+value)])]},
-              {label:t('durationMinutes'),value:tab.sure||'',type:'number'},
-              {label:t('status'),value:tab.durum||'',options:statusOptions},
-              {label:t('aiNote'),value:tab.ai_not||''}]);
+              {label:t('durationMinutes'),value:tab.duration||'',type:'number'},
+              {label:t('status'),value:tab.status||'',options:statusOptions},
+              {label:t('aiNote'),value:tab.ai_note||''}]);
             if(!answer)return;
             const latest=await doc(group);
-            const changed=latest.sekmeler.map(item=>item.id===tab.id?{...item,
-              etiketler:parseTags(answer[0]),renk:answer[1]||null,
-              onem:answer[2]?Number(answer[2]):null,tur:answer[3]||null,
-              sure:answer[4]?Number(answer[4]):null,durum:answer[5]||null,
-              ai_not:answer[6]}:item);
+            const changed=latest.tabs.map(item=>item.id===tab.id?{...item,
+              tags:parseTags(answer[0]),color:answer[1]||null,
+              priority:answer[2]?Number(answer[2]):null,kind:answer[3]||null,
+              duration:answer[4]?Number(answer[4]):null,status:answer[5]||null,
+              ai_note:answer[6]}:item);
             await change(group,{},changed);
           }),
           iconButton('✎',t('editTitleAddress'),async()=>{
             const latest=await doc(group);
-            const result=await editFields(t('editTab'),[{label:t('title'),value:tab.baslik},
-              {label:t('address'),value:tab.adres}]);if(!result)return;
-            const tabs=latest.sekmeler.map(t=>t.id===tab.id?{...t,baslik:result[0],adres:result[1]}:t);
+            const result=await editFields(t('editTab'),[{label:t('title'),value:tab.title},
+              {label:t('address'),value:tab.url}]);if(!result)return;
+            const tabs=latest.tabs.map(t=>t.id===tab.id?{...t,title:result[0],url:result[1]}:t);
             await change(group,{},tabs);
           }),
           iconButton('📝',t('note'),async()=>{
-            const result=await editFields(t('tabNote'),[{label:t('note'),value:tab.not||'',multiline:true}]);if(!result)return;
+            const result=await editFields(t('tabNote'),[{label:t('note'),value:tab.note||'',multiline:true}]);if(!result)return;
             const latest=await doc(group);
-            await change(group,{},latest.sekmeler.map(t=>t.id===tab.id?{...t,not:result[0]}:t));
+            await change(group,{},latest.tabs.map(t=>t.id===tab.id?{...t,note:result[0]}:t));
           }),
           iconButton('⏰',t('snooze'),()=>snooze(group,tab)),
-          iconButton(group.ozel==='ayiklama'?t('toTrash'):'✕',
-            group.ozel==='ayiklama'?t('moveToTrash'):t('removeFromList'),async()=>{
-            if(group.kilit)throw Error(t('errLockedDelete'));
+          iconButton(group.special==='cleanup'?t('toTrash'):'✕',
+            group.special==='cleanup'?t('moveToTrash'):t('removeFromList'),async()=>{
+            if(group.locked)throw Error(t('errLockedDelete'));
             const latest=await doc(group);
-            if(latest.sekmeler.length===1)await ask({islem:'cope_tasi',id:group.id,beklenen_ozet:latest.ozet}).then(refresh);
-            else await change(group,{},latest.sekmeler.filter(t=>t.id!==tab.id),1);
+            if(latest.tabs.length===1)await ask({op:'move_to_trash',id:group.id,expected_summary:latest.summary}).then(refresh);
+            else await change(group,{},latest.tabs.filter(t=>t.id!==tab.id),1);
           }));
         li.append(tabSelector(group,tab),number,icon,info,tools);
-        if(group.ozel==='ayiklama'){
+        if(group.special==='cleanup'){
           tools.append(button(t('keep'),async()=>{
-            await ask({islem:'ayiklama_tut',grup:group.id,sekme:tab.id});await refresh();
+            await ask({op:'keep_cleanup',group:group.id,tab:tab.id});await refresh();
           }));
         }
         ul.append(li);
@@ -951,10 +960,10 @@ function render(incremental = false, changed = new Set()) {
   if(state.view==='topics'){
     let previous='';
     for(const group of list){
-      if(group.konu!==previous){
-        previous=group.konu;
+      if(group.topic!==previous){
+        previous=group.topic;
         const card=root.querySelector(`[data-group-id="${group.id}"]`);
-        root.insertBefore(text('h3',group.konu,'topic-heading'),card);
+        root.insertBefore(text('h3',group.topic,'topic-heading'),card);
       }
     }
   }
@@ -963,22 +972,22 @@ function render(incremental = false, changed = new Set()) {
 let timeGeneration=0;
 function timeFilters(){
   const groups=state.groups.filter(group=>visible(group,true)).filter(group=>
-    (!$('filterStar').checked||group.yildiz)&&(!$('filterTask').checked||group.gorev)&&
-    (!$('filterArchive').checked||group.arsiv)&&
+    (!$('filterStar').checked||group.starred)&&(!$('filterTask').checked||group.task)&&
+    (!$('filterArchive').checked||group.archived)&&
     (!$('filterNamed').checked||!isAutoNamed(group))&&
-    (!$('filterFrom').value||(group.olusturma||'').slice(0,10)>=$('filterFrom').value)&&
-    (!$('filterTo').value||(group.olusturma||'').slice(0,10)<=$('filterTo').value));
-  return {gruplar:groups.map(group=>group.id),sorgu:state.query,
-    site:state.siteFilter,alt_alanlar:state.siteSubdomains,
-    notlu:$('filterNote').checked,buyuk_kucuk:$('filterCase').checked,
-    tam_kelime:$('filterWord').checked};
+    (!$('filterFrom').value||(group.created||'').slice(0,10)>=$('filterFrom').value)&&
+    (!$('filterTo').value||(group.created||'').slice(0,10)<=$('filterTo').value));
+  return {groups:groups.map(group=>group.id),query:state.query,
+    site:state.siteFilter,subdomains:state.siteSubdomains,
+    with_notes:$('filterNote').checked,case_sensitive:$('filterCase').checked,
+    whole_word:$('filterWord').checked};
 }
 function timeSection(row){
-  if(!row.eklendi){
-    const source=String(row.kaynak_sira_kaynak||'').startsWith('onetab')?t('oneTabImport'):t('importSection');
-    return row.ice_aktarma?`${source} · ${shortDate(row.ice_aktarma)}`:t('noDateHeading');
+  if(!row.added){
+    const source=String(row.source_order_source||'').startsWith('onetab')?t('oneTabImport'):t('importSection');
+    return row.imported?`${source} · ${shortDate(row.imported)}`:t('noDateHeading');
   }
-  const d=new Date(row.eklendi),today=new Date();
+  const d=new Date(row.added),today=new Date();
   const weekStart=new Date(today);weekStart.setHours(0,0,0,0);
   weekStart.setDate(weekStart.getDate()-(weekStart.getDay()+6)%7);
   if(d>=weekStart&&d<=today)return t('thisWeek');
@@ -986,57 +995,57 @@ function timeSection(row){
   return month.charAt(0).toLocaleUpperCase(LOCALE)+month.slice(1);
 }
 function timeRow(row){
-  const group=state.groups.find(item=>item.id===row.grup);
+  const group=state.groups.find(item=>item.id===row.group);
   if(!group)return text('div','');
   const li=text('article','', 'time-row');li.dataset.tabId=row.id||'';
   const icon=document.createElement('img');icon.className='favicon';icon.alt='';
-  icon.loading='lazy';setFavicon(icon,row.adres);
+  icon.loading='lazy';setFavicon(icon,row.url);
   const info=text('div','', 'time-info');
-  const link=text('a',row.baslik||row.adres);link.href=row.adres;
-  link.title=`${row.baslik||row.adres}\n${row.adres}`;
+  const link=text('a',row.title||row.url);link.href=row.url;
+  link.title=`${row.title||row.url}\n${row.url}`;
   link.addEventListener('click',e=>{e.preventDefault();open(group,row,e).catch(report);});
   link.addEventListener('auxclick',e=>{if(e.button===1){e.preventDefault();open(group,row,e).catch(report);}});
-  const sub=text('div','', 'tabsub');sub.append(text('span',row.adres,'address'));
-  if(row.eklendi)sub.append(text('span',fullDate(row.eklendi),'tabdate'));
-  else sub.append(text('span',[t('noDate'),row.ice_aktarma?t('importedOn',shortDate(row.ice_aktarma)):'',
-    Number.isInteger(row.kaynak_sira)?t(String(row.kaynak_sira_kaynak||'').startsWith('onetab')?
-      'oneTabOrder':'sourceOrder',row.kaynak_sira):''].filter(Boolean).join(' · '),'tabdate'));
-  const badge=button(group.ad,()=>{
+  const sub=text('div','', 'tabsub');sub.append(text('span',row.url,'address'));
+  if(row.added)sub.append(text('span',fullDate(row.added),'tabdate'));
+  else sub.append(text('span',[t('noDate'),row.imported?t('importedOn',shortDate(row.imported)):'',
+    Number.isInteger(row.source_order)?t(String(row.source_order_source||'').startsWith('onetab')?
+      'oneTabOrder':'sourceOrder',row.source_order):''].filter(Boolean).join(' · '),'tabdate'));
+  const badge=button(group.name,()=>{
     state.layout='folder';uiPrefs.layout='folder';$('layout').value='folder';savePrefs();
     $('sort').hidden=false;$('timeSort').hidden=true;
     state.query='';$('search').value='';state.searchIds=null;
     state.colorFilter=null;state.tagFilter=null;
-    state.view=group.klasor?'folder:'+group.klasor:'all';
+    state.view=group.folder?'folder:'+group.folder:'all';
     render();
     const index=sortGroups(state.groups.filter(visible),$('sort').value).findIndex(item=>item.id===group.id);
     if(index>=visibleLimit){visibleLimit=index+30;render(true);}
     requestAnimationFrame(()=>document.querySelector(`[data-group-id="${group.id}"]`)?.scrollIntoView());
   });badge.className='group-badge';
-  if(group.renk)badge.prepend(colorDot(group.renk));
-  sub.append(badge,text('span',folderName(group.klasor),'folder-muted'));
+  if(group.color)badge.prepend(colorDot(group.color));
+  sub.append(badge,text('span',folderName(group.folder),'folder-muted'));
   info.append(link,sub);
   const actions=text('div','', 'tabtools');
   actions.append(
     iconButton('✎',t('editTitleAddress'),async()=>{
       const current=await doc(group);
       const answer=await editFields(t('editTab'),[
-        {label:t('title'),value:row.baslik},{label:t('address'),value:row.adres}]);
-      if(answer)await change(group,{},current.sekmeler.map(tab=>tab.id===row.id?
-        {...tab,baslik:answer[0],adres:answer[1]}:tab));
+        {label:t('title'),value:row.title},{label:t('address'),value:row.url}]);
+      if(answer)await change(group,{},current.tabs.map(tab=>tab.id===row.id?
+        {...tab,title:answer[0],url:answer[1]}:tab));
     }),
     iconButton('📝',t('note'),async()=>{
-      const answer=await editFields(t('tabNote'),[{label:t('note'),value:row.not||'',multiline:true}]);
+      const answer=await editFields(t('tabNote'),[{label:t('note'),value:row.note||'',multiline:true}]);
       if(!answer)return;
       const current=await doc(group);
-      await change(group,{},current.sekmeler.map(tab=>tab.id===row.id?{...tab,not:answer[0]}:tab));
+      await change(group,{},current.tabs.map(tab=>tab.id===row.id?{...tab,note:answer[0]}:tab));
     }),
     iconButton('⏰',t('snooze'),()=>snooze(group,row)),
     iconButton('✕',t('removeFromList'),async()=>{
-      if(group.kilit)throw Error(t('errLockedDelete'));
+      if(group.locked)throw Error(t('errLockedDelete'));
       const current=await doc(group);
-      if(current.sekmeler.length===1)await ask({islem:'cope_tasi',id:group.id,
-        beklenen_ozet:current.ozet}).then(refresh);
-      else await change(group,{},current.sekmeler.filter(tab=>tab.id!==row.id),1);
+      if(current.tabs.length===1)await ask({op:'move_to_trash',id:group.id,
+        expected_summary:current.summary}).then(refresh);
+      else await change(group,{},current.tabs.filter(tab=>tab.id!==row.id),1);
     }));
   li.append(tabSelector(group,row),icon,info,actions);return li;
 }
@@ -1045,18 +1054,18 @@ async function renderTime(root){
   const filters=timeFilters();
   let page=0,lastSection='';
   const load=async()=>{
-    const data=await ask({islem:'zaman_listesi',sirala:$('timeSort').value,
-      suzgec:filters,sayfa:page});
+    const data=await ask({op:'time_list',sort:$('timeSort').value,
+      filter:filters,page:page});
     if(generation!==timeGeneration||state.layout!=='time')return;
-    $('count').textContent=tp('nTabs',data.toplam);
-    for(const row of data.satirlar){
+    $('count').textContent=tp('nTabs',data.total);
+    for(const row of data.rows){
       const section=timeSection(row);
       if(section!==lastSection){root.append(text('h3',section,'time-heading'));lastSection=section;}
       root.append(timeRow(row));
     }
     pageObserver?.disconnect();
-    if(data.sonraki_sayfa!=null){
-      page=data.sonraki_sayfa;
+    if(data.next_page!=null){
+      page=data.next_page;
       const sentinel=text('div','', 'page-sentinel');root.append(sentinel);
       pageObserver=new IntersectionObserver(entries=>{
         if(entries.some(entry=>entry.isIntersecting)){
@@ -1070,20 +1079,20 @@ async function renderTime(root){
 }
 
 async function renderTimeline(root) {
-  const result=await ask({islem:'anlik_listele'});
+  const result=await ask({op:'list_snapshots'});
   if(state.view!=='timeline')return;
-  for(const entry of result.kayitlar){
-    const row=text('article','', 'group'); row.append(text('h2',entry.ad));
-    row.append(text('p',tp('nTabs',entry.sekme_sayisi), 'meta'));
+  for(const entry of result.records){
+    const row=text('article','', 'group'); row.append(text('h2',entry.name));
+    row.append(text('p',tp('nTabs',entry.tab_count), 'meta'));
     row.append(button(t('convertToGroup'),async()=>{
-      const d=await ask({islem:'anlik_oku',dosya:entry.dosya});
-      await ask({islem:'olustur',ad:entry.ad,sekmeler:d.sekmeler});await refresh();
+      const d=await ask({op:'read_snapshot',file:entry.file});
+      await ask({op:'create',name:entry.name,tabs:d.tabs});await refresh();
     }));
     row.append(button(t('open'),async()=>{
-      const d=await ask({islem:'anlik_oku',dosya:entry.dosya});
-      if(d.sekmeler.length>Number(state.settings.acma_ust_sinir||100))throw Error(t('errOpenLimit'));
-      if(d.sekmeler.length>30&&!confirm(tp('confirmOpenTabs',d.sekmeler.length)))return;
-      for(const tab of d.sekmeler)await createTab(tab,{},null,{single:d.sekmeler.length===1});
+      const d=await ask({op:'read_snapshot',file:entry.file});
+      if(d.tabs.length>Number(state.settings.open_limit||100))throw Error(t('errOpenLimit'));
+      if(d.tabs.length>30&&!confirm(tp('confirmOpenTabs',d.tabs.length)))return;
+      for(const tab of d.tabs)await createTab(tab,{},null,{single:d.tabs.length===1});
     }));
     root.append(row);
   }
@@ -1095,44 +1104,44 @@ async function renderTrash(root) {
   root.append(search);
   const entries=text('div');root.append(entries);
   const empty=button(t('emptyTrash'),async()=>{
-    if(confirm(t('confirmEmptyTrash'))){await ask({islem:'copu_bosalt'});render();}
+    if(confirm(t('confirmEmptyTrash'))){await ask({op:'empty_trash'});render();}
   });root.append(empty);
   let generation=0;
   const load=async(page=0)=>{const mine=++generation;
     if(page===0)entries.replaceChildren();
-    const result=await ask({islem:'copu_listele',sayfa:page,sorgu:search.value.trim()});
+    const result=await ask({op:'list_trash',page:page,query:search.value.trim()});
     if(state.view!=='trash'||mine!==generation)return;
-    const details=await Promise.all(result.gruplar.map(async entry=>({entry,
-      doc:await ask({islem:'copu_oku',dosya:entry.dosya})})));
+    const details=await Promise.all(result.groups.map(async entry=>({entry,
+      doc:await ask({op:'read_trash',file:entry.file})})));
     if(mine!==generation)return;
     for(const {entry,doc} of details){
       const row=text('article','', 'group');
-      const heading=button(`▸ ${entry.ad} · ${tp('nTabs',entry.sekme_sayisi)}`,()=>{
-        list.hidden=!list.hidden;heading.textContent=`${list.hidden?'▸':'▾'} ${entry.ad} · ${tp('nTabs',entry.sekme_sayisi)}`;});
-      row.append(heading,text('p',`${entry.cope_atildi?fullDate(entry.cope_atildi):''} · ${entry.dosya}`,'meta'));
-      row.append(button(t('restore'),async()=>{await ask({islem:'copu_geri_al',dosya:entry.dosya});await refresh();}));
+      const heading=button(`▸ ${entry.name} · ${tp('nTabs',entry.tab_count)}`,()=>{
+        list.hidden=!list.hidden;heading.textContent=`${list.hidden?'▸':'▾'} ${entry.name} · ${tp('nTabs',entry.tab_count)}`;});
+      row.append(heading,text('p',`${entry.trashed_at?fullDate(entry.trashed_at):''} · ${entry.file}`,'meta'));
+      row.append(button(t('restore'),async()=>{await ask({op:'restore_trash',file:entry.file});await refresh();}));
       const list=text('ul','', 'tabs');list.hidden=true;
-      for(const tab of doc.sekmeler){const item=text('li','', 'trash-tab');
-        const icon=document.createElement('img');icon.className='favicon';icon.alt='';setFavicon(icon,tab.adres);
-        item.append(icon,text('span',`${tab.baslik||tab.adres} · ${tab.adres}`),
-          button(t('restoreTab'),async()=>{await ask({islem:'copten_sekme_geri_al',
-            dosya:entry.dosya,sekme:tab.id});await refresh();}));list.append(item);}
+      for(const tab of doc.tabs){const item=text('li','', 'trash-tab');
+        const icon=document.createElement('img');icon.className='favicon';icon.alt='';setFavicon(icon,tab.url);
+        item.append(icon,text('span',`${tab.title||tab.url} · ${tab.url}`),
+          button(t('restoreTab'),async()=>{await ask({op:'restore_trash_tab',
+            file:entry.file,tab:tab.id});await refresh();}));list.append(item);}
       row.append(list);entries.append(row);
     }
-    if(result.sonraki_sayfa!=null)entries.append(button(t('more'),event=>{
-      event.currentTarget.remove();load(result.sonraki_sayfa).catch(report);}));
+    if(result.next_page!=null)entries.append(button(t('more'),event=>{
+      event.currentTarget.remove();load(result.next_page).catch(report);}));
   };
   let searchTimer;search.addEventListener('input',()=>{clearTimeout(searchTimer);
     searchTimer=setTimeout(()=>load().catch(report),250);});
   await load();
 }
 function renderEmpty(root){
-  const count=state.groups.filter(g=>!g.sekme_sayisi).length;
+  const count=state.groups.filter(g=>!g.tab_count).length;
   root.append(text('h2',t('emptyGroupsCount',count)));
   root.append(button(t('deleteAll'),async()=>{
     if(!confirm(tp('confirmDeleteEmpty',count)))return;
-    const result=await ask({islem:'bos_gruplari_temizle'});await refresh();
-    $('alert').textContent=tp('deletedEmpty',result.silinen);
+    const result=await ask({op:'delete_empty_groups'});await refresh();
+    $('alert').textContent=tp('deletedEmpty',result.deleted);
   }));
 }
 
@@ -1144,9 +1153,9 @@ function updateSelectionBar(){
 }
 function updateViewCounts(trashCount){
   const nonempty=state.groups.filter(hasTabs);
-  const counts={all:nonempty.length,quick:nonempty.filter(g=>g.hizli_liste).length,
-    star:nonempty.filter(g=>g.yildiz).length,tasks:nonempty.filter(g=>g.gorev).length,
-    archive:nonempty.filter(g=>g.arsiv).length,cleanup:nonempty.filter(g=>g.ozel==='ayiklama').length,
+  const counts={all:nonempty.length,quick:nonempty.filter(g=>g.quick_list).length,
+    star:nonempty.filter(g=>g.starred).length,tasks:nonempty.filter(g=>g.task).length,
+    archive:nonempty.filter(g=>g.archived).length,cleanup:nonempty.filter(g=>g.special==='cleanup').length,
     empty:state.groups.length-nonempty.length};
   if(trashCount!=null)counts.trash=trashCount;
   for(const button of document.querySelectorAll('aside [data-view]')){
@@ -1213,7 +1222,7 @@ function rangePicker(key,onChange,ranges=rangeLabels){
   select.addEventListener('change',()=>{uiPrefs[key]=select.value;savePrefs();onChange();});
   return select;
 }
-// Ayarlar panelin üstünde: kaç satır (3/5/10/20) + Daha fazla/Daha az. Liste uzasa da düğme üstte kalır.
+// Keep row limits and expansion controls above the list.
 function topList(box,titleFor,rows,limitKey,expandKey,searchable=false){
   const head=text('div','', 'panelhead');const title=text('h3','');
   const controls=text('div','', 'panelcontrols');
@@ -1249,26 +1258,26 @@ function distribution(box,rows,limit=10,searchable=false){
     box.append(row);
   }
 }
-async function statistics(){return state.statsPromise||ask({islem:'istatistik'});}
+async function statistics(){return state.statsPromise||ask({op:'statistics'});}
 async function renderDashboard(){
   const root=$('insights');if(!root)return;
   const data=await statistics();
-  const trash={toplam:state.dashboardMeta?.cop_toplam||0};
-  const backup={son_yedek:state.dashboardMeta?.son_yedek,sayac:state.dashboardMeta?.sayac||[]};
-  updateViewCounts(trash.toplam);
-  const fingerprint=JSON.stringify([data,trash.toplam,backup]);
+  const trash={total:state.dashboardMeta?.trash_total||0};
+  const backup={last_backup:state.dashboardMeta?.last_backup,counter:state.dashboardMeta?.counter||[]};
+  updateViewCounts(trash.total);
+  const fingerprint=JSON.stringify([data,trash.total,backup]);
   if(fingerprint===state.dashboardFingerprint)return;
   state.dashboardFingerprint=fingerprint;
   root.replaceChildren();
   const overview=text('article');overview.append(text('h3',t('librarySummary')));
   overview.append(text('div',`${tp('nGroups',data.groups)} · ${tp('nTabs',data.tabs)}`,'metric'));
   overview.append(text('p',t('savedThisWeek',data.thisWeek)));
-  overview.append(text('p',t('inTrash',trash.toplam)));
-  overview.append(text('p',t('lastBackup',backup.son_yedek?fullDate(backup.son_yedek):t('none'))));
-  const cleanup=state.groups.find(g=>g.ozel==='ayiklama');
-  overview.append(text('p',t('pendingCleanup',cleanup?.sekme_sayisi||0)));
+  overview.append(text('p',t('inTrash',trash.total)));
+  overview.append(text('p',t('lastBackup',backup.last_backup?fullDate(backup.last_backup):t('none'))));
+  const cleanup=state.groups.find(g=>g.special==='cleanup');
+  overview.append(text('p',t('pendingCleanup',cleanup?.tab_count||0)));
   if(cleanup){
-    const dates=(await doc(cleanup)).sekmeler.map(t=>t.ayiklama_tarihi).filter(Boolean).sort();
+    const dates=(await doc(cleanup)).tabs.map(t=>t.cleanup_date).filter(Boolean).sort();
     overview.append(text('p',t('oldestPending',dates.length?fullDate(dates[0]):t('noDate'))));
   }
   overview.append(text('p',t('upcomingReminders',data.reminders)));
@@ -1278,7 +1287,7 @@ async function renderDashboard(){
   topList(sites,n=>t('topSavedSitesN',n),data.sites,'siteLimit','siteExpanded',true);root.append(sites);
   const recent=text('article');recent.append(text('h3',t('recentlyOpened')));
   if(!data.recentOpened.length)recent.append(text('p',t('noData'),'muted'));
-  for(const tab of data.recentOpened)recent.append(text('p',`${tab.baslik||tab.adres} · ${fullDate(tab.son_acilis)}`));
+  for(const tab of data.recentOpened)recent.append(text('p',`${tab.title||tab.url} · ${fullDate(tab.last_opened)}`));
   root.append(recent);
   const timeline=text('article');const tHead=text('div','', 'panelhead');const tTitle=text('h3','');
   const tPlot=text('div');const cTitle=text('h3','');const cPlot=text('div');
@@ -1286,16 +1295,16 @@ async function renderDashboard(){
   const drawTime=()=>{const label=dashRanges.find(([v])=>v===uiPrefs.dashRange)[1];
     tTitle.textContent=t('savedLast',label);cTitle.textContent=t('totalTabsLast',label);
     tPlot.replaceChildren(chart(timeBuckets(data,uiPrefs.dashRange),['saved'],true));
-    cPlot.replaceChildren(countChart(backup.sayac,uiPrefs.dashRange));};
+    cPlot.replaceChildren(countChart(backup.counter,uiPrefs.dashRange));};
   tHead.append(tTitle,rangePicker('dashRange',drawTime,dashRanges));
   timeline.append(tHead,tPlot);root.append(timeline);
   const counts=text('article');counts.append(cTitle,cPlot);root.append(counts);drawTime();
 }
 function countChart(entries,range='30d'){
-  // Günün (ya da 12 ayda ayın) son sayımı.
+  // Use the final recorded count for each day or month.
   const monthly=range==='12m'||range==='all';
   const keyOf=value=>monthly?value.slice(0,7):value.slice(0,10);
-  const byKey=new Map(entries.map(item=>[keyOf(item.tarih),item.sekme]));
+  const byKey=new Map(entries.map(item=>[keyOf(item.date),item.tab]));
   const steps=monthly?12:({'7d':7,'30d':30}[range]||30);
   const rows=[];
   for(let offset=steps-1;offset>=0;offset--){
@@ -1307,6 +1316,30 @@ function countChart(entries,range='30d'){
   }
   return chart(rows,['saved'],true);
 }
+// Every saved site with its tab count; choosing one lists all of its tabs across groups.
+async function renderSites(root){
+  const rows=mergeSites((await statistics()).sites);
+  if(state.view!=='sites'||state.siteFilter)return;
+  const query=state.query.toLowerCase();
+  const shown=query?rows.filter(([site])=>site.includes(query)):rows;
+  root.append(text('h2',t('viewSites'),'view-title'));
+  $('count').textContent=tp('nSites',shown.length);
+  const list=text('div','', 'site-list');
+  const max=shown[0]?.[1]||1;
+  for(const [site,count] of shown){
+    const row=button('',()=>{
+      state.siteFilter=site;state.siteSubdomains=true;state.query='';$('search').value='';state.searchIds=null;
+      state.layout='time';$('layout').value='time';render();
+    });row.className='site-row';
+    const icon=document.createElement('img');icon.className='favicon';icon.alt='';icon.loading='lazy';
+    setFavicon(icon,`https://${site}/`);
+    const bar=text('span','', 'site-bar');bar.style.setProperty('--share',`${Math.max(2,count/max*100)}%`);
+    row.append(icon,text('span',site,'site-name'),bar,text('span',String(count),'site-count'));
+    list.append(row);
+  }
+  if(!shown.length)list.append(text('p',t('noData'),'muted'));
+  root.append(list);
+}
 async function renderStats(root){
   const data=await statistics();
   if(state.view!=='stats')return;
@@ -1317,9 +1350,9 @@ async function renderStats(root){
     const box=text('article','', 'statpanel');box.append(text('strong',String(value)),text('span',label));grid.append(box);
   }
   root.append(grid);
-  const cleanup=state.groups.find(g=>g.ozel==='ayiklama');
-  const pending=cleanup?(await doc(cleanup)).sekmeler:[];
-  const oldest=pending.map(tab=>tab.ayiklama_tarihi).filter(Boolean).sort()[0];
+  const cleanup=state.groups.find(g=>g.special==='cleanup');
+  const pending=cleanup?(await doc(cleanup)).tabs:[];
+  const oldest=pending.map(tab=>tab.cleanup_date).filter(Boolean).sort()[0];
   root.append(text('p',`${t('pendingCleanup',pending.length)} · ${t('oldest',oldest?fullDate(oldest):t('none'))}`));
   const layout=text('div','', 'statlayout');root.append(layout);
   const sites=text('article','', 'statpanel');
@@ -1334,7 +1367,7 @@ async function renderStats(root){
   const opened=panel(t('mostOpenedSites'));distribution(opened,data.openedSites.filter(([,n])=>n>0),10);layout.append(opened);
   const tabs=panel(t('mostOpenedTabs'));
   if(!data.mostOpened.length)tabs.append(text('p',t('noData'),'muted'));
-  for(const tab of data.mostOpened)tabs.append(text('p',`${tab.baslik||tab.adres} · ${tp('nTimes',tab.acilma_sayisi)} · ${tab.son_acilis?fullDate(tab.son_acilis):t('noDate')}`));
+  for(const tab of data.mostOpened)tabs.append(text('p',`${tab.title||tab.url} · ${tp('nTimes',tab.open_count)} · ${tab.last_opened?fullDate(tab.last_opened):t('noDate')}`));
   tabs.append(text('small',t('openCountNote')));layout.append(tabs);
   const folders=panel(t('byFolder'));distribution(folders,data.folders,15);
   for(const row of folders.querySelectorAll('.statbar')){
@@ -1342,7 +1375,7 @@ async function renderStats(root){
       state.view=id?'folder:'+id:'all';state.layout='folder';$('layout').value='folder';render();});
   }layout.append(folders);
   const ratios=panel(t('groupMarks'));distribution(ratios,[[t('starred'),data.starred],
-    ...(state.settings.eski_isaretleri_goster?[[t('task'),data.tasks]]:[]),[t('archive'),data.archived]],3);layout.append(ratios);
+    ...(state.settings.show_legacy_marks?[[t('task'),data.tasks]]:[]),[t('archive'),data.archived]],3);layout.append(ratios);
   const time=text('article','', 'statpanel');const head=text('div','', 'panelhead');
   const plot=text('div');
   const update=()=>{plot.replaceChildren(chart(timeBuckets(data,uiPrefs.statsRange),['saved','opened']));
@@ -1353,49 +1386,49 @@ async function renderStats(root){
 
 async function renderBackups(root){
   root.append(text('h2',t('backups')));
-  const data=await ask({islem:'yedek_listele'});
-  root.append(text('p',t('totalSize',(data.toplam_boyut/1024).toFixed(1))));
+  const data=await ask({op:'list_backups'});
+  root.append(text('p',t('totalSize',(data.total_size/1024).toFixed(1))));
   root.append(button(t('backupNow'),async()=>{
-    await ask({islem:'yedek',neden:'elle'});render();
+    await ask({op:'backup',reason:'manual'});render();
   }));
-  for(const item of data.yedekler){
+  for(const item of data.backups){
     const row=text('article','', 'group');
-    const reason='backup_'+String(item.neden).replace(/-/g,'_');
-    row.append(text('h3',`${fullDate(item.tarih)} · ${has(reason)?t(reason):item.neden}`));
-    row.append(text('p',`${tp('nGroups',item.grup_sayisi)} · ${tp('nTabs',item.sekme_sayisi)} · ${(item.boyut/1024).toFixed(1)} KB`));
+    const reason='backup_'+String(item.reason).replace(/-/g,'_');
+    row.append(text('h3',`${fullDate(item.date)} · ${has(reason)?t(reason):item.reason}`));
+    row.append(text('p',`${tp('nGroups',item.group_count)} · ${tp('nTabs',item.tab_count)} · ${(item.size/1024).toFixed(1)} KB`));
     row.append(button(t('restoreBackup'),async()=>{
       if(!confirm(t('confirmRestoreBackup')))return;
-      await ask({islem:'yedekten_don',dosya:item.dosya});await refresh();
+      await ask({op:'restore_backup',file:item.file});await refresh();
     }));
     root.append(row);
   }
 }
 async function renderJournals(root){
   root.append(text('h2',t('aiEdits')));
-  const data=await ask({islem:'duzen_gunlukleri'});
-  for(const item of data.gunlukler){
+  const data=await ask({op:'organize_journals'});
+  for(const item of data.journals){
     const row=text('article','', 'group');
-    row.append(text('h3',`${item.dosya.split('/').at(-1)} · ${item.yazar}`));
-    row.append(text('p',tp('opsApplied',item.islemler.filter(x=>x.durum==='uygulandi').length)));
-    if(item.geri_alindi)row.append(text('p',t('undoneAt',fullDate(item.geri_alindi))));
+    row.append(text('h3',`${item.file.split('/').at(-1)} · ${item.author}`));
+    row.append(text('p',tp('opsApplied',item.ops.filter(x=>x.status==='applied').length)));
+    if(item.undone)row.append(text('p',t('undoneAt',fullDate(item.undone))));
     else row.append(button(t('undo'),async()=>{
       if(!confirm(t('confirmUndoEdit')))return;
-      await ask({islem:'duzen_geri_al',gunluk:item.dosya});await refresh();
+      await ask({op:'undo_organize',journal:item.file});await refresh();
     }));root.append(row);
   }
 }
 async function renderSuggestions(root){
   root.append(text('h2',t('aiSuggestions')));
-  const data=await ask({islem:'oneri_listele'});
-  for(const item of data.oneriler){
+  const data=await ask({op:'list_suggestions'});
+  for(const item of data.suggestions){
     const row=text('article','', 'group');
-    row.append(text('h3',`${item.yazar} · ${tp('nOps',item.plan.islemler.length)}`));
-    const diff=text('pre',JSON.stringify(item.plan.islemler,null,2));
+    row.append(text('h3',`${item.author} · ${tp('nOps',item.plan.ops.length)}`));
+    const diff=text('pre',JSON.stringify(item.plan.ops,null,2));
     diff.className='proposal';row.append(diff);
     row.append(button(t('accept'),async()=>{
-      await ask({islem:'oneri_kabul',dosya:item.dosya});await refresh();
+      await ask({op:'accept_suggestion',file:item.file});await refresh();
     }),button(t('reject'),async()=>{
-      await ask({islem:'oneri_ret',dosya:item.dosya});render();
+      await ask({op:'reject_suggestion',file:item.file});render();
     }));root.append(row);
   }
 }
@@ -1436,20 +1469,20 @@ function setupExtraUi(){
     button(t('tag'),()=>editTags(state.groups.filter(g=>state.selected.has(g.id)))),
     button(t('aiLock'),async()=>{
       const groups=state.groups.filter(g=>state.selected.has(g.id));
-      const locked=!groups.every(g=>g.ai_kilit);
-      for(const group of groups)await change(group,{ai_kilit:locked});
+      const locked=!groups.every(g=>g.ai_locked);
+      for(const group of groups)await change(group,{ai_locked:locked});
     }));
   const cleanup=button(t('cleanup'),async()=>{
-    const data=await ask({islem:'ayiklama_onizle'});
-    if(!data.adaylar.length){$('alert').textContent=t('nothingToClean');return;}
-    if(!confirm(t('confirmCleanup',data.bos_sayfa,data.kopya)))return;
-    await ask({islem:'kuralla_ayikla'});await refresh();
-  });document.querySelector('.toolbar').append(cleanup);
+    const data=await ask({op:'preview_cleanup'});
+    if(!data.candidates.length){$('alert').textContent=t('nothingToClean');return;}
+    if(!confirm(t('confirmCleanup',data.blank_page,data.duplicates)))return;
+    await ask({op:'cleanup_by_rules'});await refresh();
+  });cleanup.className='menuitem';cleanup.setAttribute('role','menuitem');$('moreMenu').append(cleanup);
   const settings=$('settingsDialog');
   const target=settings.querySelector('.dialogActions');
   const close=button('✕ '+t('close'),()=>settings.close());close.id='settingsClose';
   settings.prepend(close);
-  // Arayüz dili tarayıcıya özgü bir tercihtir (chrome.storage.local); seçim hemen uygulanır.
+  // Language is a browser-local preference and applies immediately.
   const language=text('label',t('language')+' ');
   const languageSelect=document.createElement('select');languageSelect.id='settingLanguage';
   for(const [value,label] of [['auto',t('languageAuto')],...LOCALES.map(code=>[code,NATIVE_NAMES[code]])]){
@@ -1469,7 +1502,7 @@ function setupExtraUi(){
   }
   const mode=text('label',t('aiMode'));
   const select=document.createElement('select');select.id='settingAiMode';
-  for(const [value,label] of [['serbest',t('aiModeFree')],['onayli',t('aiModeApproval')]]){
+  for(const [value,label] of [['free',t('aiModeFree')],['approval',t('aiModeApproval')]]){
     const option=text('option',label);option.value=value;select.append(option);
   }
   mode.append(select);settings.insertBefore(mode,target);
@@ -1481,45 +1514,97 @@ function setupExtraUi(){
   settings.insertBefore(rules,target);
   settings.insertBefore(button(t('backups'),()=>{$('settingsDialog').close();state.view='backups';render();}),target);
   settings.insertBefore(button(t('cleanEmptyGroups'),async()=>{
-    const count=state.groups.filter(group=>!group.sekme_sayisi).length;
+    const count=state.groups.filter(group=>!group.tab_count).length;
     if(!count){$('alert').textContent=t('noEmptyGroups');return;}
     if(!confirm(tp('confirmDeleteEmpty',count)))return;
-    const result=await ask({islem:'bos_gruplari_temizle'});
+    const result=await ask({op:'delete_empty_groups'});
     $('settingsDialog').close();await refresh();
-    $('alert').textContent=tp('deletedEmpty',result.silinen);
+    $('alert').textContent=tp('deletedEmpty',result.deleted);
   }),target);
 }
 setupExtraUi();
+function setupAppearance(){
+  let prefs;const root=document.documentElement;
+  const box=text('div','', 'settings-section appearance');box.append(text('h3',t('appearance')));
+  const row=(label,...items)=>{const line=text('div','', 'row');line.append(text('span',label),...items);box.append(line);return line;};
+  const segmented=(key,options)=>{
+    const group=text('div','', 'segmented');group.setAttribute('role','group');
+    for(const [value,label] of options){
+      const item=button(label,()=>update({[key]:value}));item.type='button';item.dataset.value=value;group.append(item);
+    }
+    group.dataset.key=key;return group;
+  };
+  const accentRow=text('div','', 'swatches');
+  for(const [name,hex] of Object.entries(ACCENTS)){
+    const swatch=button('',()=>update({accent:hex}));swatch.type='button';swatch.className='swatch';
+    swatch.style.setProperty('--swatch',hex);swatch.dataset.value=hex;swatch.title=name;swatch.setAttribute('aria-label',name);
+    accentRow.append(swatch);
+  }
+  const accentPicker=document.createElement('input');accentPicker.type='color';accentPicker.title=t('customColor');
+  accentPicker.setAttribute('aria-label',t('customColor'));
+  accentPicker.addEventListener('input',()=>update({accent:accentPicker.value}));accentRow.append(accentPicker);
+  const bgPicker=document.createElement('input');bgPicker.type='color';bgPicker.setAttribute('aria-label',t('backgroundColor'));
+  bgPicker.addEventListener('input',()=>update({background:'color',backgroundColor:bgPicker.value}));
+  const file=document.createElement('input');file.type='file';file.accept='image/*';file.hidden=true;
+  file.addEventListener('change',async()=>{
+    if(!file.files[0])return;
+    try{await update({background:'image',image:await imageToDataUrl(file.files[0])});}catch(e){report(e);}
+    file.value='';
+  });
+  const choose=button(t('chooseImage'),()=>file.click());choose.type='button';
+  const dim=document.createElement('input');dim.type='range';dim.min='0';dim.max='90';dim.setAttribute('aria-label',t('imageDim'));
+  dim.addEventListener('change',()=>update({dim:Number(dim.value)}));
+  row(t('theme'),segmented('theme',[['system',t('themeAuto')],['light',t('themeLight')],['dark',t('themeDark')]]));
+  row(t('accentColor'),accentRow);
+  row(t('background'),segmented('background',[['none',t('none')],['tint',t('backgroundTint')],['color',t('backgroundColor')],['image',t('backgroundImage')]]),bgPicker,choose,file);
+  const dimRow=row(t('imageDim'),dim);
+  const settings=$('settingsDialog');settings.insertBefore(box,settings.querySelector('h2').nextSibling);
+  function sync(){
+    for(const group of box.querySelectorAll('.segmented'))
+      for(const item of group.children)item.setAttribute('aria-pressed',String(item.dataset.value===prefs[group.dataset.key]));
+    for(const swatch of accentRow.querySelectorAll('.swatch'))swatch.setAttribute('aria-pressed',String(swatch.dataset.value===prefs.accent));
+    accentPicker.value=prefs.accent;bgPicker.value=prefs.backgroundColor;dim.value=String(prefs.dim);
+    dimRow.hidden=prefs.background!=='image';
+  }
+  async function update(change){
+    // Picking "image" without a stored image opens the file chooser instead.
+    if(change.background==='image'&&!change.image&&!prefs.image){file.click();return;}
+    try{prefs=await saveAppearance(chrome,root,{...prefs,...change});sync();}
+    catch(e){report(e);}
+  }
+  loadAppearance(chrome,root).then(value=>{prefs=value;sync();});
+}
 
 const layoutLabel=text('label',t('view')+' ','view-toggle');
 const compactLabel=text('label',t('compact')+' ','view-toggle');
 const compactToggle=document.createElement('input');compactToggle.type='checkbox';compactToggle.id='compactToggle';
-compactLabel.append(compactToggle);document.querySelector('.toolbar').prepend(compactLabel);
+compactLabel.append(compactToggle);$('count').before(compactLabel);
 compactToggle.addEventListener('change',()=>{uiPrefs.compact=compactToggle.checked;savePrefs();render();});
 const layoutSelect=document.createElement('select');layoutSelect.id='layout';
 for(const [value,label] of [['folder',t('layoutFolders')],['time',t('layoutTime')]]){
   const option=text('option',label);option.value=value;layoutSelect.append(option);
 }
 layoutLabel.append(layoutSelect);
-document.querySelector('.toolbar').prepend(layoutLabel);
+compactLabel.before(layoutLabel);
 layoutSelect.addEventListener('change',()=>{
   state.layout=layoutSelect.value;uiPrefs.layout=state.layout;savePrefs();
   $('sort').hidden=state.layout==='time';$('timeSort').hidden=state.layout!=='time';render();
 });
 const timeSelect=document.createElement('select');timeSelect.id='timeSort';timeSelect.hidden=true;
-for(const [value,label] of [['yeni',t('newestFirst')],['eski',t('oldestFirst')]]){
+for(const [value,label] of [['newest',t('newestFirst')],['oldest',t('oldestFirst')]]){
   const option=text('option',label);option.value=value;timeSelect.append(option);
 }
 $('sort').after(timeSelect);timeSelect.addEventListener('change',()=>render());
 let resizing=false;
 $('sidebarResize').addEventListener('pointerdown',event=>{resizing=true;event.target.setPointerCapture(event.pointerId);});
 $('sidebarResize').addEventListener('pointermove',event=>{if(!resizing)return;
-  // Sağdan sola düzende kenar çubuğu sağdadır; genişlik sağ kenardan ölçülür.
+  // Measure sidebar width from the right edge in right-to-left layouts.
   const edge=direction()==='rtl'?window.innerWidth-event.clientX:event.clientX;
   uiPrefs.sidebarWidth=Math.max(240,Math.min(600,edge));
   document.documentElement.style.setProperty('--sidebar-width',`${uiPrefs.sidebarWidth}px`);});
 $('sidebarResize').addEventListener('pointerup',()=>{resizing=false;savePrefs();});
 const siteBadge=button('',()=>{state.siteFilter=null;state.siteSubdomains=false;state.query='';
+  if(state.view==='sites'){state.layout=uiPrefs.layout==='time'?'time':'folder';$('layout').value=state.layout;}
   $('search').value='';render();});siteBadge.id='siteBadge';siteBadge.hidden=true;
 const siteScope=button('',()=>{state.siteSubdomains=!state.siteSubdomains;render();});
 siteScope.id='siteScope';siteScope.hidden=true;
@@ -1554,28 +1639,28 @@ for(const [id,above] of [['selectAbove',true],['selectBelow',false]]) $(id).addE
 $('merge').addEventListener('click',async()=>{
   if(state.selected.size<2)throw Error(t('errSelectTwo'));
   const result=await editFields(t('mergeGroups'),[{label:t('mergedName'),
-    value:state.groups.find(g=>state.selected.has(g.id))?.ad||t('mergedDefault')}]);
+    value:state.groups.find(g=>state.selected.has(g.id))?.name||t('mergedDefault')}]);
   if(!result)return;
-  await ask({islem:'birlestir',kimlikler:[...state.selected],ad:result[0].trim()});state.selected.clear();await refresh();
+  await ask({op:'merge',ids:[...state.selected],name:result[0].trim()});state.selected.clear();await refresh();
 });
 $('clearSelection').addEventListener('click',()=>{state.selected.clear();state.selectedTabs.clear();render();});
 $('openSelected').addEventListener('click',event=>openSelected(event).catch(report));
 $('bulkTrash').addEventListener('click',async()=>{
   if(!confirm(tp('confirmTrashGroups',state.selected.size)))return;
-  await ask({islem:'yedek',neden:'toplu-cope-tasi'});
+  await ask({op:'backup',reason:'bulk-cope-move'});
   for(const id of state.selected){
     const group=state.groups.find(item=>item.id===id);
-    if(group)await ask({islem:'cope_tasi',id,beklenen_ozet:group.ozet});
+    if(group)await ask({op:'move_to_trash',id,expected_summary:group.summary});
   }
   state.selected.clear();await refresh();
 });
 $('bulkFolder').addEventListener('click',async()=>{
   const result=await editFields(t('moveSelectedToFolder'),[{label:t('folder'),value:'',
-    options:[['',t('root')],...state.folders.map(folder=>[folder.id,folder.ad])]}]);
+    options:[['',t('root')],...state.folders.map(folder=>[folder.id,folder.name])]}]);
   if(!result)return;
   const folder=result[0]||null;
   for(const id of state.selected){const group=state.groups.find(item=>item.id===id);
-    if(group)await change(group,{klasor:folder});}
+    if(group)await change(group,{folder:folder});}
   state.selected.clear();await refresh();
 });
 $('undo').addEventListener('click',()=>chrome.runtime.sendMessage({type:'undo-save'}).then(response=>{
@@ -1583,28 +1668,28 @@ $('undo').addEventListener('click',()=>chrome.runtime.sendMessage({type:'undo-sa
 }).catch(report));
 $('settingsButton').addEventListener('click',()=>{
   const s=state.settings;
-  $('settingTracking').checked=!!s.takip_temizle;
-  $('settingLegacy').checked=!!s.eski_isaretleri_goster;
-  $('settingOpenAfterSave').checked=!!s.kaydedince_kutuphane_ac;
-  $('settingTabDate').checked=s.sekme_tarih_goster!==false;
-  $('settingConfirmOpen').checked=s.acma_onayi!==false;
-  $('settingOpenThreshold').value=s.acma_onay_esigi??8;
-  $('settingOpenTarget').value=s.acma_hedefi||'current';
-  $('settingDiscard').checked=s.uyuyan_ac!==false;
-  $('settingBackground').checked=s.arka_planda_ac!==false;
-  $('settingBatch').value=s.acma_parti_boyutu??5;
-  $('settingTrashRetention').value=s.cop_saklama||'30';
-  $('settingDuplicate').value=s.kopya||'izin_ver';$('settingTitle').value=s.kopya_baslik||'koru';
-  $('settingAddress').value=s.adres_gorunumu||'full';
-  $('settingMinutes').value=s.anlik_dakika??15;$('settingCount').value=s.anlik_sayi??50;
-  $('settingDays').value=s.anlik_gun??14;$('settingLimit').value=s.acma_ust_sinir??100;
-  $('settingExcluded').value=(s.dislanan_alanlar||[]).join('\n');
-  $('settingRules').value=(s.kurallar||[]).map(r=>`${r.alan} | ${r.klasor}`).join('\n');
-  $('settingAiMode').value=s.ai_modu||'serbest';
-  $('settingColorMeanings').value=Object.entries(s.renk_anlamlari||{})
+  $('settingTracking').checked=!!s.clean_tracking;
+  $('settingLegacy').checked=!!s.show_legacy_marks;
+  $('settingOpenAfterSave').checked=!!s.open_library_after_save;
+  $('settingTabDate').checked=s.show_tab_date!==false;
+  $('settingConfirmOpen').checked=s.confirm_open!==false;
+  $('settingOpenThreshold').value=s.open_confirmation_threshold??8;
+  $('settingOpenTarget').value=s.open_target||'current';
+  $('settingDiscard').checked=s.discard_tabs!==false;
+  $('settingBackground').checked=s.open_in_background!==false;
+  $('settingBatch').value=s.open_batch_size??5;
+  $('settingTrashRetention').value=s.trash_retention||'30';
+  $('settingDuplicate').value=s.duplicates||'allow';$('settingTitle').value=s.duplicate_title||'keep';
+  $('settingAddress').value=s.address_display||'full';
+  $('settingMinutes').value=s.autosave_minutes??15;$('settingCount').value=s.autosave_count??50;
+  $('settingDays').value=s.autosave_days??14;$('settingLimit').value=s.open_limit??100;
+  $('settingExcluded').value=(s.excluded_domains||[]).join('\n');
+  $('settingRules').value=(s.rules||[]).map(r=>`${r.domain} | ${r.folder}`).join('\n');
+  $('settingAiMode').value=s.ai_mode||'free';
+  $('settingColorMeanings').value=Object.entries(s.color_meanings||{})
     .map(([color,meaning])=>`${color}: ${meaning}`).join('\n');
-  $('settingCleanupRules').value=(s.ayiklama_kurallari||[]).join('\n');
-  $('folderIds').textContent=state.folders.map(f=>`${f.ad}: ${f.id}`).join(' · ');
+  $('settingCleanupRules').value=(s.cleanup_rules||[]).join('\n');
+  $('folderIds').textContent=state.folders.map(f=>`${f.name}: ${f.id}`).join(' · ');
   $('settingsDialog').showModal();
 });
 $('exportHtml').addEventListener('click',async()=>{
@@ -1619,31 +1704,31 @@ $('youtubePermission').addEventListener('click',async()=>{
 });
 $('saveSettings').addEventListener('click',async()=>{
   const rules=$('settingRules').value.split('\n').filter(Boolean).map(line=>{
-    const [alan,klasor]=line.split(' | ');if(!alan?.trim()||!klasor?.trim())throw Error(t('errRuleFormat'));
-    return {alan:alan.trim(),klasor:klasor.trim()};
+    const [domain,folder]=line.split(' | ');if(!domain?.trim()||!folder?.trim())throw Error(t('errRuleFormat'));
+    return {domain:domain.trim(),folder:folder.trim()};
   });
-  const settings={...state.settings,takip_temizle:$('settingTracking').checked,
-    eski_isaretleri_goster:$('settingLegacy').checked,
-    kaydedince_kutuphane_ac:$('settingOpenAfterSave').checked,
-    sekme_tarih_goster:$('settingTabDate').checked,
-    acma_onayi:$('settingConfirmOpen').checked,
-    acma_onay_esigi:Math.max(1,Number($('settingOpenThreshold').value)||8),
-    acma_hedefi:$('settingOpenTarget').value,
-    uyuyan_ac:$('settingDiscard').checked,
-    arka_planda_ac:$('settingBackground').checked,
-    acma_parti_boyutu:Math.max(1,Number($('settingBatch').value)||5),
-    cop_saklama:$('settingTrashRetention').value,
-    kopya:$('settingDuplicate').value,kopya_baslik:$('settingTitle').value,
-    adres_gorunumu:$('settingAddress').value,
-    anlik_dakika:Number($('settingMinutes').value),anlik_sayi:Number($('settingCount').value),
-    anlik_gun:Number($('settingDays').value),acma_ust_sinir:Number($('settingLimit').value),
-    dislanan_alanlar:$('settingExcluded').value.split('\n').map(x=>x.trim()).filter(Boolean),
-    kurallar:rules,ai_modu:$('settingAiMode').value,
-    ayiklama_kurallari:$('settingCleanupRules').value.split('\n').map(x=>x.trim()).filter(Boolean),
-    renk_anlamlari:Object.fromEntries($('settingColorMeanings').value.split('\n').filter(Boolean)
+  const settings={...state.settings,clean_tracking:$('settingTracking').checked,
+    show_legacy_marks:$('settingLegacy').checked,
+    open_library_after_save:$('settingOpenAfterSave').checked,
+    show_tab_date:$('settingTabDate').checked,
+    confirm_open:$('settingConfirmOpen').checked,
+    open_confirmation_threshold:Math.max(1,Number($('settingOpenThreshold').value)||8),
+    open_target:$('settingOpenTarget').value,
+    discard_tabs:$('settingDiscard').checked,
+    open_in_background:$('settingBackground').checked,
+    open_batch_size:Math.max(1,Number($('settingBatch').value)||5),
+    trash_retention:$('settingTrashRetention').value,
+    duplicates:$('settingDuplicate').value,duplicate_title:$('settingTitle').value,
+    address_display:$('settingAddress').value,
+    autosave_minutes:Number($('settingMinutes').value),autosave_count:Number($('settingCount').value),
+    autosave_days:Number($('settingDays').value),open_limit:Number($('settingLimit').value),
+    excluded_domains:$('settingExcluded').value.split('\n').map(x=>x.trim()).filter(Boolean),
+    rules:rules,ai_mode:$('settingAiMode').value,
+    cleanup_rules:$('settingCleanupRules').value.split('\n').map(x=>x.trim()).filter(Boolean),
+    color_meanings:Object.fromEntries($('settingColorMeanings').value.split('\n').filter(Boolean)
       .map(line=>{const [color,...rest]=line.split(':');return [color.trim(),rest.join(':').trim()];}))};
-  state.settings=await ask({islem:'ayar_yaz',ayarlar:settings});
-  if(!settings.eski_isaretleri_goster&&['quick','tasks'].includes(state.view))state.view='all';
+  state.settings=await ask({op:'write_settings',settings:settings});
+  if(!settings.show_legacy_marks&&['quick','tasks'].includes(state.view))state.view='all';
   chrome.runtime.sendMessage({type:'settings-changed'});
   $('settingsDialog').close();
   render();
@@ -1651,28 +1736,36 @@ $('saveSettings').addEventListener('click',async()=>{
 $('sort').addEventListener('change',render);
 $('save').addEventListener('click',()=>chrome.runtime.sendMessage({type:'save-all'}).then(response=>{if(!response?.ok)report(response?.error);else return refresh();}).catch(report));
 for(const b of document.querySelectorAll('aside [data-view]'))b.addEventListener('click',()=>{
+  // Entering or leaving the sites view drops its site filter and restores the chosen layout.
+  if(b.dataset.view==='sites'||state.view==='sites'){
+    state.siteFilter=null;state.siteSubdomains=false;state.layout=uiPrefs.layout==='time'?'time':'folder';$('layout').value=state.layout;
+  }
   state.view=b.dataset.view;
   if(['archive','topics','cleanup'].includes(state.view)){uiPrefs.compact=true;$('compactToggle').checked=true;savePrefs();}
   document.querySelectorAll('aside [data-view]')
     .forEach(x=>x.classList.toggle('active',x===b));
   render();
 });
-$('theme').addEventListener('change',e=>{document.documentElement.dataset.theme=e.target.value;chrome.storage.local.set({theme:e.target.value});});
-chrome.storage.local.get('theme').then(({theme})=>{$('theme').value=theme||'auto';document.documentElement.dataset.theme=theme||'auto';}).catch(()=>{});
+for(const [id,glyph] of [['undo','↶'],['moreButton','⋯'],['settingsButton','⚙']])$(id).append(iconSvg(glyph));
+$('moreButton').addEventListener('click',event=>{
+  event.stopPropagation();const open=!$('moreMenu').classList.contains('open');closeMenus();
+  $('moreMenu').classList.toggle('open',open);$('moreButton').setAttribute('aria-expanded',String(open));
+});
+setupAppearance();
 $('import').addEventListener('click',()=>$('importDialog').showModal());
 $('cancelImport').addEventListener('click',()=>$('importDialog').close());
 $('importFile').addEventListener('change',async e=>{$('importText').value=await e.target.files[0].text();});
 $('previewButton').addEventListener('click',async()=>{
   try{
-    const result=await ask({islem:'onetab_onizle',metin:$('importText').value});
-    $('preview').textContent=[tp('nGroups',result.grup_sayisi),tp('nTabs',result.sekme_sayisi),
-      tp('nInvalid',result.gecersizler.length)].join(', ');
+    const result=await ask({op:'preview_onetab',text:$('importText').value});
+    $('preview').textContent=[tp('nGroups',result.group_count),tp('nTabs',result.tab_count),
+      tp('nInvalid',result.invalid.length)].join(', ');
     $('confirmImport').disabled=false;
   }catch(e){report(e);}
 });
 $('confirmImport').addEventListener('click',async()=>{
   try{
-    await ask({islem:'onetab_aktar',metin:$('importText').value});
+    await ask({op:'import_onetab',text:$('importText').value});
     $('importDialog').close();await refresh();
   }catch(e){report(e);}
 });
@@ -1684,24 +1777,24 @@ async function importBrowser(kind){
     const walk=nodes=>{
       for(const node of nodes){
         if(node.url&&/^(https?:|file:)/i.test(node.url))
-          tabs.push({adres:node.url,baslik:node.title||node.url});
+          tabs.push({url:node.url,title:node.title||node.url});
         if(node.children)walk(node.children);
       }
     };
     walk(await chrome.bookmarks.getTree());
-  }else tabs=(await chrome.readingList.query({})).map(item=>({adres:item.url,baslik:item.title||item.url}));
+  }else tabs=(await chrome.readingList.query({})).map(item=>({url:item.url,title:item.title||item.url}));
   if(!tabs.length)throw Error(t('errNothingToImport'));
   const title=kind==='bookmarks'?t('bookmarks'):t('readingList');
   if(!confirm(t('confirmImportLinks',tabs.length,title)))return;
-  await ask({islem:'yedek',neden:kind+'-ice-aktarma'});
+  await ask({op:'backup',reason:kind+'-imports'});
   const importedAt=new Date().toISOString();
   const created=[];
   try{
-    for(let i=0;i<tabs.length;i+=100)created.push(await ask({islem:'olustur',
-      ad:`${title} ${Math.floor(i/100)+1}`,sekmeler:tabs.slice(i,i+100),
-      kaynak:kind,kaynak_sira_baslangic:i,ice_aktarma:importedAt}));
+    for(let i=0;i<tabs.length;i+=100)created.push(await ask({op:'create',
+      name:`${title} ${Math.floor(i/100)+1}`,tabs:tabs.slice(i,i+100),
+      source:kind,source_order_start:i,imported:importedAt}));
   }catch(error){
-    for(const group of created)await ask({islem:'cope_tasi',id:group.id,beklenen_ozet:group.ozet});
+    for(const group of created)await ask({op:'move_to_trash',id:group.id,expected_summary:group.summary});
     throw error;
   }
   $('importDialog').close();await refresh();
@@ -1715,8 +1808,9 @@ function paletteResults(){
   const actions=[[t('search'),()=>{$('palette').close();$('search').focus();}],
     [t('settings'),()=>{$('palette').close();$('settingsButton').click();}],
     [t('statistics'),()=>{$('palette').close();state.view='stats';render();}],
+    [t('viewSites'),()=>{$('palette').close();document.querySelector('aside [data-view="sites"]').click();}],
     [t('exportHtml'),()=>{$('palette').close();$('exportHtml').click();}]];
-  for(const g of state.groups)actions.push([t('paletteGroup',g.ad),()=>{$('palette').close();document.querySelector(`[data-group-id="${g.id}"]`)?.scrollIntoView();}]);
+  for(const g of state.groups)actions.push([t('paletteGroup',g.name),()=>{$('palette').close();document.querySelector(`[data-group-id="${g.id}"]`)?.scrollIntoView();}]);
   for(const [label,action] of actions.filter(([label])=>label.toLocaleLowerCase(LOCALE).includes(q)).slice(0,20))box.append(button(label,action));
 }
 $('paletteQuery').addEventListener('input',paletteResults);
@@ -1740,7 +1834,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Delete'&&document.activeElement.closest('#groups .group')){
     const card=document.activeElement.closest('.group');
     const group=state.groups.find(g=>g.id===card.dataset.groupId);
-    if(group&&confirm(t('confirmTrashNamed',group.ad)))ask({islem:'cope_tasi',id:group.id,beklenen_ozet:group.ozet}).then(refresh).catch(report);
+    if(group&&confirm(t('confirmTrashNamed',group.name)))ask({op:'move_to_trash',id:group.id,expected_summary:group.summary}).then(refresh).catch(report);
   }
 });
 refresh().catch(report);
@@ -1751,18 +1845,18 @@ chrome.runtime.onMessage.addListener(message=>{
 
 let activeConflict;
 async function showConflict(path) {
-  const data=await ask({islem:'cakisma_oku',dosya:path});
+  const data=await ask({op:'read_conflict',file:path});
   activeConflict={path,...data};
   $('conflictName').textContent=path;
-  $('conflictLeft').value=data.sol;
-  $('conflictRight').value=data.sag;
+  $('conflictLeft').value=data.left;
+  $('conflictRight').value=data.right;
   $('conflictDialog').showModal();
 }
 for(const b of document.querySelectorAll('[data-choice]')) b.addEventListener('click',async()=>{
   if(!activeConflict)return;
   if(!confirm(t('confirmConflict',b.textContent)))return;
-  try {await ask({islem:'cakisma_coz',dosya:activeConflict.path,secim:b.dataset.choice,
-    sol_ozet:activeConflict.sol_ozet,sag_ozet:activeConflict.sag_ozet});
+  try {await ask({op:'resolve_conflict',file:activeConflict.path,choice:b.dataset.choice,
+    left_summary:activeConflict.left_summary,right_summary:activeConflict.right_summary});
     $('conflictDialog').close();await refresh();}catch(e){report(e);}
 });
 $('cancelConflict').addEventListener('click',()=>$('conflictDialog').close());

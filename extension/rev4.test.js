@@ -2,11 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {matchesColorAndTag, sortGroups} from './core.js';
 
-test('Önem, Renk, Etiket ve Son tarih sıralaması; birleşik süzgeç',()=>{
+test('priority, color, tag and due-date sorting with combined filters',()=>{
   const groups=[
-    {id:'a',ad:'A',onem:2,renk:'red',etiketler:['okul'],son_tarih:'2026-10-03',konu:'z'},
-    {id:'b',ad:'B',onem:5,renk:'blue',etiketler:['iş'],son_tarih:'2026-10-01',konu:'a'},
-    {id:'c',ad:'C',onem:1,renk:'blue',etiketler:['okul'],son_tarih:null,konu:'m'}
+    {id:'a',name:'A',priority:2,color:'red',tags:['okul'],due_date:'2026-10-03',topic:'z'},
+    {id:'b',name:'B',priority:5,color:'blue',tags:['iş'],due_date:'2026-10-01',topic:'a'},
+    {id:'c',name:'C',priority:1,color:'blue',tags:['okul'],due_date:null,topic:'m'}
   ];
   assert.deepEqual(sortGroups(groups,'importance').map(g=>g.id),['b','a','c']);
   assert.deepEqual(sortGroups(groups,'color').map(g=>g.id),['b','c','a']);
@@ -15,7 +15,7 @@ test('Önem, Renk, Etiket ve Son tarih sıralaması; birleşik süzgeç',()=>{
   assert.deepEqual(groups.filter(g=>matchesColorAndTag(g,'blue','okul')).map(g=>g.id),['c']);
 });
 
-test('arka plan 6 güncellemeden tek pencere okur ve 10 dakika boşta host açmaz',async()=>{
+test('six updates read one window and idle periods do not start the host',async()=>{
   const oldSet=globalThis.setTimeout,oldClear=globalThis.clearTimeout;
   let clock=0,nextTimer=0,starts=0,windowReads=0,dropNext=false;
   const posts=[];
@@ -26,11 +26,11 @@ test('arka plan 6 güncellemeden tek pencere okur ve 10 dakika boşta host açma
   const runtime={getURL:path=>'chrome-extension://test/'+path,connectNative(){
     starts++;
     const port={onMessage:event(),onDisconnect:event(),postMessage(request){
-      posts.push(request.islem);
+      posts.push(request.op);
       if(dropNext){dropNext=false;queueMicrotask(()=>port.disconnect());return;}
-      queueMicrotask(()=>{const sonuc=request.islem==='listele'?{gruplar:[],sonraki_sayfa:null}:
-        request.islem==='ayar_oku'?{anlik_dakika:15}:{kaydedildi:true};
-        for(const fn of port.onMessage.listeners)fn({_raf_id:request._raf_id,ok:true,sonuc});});
+      queueMicrotask(()=>{const result=request.op==='list'?{groups:[],next_page:null}:
+        request.op==='read_settings'?{autosave_minutes:15}:{saved:true};
+        for(const fn of port.onMessage.listeners)fn({_raf_id:request._raf_id,ok:true,result});});
     },disconnect(){for(const fn of port.onDisconnect.listeners)fn();}};
     return port;
   },sendMessage:()=>Promise.resolve(),onInstalled:event(),onStartup:event(),onMessage:event()};
@@ -70,13 +70,13 @@ test('arka plan 6 güncellemeden tek pencere okur ve 10 dakika boşta host açma
       chrome.runtime.onMessage.listeners[0]({type:'native',payload},null,resolve);
     });
     dropNext=true;
-    const read=await native({islem:'durum'});
+    const read=await native({op:'status'});
     assert.equal(read.ok,true);
-    assert.equal(posts.filter(x=>x==='durum').length,2);
+    assert.equal(posts.filter(x=>x==='status').length,2);
     dropNext=true;
-    const write=await native({islem:'olustur'});
+    const write=await native({op:'create'});
     assert.equal(write.ok,false);
-    assert.equal(posts.filter(x=>x==='olustur').length,1);
+    assert.equal(posts.filter(x=>x==='create').length,1);
   }finally{
     globalThis.setTimeout=oldSet;globalThis.clearTimeout=oldClear;
     delete globalThis.chrome;

@@ -1,4 +1,7 @@
 {
+ "accentColor": {
+  "message": "मुख्य रंग"
+ },
  "accept": {
   "message": "स्वीकार करें"
  },
@@ -59,6 +62,9 @@
  "allow": {
   "message": "अनुमति दें"
  },
+ "appearance": {
+  "message": "रूप-रंग"
+ },
  "archive": {
   "message": "संग्रह"
  },
@@ -81,59 +87,71 @@
    }
   }
  },
+ "background": {
+  "message": "पृष्ठभूमि"
+ },
+ "backgroundColor": {
+  "message": "रंग"
+ },
+ "backgroundImage": {
+  "message": "चित्र"
+ },
+ "backgroundTint": {
+  "message": "हल्का रंग"
+ },
  "backupNow": {
   "message": "अभी बैकअप लें"
  },
- "backup_birlestir": {
-  "message": "मिलान"
- },
- "backup_bookmarks_ice_aktarma": {
-  "message": "बुकमार्क आयात"
- },
- "backup_bos_gruplari_temizle": {
-  "message": "खाली समूहों की सफ़ाई"
- },
- "backup_cakisma_coz": {
-  "message": "विरोध समाधान"
- },
- "backup_cope_tasi": {
-  "message": "ट्रैश में ले जाना"
- },
- "backup_copten_sekme_geri_al": {
-  "message": "ट्रैश से पुनर्स्थापित टैब"
- },
- "backup_copu_bosalt": {
-  "message": "ट्रैश खाली करना"
- },
- "backup_duzen": {
-  "message": "AI संपादन"
- },
- "backup_duzen_geri_al": {
-  "message": "AI संपादन पूर्ववत"
- },
- "backup_elle": {
-  "message": "मैन्युअल"
- },
- "backup_geri_donus_oncesi": {
-  "message": "पुनर्स्थापना से पहले"
- },
- "backup_gunluk": {
-  "message": "दैनिक"
- },
- "backup_kuralla_ayikla": {
-  "message": "नियम आधारित सफ़ाई"
- },
- "backup_oneri_kabul": {
+ "backup_accept_suggestion": {
   "message": "स्वीकृत सुझाव"
  },
- "backup_onetab_aktar": {
+ "backup_before_restore": {
+  "message": "पुनर्स्थापना से पहले"
+ },
+ "backup_bookmarks_imported": {
+  "message": "बुकमार्क आयात"
+ },
+ "backup_bulk_move_to_trash": {
+  "message": "एक साथ ट्रैश में ले जाने से पहले"
+ },
+ "backup_cleanup_by_rules": {
+  "message": "नियम आधारित सफ़ाई"
+ },
+ "backup_daily": {
+  "message": "दैनिक"
+ },
+ "backup_delete_empty_groups": {
+  "message": "खाली समूहों की सफ़ाई"
+ },
+ "backup_empty_trash": {
+  "message": "ट्रैश खाली करना"
+ },
+ "backup_import_onetab": {
   "message": "OneTab आयात"
  },
- "backup_readingList_ice_aktarma": {
+ "backup_manual": {
+  "message": "मैन्युअल"
+ },
+ "backup_merge": {
+  "message": "मिलान"
+ },
+ "backup_move_to_trash": {
+  "message": "ट्रैश में ले जाना"
+ },
+ "backup_organize": {
+  "message": "AI संपादन"
+ },
+ "backup_readingList_imported": {
   "message": "पठन सूची आयात"
  },
- "backup_toplu_cope_tasi": {
-  "message": "एक साथ ट्रैश में ले जाने से पहले"
+ "backup_resolve_conflict": {
+  "message": "विरोध समाधान"
+ },
+ "backup_restore_trash_tab": {
+  "message": "ट्रैश से पुनर्स्थापित टैब"
+ },
+ "backup_undo_organize": {
+  "message": "AI संपादन पूर्ववत"
  },
  "backups": {
   "message": "बैकअप"
@@ -163,6 +181,9 @@
     "content": "$1"
    }
   }
+ },
+ "chooseImage": {
+  "message": "चित्र चुनें…"
  },
  "cleanEmptyGroups": {
   "message": "खाली समूह हटाएँ"
@@ -372,6 +393,9 @@
  },
  "copyLinks": {
   "message": "लिंक कॉपी करें"
+ },
+ "customColor": {
+  "message": "अपना रंग"
  },
  "delete": {
   "message": "हटाएँ"
@@ -604,6 +628,9 @@
  "groupNote": {
   "message": "समूह नोट"
  },
+ "imageDim": {
+  "message": "चित्र धुंधला करें"
+ },
  "import": {
   "message": "आयात करें"
  },
@@ -653,23 +680,23 @@
  "kind": {
   "message": "प्रकार"
  },
- "kind_alisveris": {
-  "message": "ख़रीदारी"
- },
- "kind_arac": {
-  "message": "टूल"
- },
- "kind_diger": {
-  "message": "अन्य"
- },
- "kind_dokuman": {
-  "message": "दस्तावेज़"
- },
- "kind_makale": {
+ "kind_article": {
   "message": "लेख"
  },
- "kind_sosyal": {
+ "kind_document": {
+  "message": "दस्तावेज़"
+ },
+ "kind_other": {
+  "message": "अन्य"
+ },
+ "kind_shopping": {
+  "message": "ख़रीदारी"
+ },
+ "kind_social": {
   "message": "सोशल"
+ },
+ "kind_tool": {
+  "message": "टूल"
  },
  "kind_video": {
   "message": "वीडियो"
@@ -820,6 +847,22 @@
  "moveToTrash": {
   "message": "ट्रैश में ले जाएँ"
  },
+ "nGroups_few": {
+  "message": "$P1$ समूह",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_many": {
+  "message": "$P1$ समूह",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
  "nGroups_one": {
   "message": "$P1$ समूह",
   "placeholders": {
@@ -829,6 +872,22 @@
   }
  },
  "nGroups_other": {
+  "message": "$P1$ समूह",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_two": {
+  "message": "$P1$ समूह",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_zero": {
   "message": "$P1$ समूह",
   "placeholders": {
    "p1": {
@@ -884,6 +943,70 @@
    }
   }
  },
+ "nSites_few": {
+  "message": "$P1$ साइटें",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_many": {
+  "message": "$P1$ साइटें",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_one": {
+  "message": "$P1$ साइट",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_other": {
+  "message": "$P1$ साइटें",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_two": {
+  "message": "$P1$ साइटें",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_zero": {
+  "message": "$P1$ साइटें",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_few": {
+  "message": "$P1$ टैब",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_many": {
+  "message": "$P1$ टैब",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
  "nTabs_one": {
   "message": "$P1$ टैब",
   "placeholders": {
@@ -893,6 +1016,22 @@
   }
  },
  "nTabs_other": {
+  "message": "$P1$ टैब",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_two": {
+  "message": "$P1$ टैब",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_zero": {
   "message": "$P1$ टैब",
   "placeholders": {
    "p1": {
@@ -1116,20 +1255,20 @@
  "readingListUnsupported": {
   "message": "इस ब्राउज़र में पठन सूची नहीं है।"
  },
- "reason_bayat": {
-  "message": "पुराना"
- },
- "reason_bos_sayfa": {
+ "reason_blank_page": {
   "message": "खाली पेज"
  },
- "reason_diger": {
-  "message": "अन्य"
+ "reason_dead_link": {
+  "message": "टूटा लिंक"
  },
- "reason_kopya": {
+ "reason_duplicates": {
   "message": "डुप्लिकेट"
  },
- "reason_olu_baglanti": {
-  "message": "टूटा लिंक"
+ "reason_other": {
+  "message": "अन्य"
+ },
+ "reason_stale": {
+  "message": "पुराना"
  },
  "recentlyOpened": {
   "message": "हाल में खोले गए"
@@ -1713,6 +1852,9 @@
  },
  "viewQuick": {
   "message": "त्वरित सूची"
+ },
+ "viewSites": {
+  "message": "साइटें"
  },
  "viewStarred": {
   "message": "तारांकित"

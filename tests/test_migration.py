@@ -1,0 +1,285 @@
+"""v1 compatibility and transactional migration using isolated fixtures only."""
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+from unittest.mock import patch
+
+from host import legacy, migration
+from host.raf import Raf, parse, uid
+
+
+class MigrationTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.base = Path(self.temp.name)
+        self.root = self.base / 'data'
+        self.root.mkdir()
+        self.config = self.base / 'config.json'
+        self.config.write_text(json.dumps({'data_root': str(self.root)}), encoding='utf-8')
+        self.gid, self.tid, self.fid = uid(), uid(), uid()
+        self.path = self.fixture(self.gid, self.tid)
+        folder = self.root / 'klasorler' / (self.fid + '.md')
+        folder.parent.mkdir()
+        folder.write_text(json.dumps({'id': self.fid, 'ad': 'Folder', 'ust': None, 'sira': 3, 'sabit': True}), encoding='utf-8')
+        (self.root / 'ayarlar.md').write_text(json.dumps({'kopya': 'reddet', 'kopya_baslik': 'koru', 'anlik_dakika': 9}), encoding='utf-8')
+        trash = self.root / 'trash' / '2026-01' / 'deleted.md'
+        trash.parent.mkdir(parents=True)
+        trash.write_bytes(self.path.read_bytes())
+        trash.with_suffix('.trash.json').write_text('{"cope_atildi":"2026-01-01T00:00:00+00:00"}', encoding='utf-8')
+        self.conflict = self.path.with_name(self.path.stem + '.sync-conflict-20260101.md')
+        self.conflict.write_bytes(b'conflict bytes\x00\xff')
+        self.unknown = self.root / 'gruplar' / 'unknown.bin'
+        self.unknown.write_bytes(bytes(range(256)))
+        (self.root / 'unknown.txt').write_bytes(b'unknown\r\n')
+        for path in migration.sources(self.root):
+            os.utime(path, ns=(1700000000123456789, 1700000000987654321))
+        self.original = self.snapshot()
+
+    def fixture(self, gid, tid):
+        path = self.root / 'gruplar' / (gid + '--sample.md')
+        path.parent.mkdir(parents=True, exist_ok=True)
+        header = {'schema': 'raf/v1', 'id': gid, 'ad': 'User sekme name',
+                  'not': 'User note islem', 'etiketler': ['kaynak', 'nested/tag'],
+                  'renk': 'blue', 'yildiz': True, 'arsiv': True, 'kilit': True,
+                  'ai_kilit': True, 'olusturma': '2020-01-02', 'guncelleme': '2020-01-03',
+                  'revizyon': 7, 'klasor': self.fid, 'unknown_field': {'x': 'raw'},
+                  'durum': 'okunacak'}
+        text = '---\n' + '\n'.join(k + ': ' + json.dumps(v, ensure_ascii=False) for k,v in header.items()) + '\n---\n\n# User heading\n'
+        text += '- [A \\[title\\]](<https://example.test/a?x=1>) <!-- id=' + tid + ' not="Do not rename sekme= or kind=makale status=okunacak in this note" etiketler=kaynak renk=red tur=makale -->\n'
+        text += '  - meta: {"eklendi":"2020-01-01","kaynak":"user","acilma_sayisi":4,"tab_unknown":{"x":3}}\n'
+        text += '\n## Manual body\nDo not translate islem or URLs.\n'
+        path.write_text(text, encoding='utf-8')
+        return path
+
+    def snapshot(self):
+        return {p.relative_to(self.root).as_posix(): (p.read_bytes(), p.stat().st_mtime_ns)
+                for p in migration.sources(self.root) if 'backups' not in p.relative_to(self.root).parts}
+
+    def test_full_migration_backup_counts_timestamps_and_idempotence(self):
+        before = migration.inventory(self.root)
+        result = migration.migrate(self.root)
+        self.assertEqual({k: result[k] for k in ('group_count','folder_count','tab_count','trash_count')},
+                         {'group_count':1,'folder_count':1,'tab_count':1,'trash_count':1})
+        migration.verify(before, self.root)
+        with zipfile.ZipFile(self.root / result['backup']) as archive:
+            self.assertIsNone(archive.testzip())
+            self.assertEqual(set(archive.namelist()), set(self.original))
+            for name,(content,mtime) in self.original.items():
+                self.assertEqual(archive.read(name), content)
+                self.assertEqual((self.root / legacy.path_name(name)).stat().st_mtime_ns, mtime)
+        old = next((self.root / 'backups').glob('v1-*'))
+        for name,(content,_) in self.original.items():
+            self.assertEqual((old / name).read_bytes(), content)
+        self.assertFalse((self.root / 'gruplar').exists())
+        self.assertEqual((self.root / 'groups' / self.conflict.name).read_bytes(), self.original[self.conflict.relative_to(self.root).as_posix()][0])
+        self.assertEqual((self.root / 'groups' / 'unknown.bin').read_bytes(), bytes(range(256)))
+        self.assertEqual(json.loads((self.root / 'folders' / (self.fid+'.md')).read_text())['schema'], 'raf/v2')
+        doc = Raf(self.config).run({'op':'read','id':self.gid})
+        self.assertEqual(doc['fields']['name'], 'User sekme name')
+        self.assertEqual(doc['fields']['note'], 'User note islem')
+        self.assertEqual(doc['fields']['tags'], ['kaynak','nested/tag'])
+        self.assertEqual(doc['tabs'][0]['note'], 'Do not rename sekme= or kind=makale status=okunacak in this note')
+        self.assertEqual(doc['tabs'][0]['kind'], 'article')
+        self.assertIn('## Manual body\nDo not translate islem or URLs.', doc['text'])
+        self.assertEqual(Raf(self.config).settings()['duplicates'], 'refuse')
+        after = self.snapshot()
+        self.assertFalse(migration.migrate(self.root)['migrated'])
+        self.assertEqual(self.snapshot(), after)
+
+    def test_dry_run_cli_reports_counts_without_writing(self):
+        run = subprocess.run([sys.executable, '-m','host.raf','--config',str(self.config),'migrate','--dry-run'],
+                             capture_output=True,text=True,check=True)
+        result=json.loads(run.stdout)
+        self.assertEqual((result['group_count'],result['folder_count'],result['tab_count'],result['trash_count']), (1,1,1,1))
+        self.assertTrue(result['dry_run'])
+        self.assertEqual(self.snapshot(), self.original)
+        self.assertFalse((self.root/'backups').exists())
+
+    def test_verification_failure_leaves_original_bytes_and_timestamps(self):
+        with patch('host.migration.verify',side_effect=ValueError('injected verification failure')):
+            with self.assertRaisesRegex(ValueError,'original data is unchanged'):
+                migration.migrate(self.root)
+        self.assertEqual(self.snapshot(), self.original)
+        self.assertTrue((self.root/'gruplar').exists())
+        self.assertFalse((self.root/'groups').exists())
+
+    def test_backup_failure_leaves_original(self):
+        with patch('host.migration.zipfile.ZipFile',side_effect=OSError('injected backup failure')):
+            with self.assertRaisesRegex(ValueError,'backup failure'):
+                migration.migrate(self.root)
+        self.assertEqual(self.snapshot(), self.original)
+
+    def test_failed_swap_rolls_back(self):
+        replace=os.replace
+        for failing_call in (1,2,3,4):
+            calls=[]
+            def fail(source,target):
+                calls.append((source,target))
+                if len(calls)==failing_call:raise OSError('injected rename failure')
+                return replace(source,target)
+            with patch('host.migration.os.replace',side_effect=fail):
+                with self.assertRaisesRegex(ValueError,'rename failure'):
+                    migration.migrate(self.root)
+            self.assertEqual(self.snapshot(),self.original)
+
+    def test_v1_read_layer_and_new_arrival_after_migration(self):
+        raf=Raf(self.config,auto_migrate=False)
+        self.assertEqual(raf.run({'op':'read','id':self.gid})['tabs'][0]['url'],'https://example.test/a?x=1')
+        self.assertEqual(raf.run({'op':'list_folders'})['folders'][0]['name'],'Folder')
+        self.assertEqual(raf.settings()['autosave_minutes'],9)
+        migration.migrate(self.root)
+        gid,tid=uid(),uid()
+        self.fixture(gid,tid)
+        self.assertEqual(len(Raf(self.config,auto_migrate=False).files()),2)
+        restarted=Raf(self.config)
+        self.assertEqual(len(restarted.files()),2)
+        self.assertEqual(restarted.run({'op':'read','id':gid})['fields']['schema'],'raf/v2')
+        self.assertFalse((self.root/'gruplar').exists())
+
+    def test_concurrent_v1_update_of_existing_group_preserves_both_versions(self):
+        migration.migrate(self.root)
+        original = next((self.root/'groups').glob(self.gid+'--*.md'))
+        original_bytes = original.read_bytes()
+        incoming = self.fixture(self.gid, uid())
+        incoming_bytes = incoming.read_bytes()
+        os.utime(incoming, ns=(1800000000000000000,1800000000000000000))
+        counts = migration.migrate(self.root)
+        self.assertEqual((counts['group_count'],counts['tab_count']),(1,2))
+        doc = Raf(self.config).run({'op':'read','id':self.gid})
+        self.assertEqual(len(doc['tabs']),2)
+        self.assertEqual(len({t['id'] for t in doc['tabs']}),2)
+        copies = [p.read_bytes() for p in (self.root/'groups').glob('*.sync-conflict-v1-*')]
+        self.assertIn(original_bytes,copies)
+        self.assertIn(incoming_bytes,copies)
+        self.assertFalse(migration.migrate(self.root)['migrated'])
+
+    def test_migration_preserves_plan_undo_with_revision_guards(self):
+        from host.raf import digest
+        journal = self.root/'duzen-gunlugu'/'2026-01'/'plan.json'
+        journal.parent.mkdir(parents=True)
+        original = self.path.read_text(encoding='utf-8')
+        before = original.replace('User sekme name','Earlier name')
+        journal.write_text(json.dumps({'yazar':'ai','islemler':[],
+            'once':{self.gid:{'dosya':self.path.relative_to(self.root).as_posix(),'metin':before}},
+            'sonra':{self.gid:digest(original)}}),encoding='utf-8')
+        raf = Raf(self.config)
+        result = raf.run({'op':'undo_organize','journal':'organize-log/2026-01/plan.json'})
+        self.assertEqual(result['undone'],1)
+        self.assertEqual(raf.run({'op':'read','id':self.gid})['fields']['name'],'Earlier name')
+        self.assertFalse(migration.needs_migration(self.root))
+
+    def test_local_v1_undo_record_remains_usable_after_migration(self):
+        from host.raf import digest
+        old_record = self.base/'son-kayit.json'
+        old_record.write_text(json.dumps({'gruplar':[{'id':self.gid,'ozet':digest(self.path.read_text(encoding='utf-8'))}]}),encoding='utf-8')
+        raf = Raf(self.config)
+        record = raf.run({'op':'read_last_save'})
+        group = record['groups'][0]
+        result = raf.run({'op':'move_to_trash','id':group['id'],'expected_summary':group['summary']})
+        self.assertTrue(result['file'].startswith('trash/'))
+        raf.run({'op':'delete_last_save'})
+        self.assertFalse(old_record.exists())
+
+    def test_restart_recovers_an_interrupted_root_swap(self):
+        replace=os.replace
+        calls=[]
+        def interrupt(source,target):
+            calls.append((source,target))
+            if len(calls)==3:
+                raise SystemExit('simulated process termination')
+            return replace(source,target)
+        with patch('host.migration.os.replace',side_effect=interrupt):
+            with self.assertRaises(SystemExit):
+                migration.migrate(self.root)
+        self.assertFalse(self.root.exists())
+        migration.migrate(self.root)
+        self.assertEqual(Raf(self.config).run({'op':'read','id':self.gid})['fields']['id'],self.gid)
+        self.assertFalse(self.root.with_name('.data-raf-migration.json').exists())
+
+    def test_unknown_file_corruption_in_stage_aborts(self):
+        verify=migration.verify
+        def corrupt(before,stage):
+            verify(before,stage)
+            (stage/'groups'/'unknown.bin').write_bytes(b'corruption')
+        with patch('host.migration.verify',side_effect=corrupt):
+            with self.assertRaisesRegex(ValueError,'verification failed'):
+                migration.migrate(self.root)
+        self.assertEqual(self.snapshot(),self.original)
+
+    def test_full_migration_backup_can_be_listed_and_restored(self):
+        old_backups=self.root/'yedek'/'2020-01'
+        old_backups.mkdir(parents=True)
+        with zipfile.ZipFile(old_backups/'old.zip','w') as archive:
+            archive.writestr(self.path.relative_to(self.root).as_posix(),self.path.read_bytes())
+        result=migration.migrate(self.root)
+        raf=Raf(self.config)
+        listed=raf.run({'op':'list_backups'})['backups']
+        self.assertTrue(any(item['file']==result['backup'] for item in listed))
+        raf.run({'op':'restore_backup','file':result['backup']})
+        self.assertEqual(raf.run({'op':'read','id':self.gid})['fields']['name'],'User sekme name')
+        restarted=Raf(self.config)
+        self.assertEqual(len(restarted.files()),1)
+
+    @unittest.skipUnless(os.name=='posix','Symlink creation needs POSIX permissions')
+    def test_unknown_symlink_is_backed_up_without_following_its_target(self):
+        outside=self.base/'outside'
+        outside.write_bytes(b'outside data')
+        link=self.root/'gruplar'/'unknown-link'
+        link.symlink_to('../../outside')
+        read=Path.read_bytes
+        def guarded(path):
+            if path==outside or path==link:
+                raise AssertionError('migration followed an external symlink')
+            return read(path)
+        with patch.object(Path,'read_bytes',guarded):
+            result=migration.migrate(self.root)
+        target=self.root/'groups'/'unknown-link'
+        self.assertTrue(target.is_symlink())
+        self.assertEqual(os.readlink(target),'../../outside')
+        with zipfile.ZipFile(self.root/result['backup']) as archive:
+            self.assertEqual(archive.read('gruplar/unknown-link'),b'../../outside')
+        self.assertEqual(outside.read_bytes(),b'outside data')
+
+    def test_late_v1_folder_and_settings_updates_merge_without_overwriting_history(self):
+        migration.migrate(self.root)
+        old_folder=self.root/'klasorler'/(self.fid+'.md')
+        old_folder.parent.mkdir()
+        old_folder.write_text(json.dumps({'id':self.fid,'ad':'Updated folder','ust':None,'sira':4,'sabit':False}),encoding='utf-8')
+        old_settings=self.root/'ayarlar.md'
+        old_settings.write_text('{"kopya":"izin_ver","anlik_dakika":12}',encoding='utf-8')
+        for path in (old_folder,old_settings):
+            os.utime(path,ns=(1800000000000000000,1800000000000000000))
+        result=migration.migrate(self.root)
+        raf=Raf(self.config)
+        self.assertEqual(result['folder_count'],1)
+        self.assertEqual(raf.settings()['duplicates'],'allow')
+        self.assertEqual(raf.settings()['autosave_minutes'],12)
+        folders=raf.run({'op':'list_folders'})['folders']
+        self.assertEqual(len(folders),1)
+        self.assertEqual(folders[0]['name'],'Updated folder')
+        self.assertEqual(folders[0]['schema'],'raf/v2')
+        self.assertTrue(list((self.root/'folders').glob('*.sync-conflict-v1-*')))
+        self.assertTrue(list(self.root.glob('settings.sync-conflict-v1-*')))
+
+    def test_unknown_text_in_a_legacy_folder_is_carried_unchanged(self):
+        path=self.root/'klasorler'/'notes.txt'
+        path.write_bytes(b'not a folder JSON file\r\n')
+        migration.migrate(self.root)
+        self.assertEqual((self.root/'folders'/'notes.txt').read_bytes(),b'not a folder JSON file\r\n')
+
+    def test_source_change_during_conversion_aborts(self):
+        verify=migration.verify
+        def change(before,stage):
+            verify(before,stage)
+            (self.root/'new.txt').write_text('sync write')
+        with patch('host.migration.verify',side_effect=change):
+            with self.assertRaisesRegex(ValueError,'source files changed'):
+                migration.migrate(self.root)
+        self.assertTrue(self.path.exists())
+        self.assertEqual((self.root/'new.txt').read_text(),'sync write')

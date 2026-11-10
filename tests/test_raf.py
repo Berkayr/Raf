@@ -1,0 +1,283 @@
+import io
+import json
+import os
+import subprocess
+import struct
+import sys
+import tempfile
+import unittest
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from unittest.mock import patch
+
+from host import messages
+from host.raf import Raf, digest, import_onetab, parse, receive, render, send, uid
+
+
+class RafTests(unittest.TestCase):
+    def setUp(self):
+        # These tests check Turkish messages; direct parse() calls use the process language.
+        self.language = messages.language('tr')
+        self.language.__enter__()
+        self.addCleanup(self.language.__exit__, None, None, None)
+        self.temp = tempfile.TemporaryDirectory(dir=Path(__file__).parent.parent)
+        root = Path(self.temp.name)
+        config = root / 'config.json'
+        config.write_text(json.dumps({'data_root': str(root / 'data'), 'extension_id': 'test',
+                                          'language': 'tr'}), encoding='utf-8')
+        self.config = config
+        self.raf = Raf(config)
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def create(self):
+        return self.raf.run({'op': 'create', 'name': 'Deneme', 'tabs': [{'title':'Bir', 'url':'https://example.com/a|b) c'}]})
+
+    def test_create_list_read_edit_trash_changes(self):
+        item = self.create()
+        self.assertEqual(self.raf.run({'op':'list'})['total'],1)
+        doc = self.raf.run({'op':'read','id':item['id']})
+        self.assertEqual(doc['tabs'][0]['url'],'https://example.com/a|b) c')
+        changed = self.raf.run({'op':'edit','id':item['id'],'expected_revision':1,
+            'expected_summary':item['summary'],'fields':{'starred':True}})
+        self.assertTrue(changed['starred'])
+        self.assertEqual(self.raf.run({'op':'changes'})['files'],[item['file']])
+        self.assertEqual(self.raf.run({'op':'changes'})['files'],[])
+        self.raf.run({'op':'move_to_trash','id':item['id']})
+        self.assertEqual(self.raf.run({'op':'list'})['total'],0)
+        self.assertEqual(len(self.raf.run({'op':'list_trash'})['groups']),1)
+        trash=self.raf.run({'op':'list_trash'})['groups'][0]['file']
+        self.raf.run({'op':'restore_trash','file':trash})
+        self.assertEqual(self.raf.run({'op':'list'})['total'],1)
+        restored=self.raf.run({'op':'list'})['groups'][0]
+        self.raf.run({'op':'move_to_trash','id':restored['id']})
+        self.assertEqual(self.raf.run({'op':'empty_trash'})['deleted'],1)
+
+    def test_revision_conflict_and_path_escape(self):
+        item=self.create()
+        with self.assertRaisesRegex(ValueError,'çakışması'):
+            self.raf.run({'op':'edit','id':item['id'],'expected_revision':1,'expected_summary':'bad','fields':{'name':'X'}})
+        for path in ('../escape','/tmp/escape','a/../../escape'):
+            with self.assertRaises(ValueError): self.raf.path(path)
+
+    def test_atomic_failure_preserves_old_file(self):
+        item=self.create()
+        path=self.raf.group_path(item['id']); old=path.read_bytes()
+        with patch('host.raf.os.replace',side_effect=OSError('disk')):
+            with self.assertRaises(OSError): self.raf.atomic(path,render({'schema':'raf/v2','id':uid()},[]))
+        self.assertEqual(path.read_bytes(),old)
+
+    def test_unknown_fields_and_manual_link(self):
+        item=self.create(); path=self.raf.group_path(item['id'])
+        body=path.read_text(encoding='utf-8').replace('---\n\n#','extra_field: "keep"\ngelecek:\n  internal_field: "keep"\n---\n\n#')
+        body+='\n## Başka bölüm\n\n- [Elle](<https://x.test/a|b) c>)\n'
+        path.write_text(body,encoding='utf-8')
+        doc=parse(body)
+        self.assertEqual(doc['fields']['extra_field'],'keep')
+        self.assertIsNone(doc['tabs'][-1]['id'])
+        self.raf.run({'op':'edit','id':item['id'],'expected_revision':1,
+            'expected_summary':digest(body),'fields':{'note':'test'}})
+        after=path.read_text(encoding='utf-8')
+        self.assertIn('extra_field:',after)
+        self.assertIn('  internal_field: "keep"',after)
+        self.assertIn('## Başka bölüm',after)
+        self.assertIn('id=',after)
+
+    def test_onetab(self):
+        sample=(Path(__file__).parent/'sample-onetab.txt').read_text(encoding='utf-8')
+        preview=import_onetab(sample)
+        self.assertEqual((preview['group_count'],preview['tab_count']), (2,5))
+        self.assertEqual(preview['groups'][0][1]['title'],'Dosya | Ek')
+        self.assertEqual(preview['groups'][1][0]['url'],'chrome://settings')
+        self.assertFalse(preview['groups'][1][1]['valid'])
+        self.assertEqual(preview['groups'][1][2]['title'],'https://example.org/b')
+        self.assertEqual(self.raf.run({'op':'import_onetab','text':sample})['group_count'],2)
+
+    def test_paging_and_conflict_detection(self):
+        for i in range(35): self.raf.run({'op':'create','name':str(i)})
+        page=self.raf.run({'op':'list','size':10})
+        self.assertEqual(len(page['groups']),10)
+        self.assertEqual(page['next_page'],1)
+        conflict=self.raf.path('groups/x.sync-conflict-2026.md')
+        conflict.write_text('x',encoding='utf-8')
+        self.assertEqual(len(self.raf.run({'op':'conflicts'})['files']),1)
+
+    def test_framing(self):
+        stream=io.BytesIO(); send(stream,{'ok':True,'text':'ç'})
+        raw=stream.getvalue()
+        self.assertEqual(struct.unpack('<I',raw[:4])[0],len(raw)-4)
+        stream.seek(0)
+        self.assertEqual(receive(stream),{'ok':True,'text':'ç'})
+
+    def test_native_process_roundtrip(self):
+        script=Path(__file__).parent.parent/'host'/'raf.py'
+        with subprocess.Popen([sys.executable,str(script),'--config',str(self.config)],
+                              stdin=subprocess.PIPE,stdout=subprocess.PIPE) as process:
+            def call(message):
+                send(process.stdin,message)
+                response=receive(process.stdout)
+                self.assertTrue(response['ok'],response)
+                return response['result']
+            created=call({'op':'create','name':'Süreç','tabs':[{'title':'A','url':'https://a.test'}]})
+            self.assertEqual(call({'op':'list'})['total'],1)
+            changed=call({'op':'edit','id':created['id'],'expected_revision':1,
+                          'expected_summary':created['summary'],'fields':{'starred':True}})
+            self.assertTrue(changed['starred'])
+            self.assertEqual(call({'op':'changes'})['files'],[created['file']])
+            call({'op':'move_to_trash','id':created['id']})
+            self.assertEqual(call({'op':'list'})['total'],0)
+
+    def test_native_process_accepts_browser_arguments(self):
+        script=Path(__file__).parent.parent/'host'/'raf.py'
+        with subprocess.Popen([sys.executable,str(script),'--config',str(self.config),
+                               'chrome-extension://test/', '--parent-window=1234'],
+                              stdin=subprocess.PIPE,stdout=subprocess.PIPE) as process:
+            send(process.stdin,{'op':'status'})
+            response=receive(process.stdout)
+            self.assertTrue(response['ok'],response)
+            self.assertEqual(response['result']['host'],'raf_host')
+
+    def test_import_dates_remain_unknown_through_merge_and_edit(self):
+        sample='https://example.test/a | A\n'
+        self.raf.run({'op':'import_onetab','text':sample})
+        imported=self.raf.run({'op':'list'})['groups'][0]
+        source=self.raf.run({'op':'read','id':imported['id']})
+        tab=source['tabs'][0]
+        self.assertIsNone(tab['added'])
+        self.assertEqual(tab['source'],'onetab-import')
+        self.assertTrue(tab['imported'])
+        self.assertEqual(source['fields']['imported'],tab['imported'])
+        changed=self.raf.run({'op':'edit','id':imported['id'],
+            'expected_revision':source['fields']['revision'],'expected_summary':source['summary'],
+            'fields':{'note':'keep'},'tabs':source['tabs']})
+        self.assertIsNone(self.raf.run({'op':'read','id':changed['id']})['tabs'][0]['added'])
+        normal=self.create()
+        merged=self.raf.run({'op':'merge','ids':[changed['id'],normal['id']]})
+        dates=[t['added'] for t in self.raf.run({'op':'read','id':merged['id']})['tabs']]
+        self.assertIsNone(dates[0])
+        self.assertIsNotNone(dates[1])
+
+    def test_trash_cleanup_uses_recorded_disposal_time(self):
+        item=self.create()
+        moved=self.raf.run({'op':'move_to_trash','id':item['id']})
+        path=self.raf.path(moved['file'])
+        marker=path.with_suffix('.trash.json')
+        self.assertTrue(marker.exists())
+        old=(datetime.now(timezone.utc)-timedelta(days=31)).isoformat()
+        marker.write_text(json.dumps({'trashed_at':old}),encoding='utf-8')
+        os.utime(path,None)
+        self.raf.run({'op':'write_settings','settings':{'trash_retention':'never'}})
+        self.assertEqual(self.raf.run({'op':'prune_trash'})['deleted'],0)
+        self.assertTrue(path.exists())
+        self.raf.run({'op':'write_settings','settings':{'trash_retention':'30'}})
+        self.assertEqual(self.raf.run({'op':'prune_trash'})['deleted'],1)
+        self.assertFalse(path.exists())
+
+    def test_future_schema_rejected(self):
+        with self.assertRaisesRegex(ValueError,'şema'):
+            parse('---\nschema: raf/v99\nid: x\n---\n')
+
+    def test_conflict_merge_preserves_both_tabs(self):
+        item=self.create()
+        original=self.raf.group_path(item['id'])
+        doc=parse(original.read_text(encoding='utf-8'))
+        original_date=doc['tabs'][0]['added']
+        right=render(doc['fields'],doc['tabs']+[{'title':'Yeni','url':'https://new.test'}])
+        conflict=original.with_name(original.stem+'.sync-conflict-test.md')
+        conflict.write_text(right,encoding='utf-8')
+        relative=conflict.relative_to(self.raf.root).as_posix()
+        opened=self.raf.run({'op':'read_conflict','file':relative})
+        self.raf.run({'op':'resolve_conflict','file':relative,'choice':'merge',
+            'left_summary':opened['left_summary'],'right_summary':opened['right_summary']})
+        merged_tabs=parse(original.read_text(encoding='utf-8'))['tabs']
+        self.assertEqual(len(merged_tabs),2)
+        self.assertEqual(merged_tabs[0]['added'],original_date)
+        self.assertIsNone(merged_tabs[1]['added'])
+        self.assertFalse(conflict.exists())
+
+    def test_tab_metadata_roundtrip_and_old_file(self):
+        item=self.raf.run({'op':'create','name':'Geçmiş','system':'windows','tabs':[
+            {'title':'A','url':'https://a.test','last_opened':'2026-09-30T10:00:00+02:00',
+             'open_count':3,'source_window':1,
+             'tab_group':{'name':'İş','color':'blue','collapsed':True},
+             'original_url':'https://a.test/?utm_source=x'}]})
+        doc=self.raf.run({'op':'read','id':item['id']})
+        self.assertEqual(doc['tabs'][0]['tab_group']['name'],'İş')
+        self.assertEqual(doc['tabs'][0]['open_count'],3)
+        self.assertIn('  - meta:',doc['text'])
+        changed=self.raf.run({'op':'edit','id':item['id'],'expected_revision':1,
+            'expected_summary':item['summary'],'fields':{},'tabs':doc['tabs']})
+        after=self.raf.run({'op':'read','id':changed['id']})
+        self.assertEqual(after['text'].count('  - meta:'),1)
+        self.assertEqual(after['tabs'][0]['open_count'],3)
+        legacy='---\nschema: raf/v2\nid: x\n---\n\n- [Eski](<https://old.test>) <!-- id='+uid()+' -->\n'
+        self.assertEqual(parse(legacy)['tabs'][0]['url'],'https://old.test')
+
+    def test_settings_folders_and_persistent_changes(self):
+        settings=self.raf.run({'op':'write_settings','settings':{'autosave_count':7}})
+        self.assertEqual(settings['autosave_count'],7)
+        folder=self.raf.run({'op':'create_folder','name':'İş'})
+        child=self.raf.run({'op':'create_folder','name':'Proje','parent':folder['id']})
+        self.assertEqual(len(self.raf.run({'op':'list_folders'})['folders']),2)
+        with self.assertRaisesRegex(ValueError,'boş değil'):
+            self.raf.run({'op':'delete_folder','id':folder['id']})
+        self.raf.run({'op':'delete_folder','id':child['id']})
+        item=self.create()
+        self.assertEqual(self.raf.run({'op':'changes'})['files'],[item['file']])
+        self.assertEqual(Raf(self.config).run({'op':'changes'})['files'],[])
+
+    def test_duplicate_rejection_preserves_all_tabs(self):
+        first=self.create()
+        self.raf.run({'op':'write_settings','settings':{'duplicates':'refuse'}})
+        with self.assertRaisesRegex(ValueError,messages.catalog('tr')['duplicate_refused']):
+            self.raf.run({'op':'create','tabs':[
+                {'title':'A','url':'https://example.com/a|b) c'},
+                {'title':'B','url':'https://new.test'}]})
+        self.assertEqual(self.raf.run({'op':'list'})['total'],1)
+
+    def test_duplicate_title_policy(self):
+        self.create()
+        kept=self.raf.run({'op':'create','tabs':[{'title':'Yeni başlık','url':'https://example.com/a|b) c'}]})
+        self.assertEqual(self.raf.run({'op':'read','id':kept['id']})['tabs'][0]['title'],'Bir')
+        self.raf.run({'op':'write_settings','settings':{'duplicate_title':'update'}})
+        updated=self.raf.run({'op':'create','tabs':[{'title':'Yeni başlık','url':'https://example.com/a|b) c'}]})
+        self.assertEqual(self.raf.run({'op':'read','id':updated['id']})['tabs'][0]['title'],'Yeni başlık')
+
+    def test_merge_moves_sources_to_trash(self):
+        a=self.create()
+        b=self.raf.run({'op':'create','name':'İkinci','tabs':[{'title':'B','url':'https://b.test'}]})
+        merged=self.raf.run({'op':'merge','ids':[a['id'],b['id']],'name':'Birleşik'})
+        doc=self.raf.run({'op':'read','id':merged['id']})
+        self.assertEqual(len(doc['tabs']),2)
+        self.assertEqual(doc['fields']['merged_from'],[a['id'],b['id']])
+        self.assertEqual(len(self.raf.run({'op':'list_trash'})['groups']),2)
+
+    def test_last_save_record_survives_host_restart(self):
+        item=self.create()
+        self.raf.run({'op':'write_last_save','groups':[{'id':item['id'],'summary':item['summary']}]})
+        record=Raf(self.config).run({'op':'read_last_save'})
+        self.assertEqual(record['groups'][0]['id'],item['id'])
+        self.raf.run({'op':'delete_last_save'})
+        self.assertEqual(self.raf.run({'op':'read_last_save'})['groups'],[])
+
+    def test_domain_rule_selects_real_folder(self):
+        folder=self.raf.run({'op':'create_folder','name':'Belgeler'})
+        self.raf.run({'op':'write_settings','settings':{'rules':[{'domain':'example.com','folder':folder['id']}]}})
+        item=self.raf.run({'op':'create','tabs':[{'title':'A','url':'https://docs.example.com/a'}]})
+        self.assertEqual(item['folder'],folder['id'])
+        outside=self.raf.run({'op':'create','tabs':[{'title':'B','url':'https://badexample.com/b'}]})
+        self.assertIsNone(outside['folder'])
+
+    @unittest.skipUnless(sys.platform.startswith('win'), 'Windows installer test')
+    def test_windows_installer_dry_run_uses_local_dir_and_full_python(self):
+        script=Path(__file__).parent.parent/'install-windows.ps1'
+        run=subprocess.run(['powershell','-NoProfile','-ExecutionPolicy','Bypass','-File',str(script),
+                            '-WhatIf','-Python',sys.executable],capture_output=True,text=True,check=True)
+        install=Path(os.environ['LOCALAPPDATA'])/'Raf'
+        self.assertIn(str(install/'raf_host.json'),run.stdout)
+        self.assertIn('Python: '+sys.executable,run.stdout)
+        self.assertNotIn(str(script.parent/'raf_host.json'),run.stdout)
+
+
+if __name__=='__main__': unittest.main()

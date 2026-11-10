@@ -1,0 +1,85 @@
+// Appearance preferences: theme, accent colour and page background.
+// Stored per browser in storage.local ("appearance") and mirrored to localStorage
+// so the next page load can paint with the right colours before storage answers.
+
+export const ACCENTS = {
+  indigo: '#5b5bd6', blue: '#2563eb', teal: '#0d9488', green: '#16a34a', amber: '#d97706',
+  rose: '#e11d48', pink: '#db2777', violet: '#7c3aed', graphite: '#52525b'
+};
+export const DEFAULT_APPEARANCE = Object.freeze({
+  theme: 'system', accent: ACCENTS.indigo, background: 'none',
+  backgroundColor: '#fde2ec', image: '', dim: 35
+});
+const THEMES = ['system', 'light', 'dark'];
+const BACKGROUNDS = ['none', 'tint', 'color', 'image'];
+const LEGACY_THEME = {auto: 'system', sistem: 'system', acik: 'light', koyu: 'dark'};
+const MIRROR = 'raf.appearance';
+const HEX = /^#[0-9a-f]{6}$/i;
+
+const pick = (value, allowed, fallback) => allowed.includes(value) ? value : fallback;
+
+export function normalizeAppearance(raw, legacyTheme) {
+  const value = raw && typeof raw === 'object' ? raw : {};
+  const theme = value.theme ?? LEGACY_THEME[legacyTheme] ?? legacyTheme;
+  const image = typeof value.image === 'string' && value.image.startsWith('data:image/') ? value.image : '';
+  const background = pick(value.background, BACKGROUNDS, DEFAULT_APPEARANCE.background);
+  return {
+    theme: pick(LEGACY_THEME[theme] || theme, THEMES, DEFAULT_APPEARANCE.theme),
+    accent: HEX.test(value.accent) ? value.accent.toLowerCase() : DEFAULT_APPEARANCE.accent,
+    background: background === 'image' && !image ? 'none' : background,
+    backgroundColor: HEX.test(value.backgroundColor) ? value.backgroundColor.toLowerCase() : DEFAULT_APPEARANCE.backgroundColor,
+    image,
+    dim: Math.max(0, Math.min(90, Math.round(Number(value.dim ?? DEFAULT_APPEARANCE.dim)) || 0))
+  };
+}
+
+export function applyAppearance(root, prefs) {
+  const p = normalizeAppearance(prefs);
+  root.dataset.theme = p.theme;
+  root.dataset.background = p.background;
+  root.style.setProperty('--accent-base', p.accent);
+  root.style.setProperty('--custom-bg', p.backgroundColor);
+  root.style.setProperty('--image-dim', `${p.dim}%`);
+  if (p.background === 'image') root.style.setProperty('--custom-image', `url("${p.image}")`);
+  else root.style.removeProperty('--custom-image');
+  return p;
+}
+
+function readMirror(storage) {
+  try { return JSON.parse(storage?.getItem(MIRROR) || 'null'); } catch { return null; }
+}
+function writeMirror(storage, prefs) {
+  // The image can be large; the mirror only needs what prevents a colour flash.
+  try { storage?.setItem(MIRROR, JSON.stringify({...prefs, image: ''})); } catch { /* storage may be blocked */ }
+}
+
+// Paint immediately from the mirror, then from extension storage (which wins).
+export async function loadAppearance(api, root, storage = globalThis.localStorage) {
+  const mirrored = readMirror(storage);
+  if (mirrored) applyAppearance(root, {...mirrored, background: mirrored.background === 'image' ? 'none' : mirrored.background});
+  let stored = {};
+  try { stored = await api.storage.local.get(['appearance', 'theme']) || {}; } catch { /* keep defaults */ }
+  const prefs = applyAppearance(root, normalizeAppearance(stored.appearance, stored.theme));
+  writeMirror(storage, prefs);
+  return prefs;
+}
+
+export async function saveAppearance(api, root, prefs, storage = globalThis.localStorage) {
+  const value = applyAppearance(root, prefs);
+  await api.storage.local.set({appearance: value});
+  try { await api.storage.local.remove('theme'); } catch { /* legacy key is optional */ }
+  writeMirror(storage, value);
+  return value;
+}
+
+// Downscale a picked image so storage stays small (longest side <= 2560 px, JPEG).
+export async function imageToDataUrl(file, maxSide = 2560) {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close?.();
+  return canvas.toDataURL('image/jpeg', 0.85);
+}

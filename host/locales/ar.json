@@ -11,8 +11,8 @@
  "batch_too_large": "الاستجابة المجمّعة تتجاوز حد 1 ميغابايت",
  "cleanup_reason_invalid": "سبب تنظيف غير صالح",
  "cleanup_rejected": "سبق رفض اقتراح التنظيف هذا",
- "cli_file_required": "يتطلب sira-gocu الخيار --dosya",
- "cli_plan_required": "يتطلب duzen الخيار --plan",
+ "cli_file_required": "يتطلب migrate-order الخيار --file",
+ "cli_plan_required": "يتطلب organize الخيار --plan",
  "cli_unknown_command": "أمر غير معروف",
  "color_invalid": "لون غير صالح",
  "conflict_changed": "تغيّر ملف التعارض مرة أخرى",
@@ -95,5 +95,11 @@
  "write_unreadable_lines": "لم يُقرأ سوى {read} من أصل {lines} سطرًا؛ أُلغيت الكتابة",
  "write_verify_failed": "فشل التحقق من الكتابة",
  "yaml_missing": "ترويسة YAML مفقودة",
- "yaml_unclosed": "ترويسة YAML غير مغلقة"
+ "yaml_unclosed": "ترويسة YAML غير مغلقة",
+ "migration_failed": "فشل الترحيل؛ لم تتغير البيانات الأصلية: {error}",
+ "migration_verify_failed": "فشل التحقق من الترحيل: محتوى المستندات أو عددها مختلف",
+ "migration_backup_failed": "فشل التحقق من النسخة الاحتياطية: {detail}",
+ "migration_timestamp_failed": "فشل التحقق من الطابع الزمني: {file}",
+ "migration_source_changed": "توقف الترحيل: تغيرت الملفات المصدر أثناء التحويل؛ أعد المحاولة",
+ "migration_destination_conflict": "تحتوي الوجهة على بيانات مختلفة: {file}"
 }

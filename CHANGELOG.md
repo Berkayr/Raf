@@ -1,0 +1,27 @@
+# Changelog
+
+All notable changes are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
+[Semantic Versioning](https://semver.org/). New entries are written by release-please.
+
+## [Unreleased]
+
+### Added
+- Light, dark and system themes, nine accent colours plus a custom colour, and tinted, coloured or
+  picture backgrounds (Settings → Appearance).
+- Sites view: every saved site with its tab count; choosing one lists all of its tabs across groups.
+- Raf logo and extension icons.
+- Installers for Microsoft Edge and Vivaldi, and macOS paths in `install-linux.sh` (untested).
+
+### Changed
+- **Breaking:** code, native messaging protocol and data format are now in English (`raf/v2`).
+  Existing v1 libraries are migrated automatically after a verified backup; v1 files stay in
+  `backups/v1-<timestamp>/`.
+- **Breaking:** the native host is now called `raf_host`; installers were renamed to
+  `install-linux.sh` / `install-windows.ps1`. Run the installer again after updating.
+- Redesigned library page: simpler header, sidebar icons, lighter group cards.
+
+## [0.2.0]
+
+### Added
+- Background tab opening, seven UI languages, Firefox and LibreWolf support, CI.

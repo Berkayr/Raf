@@ -1,4 +1,7 @@
 {
+ "accentColor": {
+  "message": "Accent colour"
+ },
  "accept": {
   "message": "Accept"
  },
@@ -59,6 +62,9 @@
  "allow": {
   "message": "Allow"
  },
+ "appearance": {
+  "message": "Appearance"
+ },
  "archive": {
   "message": "Archive"
  },
@@ -81,59 +87,71 @@
    }
   }
  },
+ "background": {
+  "message": "Background"
+ },
+ "backgroundColor": {
+  "message": "Colour"
+ },
+ "backgroundImage": {
+  "message": "Image"
+ },
+ "backgroundTint": {
+  "message": "Tint"
+ },
  "backupNow": {
   "message": "Back up now"
  },
- "backup_birlestir": {
-  "message": "merge"
- },
- "backup_bookmarks_ice_aktarma": {
-  "message": "bookmark import"
- },
- "backup_bos_gruplari_temizle": {
-  "message": "empty group cleanup"
- },
- "backup_cakisma_coz": {
-  "message": "conflict resolution"
- },
- "backup_cope_tasi": {
-  "message": "move to trash"
- },
- "backup_copten_sekme_geri_al": {
-  "message": "tab restored from trash"
- },
- "backup_copu_bosalt": {
-  "message": "empty trash"
- },
- "backup_duzen": {
-  "message": "AI edit"
- },
- "backup_duzen_geri_al": {
-  "message": "undo AI edit"
- },
- "backup_elle": {
-  "message": "manual"
- },
- "backup_geri_donus_oncesi": {
-  "message": "before restore"
- },
- "backup_gunluk": {
-  "message": "daily"
- },
- "backup_kuralla_ayikla": {
-  "message": "rule cleanup"
- },
- "backup_oneri_kabul": {
+ "backup_accept_suggestion": {
   "message": "accepted suggestion"
  },
- "backup_onetab_aktar": {
+ "backup_before_restore": {
+  "message": "before restore"
+ },
+ "backup_bookmarks_imported": {
+  "message": "bookmark import"
+ },
+ "backup_bulk_move_to_trash": {
+  "message": "before bulk trash"
+ },
+ "backup_cleanup_by_rules": {
+  "message": "rule cleanup"
+ },
+ "backup_daily": {
+  "message": "daily"
+ },
+ "backup_delete_empty_groups": {
+  "message": "empty group cleanup"
+ },
+ "backup_empty_trash": {
+  "message": "empty trash"
+ },
+ "backup_import_onetab": {
   "message": "OneTab import"
  },
- "backup_readingList_ice_aktarma": {
+ "backup_manual": {
+  "message": "manual"
+ },
+ "backup_merge": {
+  "message": "merge"
+ },
+ "backup_move_to_trash": {
+  "message": "move to trash"
+ },
+ "backup_organize": {
+  "message": "AI edit"
+ },
+ "backup_readingList_imported": {
   "message": "reading list import"
  },
- "backup_toplu_cope_tasi": {
-  "message": "before bulk trash"
+ "backup_resolve_conflict": {
+  "message": "conflict resolution"
+ },
+ "backup_restore_trash_tab": {
+  "message": "tab restored from trash"
+ },
+ "backup_undo_organize": {
+  "message": "undo AI edit"
  },
  "backups": {
   "message": "Backups"
@@ -163,6 +181,9 @@
     "content": "$1"
    }
   }
+ },
+ "chooseImage": {
+  "message": "Choose image…"
  },
  "cleanEmptyGroups": {
   "message": "Delete empty groups"
@@ -372,6 +393,9 @@
  },
  "copyLinks": {
   "message": "Copy links"
+ },
+ "customColor": {
+  "message": "Custom colour"
  },
  "delete": {
   "message": "Delete"
@@ -604,6 +628,9 @@
  "groupNote": {
   "message": "Group note"
  },
+ "imageDim": {
+  "message": "Dim image"
+ },
  "import": {
   "message": "Import"
  },
@@ -653,23 +680,23 @@
  "kind": {
   "message": "Kind"
  },
- "kind_alisveris": {
-  "message": "Shopping"
- },
- "kind_arac": {
-  "message": "Tool"
- },
- "kind_diger": {
-  "message": "Other"
- },
- "kind_dokuman": {
-  "message": "Document"
- },
- "kind_makale": {
+ "kind_article": {
   "message": "Article"
  },
- "kind_sosyal": {
+ "kind_document": {
+  "message": "Document"
+ },
+ "kind_other": {
+  "message": "Other"
+ },
+ "kind_shopping": {
+  "message": "Shopping"
+ },
+ "kind_social": {
   "message": "Social"
+ },
+ "kind_tool": {
+  "message": "Tool"
  },
  "kind_video": {
   "message": "Video"
@@ -820,6 +847,22 @@
  "moveToTrash": {
   "message": "Move to trash"
  },
+ "nGroups_few": {
+  "message": "$P1$ groups",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_many": {
+  "message": "$P1$ groups",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
  "nGroups_one": {
   "message": "$P1$ group",
   "placeholders": {
@@ -829,6 +872,22 @@
   }
  },
  "nGroups_other": {
+  "message": "$P1$ groups",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_two": {
+  "message": "$P1$ groups",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_zero": {
   "message": "$P1$ groups",
   "placeholders": {
    "p1": {
@@ -884,6 +943,70 @@
    }
   }
  },
+ "nSites_few": {
+  "message": "$P1$ sites",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_many": {
+  "message": "$P1$ sites",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_one": {
+  "message": "$P1$ site",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_other": {
+  "message": "$P1$ sites",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_two": {
+  "message": "$P1$ sites",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_zero": {
+  "message": "$P1$ sites",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_few": {
+  "message": "$P1$ tabs",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_many": {
+  "message": "$P1$ tabs",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
  "nTabs_one": {
   "message": "$P1$ tab",
   "placeholders": {
@@ -893,6 +1016,22 @@
   }
  },
  "nTabs_other": {
+  "message": "$P1$ tabs",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_two": {
+  "message": "$P1$ tabs",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_zero": {
   "message": "$P1$ tabs",
   "placeholders": {
    "p1": {
@@ -1116,20 +1255,20 @@
  "readingListUnsupported": {
   "message": "This browser has no reading list."
  },
- "reason_bayat": {
-  "message": "Stale"
- },
- "reason_bos_sayfa": {
+ "reason_blank_page": {
   "message": "Empty page"
  },
- "reason_diger": {
-  "message": "Other"
+ "reason_dead_link": {
+  "message": "Dead link"
  },
- "reason_kopya": {
+ "reason_duplicates": {
   "message": "Duplicate"
  },
- "reason_olu_baglanti": {
-  "message": "Dead link"
+ "reason_other": {
+  "message": "Other"
+ },
+ "reason_stale": {
+  "message": "Stale"
  },
  "recentlyOpened": {
   "message": "Recently opened"
@@ -1713,6 +1852,9 @@
  },
  "viewQuick": {
   "message": "Quick list"
+ },
+ "viewSites": {
+  "message": "Sites"
  },
  "viewStarred": {
   "message": "Starred"

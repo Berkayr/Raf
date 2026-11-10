@@ -11,8 +11,8 @@
  "batch_too_large": "批量响应超过 1 MB 限制",
  "cleanup_reason_invalid": "无效的清理原因",
  "cleanup_rejected": "此清理建议之前已被拒绝",
- "cli_file_required": "sira-gocu 需要 --dosya",
- "cli_plan_required": "duzen 需要 --plan",
+ "cli_file_required": "migrate-order 需要 --file",
+ "cli_plan_required": "organize 需要 --plan",
  "cli_unknown_command": "未知命令",
  "color_invalid": "无效的颜色",
  "conflict_changed": "冲突文件再次发生了变化",
@@ -95,5 +95,11 @@
  "write_unreadable_lines": "要写入的 {lines} 行标签页中只能读回 {read} 行；已取消写入",
  "write_verify_failed": "写入验证失败",
  "yaml_missing": "缺少 YAML 头部",
- "yaml_unclosed": "YAML 头部未闭合"
+ "yaml_unclosed": "YAML 头部未闭合",
+ "migration_failed": "迁移失败；原始数据未更改：{error}",
+ "migration_verify_failed": "迁移验证失败：文档内容或数量不同",
+ "migration_backup_failed": "迁移备份验证失败：{detail}",
+ "migration_timestamp_failed": "迁移时间戳验证失败：{file}",
+ "migration_source_changed": "迁移已中断：转换期间源文件发生变化；请重试",
+ "migration_destination_conflict": "迁移目标已包含不同数据：{file}"
 }

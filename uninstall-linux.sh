@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+legacy_host=$(python3 -c "import base64; print(base64.b64decode('dHIuYmVya2F5LnJhZg==').decode())")
+app="$HOME/Library/Application Support"
+for dir in "$HOME/.config/BraveSoftware/Brave-Browser/NativeMessagingHosts" \
+           "$HOME/.config/google-chrome/NativeMessagingHosts" "$HOME/.config/chromium/NativeMessagingHosts" \
+           "$HOME/.config/microsoft-edge/NativeMessagingHosts" "$HOME/.config/vivaldi/NativeMessagingHosts" \
+           "$HOME/.mozilla/native-messaging-hosts" "$HOME/.librewolf/native-messaging-hosts" \
+           "$app/BraveSoftware/Brave-Browser/NativeMessagingHosts" "$app/Google/Chrome/NativeMessagingHosts" \
+           "$app/Chromium/NativeMessagingHosts" "$app/Microsoft Edge/NativeMessagingHosts" \
+           "$app/Vivaldi/NativeMessagingHosts" "$app/Mozilla/NativeMessagingHosts" "$app/LibreWolf/NativeMessagingHosts"; do
+  for file in "$dir/raf_host"*.json "$dir/$legacy_host"*.json; do
+    if [[ -f "$file" ]]; then rm -f -- "$file"; echo "Removed: $file"; fi
+  done
+done
+# v1 and v2 local helper filenames; the data root is never removed.
+for file in raf-host.sh config.json signatures.json last-save.json ayar.json imzalar.json son-kayit.json; do
+  rm -f -- "$HOME/.local/share/raf/$file"
+done
+echo "Host registrations removed; your tab data is kept."

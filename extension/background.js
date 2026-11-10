@@ -2,7 +2,7 @@ import {HOST, saveWindows, eligible, cleanUrl, ensureLibrary, undoGroups, tabGro
 import {initI18n, t, tp, bcp47} from './i18n.js';
 import {api as chrome, supports, openSidePanel} from './platform.js';
 
-// Dil kataloğu arka planda yüklenir; metin kullanan işleyiciler bunu bekler.
+// Handlers displaying text wait for the locale catalog.
 let i18nReady = initI18n(chrome);
 
 let lastSave;
@@ -14,10 +14,10 @@ let liveSession;
 let autosaveMinutes=15;
 let lastAutosaveSignature;
 const libraryUrl = chrome.runtime.getURL('library.html');
-  const mutating = new Set(['olustur','degistir','cope_tasi','copu_bosalt','copu_geri_al','copten_sekme_geri_al',
-  'onetab_aktar','birlestir','ayar_yaz','klasor_olustur','klasor_degistir','klasor_sil',
-  'copu_temizle','anlik_kaydet','son_kayit_yaz','son_kayit_sil','cakisma_coz','duzen',
-  'duzen_geri_al','yedek','yedekten_don','ayiklama_tut','kuralla_ayikla','oneri_kabul','oneri_ret']);
+  const mutating = new Set(['create','edit','move_to_trash','empty_trash','restore_trash','restore_trash_tab',
+  'import_onetab','merge','write_settings','create_folder','edit_folder','delete_folder',
+  'prune_trash','save_snapshot','write_last_save','delete_last_save','resolve_conflict','organize',
+  'undo_organize','backup','restore_backup','keep_cleanup','cleanup_by_rules','accept_suggestion','reject_suggestion']);
 function announceChanged(){chrome.runtime.sendMessage({type:'changed'}).catch(()=>{});}
 async function showSaveError(error){
   await i18nReady;
@@ -54,21 +54,21 @@ async function loadLiveBindings(){
   // One-time upgrade from sessions created before live bindings were cached.
   if(!stored.rafLiveSession)return;
   liveSession=stored.rafLiveSession;
-  const result=await call({islem:'baslangic'});
-  for(const group of result.gruplar)if(group.canli_pencere!=null&&group.canli_oturum===liveSession)
-    liveBindings.set(group.id,group.canli_pencere);
+  const result=await call({op:'startup'});
+  for(const group of result.groups)if(group.live_window!=null&&group.live_session===liveSession)
+    liveBindings.set(group.id,group.live_window);
   await chrome.storage.session.set({rafLiveBindings:Object.fromEntries(liveBindings)});
 }
 loadLiveBindings().catch(()=>{});
 async function syncLive(groupId,windowId){
   if(liveBindings.get(groupId)!==windowId)return;
-  const current=await call({islem:'oku',id:groupId});
-  if(current.alanlar.canli_pencere!==windowId || current.alanlar.canli_oturum!==await sessionToken())return;
+  const current=await call({op:'read',id:groupId});
+  if(current.fields.live_window!==windowId || current.fields.live_session!==await sessionToken())return;
   const tabs=await chrome.tabs.query({windowId});
-  const updated=await buildLiveTabs(current.sekmeler,tabs,tabMeta);
-  if(JSON.stringify(updated)===JSON.stringify(current.sekmeler))return;
-  await call({islem:'degistir',id:groupId,beklenen_revizyon:current.alanlar.revizyon,
-    beklenen_ozet:current.ozet,alanlar:{},sekmeler:updated});
+  const updated=await buildLiveTabs(current.tabs,tabs,tabMeta);
+  if(JSON.stringify(updated)===JSON.stringify(current.tabs))return;
+  await call({op:'edit',id:groupId,expected_revision:current.fields.revision,
+    expected_summary:current.summary,fields:{},tabs:updated});
 }
 function scheduleLive(windowId){
   for(const [groupId,boundWindow] of liveBindings)if(boundWindow===windowId){
@@ -77,10 +77,10 @@ function scheduleLive(windowId){
   }
 }
 async function setLive(groupId,windowId){
-  const current=await call({islem:'oku',id:groupId});
+  const current=await call({op:'read',id:groupId});
   const token=windowId==null?null:await sessionToken();
-  await call({islem:'degistir',id:groupId,beklenen_revizyon:current.alanlar.revizyon,
-    beklenen_ozet:current.ozet,alanlar:{canli_pencere:windowId,canli_oturum:token}});
+  await call({op:'edit',id:groupId,expected_revision:current.fields.revision,
+    expected_summary:current.summary,fields:{live_window:windowId,live_session:token}});
   if(windowId==null)liveBindings.delete(groupId);
   else {liveBindings.set(groupId,windowId);scheduleLive(windowId);}
   await chrome.storage.session.set({rafLiveBindings:Object.fromEntries(liveBindings)});
@@ -90,7 +90,7 @@ async function cacheWindow(windowId){
   if(windowId==null)return;
   try{
     const tabs=await chrome.tabs.query({windowId});
-    windowCache.set(windowId,tabs.filter(eligible).map(t=>({baslik:t.title||t.url,adres:t.url})));
+    windowCache.set(windowId,tabs.filter(eligible).map(t=>({title:t.title||t.url,url:t.url})));
   }catch{windowCache.delete(windowId);}
 }
 function scheduleWindow(windowId){
@@ -102,7 +102,7 @@ function scheduleWindow(windowId){
 }
 chrome.windows.getAll({populate:true}).then(windows=>{
   for(const win of windows)windowCache.set(win.id,(win.tabs||[]).filter(eligible)
-    .map(t=>({baslik:t.title||t.url,adres:t.url})));
+    .map(t=>({title:t.title||t.url,url:t.url})));
 }).catch(()=>{});
 chrome.tabs.onCreated.addListener(tab=>scheduleWindow(tab.windowId));
 chrome.tabs.onUpdated.addListener((id,changes,tab)=>{
@@ -117,7 +117,7 @@ chrome.windows.onRemoved.addListener(id=>{
   clearTimeout(windowTimers.get(id));windowTimers.delete(id);
   const tabs=windowCache.get(id);windowCache.delete(id);
   if(closingForSave.delete(id)||!tabs?.length)return;
-  call({islem:'anlik_kaydet',pencereler:[{sekmeler:tabs}]}).catch(()=>chrome.action.setBadgeText({text:'!'}));
+  call({op:'save_snapshot',windows:[{tabs:tabs}]}).catch(()=>chrome.action.setBadgeText({text:'!'}));
 });
 chrome.tabs.onCreated.addListener(tab=>scheduleLive(tab.windowId));
 chrome.tabs.onUpdated.addListener((id,changes,tab)=>{
@@ -145,17 +145,17 @@ async function tabMeta(tab) {
 }
 
 async function saveOptions() {
-  const settings = await call({islem: 'ayar_oku'});
-  const status = await call({islem: 'durum'});
+  const settings = await call({op: 'read_settings'});
+  const status = await call({op: 'status'});
   return {tabMeta, system: status.platform,
-    cleanTracking: !!settings.takip_temizle,
-    excludedDomains: settings.dislanan_alanlar || [],
+    cleanTracking: !!settings.clean_tracking,
+    excludedDomains: settings.excluded_domains || [],
     prepare: groups => prepareSavedGroups(groups,settings,call,showLibrary),
-    rollback: group => call({islem: 'cope_tasi', id: group.id, beklenen_ozet: group.ozet})};
+    rollback: group => call({op: 'move_to_trash', id: group.id, expected_summary: group.summary})};
 }
 async function scheduleAutosave() {
-  const settings=await call({islem:'ayar_oku'});
-  autosaveMinutes=Number(settings.anlik_dakika);
+  const settings=await call({op:'read_settings'});
+  autosaveMinutes=Number(settings.autosave_minutes);
   await chrome.alarms.clear('autosave');
   if(autosaveMinutes>0)await chrome.alarms.create('autosave',{periodInMinutes:Math.max(1,autosaveMinutes)});
 }
@@ -163,15 +163,15 @@ async function scheduleAutosave() {
 async function undoSave() {
   let saved=lastSave;
   if(!saved){
-    const record=await call({islem:'son_kayit_oku'});
-    if(!record.gruplar.length)throw Error(t('errNothingToUndo'));
-    const docs=await Promise.all(record.gruplar.map(g=>call({islem:'oku',id:g.id})));
-    saved={groups:record.gruplar,tabs:docs.flatMap(d=>d.sekmeler.map(t=>({url:t.ozgun_adres||t.adres})))};
+    const record=await call({op:'read_last_save'});
+    if(!record.groups.length)throw Error(t('errNothingToUndo'));
+    const docs=await Promise.all(record.groups.map(g=>call({op:'read',id:g.id})));
+    saved={groups:record.groups,tabs:docs.flatMap(d=>d.tabs.map(t=>({url:t.original_url||t.url})))};
   }
-  await undoGroups(saved, group => call({islem:'cope_tasi',id:group.id,beklenen_ozet:group.ozet}),
+  await undoGroups(saved, group => call({op:'move_to_trash',id:group.id,expected_summary:group.summary}),
     tab => chrome.tabs.create({url:tab.url,active:false}));
   lastSave = null;
-  await call({islem:'son_kayit_sil'});
+  await call({op:'delete_last_save'});
   await notify(t('undoDone'));
 }
 
@@ -201,20 +201,20 @@ function nativeConnection(){
     if(!entry)return;
     pendingNative.delete(response._raf_id);
     if(response.ok){
-      entry.resolve(response.sonuc);
-      if(mutating.has(entry.request.islem) &&
-          (entry.request.islem!=='copu_temizle'||response.sonuc?.silinen))announceChanged();
-    }else entry.reject(Error(response.hata||t('errHelperNoResponse')));
+      entry.resolve(response.result);
+      if(mutating.has(entry.request.op) &&
+          (entry.request.op!=='prune_trash'||response.result?.deleted))announceChanged();
+    }else entry.reject(Error(response.error||t('errHelperNoResponse')));
     scheduleNativeIdle();
   });
   port.onDisconnect.addListener(()=>{
     if(nativePort!==port)return;
     nativePort=null;clearTimeout(nativeIdleTimer);
-    // Firefox nedeni port.error'da, Chromium runtime.lastError'da verir.
+    // Firefox reports port errors on port.error; Chromium uses runtime.lastError.
     const error=Error(port.error?.message||chrome.runtime.lastError?.message||t('errHelperDisconnected'));
     const interrupted=[...pendingNative.values()];pendingNative.clear();
     for(const entry of interrupted){
-      if(!mutating.has(entry.request.islem) && !entry.retried){
+      if(!mutating.has(entry.request.op) && !entry.retried){
         entry.retried=true;sendNative(entry);
       }else entry.reject(error);
     }
@@ -228,15 +228,15 @@ function sendNative(entry){
     id=++nextNativeId;
     pendingNative.set(id,entry);
     clearTimeout(nativeIdleTimer);
-    // _dil: yardımcının ürettiği adlar ve hata metinleri arayüz dilinde olsun.
-    port.postMessage({_dil:bcp47(),...entry.request,_raf_id:id});
+    // Use the UI locale for host-generated names and errors.
+    port.postMessage({_locale:bcp47(),...entry.request,_raf_id:id});
   }catch(error){if(id)pendingNative.delete(id);entry.reject(error);}
 }
 const call=request=>new Promise((resolve,reject)=>sendNative({request,resolve,reject,retried:false}));
 
 async function notify(message, undo = false) {
   await i18nReady;
-  await chrome.notifications.create('raf-status', {type: 'basic', iconUrl: 'icon.png', title: 'Raf', message,
+  await chrome.notifications.create('raf-status', {type: 'basic', iconUrl: 'icons/icon-128.png', title: 'Raf', message,
     ...(undo && supports.notificationButtons ? {buttons: [{title: t('undo')}]} : {})});
 }
 
@@ -249,7 +249,7 @@ async function saveTabs(tabs, name) {
   },
     {...await saveOptions(), name: name || t('autoNameTabs',new Date().toLocaleString(bcp47())), autoNamed: !name});
   if (result.groups.length) lastSave = {groups: result.groups, tabs: result.savedTabs};
-  if(result.groups.length)await showSaveSuccess(result.groups.reduce((n,g)=>n+g.sekme_sayisi,0));
+  if(result.groups.length)await showSaveSuccess(result.groups.reduce((n,g)=>n+g.tab_count,0));
   return result;
 }
 
@@ -262,7 +262,7 @@ async function saveAll() {
     await chrome.tabs.remove(ids);
   }, await saveOptions());
   if (result.groups.length) lastSave = {groups: result.groups, tabs: result.savedTabs};
-  const count = result.groups.reduce((n, g) => n + g.sekme_sayisi, 0);
+  const count = result.groups.reduce((n, g) => n + g.tab_count, 0);
   await showSaveSuccess(count);
   await notify(t('savedSummary',tp('nTabs',count),tp('nTabs',result.skipped)), !!count).catch(()=>{});
   return result;
@@ -279,10 +279,10 @@ async function saveSelection(mode, info, tab) {
   if (mode === 'selected') selected = all.filter(t => t.highlighted);
   if (mode === 'group') selected = all.filter(t => t.groupId >= 0 && t.groupId === current.groupId);
   if (mode === 'link') {
-    const settings = await call({islem: 'ayar_oku'});
-    const system=(await call({islem:'durum'})).platform;
-    const saved = await call({islem: 'olustur', ad: info.linkUrl, sistem:system,
-      sekmeler: [{baslik: info.linkUrl, ...cleanUrl(info.linkUrl, settings.takip_temizle),sistem:system}]});
+    const settings = await call({op: 'read_settings'});
+    const system=(await call({op:'status'})).platform;
+    const saved = await call({op: 'create', name: info.linkUrl, system:system,
+      tabs: [{title: info.linkUrl, ...cleanUrl(info.linkUrl, settings.clean_tracking),system:system}]});
     await showSaveSuccess(1);
     return {groups: [saved], skipped: 0};
   }
@@ -314,7 +314,7 @@ chrome.alarms.clear('refresh').catch(()=>{});
 chrome.contextMenus.onClicked.addListener((info, tab) => {
   if(info.menuItemId==='library'){showLibrary().catch(showSaveError);return;}
   if(info.menuItemId==='panel'){
-    // Firefox: sidebarAction.open yalnız kullanıcı eylemi sırasında çalışır; await etmeden çağır.
+    // Firefox requires sidebarAction.open during the user gesture, before awaiting.
     if(chrome.sidebarAction){openSidePanel().catch(showSaveError);return;}
     (async()=>{const windowId=tab?.windowId||(await chrome.windows.getCurrent()).id;
       await openSidePanel(windowId);})().catch(showSaveError);return;
@@ -323,7 +323,7 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
     let domain;
     try { domain = new URL(tab.url).hostname; } catch { notify(t('errNoDomain')); return; }
     if(!domain){notify(t('errNoDomain'));return;}
-    call({islem:'ayar_oku'}).then(settings => call({islem:'ayar_yaz', ayarlar:{...settings, dislanan_alanlar:[...new Set([...(settings.dislanan_alanlar || []), domain])]}}))
+    call({op:'read_settings'}).then(settings => call({op:'write_settings', settings:{...settings, excluded_domains:[...new Set([...(settings.excluded_domains || []), domain])]}}))
       .then(() => notify(t('domainExcluded',domain))).catch(e => notify(e.message));
   } else saveSelection(info.menuItemId, info, tab).catch(e => notify(e.message));
 });
@@ -337,7 +337,7 @@ chrome.runtime.onMessage.addListener((request, sender, reply) => {
   if (request.type === 'save-all') saveAll().then(result => reply({ok: true, result}), e => reply({ok: false, error: e.message}));
   if (request.type === 'undo-save') undoSave().then(() => reply({ok:true}), e => reply({ok:false,error:e.message}));
   if (request.type === 'settings-changed') {
-    // Dil değişmiş olabilir: kataloğu yeniden yükle ve menü başlıklarını yenile.
+    // Reload the catalog and menu titles after language changes.
     i18nReady = initI18n(chrome);
     Promise.all([scheduleAutosave(), createMenus()]).then(() => reply({ok:true}), e => reply({ok:false,error:e.message}));
   }
@@ -352,12 +352,12 @@ chrome.alarms.onAlarm.addListener(async alarm => {
   if(alarm.name.startsWith('reminder:')){
     const [,groupId,tabId]=alarm.name.split(':');
     try{
-      const doc=await call({islem:'oku',id:groupId});
-      const tab=tabId==='all'?null:doc.sekmeler.find(t=>t.id===tabId);
-      await notify(t('reminderDue',tab?tab.baslik:doc.alanlar.ad));
-      const tabs=tab?doc.sekmeler.map(t=>t.id===tabId?{...t,erteleme:null}:t):undefined;
-      await call({islem:'degistir',id:groupId,beklenen_revizyon:doc.alanlar.revizyon,
-        beklenen_ozet:doc.ozet,alanlar:tab?{}:{erteleme:null},...(tabs?{sekmeler:tabs}:{})});
+      const doc=await call({op:'read',id:groupId});
+      const tab=tabId==='all'?null:doc.tabs.find(t=>t.id===tabId);
+      await notify(t('reminderDue',tab?tab.title:doc.fields.name));
+      const tabs=tab?doc.tabs.map(t=>t.id===tabId?{...t,snooze_until:null}:t):undefined;
+      await call({op:'edit',id:groupId,expected_revision:doc.fields.revision,
+        expected_summary:doc.summary,fields:tab?{}:{snooze_until:null},...(tabs?{tabs:tabs}:{})});
     }catch(e){await notify(t('errReminder',e.message));}
     return;
   }
@@ -365,24 +365,24 @@ chrome.alarms.onAlarm.addListener(async alarm => {
     try {
       if(autosaveMinutes===0)return;
       const windows = await chrome.windows.getAll({populate:true});
-      const pencereler=windows.map(w=>({sekmeler:(w.tabs||[]).filter(eligible)
-        .map(t=>({baslik:t.title||t.url,adres:t.url}))}));
-      const signature=JSON.stringify(pencereler);
+      const snapshots=windows.map(w=>({tabs:(w.tabs||[]).filter(eligible)
+        .map(t=>({title:t.title||t.url,url:t.url}))}));
+      const signature=JSON.stringify(snapshots);
       if(signature===lastAutosaveSignature)return;
-      const saved=await call({islem:'anlik_kaydet',pencereler});
-      if(saved.kaydedildi)lastAutosaveSignature=signature;
+      const saved=await call({op:'save_snapshot',windows:snapshots});
+      if(saved.saved)lastAutosaveSignature=signature;
     } catch (e) { await chrome.action.setBadgeText({text:'!'}); }
   }
   if (alarm.name === 'daily-cleanup') {
-    try { await call({islem:'copu_temizle'}); }
+    try { await call({op:'prune_trash'}); }
     catch { await chrome.action.setBadgeText({text:'!'}); }
   }
 });
 chrome.omnibox.onInputChanged.addListener(async (text, suggest) => {
   try {
-    const result = await call({islem: 'listele', boyut: 100});
-    suggest(result.gruplar.filter(g => g.ad.toLocaleLowerCase(bcp47()).includes(text.toLocaleLowerCase(bcp47())))
-      .slice(0, 5).map(g => ({content: g.id, description: g.ad})));
+    const result = await call({op: 'list', size: 100});
+    suggest(result.groups.filter(g => g.name.toLocaleLowerCase(bcp47()).includes(text.toLocaleLowerCase(bcp47())))
+      .slice(0, 5).map(g => ({content: g.id, description: g.name})));
   } catch {}
 });
 chrome.omnibox.onInputEntered.addListener(async text => {

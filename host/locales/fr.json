@@ -11,8 +11,8 @@
  "batch_too_large": "La réponse groupée dépasse la limite de 1 Mo",
  "cleanup_reason_invalid": "Motif de nettoyage non valide",
  "cleanup_rejected": "Cette suggestion de nettoyage a déjà été refusée",
- "cli_file_required": "sira-gocu nécessite --dosya",
- "cli_plan_required": "duzen nécessite --plan",
+ "cli_file_required": "migrate-order nécessite --file",
+ "cli_plan_required": "organize nécessite --plan",
  "cli_unknown_command": "Commande inconnue",
  "color_invalid": "Couleur non valide",
  "conflict_changed": "Le fichier en conflit a de nouveau changé",
@@ -95,5 +95,11 @@
  "write_unreadable_lines": "Seules {read} des {lines} lignes d’onglets ont pu être relues ; l’écriture est annulée",
  "write_verify_failed": "Échec de la vérification de l’écriture",
  "yaml_missing": "L’en-tête YAML est absent",
- "yaml_unclosed": "L’en-tête YAML n’est pas fermé"
+ "yaml_unclosed": "L’en-tête YAML n’est pas fermé",
+ "migration_failed": "Échec de la migration ; les données originales sont inchangées : {error}",
+ "migration_verify_failed": "Échec de vérification : contenu ou nombre de documents différent",
+ "migration_backup_failed": "Échec de vérification de la sauvegarde : {detail}",
+ "migration_timestamp_failed": "Échec de vérification de la date : {file}",
+ "migration_source_changed": "Migration interrompue : les fichiers sources ont changé ; réessayez",
+ "migration_destination_conflict": "La destination contient des données différentes : {file}"
 }

@@ -11,8 +11,8 @@
  "batch_too_large": "बैच उत्तर 1 MB सीमा से बड़ा है",
  "cleanup_reason_invalid": "अमान्य सफ़ाई कारण",
  "cleanup_rejected": "यह सफ़ाई सुझाव पहले अस्वीकार किया जा चुका है",
- "cli_file_required": "sira-gocu के लिए --dosya आवश्यक है",
- "cli_plan_required": "duzen के लिए --plan आवश्यक है",
+ "cli_file_required": "migrate-order के लिए --file आवश्यक है",
+ "cli_plan_required": "organize के लिए --plan आवश्यक है",
  "cli_unknown_command": "अज्ञात आदेश",
  "color_invalid": "अमान्य रंग",
  "conflict_changed": "विरोध फ़ाइल फिर से बदल गई",
@@ -95,5 +95,11 @@
  "write_unreadable_lines": "लिखी जाने वाली {lines} टैब पंक्तियों में से केवल {read} वापस पढ़ी जा सकीं; लिखना रद्द किया गया",
  "write_verify_failed": "लिखने का सत्यापन विफल",
  "yaml_missing": "YAML हेडर मौजूद नहीं है",
- "yaml_unclosed": "YAML हेडर बंद नहीं है"
+ "yaml_unclosed": "YAML हेडर बंद नहीं है",
+ "migration_failed": "माइग्रेशन विफल; मूल डेटा अपरिवर्तित है: {error}",
+ "migration_verify_failed": "माइग्रेशन सत्यापन विफल: दस्तावेज़ों की सामग्री या संख्या अलग है",
+ "migration_backup_failed": "माइग्रेशन बैकअप सत्यापन विफल: {detail}",
+ "migration_timestamp_failed": "माइग्रेशन समय सत्यापन विफल: {file}",
+ "migration_source_changed": "माइग्रेशन बाधित: स्रोत फ़ाइलें बदल गईं; फिर से प्रयास करें",
+ "migration_destination_conflict": "माइग्रेशन गंतव्य में अलग डेटा है: {file}"
 }

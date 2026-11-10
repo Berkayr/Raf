@@ -1,4 +1,7 @@
 {
+ "accentColor": {
+  "message": "Vurgu rengi"
+ },
  "accept": {
   "message": "Kabul et"
  },
@@ -59,6 +62,9 @@
  "allow": {
   "message": "İzin ver"
  },
+ "appearance": {
+  "message": "Görünüm"
+ },
  "archive": {
   "message": "Arşiv"
  },
@@ -81,59 +87,71 @@
    }
   }
  },
+ "background": {
+  "message": "Arka plan"
+ },
+ "backgroundColor": {
+  "message": "Renk"
+ },
+ "backgroundImage": {
+  "message": "Resim"
+ },
+ "backgroundTint": {
+  "message": "Hafif renk"
+ },
  "backupNow": {
   "message": "Şimdi yedekle"
  },
- "backup_birlestir": {
-  "message": "birleştirme"
- },
- "backup_bookmarks_ice_aktarma": {
-  "message": "yer imi içe aktarma"
- },
- "backup_bos_gruplari_temizle": {
-  "message": "boş grup temizliği"
- },
- "backup_cakisma_coz": {
-  "message": "çakışma çözümü"
- },
- "backup_cope_tasi": {
-  "message": "çöpe taşıma"
- },
- "backup_copten_sekme_geri_al": {
-  "message": "çöpten sekme geri alma"
- },
- "backup_copu_bosalt": {
-  "message": "çöpü boşaltma"
- },
- "backup_duzen": {
-  "message": "AI düzenlemesi"
- },
- "backup_duzen_geri_al": {
-  "message": "AI düzenlemesini geri alma"
- },
- "backup_elle": {
-  "message": "elle"
- },
- "backup_geri_donus_oncesi": {
-  "message": "geri dönüş öncesi"
- },
- "backup_gunluk": {
-  "message": "günlük"
- },
- "backup_kuralla_ayikla": {
-  "message": "kuralla ayıklama"
- },
- "backup_oneri_kabul": {
+ "backup_accept_suggestion": {
   "message": "öneri kabulü"
  },
- "backup_onetab_aktar": {
+ "backup_before_restore": {
+  "message": "geri dönüş öncesi"
+ },
+ "backup_bookmarks_imported": {
+  "message": "yer imi içe aktarma"
+ },
+ "backup_bulk_move_to_trash": {
+  "message": "toplu çöpe taşıma"
+ },
+ "backup_cleanup_by_rules": {
+  "message": "kuralla ayıklama"
+ },
+ "backup_daily": {
+  "message": "günlük"
+ },
+ "backup_delete_empty_groups": {
+  "message": "boş grup temizliği"
+ },
+ "backup_empty_trash": {
+  "message": "çöpü boşaltma"
+ },
+ "backup_import_onetab": {
   "message": "OneTab içe aktarma"
  },
- "backup_readingList_ice_aktarma": {
+ "backup_manual": {
+  "message": "elle"
+ },
+ "backup_merge": {
+  "message": "birleştirme"
+ },
+ "backup_move_to_trash": {
+  "message": "çöpe taşıma"
+ },
+ "backup_organize": {
+  "message": "AI düzenlemesi"
+ },
+ "backup_readingList_imported": {
   "message": "okuma listesi içe aktarma"
  },
- "backup_toplu_cope_tasi": {
-  "message": "toplu çöpe taşıma"
+ "backup_resolve_conflict": {
+  "message": "çakışma çözümü"
+ },
+ "backup_restore_trash_tab": {
+  "message": "çöpten sekme geri alma"
+ },
+ "backup_undo_organize": {
+  "message": "AI düzenlemesini geri alma"
  },
  "backups": {
   "message": "Yedekler"
@@ -163,6 +181,9 @@
     "content": "$1"
    }
   }
+ },
+ "chooseImage": {
+  "message": "Resim seç…"
  },
  "cleanEmptyGroups": {
   "message": "Boş grupları temizle"
@@ -372,6 +393,9 @@
  },
  "copyLinks": {
   "message": "Bağlantıları kopyala"
+ },
+ "customColor": {
+  "message": "Özel renk"
  },
  "delete": {
   "message": "Sil"
@@ -604,6 +628,9 @@
  "groupNote": {
   "message": "Grup notu"
  },
+ "imageDim": {
+  "message": "Resmi soldur"
+ },
  "import": {
   "message": "İçe aktar"
  },
@@ -653,23 +680,23 @@
  "kind": {
   "message": "Tür"
  },
- "kind_alisveris": {
-  "message": "alışveriş"
- },
- "kind_arac": {
-  "message": "araç"
- },
- "kind_diger": {
-  "message": "diğer"
- },
- "kind_dokuman": {
-  "message": "doküman"
- },
- "kind_makale": {
+ "kind_article": {
   "message": "makale"
  },
- "kind_sosyal": {
+ "kind_document": {
+  "message": "doküman"
+ },
+ "kind_other": {
+  "message": "diğer"
+ },
+ "kind_shopping": {
+  "message": "alışveriş"
+ },
+ "kind_social": {
   "message": "sosyal"
+ },
+ "kind_tool": {
+  "message": "araç"
  },
  "kind_video": {
   "message": "video"
@@ -820,6 +847,22 @@
  "moveToTrash": {
   "message": "Çöpe taşı"
  },
+ "nGroups_few": {
+  "message": "$P1$ grup",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_many": {
+  "message": "$P1$ grup",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
  "nGroups_one": {
   "message": "$P1$ grup",
   "placeholders": {
@@ -829,6 +872,22 @@
   }
  },
  "nGroups_other": {
+  "message": "$P1$ grup",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_two": {
+  "message": "$P1$ grup",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_zero": {
   "message": "$P1$ grup",
   "placeholders": {
    "p1": {
@@ -884,6 +943,70 @@
    }
   }
  },
+ "nSites_few": {
+  "message": "$P1$ site",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_many": {
+  "message": "$P1$ site",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_one": {
+  "message": "$P1$ site",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_other": {
+  "message": "$P1$ site",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_two": {
+  "message": "$P1$ site",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_zero": {
+  "message": "$P1$ site",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_few": {
+  "message": "$P1$ sekme",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_many": {
+  "message": "$P1$ sekme",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
  "nTabs_one": {
   "message": "$P1$ sekme",
   "placeholders": {
@@ -893,6 +1016,22 @@
   }
  },
  "nTabs_other": {
+  "message": "$P1$ sekme",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_two": {
+  "message": "$P1$ sekme",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_zero": {
   "message": "$P1$ sekme",
   "placeholders": {
    "p1": {
@@ -1116,20 +1255,20 @@
  "readingListUnsupported": {
   "message": "Bu tarayıcıda okuma listesi yok."
  },
- "reason_bayat": {
-  "message": "Bayat"
- },
- "reason_bos_sayfa": {
+ "reason_blank_page": {
   "message": "Boş sayfa"
  },
- "reason_diger": {
-  "message": "Diğer"
+ "reason_dead_link": {
+  "message": "Ölü bağlantı"
  },
- "reason_kopya": {
+ "reason_duplicates": {
   "message": "Kopya"
  },
- "reason_olu_baglanti": {
-  "message": "Ölü bağlantı"
+ "reason_other": {
+  "message": "Diğer"
+ },
+ "reason_stale": {
+  "message": "Bayat"
  },
  "recentlyOpened": {
   "message": "Son açılanlar"
@@ -1713,6 +1852,9 @@
  },
  "viewQuick": {
   "message": "Hızlı liste"
+ },
+ "viewSites": {
+  "message": "Siteler"
  },
  "viewStarred": {
   "message": "Yıldızlı"

@@ -1,39 +1,39 @@
 import {t, bcp47} from './i18n.js';
 
-// Yerel ana bilgisayar (native host) adı. Mevcut kurulumlar buna bağlı; değiştirmeyin.
-export const HOST = 'tr.berkay.raf';
-// Kaydedilemeyen iç sayfalar: Chromium (brave:, chrome:, chrome-extension:, devtools:) ve
-// Firefox (about:, moz-extension:, resource:, view-source:). Raf'ın kendi sayfası da bunlardandır.
+// Native messaging host name; the Python host and installers use the same constant.
+export const HOST = 'raf_host';
+// Exclude browser internal pages and extension pages, including Raf itself.
+// Both Chromium and Firefox internal URL schemes are covered.
 export const internal = url => !url || /^(?:brave|chrome|chrome-extension|about|devtools|moz-extension|resource|view-source):/i.test(url);
 export const eligible = tab => !tab.pinned && !internal(tab.url);
 
 export function effectiveSortKey(tab) {
-  const dated = Boolean(tab.eklendi);
-  const instant = Date.parse(tab.eklendi || tab.ice_aktarma || '') || 0;
-  const order = Number.isInteger(tab.kaynak_sira) ? tab.kaynak_sira : Number.MAX_SAFE_INTEGER;
+  const dated = Boolean(tab.added);
+  const instant = Date.parse(tab.added || tab.imported || '') || 0;
+  const order = Number.isInteger(tab.source_order) ? tab.source_order : Number.MAX_SAFE_INTEGER;
   return {instant, order: dated ? 0 : order, dated};
 }
 
-export function compareTimeRows(a, b, direction = 'yeni') {
+export function compareTimeRows(a, b, direction = 'newest') {
   const x = effectiveSortKey(a), y = effectiveSortKey(b);
-  const primary = direction === 'eski' ? x.instant - y.instant : y.instant - x.instant;
+  const primary = direction === 'oldest' ? x.instant - y.instant : y.instant - x.instant;
   if (primary) return primary;
-  const secondary = direction === 'eski' ? y.order - x.order : x.order - y.order;
-  return secondary || String(a.grup || '').localeCompare(String(b.grup || '')) ||
+  const secondary = direction === 'oldest' ? y.order - x.order : x.order - y.order;
+  return secondary || String(a.group || '').localeCompare(String(b.group || '')) ||
     String(a.id || '').localeCompare(String(b.id || ''));
 }
 
 export function matchesColorAndTag(group,color,tag){
-  return (!color || group.renk===color) && (!tag || (group.etiketler||[]).includes(tag));
+  return (!color || group.color===color) && (!tag || (group.tags||[]).includes(tag));
 }
-export const hasTabs = group => Number(group.sekme_sayisi)>0;
+export const hasTabs = group => Number(group.tab_count)>0;
 export function requireOpenTabs(tabs, selected=false){
   if(!tabs.length)throw Error(selected?t('errTabMissing'):t('errGroupEmpty'));
   return tabs;
 }
 export async function prepareSavedGroups(groups, settings, call, showLibrary){
-  await call({islem:'son_kayit_yaz',gruplar:groups.map(g=>({id:g.id,ozet:g.ozet}))});
-  if(settings.kaydedince_kutuphane_ac)await showLibrary();
+  await call({op:'write_last_save',groups:groups.map(g=>({id:g.id,summary:g.summary}))});
+  if(settings.open_library_after_save)await showLibrary();
 }
 export function toggleGroupList(id, list, title, collapsed, expanded, compact){
   if(list.hidden){collapsed.delete(id);expanded.add(id);}
@@ -44,21 +44,21 @@ export function toggleGroupList(id, list, title, collapsed, expanded, compact){
 
 export function sortGroups(groups,mode){
   const locale=bcp47();
-  return [...groups].sort((a,b)=>mode==='name' ? a.ad.localeCompare(b.ad,locale) :
-    mode==='tab_count' ? b.sekme_sayisi-a.sekme_sayisi || a.ad.localeCompare(b.ad,locale) :
-    mode==='newest_tab' ? (a.en_yeni_kaynak&&a.en_yeni_kaynak===b.en_yeni_kaynak ?
-      (a.en_yeni_kaynak_sira??Infinity)-(b.en_yeni_kaynak_sira??Infinity) :
-      (b.en_yeni_sekme||0)-(a.en_yeni_sekme||0)) ||
-      (a.en_yeni_kaynak_sira??Infinity)-(b.en_yeni_kaynak_sira??Infinity) :
-    mode==='last_opened' ? String(b.son_acilis||'').localeCompare(String(a.son_acilis||'')) :
-    mode==='folder' ? String(a.klasor||'').localeCompare(String(b.klasor||'')) || a.ad.localeCompare(b.ad,locale) :
-    mode==='old' ? a.olusturma.localeCompare(b.olusturma) :
-    mode==='updated' ? b.guncelleme.localeCompare(a.guncelleme) :
-    mode==='importance' ? Number(b.onem||0)-Number(a.onem||0) :
-    mode==='color' ? String(a.renk||'').localeCompare(String(b.renk||'')) :
-    mode==='topic' ? String(a.konu||a.etiketler?.[0]||'').localeCompare(String(b.konu||b.etiketler?.[0]||''),locale) :
-    mode==='due' ? String(a.son_tarih||'9999').localeCompare(String(b.son_tarih||'9999')) :
-    b.olusturma.localeCompare(a.olusturma));
+  return [...groups].sort((a,b)=>mode==='name' ? a.name.localeCompare(b.name,locale) :
+    mode==='tab_count' ? b.tab_count-a.tab_count || a.name.localeCompare(b.name,locale) :
+    mode==='newest_tab' ? (a.newest_source&&a.newest_source===b.newest_source ?
+      (a.newest_source_order??Infinity)-(b.newest_source_order??Infinity) :
+      (b.newest_tab||0)-(a.newest_tab||0)) ||
+      (a.newest_source_order??Infinity)-(b.newest_source_order??Infinity) :
+    mode==='last_opened' ? String(b.last_opened||'').localeCompare(String(a.last_opened||'')) :
+    mode==='folder' ? String(a.folder||'').localeCompare(String(b.folder||'')) || a.name.localeCompare(b.name,locale) :
+    mode==='old' ? a.created.localeCompare(b.created) :
+    mode==='updated' ? b.updated.localeCompare(a.updated) :
+    mode==='importance' ? Number(b.priority||0)-Number(a.priority||0) :
+    mode==='color' ? String(a.color||'').localeCompare(String(b.color||'')) :
+    mode==='topic' ? String(a.topic||a.tags?.[0]||'').localeCompare(String(b.topic||b.tags?.[0]||''),locale) :
+    mode==='due' ? String(a.due_date||'9999').localeCompare(String(b.due_date||'9999')) :
+    b.created.localeCompare(a.created));
 }
 
 export function reconcileGroupCards(root, groups, changed, createCard) {
@@ -81,37 +81,37 @@ export function reconcileGroupCards(root, groups, changed, createCard) {
 }
 
 export function computeStatistics(groups, documents, now = Date.now()) {
-  const tabs = documents.flatMap(doc => doc.sekmeler || []);
+  const tabs = documents.flatMap(doc => doc.tabs || []);
   const sites = new Map(), openedSites = new Map(), addresses = new Map();
   const savedDates = [], openedDates = [], folders = new Map();
   let neverOpened = 0, stale90 = 0, undated = 0, thisWeek = 0, reminders = 0;
   const upcoming = [];
   for (const group of groups) {
-    const folder = group.klasor || t('root');
+    const folder = group.folder || t('root');
     folders.set(folder, (folders.get(folder) || 0) + 1);
-    if (group.erteleme && new Date(group.erteleme).getTime() > now) {
-      reminders++; upcoming.push({title:group.ad,when:group.erteleme});
+    if (group.snooze_until && new Date(group.snooze_until).getTime() > now) {
+      reminders++; upcoming.push({title:group.name,when:group.snooze_until});
     }
   }
   for (const tab of tabs) {
-    const address = tab.adres || '';
+    const address = tab.url || '';
     addresses.set(address, (addresses.get(address) || 0) + 1);
     let site = '';
     try { site = new URL(address).hostname || t('localFile'); } catch { site = t('otherSite'); }
     sites.set(site, (sites.get(site) || 0) + 1);
-    openedSites.set(site, (openedSites.get(site) || 0) + Number(tab.acilma_sayisi || 0));
-    const added = tab.eklendi && new Date(tab.eklendi).getTime();
+    openedSites.set(site, (openedSites.get(site) || 0) + Number(tab.open_count || 0));
+    const added = tab.added && new Date(tab.added).getTime();
     if (Number.isFinite(added) && added > 0) {
       savedDates.push(added);
       if (added >= now - 7 * 86400000) thisWeek++;
     } else undated++;
-    const opened = tab.son_acilis && new Date(tab.son_acilis).getTime();
+    const opened = tab.last_opened && new Date(tab.last_opened).getTime();
     if (Number.isFinite(opened) && opened > 0) {
       openedDates.push(opened);
       if (opened < now - 90 * 86400000) stale90++;
     } else neverOpened++;
-    if (tab.erteleme && new Date(tab.erteleme).getTime() > now) {
-      reminders++; upcoming.push({title:tab.baslik||address,when:tab.erteleme});
+    if (tab.snooze_until && new Date(tab.snooze_until).getTime() > now) {
+      reminders++; upcoming.push({title:tab.title||address,when:tab.snooze_until});
     }
   }
   const descending = map => [...map].sort((a,b) => b[1] - a[1] || a[0].localeCompare(b[0]));
@@ -121,14 +121,14 @@ export function computeStatistics(groups, documents, now = Date.now()) {
     neverOpened, stale90, undated, thisWeek, reminders,
     upcoming: upcoming.sort((a,b)=>a.when.localeCompare(b.when)).slice(0,5),
     sites: descending(sites), openedSites: descending(openedSites), folders: descending(folders),
-    mostOpened: [...tabs].sort((a,b) => Number(b.acilma_sayisi || 0) - Number(a.acilma_sayisi || 0))
-      .filter(tab => Number(tab.acilma_sayisi || 0) > 0).slice(0,10),
-    recentOpened: [...tabs].filter(tab => tab.son_acilis)
-      .sort((a,b) => String(b.son_acilis).localeCompare(String(a.son_acilis))).slice(0,5),
+    mostOpened: [...tabs].sort((a,b) => Number(b.open_count || 0) - Number(a.open_count || 0))
+      .filter(tab => Number(tab.open_count || 0) > 0).slice(0,10),
+    recentOpened: [...tabs].filter(tab => tab.last_opened)
+      .sort((a,b) => String(b.last_opened).localeCompare(String(a.last_opened))).slice(0,5),
     savedDates, openedDates,
-    starred: groups.filter(group => group.yildiz).length,
-    tasks: groups.filter(group => group.gorev).length,
-    archived: groups.filter(group => group.arsiv).length
+    starred: groups.filter(group => group.starred).length,
+    tasks: groups.filter(group => group.task).length,
+    archived: groups.filter(group => group.archived).length
   };
 }
 
@@ -166,14 +166,14 @@ export function timeBuckets(stats, range = '30d', now = Date.now()) {
 }
 
 export function openingPlan(count, singleTab, settings = {}) {
-  const limit = Number(settings.acma_ust_sinir || 100);
+  const limit = Number(settings.open_limit || 100);
   if (count > limit) throw Error(t('errMaxTabs',limit));
   return {
-    confirm: !singleTab && settings.acma_onayi !== false &&
-      count > Number(settings.acma_onay_esigi ?? 8),
-    target: settings.acma_hedefi || 'current',
-    discard: settings.uyuyan_ac !== false,
-    batch: Math.max(1,Number(settings.acma_parti_boyutu) || 5),
+    confirm: !singleTab && settings.confirm_open !== false &&
+      count > Number(settings.open_confirmation_threshold ?? 8),
+    target: settings.open_target || 'current',
+    discard: settings.discard_tabs !== false,
+    batch: Math.max(1,Number(settings.open_batch_size) || 5),
     delay: 300
   };
 }
@@ -189,18 +189,18 @@ export async function ensureLibrary(api, libraryUrl) {
 }
 
 export async function tabGroupMeta(api, tab) {
-  if(tab.groupId == null || tab.groupId < 0 || !api.tabGroups)return {sekme_grubu:null};
+  if(tab.groupId == null || tab.groupId < 0 || !api.tabGroups)return {tab_group:null};
   const group=await api.tabGroups.get(tab.groupId);
-  return {sekme_grubu:{ad:group.title||'',renk:group.color,daraltilmis:group.collapsed}};
+  return {tab_group:{name:group.title||'',color:group.color,collapsed:group.collapsed}};
 }
 
 export async function restoreGroups(opened, api, fallbackName, collapsed=false, fallbackColor='grey') {
-  // Sekme grubu API'si olmayan tarayıcıda (bazı Firefox sürümleri) sekmeler grupsuz açık kalır.
+  // Browsers without tab group APIs keep restored tabs ungrouped.
   if(!api.tabs?.group||!api.tabGroups)return;
   const buckets=new Map();
   for(const {tab,result} of opened){
-    const data=tab.sekme_grubu||{};
-    const key=JSON.stringify([data.ad||fallbackName,data.renk||fallbackColor]);
+    const data=tab.tab_group||{};
+    const key=JSON.stringify([data.name||fallbackName,data.color||fallbackColor]);
     if(!buckets.has(key))buckets.set(key,[]);
     buckets.get(key).push(result.id);
   }
@@ -218,9 +218,9 @@ export async function undoGroups(saved, trash, reopen) {
 
 export function reminderTime(choice, current = new Date()) {
   const result=new Date(current);
-  if(choice==='1 saat')result.setHours(result.getHours()+1);
-  else if(choice==='yarın 09:00'){result.setDate(result.getDate()+1);result.setHours(9,0,0,0);}
-  else if(choice==='pazartesi 09:00'){
+  if(choice==='one_hour')result.setHours(result.getHours()+1);
+  else if(choice==='tomorrow_09'){result.setDate(result.getDate()+1);result.setHours(9,0,0,0);}
+  else if(choice==='monday_09'){
     const days=(8-result.getDay())%7 || 7;
     result.setDate(result.getDate()+days);result.setHours(9,0,0,0);
   } else {
@@ -234,23 +234,23 @@ export function reminderTime(choice, current = new Date()) {
 export async function buildLiveTabs(existing, browserTabs, metadata, at = new Date().toISOString()) {
   const previous=new Map();
   for(const tab of existing){
-    if(!previous.has(tab.adres))previous.set(tab.adres,[]);
-    previous.get(tab.adres).push(tab);
+    if(!previous.has(tab.url))previous.set(tab.url,[]);
+    previous.get(tab.url).push(tab);
   }
   return Promise.all(browserTabs.filter(eligible).map(async tab=>{
     const old=previous.get(tab.url)?.shift();
-    return old?{...old,baslik:tab.title||old.baslik}:{baslik:tab.title||tab.url,adres:tab.url,
-      eklendi:at,acilma_sayisi:0,...await metadata(tab)};
+    return old?{...old,title:tab.title||old.title}:{title:tab.title||tab.url,url:tab.url,
+      added:at,open_count:0,...await metadata(tab)};
   }));
 }
 
 export function cleanUrl(address, enabled = false) {
-  if (!enabled || !/^https?:/i.test(address || '')) return {adres: address};
+  if (!enabled || !/^https?:/i.test(address || '')) return {url: address};
   const url = new URL(address);
   for (const key of [...url.searchParams.keys()]) {
     if (/^utm_/i.test(key) || ['fbclid', 'gclid', 'mc_eid', 'ref'].includes(key.toLowerCase())) url.searchParams.delete(key);
   }
-  return url.href === address ? {adres: address} : {adres: url.href, ozgun_adres: address};
+  return url.href === address ? {url: address} : {url: url.href, original_url: address};
 }
 
 export async function saveWindows(windows, write, close, options = {}) {
@@ -270,21 +270,21 @@ export async function saveWindows(windows, write, close, options = {}) {
     });
     if (!tabs.length) continue;
     const payload = {
-      islem: 'olustur', ad: options.name || t('autoNameWindow',new Date().toLocaleString(bcp47())),
-      sekmeler: await Promise.all(tabs.map(async tab => {
+      op: 'create', name: options.name || t('autoNameWindow',new Date().toLocaleString(bcp47())),
+      tabs: await Promise.all(tabs.map(async tab => {
         const address=cleanUrl(tab.url, options.cleanTracking);
         const {youtubeSeconds,...meta}=options.tabMeta ? await options.tabMeta(tab) : {};
         if(Number.isFinite(youtubeSeconds) && youtubeSeconds>0){
-          const url=new URL(address.adres);url.searchParams.set('t',String(Math.floor(youtubeSeconds))+'s');
-          address.adres=url.href;
+          const url=new URL(address.url);url.searchParams.set('t',String(Math.floor(youtubeSeconds))+'s');
+          address.url=url.href;
         }
-        return {baslik:tab.title||tab.url,...address,sabit:false,kaynak_pencere:index,...meta};
+        return {title:tab.title||tab.url,...address,pinned:false,source_window:index,...meta};
       })),
-      // ad_kaynak: otomatik adlar dil bağımsız tanınsın (adın kendisi arayüz dilindedir).
-      alanlar: {sistem: options.system || null, ...(!options.name || options.autoNamed ? {ad_kaynak: 'otomatik'} : {})}
+      // Automatic names are identified independently of their translated display text.
+      fields: {system: options.system || null, ...(!options.name || options.autoNamed ? {name_source: 'automatic'} : {})}
     };
     const saved = await write(payload);
-    if (!saved?.id || !saved?.ozet) throw Error(t('errNotVerified'));
+    if (!saved?.id || !saved?.summary) throw Error(t('errNotVerified'));
     closings.push(tabs.map(tab => tab.id));
     savedTabs.push(...tabs);
     groups.push(saved);
@@ -319,4 +319,14 @@ export async function restoreTabs(tabs, create, remove, mode, locked = false) {
   }
   if (!mode.keep && !locked && opened.length) await remove(opened);
   return opened;
+}
+
+// Merge host counts so www.example.com and example.com form one site, largest first.
+export function mergeSites(rows) {
+  const counts = new Map();
+  for (const [host, count] of rows || []) {
+    const site = String(host).toLowerCase().replace(/^www\./, '');
+    counts.set(site, (counts.get(site) || 0) + Number(count || 0));
+  }
+  return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 }

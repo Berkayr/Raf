@@ -11,8 +11,8 @@
  "batch_too_large": "Toplu yanıt 1 MB sınırını aşıyor",
  "cleanup_reason_invalid": "Geçersiz ayıklama nedeni",
  "cleanup_rejected": "Ayıklama önerisi reddedilmiş",
- "cli_file_required": "sira-gocu için --dosya gerekli",
- "cli_plan_required": "duzen için --plan gerekli",
+ "cli_file_required": "migrate-order için --file gerekli",
+ "cli_plan_required": "organize için --plan gerekli",
  "cli_unknown_command": "Bilinmeyen komut",
  "color_invalid": "Geçersiz renk",
  "conflict_changed": "Çakışma dosyası yeniden değişti",
@@ -95,5 +95,11 @@
  "write_unreadable_lines": "Yazılacak {lines} sekme satırından {read} tanesi geri okunabildi; yazma iptal edildi",
  "write_verify_failed": "Yazma doğrulaması başarısız",
  "yaml_missing": "YAML üstbilgisi yok",
- "yaml_unclosed": "YAML üstbilgisi kapanmıyor"
+ "yaml_unclosed": "YAML üstbilgisi kapanmıyor",
+ "migration_failed": "Göç başarısız; özgün veriler değiştirilmedi: {error}",
+ "migration_verify_failed": "Göç doğrulaması başarısız: belge içerikleri veya sayıları farklı",
+ "migration_backup_failed": "Göç yedeği doğrulanamadı: {detail}",
+ "migration_timestamp_failed": "Göç zaman damgası doğrulanamadı: {file}",
+ "migration_source_changed": "Göç durduruldu: dönüştürme sırasında kaynak dosyalar değişti; yeniden deneyin",
+ "migration_destination_conflict": "Göç hedefinde farklı veri var: {file}"
 }
