@@ -647,7 +647,7 @@ function visible(group, skipSearch = false) {
 }
 
 function render(incremental = false, changed = new Set()) {
-  document.body.classList.toggle('compact',!!uiPrefs.compact);
+  document.body.classList.toggle('compact',isCompact());
   for(const view of ['quick','tasks']){
     const item=document.querySelector(`aside [data-view="${view}"]`);
     if(item)item.hidden=!state.settings.show_legacy_marks;
@@ -733,7 +733,7 @@ function render(incremental = false, changed = new Set()) {
     title.classList.add('toggle-title');
     // Title clicks collapse the list without opening or removing tabs.
     title.addEventListener('click',()=>{
-      toggleGroupList(group.id,ul,title,collapsedGroups,expandedGroups,uiPrefs.compact);
+      toggleGroupList(group.id,ul,title,collapsedGroups,expandedGroups,isCompact());
     });
     const taskLabel={pending:t('taskPending'),done:t('taskDone')}[group.task]||group.task;
     const flags=[group.locked?'🔒 '+t('locked'):'',state.settings.show_legacy_marks&&group.task?'☑ '+taskLabel:'',state.settings.show_legacy_marks&&group.quick_list?'⚡ '+t('quick'):'',group.archived?t('archive'):''].filter(Boolean);
@@ -816,7 +816,7 @@ function render(incremental = false, changed = new Set()) {
     }));
     side.append(actions);
     head.append(titleBox,side); card.append(head);
-    const ul=text('ul','', 'tabs'); ul.hidden=collapsedGroups.has(group.id) || (uiPrefs.compact&&!expandedGroups.has(group.id));
+    const ul=text('ul','', 'tabs'); ul.hidden=collapsedGroups.has(group.id) || (isCompact()&&!expandedGroups.has(group.id));
     title.dataset.collapsed=ul.hidden?'1':''; card.append(ul);
     doc(group).then(d=>{
       if(isAutoNamed(group)){
@@ -1210,6 +1210,9 @@ try{chrome.storage.local.get('uiPrefs').then(({uiPrefs:saved})=>{Object.assign(u
   $('sort').hidden=state.layout==='time';$('timeSort').hidden=state.layout!=='time';
   if(state.groups.length)render();
   state.dashboardFingerprint=null;renderDashboard().catch(report);}).catch(()=>{});}catch{}
+// Large views start collapsed for this visit only; the saved preference stays as the user set it.
+const AUTO_COMPACT_VIEWS=['archive','topics','cleanup'];
+function isCompact(){return state.compactOverride??!!uiPrefs.compact;}
 function savePrefs(){try{chrome.storage.local.set({uiPrefs});}catch{}}
 const rangeLabels=[['7d',t('range7d')],['30d',t('range30d')],['12m',t('range12m')],['all',t('all')]];
 function rangePicker(key,onChange,ranges=rangeLabels){
@@ -1579,7 +1582,7 @@ const layoutLabel=text('label',t('view')+' ','view-toggle');
 const compactLabel=text('label',t('compact')+' ','view-toggle');
 const compactToggle=document.createElement('input');compactToggle.type='checkbox';compactToggle.id='compactToggle';
 compactLabel.append(compactToggle);$('count').before(compactLabel);
-compactToggle.addEventListener('change',()=>{uiPrefs.compact=compactToggle.checked;savePrefs();render();});
+compactToggle.addEventListener('change',()=>{uiPrefs.compact=compactToggle.checked;state.compactOverride=null;savePrefs();render();});
 const layoutSelect=document.createElement('select');layoutSelect.id='layout';
 for(const [value,label] of [['folder',t('layoutFolders')],['time',t('layoutTime')]]){
   const option=text('option',label);option.value=value;layoutSelect.append(option);
@@ -1741,7 +1744,8 @@ for(const b of document.querySelectorAll('aside [data-view]'))b.addEventListener
     state.siteFilter=null;state.siteSubdomains=false;state.layout=uiPrefs.layout==='time'?'time':'folder';$('layout').value=state.layout;
   }
   state.view=b.dataset.view;
-  if(['archive','topics','cleanup'].includes(state.view)){uiPrefs.compact=true;$('compactToggle').checked=true;savePrefs();}
+  state.compactOverride=AUTO_COMPACT_VIEWS.includes(state.view)?true:null;
+  $('compactToggle').checked=isCompact();
   document.querySelectorAll('aside [data-view]')
     .forEach(x=>x.classList.toggle('active',x===b));
   render();
