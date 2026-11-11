@@ -1929,5 +1929,11 @@
  },
  "showLess": {
   "message": "Afficher moins"
+ },
+ "backupBroken": {
+  "message": "Sauvegarde endommagée ($1). Restauration indisponible."
+ },
+ "undoIncomplete": {
+  "message": "Annulation incomplète : $1 ouverts, $2 restants. Appuyez à nouveau sur Annuler pour réessayer."
  }
 }

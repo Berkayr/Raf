@@ -11,6 +11,7 @@ import tempfile
 import time
 import uuid
 import zipfile
+import zlib
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
@@ -464,19 +465,51 @@ class Raf:
             else:
                 months.add(month)
 
+    def backup_data(self, archive_path):
+        data = {}
+        with zipfile.ZipFile(archive_path) as archive:
+            names = archive.namelist()
+            if len(names) != len(set(names)):
+                raise ValueError(t('backup_duplicate_entry'))
+            for name in names:
+                if name.startswith('/') or '\\' in name:
+                    raise ValueError(t('backup_entry_invalid'))
+                path = self.path(name)
+                content = archive.read(name)  # Reading also verifies the ZIP CRC.
+                normalized = legacy.path_name(name)
+                # Historical snapshots are retained, never restored over recovery history.
+                if normalized.startswith('backups/') or Path(name).name == '.raf.lock' or Path(name).name.startswith('.raf-'):
+                    continue
+                if archive.getinfo(name).is_dir():
+                    raise ValueError(t('backup_dir_entry'))
+                if GROUP.fullmatch(Path(name).name):
+                    parse(content.decode('utf-8'))
+                elif name.endswith('.json') or normalized == 'settings.md' or normalized.startswith('folders/'):
+                    json.loads(content.decode('utf-8'))
+                data[path] = content
+        return data
+
     def backup_list(self):
         folder = self.path('backups')
         result = []
         for p in sorted(folder.rglob('*.zip'), reverse=True) if folder.exists() else []:
-            with zipfile.ZipFile(p) as archive:
-                groups = [name for name in archive.namelist() if legacy.path_name(name).startswith('groups/')
-                          and GROUP.fullmatch(Path(name).name)]
-                tabs = sum(len(parse(archive.read(name).decode('utf-8'))['tabs'])
-                           for name in groups)
-            result.append({'file': p.relative_to(self.root).as_posix(),
-                           'date': datetime.fromtimestamp(p.stat().st_mtime).astimezone().isoformat(),
-                           'reason': p.stem.split('--', 1)[-1], 'size': p.stat().st_size,
-                           'group_count': len(groups), 'tab_count': tabs})
+            item = {'file': p.relative_to(self.root).as_posix(),
+                    'reason': p.stem.split('--', 1)[-1], 'size': 0,
+                    'date': None, 'group_count': 0, 'tab_count': 0}
+            try:
+                stat = p.stat()
+                item.update(size=stat.st_size,
+                            date=datetime.fromtimestamp(stat.st_mtime).astimezone().isoformat())
+                data = self.backup_data(p)
+                groups = [content for path, content in data.items()
+                          if legacy.path_name(path.relative_to(self.root).as_posix()).startswith('groups/')
+                          and GROUP.fullmatch(path.name)]
+                item.update(group_count=len(groups),
+                            tab_count=sum(len(parse(content.decode('utf-8'))['tabs']) for content in groups))
+            except (OSError, ValueError, KeyError, TypeError, zipfile.BadZipFile,
+                    zlib.error, EOFError, RuntimeError, NotImplementedError) as error:
+                item.update(broken=True, error=type(error).__name__)
+            result.append(item)
         return result
 
     def restore_backup(self, relative, save_current=True):
@@ -488,22 +521,7 @@ class Raf:
         if not isinstance(relative, str) or not relative.startswith('backups/') or not relative.endswith('.zip'):
             raise ValueError(t('backup_path_invalid'))
         archive_path = self.path(relative)
-        with zipfile.ZipFile(archive_path) as archive:
-            names = archive.namelist()
-            if len(names) != len(set(names)):
-                raise ValueError(t('backup_duplicate_entry'))
-            data = {}
-            for name in names:
-                if name.startswith('/') or '\\' in name:
-                    raise ValueError(t('backup_entry_invalid'))
-                path = self.path(name)
-                # Full migration snapshots include historical backups and lock files.
-                # Restore live data while keeping the current recovery history intact.
-                if legacy.path_name(name).startswith('backups/') or Path(name).name == '.raf.lock' or Path(name).name.startswith('.raf-'):
-                    continue
-                if archive.getinfo(name).is_dir():
-                    raise ValueError(t('backup_dir_entry'))
-                data[path] = archive.read(name)
+        data = self.backup_data(archive_path)
         if save_current:
             self.backup('before-restore')
         before = {p: p.read_bytes() for p in self.backup_files()}
@@ -1139,8 +1157,8 @@ class Raf:
         if op == 'read_settings':
             return self.settings()
         if op == 'list_backups':
-            return {'backups': self.backup_list(), 'total_size': sum(
-                item['size'] for item in self.backup_list())}
+            backups = self.backup_list()
+            return {'backups': backups, 'total_size': sum(item['size'] for item in backups)}
         if op == 'backup_status':
             counter = self.path('backups/counter.json')
             entries = legacy.normalize(json.loads(counter.read_text(encoding='utf-8'))) if counter.exists() else []
@@ -1217,7 +1235,15 @@ class Raf:
             groups=a.get('groups',[])
             if not isinstance(groups,list) or any(not isinstance(g,dict) or not g.get('id') or not g.get('summary') for g in groups):
                 raise ValueError(t('last_save_invalid'))
-            self.write_json(self.undo_path,{'groups':groups})
+            record = {'groups': groups}
+            if 'tabs' in a:
+                tabs = a['tabs']
+                if (not isinstance(tabs, list) or any(not isinstance(tab, dict)
+                        or not isinstance(tab.get('url'), str)
+                        or ('opened' in tab and not isinstance(tab['opened'], bool)) for tab in tabs)):
+                    raise ValueError(t('last_save_invalid'))
+                record['tabs'] = tabs
+            self.write_json(self.undo_path, record)
             return {'group_count':len(groups)}
         if op == 'read_last_save':
             source = self.undo_path if self.undo_path.exists() else self.legacy_undo_path

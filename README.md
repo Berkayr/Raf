@@ -36,6 +36,8 @@ Then load the `extension/` folder as an unpacked extension (Chromium) or a tempo
 (Firefox). Step-by-step instructions, the health check and uninstalling:
 **[docs/INSTALL.md](docs/INSTALL.md)**.
 
+How to use every feature: **[docs/USER-GUIDE.md](docs/USER-GUIDE.md)**.
+
 ## Why Raf
 
 <p>

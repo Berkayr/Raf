@@ -211,9 +211,25 @@ export async function restoreGroups(opened, api, fallbackName, collapsed=false, 
   }
 }
 
-export async function undoGroups(saved, trash, reopen) {
-  for(const group of saved.groups)await trash(group);
-  for(const tab of saved.tabs)await reopen(tab);
+export async function undoGroups(saved, trash, reopen, checkpoint = async()=>{}) {
+  await checkpoint(saved);
+  for(const group of saved.groups){
+    if(group.trash_file)continue;
+    const result=await trash(group);
+    group.trash_file=result?.file || true;
+    await checkpoint(saved);
+  }
+  let failed=false;
+  for(const tab of saved.tabs){
+    if(tab.opened)continue;
+    try{await reopen(tab);}
+    catch{failed=true;continue;}
+    tab.opened=true;
+    // shortcut: creation and checkpoint are separate; reconcile tab IDs if crash-atomic undo is required.
+    await checkpoint(saved);
+  }
+  if(failed)throw Error(t('undoIncomplete',saved.tabs.filter(tab=>tab.opened).length,
+    saved.tabs.filter(tab=>!tab.opened).length));
 }
 
 export function reminderTime(choice, current = new Date()) {

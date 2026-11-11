@@ -1929,5 +1929,11 @@
  },
  "showLess": {
   "message": "Daha az göster"
+ },
+ "backupBroken": {
+  "message": "Bozuk yedek ($1). Geri yükleme kullanılamıyor."
+ },
+ "undoIncomplete": {
+  "message": "Geri alma tamamlanamadı: $1 açıldı, $2 kaldı. Yeniden denemek için Geri al düğmesine basın."
  }
 }

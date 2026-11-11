@@ -62,3 +62,62 @@ test('missing tab group APIs leave metadata empty and skip grouping', async () =
   assert.deepEqual(await tabGroupMeta({tabs: {}}, {groupId: 4}), {tab_group: null});
   await restoreGroups([{tab: {}, result: {id: 1}}], {tabs: {}}, 'Ad');
 });
+
+test('undo worker checkpoints partial progress, serializes clicks and clears the completed record', async () => {
+  let record={groups:[{id:'g',summary:'verified'}]};
+  let firstAttempt=true;
+  const attempts=[],operations=[];
+  const originalConnect=browser.runtime.connectNative, originalCreate=browser.tabs.create;
+  browser.runtime.connectNative=()=>{
+    const port={onMessage:event(),onDisconnect:event(),disconnect(){}};
+    port.postMessage=request=>queueMicrotask(()=>{
+      let result;
+      operations.push(request.op);
+      switch(request.op){
+        case 'read_last_save':result=structuredClone(record);break;
+        case 'read':
+          assert.equal(record.groups[0].trash_file,undefined,'trashed groups must not be reread');
+          result={tabs:[1,2,3,4].map(n=>({url:`https://${n}.test`}))};break;
+        case 'write_last_save':record=structuredClone({groups:request.groups,tabs:request.tabs});result={};break;
+        case 'move_to_trash':result={file:'trash/g.md'};break;
+        case 'delete_last_save':record={groups:[]};result={deleted:true};break;
+        default:throw Error(`Unexpected operation ${request.op}`);
+      }
+      for(const listener of port.onMessage.listeners)listener({ok:true,result,_raf_id:request._raf_id});
+    });
+    return port;
+  };
+  browser.tabs.create=async tab=>{
+    attempts.push(tab.url);
+    if(firstAttempt && ['https://2.test','https://4.test'].includes(tab.url))throw Error('injected');
+    return {id:attempts.length};
+  };
+  const request=listener=>new Promise(resolve=>listener({type:'undo-save'},{},resolve));
+  globalThis.browser=browser;
+  try{
+    await import('./background.js?undo-first');
+    let listener=browser.runtime.onMessage.listeners.at(-1);
+    const replies=await Promise.all([request(listener),request(listener)]);
+    assert.ok(replies.every(reply=>!reply.ok));
+    assert.equal(attempts.length,4);
+    assert.deepEqual(record.tabs.map(tab=>!!tab.opened),[true,false,true,false]);
+    assert.equal(operations.filter(op=>op==='move_to_trash').length,1);
+    firstAttempt=false;attempts.length=0;
+    // A fresh module has no lastSave cache, like a restarted service worker.
+    await import('./background.js?undo-restart');
+    listener=browser.runtime.onMessage.listeners.at(-1);
+    assert.deepEqual(await request(listener),{ok:true});
+    assert.deepEqual(attempts,['https://2.test','https://4.test']);
+    assert.deepEqual(record,{groups:[]});
+    assert.equal(operations.filter(op=>op==='move_to_trash').length,1);
+    attempts.length=0;
+    const third=await request(listener);
+    assert.equal(third.ok,false);
+    assert.deepEqual(attempts,[]);
+    assert.equal(operations.filter(op=>op==='delete_last_save').length,1);
+  } finally {
+    browser.runtime.connectNative=originalConnect;
+    browser.tabs.create=originalCreate;
+    delete globalThis.browser;
+  }
+});

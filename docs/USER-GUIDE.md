@@ -1,0 +1,185 @@
+# Raf User Guide
+
+## 1. What Raf is
+
+Raf is a local-first tab manager for Chromium browsers and Firefox. It saves groups of tabs as readable Markdown files in a data folder you choose. The helper uses the Python standard library, and the extension has no runtime dependencies. Raf has no account, server, analytics, or telemetry; tab information is passed to the helper on your computer through native messaging.
+
+Saved tabs can be edited, searched, backed up, and synced as files. Raf closes tabs when it saves them. When reopened, tabs start as sleeping tabs by default and load their pages when selected. Raf also includes folders, tags, notes, reminders, themes, snapshots, backups, trash, and optional tools for local AI agents. See [INSTALL.md](INSTALL.md) and [DATA-FORMAT.md](DATA-FORMAT.md).
+
+## 2. Install
+
+Raf has a browser extension and a Python helper. Requirements are Python 3.9+ and Brave, Chrome, Chromium, Edge, Vivaldi, Firefox 128+, or LibreWolf. Keep the project folder in place because the helper runs from it. Snap and Flatpak browser packages may not be able to start the helper; this setup is not tested. Safari is unsupported.
+
+### Step 1: Register the helper
+
+In a terminal or PowerShell opened in the project folder, use the installer and choose the browser(s) and data folder. For example:
+
+```bash
+bash install-linux.sh --browser brave --data-root "$HOME/Documents/Raf"
+```
+
+```powershell
+./install-windows.ps1 -DataRoot "$env:USERPROFILE\Documents\Raf"
+```
+
+See [INSTALL.md](INSTALL.md) for browser options, registering additional browsers, macOS status, and uninstalling.
+
+### Step 2: Load the extension
+
+- **Brave / Chrome / Chromium / Edge / Vivaldi:** open the browser's extensions page, enable **Developer mode**, choose **Load unpacked**, and select the `extension/` folder.
+- **Firefox / LibreWolf:** open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on…**, and select `extension/manifest.json`. A temporary add-on is removed when Firefox restarts. Permanent installation options are in [INSTALL.md](INSTALL.md).
+
+### Step 3: Check the setup
+
+Run the doctor command from [INSTALL.md](INSTALL.md), using the config path for your operating system. It checks whether the data folder is writable, whether native messaging manifests match, where the helper is registered, and whether unreadable groups or Syncthing conflicts exist.
+
+## 3. Saving tabs
+
+### Toolbar button
+
+Click **Save tabs to Raf** in the browser toolbar. Raf saves eligible tabs from all open windows into group files and closes those tabs. The toolbar badge briefly shows the number saved. A notification offers an Undo button.
+
+### Keyboard shortcuts
+
+The default shortcuts are **Alt+Shift+J** for **Save this window** and **Alt+Shift+K** for **Open the Raf library**. Browser shortcut settings may let you change them.
+
+### Context menu
+
+Right-click a page, link, or the Raf toolbar action to see the available Raf actions. Depending on where you clicked, these include **Save this window**, **Save this tab**, **Save all but this tab**, **Save tabs to the left**, **Save tabs to the right**, **Save selected tabs**, **Save this tab group**, **Add link to Raf**, **Exclude this site from Raf**, **Open Raf library**, and **Open in side panel**.
+
+### Library and address bar
+
+In the library, click **Save open tabs** to save tabs. To search from the address bar, type `raf`, then Space or Tab, and enter a name or search term. Choose a suggestion to open the matching group in the library. A 26-character group ID can also be entered to jump directly to it.
+
+### YouTube playback position
+
+Click **Allow saving the YouTube playback position** in Settings to grant the optional permission. When granted, Raf records the current playback position for YouTube tabs that are saved; reopening such a tab resumes at that position.
+
+## 4. The library
+
+The library is the place to find and manage saved groups and tabs.
+
+### Sidebar views
+
+- **All** shows active groups; **Starred** shows starred groups; **Sites** groups saved tabs by site; **Archive** shows archived groups.
+- **Ready to delete** lists cleanup candidates, and **Empty groups** lists groups without tabs.
+- **Statistics** summarizes groups, tabs, sites, duplicates, unopened or stale tabs, imports without dates, and activity.
+- **Snapshots** shows saved snapshots of open browser windows. **Trash** contains deleted groups and tabs that can be restored or permanently removed.
+- **Quick list** and **Tasks** appear when **Show legacy marks (quick list, task)** is enabled.
+- **Topics** is available for groups with topic metadata.
+
+### Folders and tags
+
+Folders appear in the sidebar. Use **New folder** to create one; folders can be nested, reordered, collapsed, renamed, deleted, and searched with **Search folders**. Move a group with **Move to folder**. Tags can be added to groups or tabs; choose a tag or use **Search tags** to filter.
+
+### Search and filters
+
+Search the library with **Search titles, addresses, notes or folders…**. Sort by **Newest**, **Oldest**, **A–Z**, or **Recently changed**. Switch layout between **By folder** and **By time**. The fold control uses **Collapse all** and **Expand all**. Expand **Search filters** to filter **Starred**, **With notes**, **Task**, **Archive**, or **Named only**, and to enable **Match case**, **Whole word**, or a **From** / **To** date range.
+
+Press **Ctrl+K** or **Cmd+K** to open **Commands** and search commands or groups. Press **/** outside a text field to focus the search box.
+
+## 5. Opening tabs again
+
+Click a tab title to open one tab, **Open all** to open a group's tabs, or select groups/tabs and choose **Open selected**. In Settings, Raf opens tabs in the background by default, keeping focus on the library. **Open as sleeping tabs** is enabled by default.
+
+When opening multiple tabs above the **Confirmation threshold** (default 8), Raf asks for confirmation and offers **Open many tabs** options: **This window**, **New window**, **Private window**, **Tab group**, **Collapsed tab group**, or **Pinned**. You can choose **Open as sleeping tabs (load when clicked)**, set **Batch size** (default 5), and set **Pause between batches (ms)** (default 300). The maximum tabs opened at once is configurable in Settings (default 100).
+
+You can attach a group to a browser window with **Link live to a window**. Changes to that window's tabs are reflected in the linked group. Choose **Stop live link** to unlink it. A link ends when its browser window closes.
+
+## 6. Organising
+
+### Folders and rules
+
+Organize groups into folders. In Settings, **Automatic folder rules (domain | folder id)** can assign groups saved from specified domains to folders. The folder IDs are shown in Settings.
+
+### Tags, colours, stars, and importance
+
+Add tags to groups and tabs; existing tags are suggested as you type. Assign a group or tab a colour. The palette includes **Blue**, **Cyan**, **Green**, **Grey**, **Orange**, **Pink**, **Purple**, **Red**, **Yellow**, and **No color**. When a saved tab group is restored to a browser that supports tab groups, Raf restores its group colour. Settings includes **Color meanings (color: meaning, one per line)** for adding labels to colours.
+
+Use **Star** or **Remove star** to mark priority groups. **Importance** can be set from 1 to 5.
+
+### Notes and reminders
+
+Add Markdown notes to a group with **Group note**, or to a tab with **Tab note** / **Add / edit note**. Use **Snooze** to set a reminder: **In 1 hour**, **Tomorrow 09:00**, **Monday 09:00**, or **Custom ISO date**. Raf shows a browser notification when it is due.
+
+### Merge, split, and locks
+
+Select groups and choose **Merge**, then enter the merged group's name. Use **Split** on a group to divide it by **Topic**, **Tabs per part (default 12)**, or **Only these positions (comma-separated; empty = fixed-size parts)**. **Lock** prevents accidental removal, movement, or automatic modification; **Unlock** removes that protection. **AI lock** is separate and prevents external AI plans from changing the group.
+
+## 7. Safety
+
+### Verified writes
+
+The helper writes to a temporary file, flushes it, reads it back for verification, and then replaces the target. A write that would lose tab lines is refused. See [DATA-FORMAT.md](DATA-FORMAT.md).
+
+### Backups
+
+Raf creates daily backups and backups before risky operations. Open **Backups** from Settings to click **Back up now**, or use **Restore this backup**. Before restoring, Raf backs up the current state. Backups older than 30 days are thinned to one per month.
+
+### Trash
+
+Deleted groups and tabs go to **Trash**. Restore a group with **Restore**, or an individual tab with **Restore tab**. **Empty trash** asks for confirmation. **Keep items in the trash** can be set to **Delete permanently after 30 days** or **Never delete**.
+
+### Snapshots
+
+Raf periodically saves snapshots of open windows (default 15 minutes; set **Automatic snapshot (minutes; 0 = off)** in Settings). It also snapshots a window when it closes, except when it was closed as part of a Raf save. Retention is configurable by count and days.
+
+### Undo last save
+
+Use **Undo** in the save notification or the library's **Undo last save** button. Raf reopens the saved tabs and moves the saved group to Trash.
+
+## 8. Appearance
+
+Open **Settings** and expand **Appearance**.
+
+### Theme and density
+
+Choose **Automatic**, **Light**, or **Dark** for the theme. Choose **Comfortable** or **Compact** density.
+
+### Accent colour and background
+
+Choose one of nine built-in accent colours—Indigo, Blue, Teal, Green, Amber, Rose, Pink, Violet, or Graphite—or use **Custom colour**. The background can be **None**, **Tint**, **Colour**, or **Image**. For an image, use **Choose image…** and adjust **Dim image** to keep text readable.
+
+## 9. Sync between computers (Syncthing)
+
+Sync only the chosen data folder, which contains the groups, folders, and settings. Do not sync the machine-specific helper configuration folder. In Syncthing, you may ignore `.raf.lock` and `.raf-*` temporary files.
+
+When both computers change the same group while disconnected, Syncthing creates a conflict copy. Raf displays a **Syncthing conflict** notice and lets you compare **Original file** with **Conflict copy**, then choose **Merge by tabs**, **Keep left**, **Keep right**, or **Keep both**. Resolved conflict copies are kept under `conflicts/`.
+
+## 10. AI agent tools (optional; Raf connects to no AI service)
+
+Raf does not connect to an AI service. Its Markdown data can be read and edited by local scripts or agents. Enable **AI agent tools** in Settings to show AI-related features. External tools can propose organization plans; Raf applies plans locally.
+
+- **AI lock** (**AI may not change this group**) protects a group from AI plans. **Instructions for AI** can record guidance on groups or tabs.
+- **AI mode** **Free** applies eligible plans directly. **Needs approval** stores plans as suggestions until you review and click **Accept** or **Reject**.
+- Applied plans are recorded in **AI edits**. Use **Undo** on an edit to revert it.
+
+## 11. Troubleshooting
+
+### Native helper not found or disconnected
+
+Check that Python 3.9+ is installed and that the browser package can start native messaging helpers. Snap and Flatpak builds may be sandboxed; the setup is not tested with them. Rerun the relevant installer from the project folder and consult [INSTALL.md](INSTALL.md). Browser background errors can be inspected in the browser's developer tools.
+
+### Doctor check
+
+Run the doctor command shown in [INSTALL.md](INSTALL.md). Check that `writable`, `manifest_matches` (Chromium), and `firefox_manifest_matches` (Firefox) report true, that `host_locations` lists expected registrations, and that unreadable groups and conflicts are resolved.
+
+## 12. FAQ
+
+**How is Raf different from OneTab?**  
+Raf stores groups as Markdown files on your disk and can import a OneTab text export.
+
+**Does Raf reduce memory use?**  
+Raf closes tabs when saving and opens tabs in a discarded sleeping state by default. They load when selected. The amount of memory freed depends on the sites and browser.
+
+**Can I use Raf across computers?**  
+Yes. Sync the data folder with a file synchronization tool such as Syncthing. Raf detects conflict copies and offers ways to resolve them.
+
+**Where is the file format specified?**  
+See [DATA-FORMAT.md](DATA-FORMAT.md) for the `raf/v2` format.
+
+**Which languages does Raf support?**  
+English, Turkish, Spanish, French, Arabic, Hindi, and Simplified Chinese are included. The README notes that translations other than English and Turkish have not been reviewed by native speakers.
+
+**Is telemetry or tracking included?**  
+No. Raf has no account, server, analytics, or telemetry. The README describes the browser data Raf reads and confirms that it is sent only to the local helper.

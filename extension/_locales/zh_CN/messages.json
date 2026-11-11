@@ -1929,5 +1929,11 @@
  },
  "showLess": {
   "message": "收起"
+ },
+ "backupBroken": {
+  "message": "备份已损坏（$1），无法恢复。"
+ },
+ "undoIncomplete": {
+  "message": "撤销未完成：已打开 $1 个，剩余 $2 个。请再次点击撤销以重试。"
  }
 }

@@ -53,6 +53,68 @@ class RevisionThreeTests(unittest.TestCase):
         with self.assertRaises(zipfile.BadZipFile):
             self.raf.run({'op': 'restore_backup', 'file': 'backups/2026-01/broken.zip'})
 
+    def test_broken_backups_are_isolated_and_restore_leaves_all_bytes_unchanged(self):
+        group = self.create()
+        self.raf.run({'op': 'backup', 'reason': 'one'})
+        broken = self.raf.path('backups/2026-01/broken.zip')
+        broken.parent.mkdir(parents=True, exist_ok=True)
+        group_name = self.raf.group_path(group['id']).relative_to(self.raf.root).as_posix()
+        for kind in ('zip', 'json', 'utf8', 'header', 'crc', 'duplicate', 'path'):
+            with self.subTest(kind=kind):
+                if kind == 'zip':
+                    broken.write_bytes(b'bad')
+                else:
+                    with zipfile.ZipFile(broken, 'w') as archive:
+                        if kind == 'json':
+                            archive.writestr('settings.md', '{broken')
+                        elif kind == 'utf8':
+                            archive.writestr(group_name, b'\xff')
+                        elif kind == 'header':
+                            archive.writestr(group_name, 'missing header')
+                        elif kind == 'crc':
+                            archive.writestr('settings.md', '{"marker": "original"}')
+                        elif kind == 'duplicate':
+                            archive.writestr('settings.md', '{}')
+                            with self.assertWarns(UserWarning):
+                                archive.writestr('settings.md', '{}')
+                        else:
+                            archive.writestr('../escape.json', '{}')
+                    if kind == 'crc':
+                        broken.write_bytes(broken.read_bytes().replace(b'original', b'corrupt!'))
+                before = {p.relative_to(self.raf.root): p.read_bytes()
+                          for p in self.raf.root.rglob('*') if p.is_file()}
+                listed = self.raf.run({'op': 'list_backups'})
+                self.assertEqual(len(listed['backups']), 3)
+                damaged = [item for item in listed['backups'] if item.get('broken')]
+                self.assertEqual(len(damaged), 1)
+                self.assertEqual(damaged[0]['file'], 'backups/2026-01/broken.zip')
+                self.assertTrue(damaged[0]['error'])
+                self.assertEqual(listed['total_size'], sum(item['size'] for item in listed['backups']))
+                self.raf.run({'op': 'backup_status'})
+                with self.assertRaises((ValueError, zipfile.BadZipFile)):
+                    self.raf.run({'op': 'restore_backup', 'file': damaged[0]['file']})
+                self.assertEqual(before, {p.relative_to(self.raf.root): p.read_bytes()
+                                         for p in self.raf.root.rglob('*') if p.is_file()})
+                self.assertTrue(broken.exists())
+
+    def test_undo_progress_survives_restart_and_failed_atomic_replace(self):
+        group = self.create()
+        groups = [{'id': group['id'], 'summary': group['summary'], 'trash_file': 'trash/group.md'}]
+        tabs = [{'url': 'https://one.test', 'opened': True}, {'url': 'https://two.test'}]
+        self.raf.run({'op': 'write_last_save', 'groups': groups, 'tabs': tabs})
+        before = self.raf.undo_path.read_bytes()
+        restarted = type(self.raf)(self.raf.config_path)
+        self.assertEqual(restarted.run({'op': 'read_last_save'}), {'groups': groups, 'tabs': tabs})
+        with patch('host.raf.os.replace', side_effect=OSError('injected disk failure')):
+            with self.assertRaisesRegex(OSError, 'disk failure'):
+                self.raf.run({'op': 'write_last_save', 'groups': groups, 'tabs': []})
+        self.assertEqual(self.raf.undo_path.read_bytes(), before)
+        with self.assertRaises(ValueError):
+            self.raf.run({'op': 'write_last_save', 'groups': groups, 'tabs': [{'url': 42}]})
+        self.assertEqual(self.raf.undo_path.read_bytes(), before)
+        self.raf.run({'op': 'delete_last_save'})
+        self.assertEqual(restarted.run({'op': 'read_last_save'}), {'groups': []})
+
     def test_backup_failure_stops_import_and_counter_guard(self):
         self.create()
         before = self.raf.tab_count()

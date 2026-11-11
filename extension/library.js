@@ -1445,12 +1445,15 @@ async function renderBackups(root){
   for(const item of data.backups){
     const row=text('article','', 'group');
     const reason='backup_'+String(item.reason).replace(/-/g,'_');
-    row.append(text('h3',`${fullDate(item.date)} · ${has(reason)?t(reason):item.reason}`));
+    row.append(text('h3',`${item.date?fullDate(item.date):t('none')} · ${has(reason)?t(reason):item.reason}`));
+    if(item.broken)row.append(text('p',t('backupBroken',item.error)));
     row.append(text('p',`${tp('nGroups',item.group_count)} · ${tp('nTabs',item.tab_count)} · ${(item.size/1024).toFixed(1)} KB`));
-    row.append(button(t('restoreBackup'),async()=>{
+    const restore=button(t('restoreBackup'),async()=>{
       if(!confirm(t('confirmRestoreBackup')))return;
       await ask({op:'restore_backup',file:item.file});await refresh();
-    }));
+    });
+    restore.disabled=!!item.broken;
+    row.append(restore);
     root.append(row);
   }
 }

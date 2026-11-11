@@ -6,6 +6,7 @@ import {api as chrome, supports, openSidePanel} from './platform.js';
 let i18nReady = initI18n(chrome);
 
 let lastSave;
+let undoPending;
 const windowCache = new Map();
 const closingForSave = new Set();
 const liveBindings = new Map();
@@ -160,18 +161,29 @@ async function scheduleAutosave() {
   if(autosaveMinutes>0)await chrome.alarms.create('autosave',{periodInMinutes:Math.max(1,autosaveMinutes)});
 }
 
-async function undoSave() {
+function undoSave() {
+  if(!undoPending)undoPending=resumeUndoSave().finally(()=>{undoPending=null;});
+  return undoPending;
+}
+async function resumeUndoSave() {
   let saved=lastSave;
   if(!saved){
     const record=await call({op:'read_last_save'});
     if(!record.groups.length)throw Error(t('errNothingToUndo'));
-    const docs=await Promise.all(record.groups.map(g=>call({op:'read',id:g.id})));
-    saved={groups:record.groups,tabs:docs.flatMap(d=>d.tabs.map(t=>({url:t.original_url||t.url})))};
+    if(record.tabs)saved=record;
+    else {
+      const docs=await Promise.all(record.groups.map(g=>call({op:'read',id:g.id})));
+      saved={groups:record.groups,tabs:docs.flatMap(d=>d.tabs.map(t=>({url:t.original_url||t.url})))};
+    }
   }
+  lastSave=saved;
   await undoGroups(saved, group => call({op:'move_to_trash',id:group.id,expected_summary:group.summary}),
-    tab => chrome.tabs.create({url:tab.url,active:false}));
-  lastSave = null;
+    tab => chrome.tabs.create({url:tab.url,active:false}),
+    progress => call({op:'write_last_save',
+      groups:progress.groups.map(({id,summary,trash_file})=>({id,summary,trash_file})),
+      tabs:progress.tabs.map(({url,opened})=>({url,opened}))}));
   await call({op:'delete_last_save'});
+  lastSave = null;
   await notify(t('undoDone'));
 }
 

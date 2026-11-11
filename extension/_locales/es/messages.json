@@ -1929,5 +1929,11 @@
  },
  "showLess": {
   "message": "Mostrar menos"
+ },
+ "backupBroken": {
+  "message": "Copia de seguridad dañada ($1). No se puede restaurar."
+ },
+ "undoIncomplete": {
+  "message": "Deshacer incompleto: $1 abiertas, $2 pendientes. Pulsa Deshacer de nuevo para reintentar."
  }
 }

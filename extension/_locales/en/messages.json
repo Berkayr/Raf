@@ -1929,5 +1929,11 @@
  },
  "showLess": {
   "message": "Show less"
+ },
+ "backupBroken": {
+  "message": "Broken backup ($1). Restore is unavailable."
+ },
+ "undoIncomplete": {
+  "message": "Undo incomplete: $1 opened, $2 remaining. Press Undo again to retry."
  }
 }
