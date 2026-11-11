@@ -191,6 +191,7 @@ aside h3 { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; co
 #folderSection summary::before, #tagSection summary::before { content: "▸"; display: inline-block; width: 14px; transition: transform var(--fast); }
 #folderSection[open] summary::before, #tagSection[open] summary::before { transform: rotate(90deg); }
 .folderrow { display: flex; align-items: center; position: relative; }
+.drop-target { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--radius-s); }
 .folderrow .folder-name { flex: 1; min-width: 0; text-align: start; white-space: normal; overflow-wrap: anywhere; position: relative; padding-inline-start: 28px; margin: 0; }
 aside .folderrow .folder-name { padding-inline-start: 30px; white-space: normal; overflow: visible; text-overflow: clip; }
 aside .sidebar-tags .tag-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }

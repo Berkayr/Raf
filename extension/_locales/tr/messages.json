@@ -1935,5 +1935,11 @@
  },
  "undoIncomplete": {
   "message": "Geri alma tamamlanamadı: $1 açıldı, $2 kaldı. Yeniden denemek için Geri al düğmesine basın."
+ },
+ "menu_sleepOther": {
+  "message": "Diğer sekmeleri uyut"
+ },
+ "sleepResult": {
+  "message": "$1 sekme uyutuldu."
  }
 }

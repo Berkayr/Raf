@@ -1935,5 +1935,11 @@
  },
  "undoIncomplete": {
   "message": "Deshacer incompleto: $1 abiertas, $2 pendientes. Pulsa Deshacer de nuevo para reintentar."
+ },
+ "menu_sleepOther": {
+  "message": "Poner las demás pestañas en suspensión"
+ },
+ "sleepResult": {
+  "message": "$1 pestaña(s) suspendida(s)."
  }
 }

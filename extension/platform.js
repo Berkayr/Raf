@@ -14,7 +14,8 @@ export const supports = {
   // The reading list API is Chromium-only.
   readingList: !isFirefox,
   // Tab group support depends on the browser version.
-  tabGroups: Boolean(api?.tabGroups && api?.tabs?.group)
+  tabGroups: Boolean(api?.tabGroups && api?.tabs?.group),
+  tabDiscard: typeof api?.tabs?.discard === 'function'
 };
 
 // Open the sidebar within a user gesture using the appropriate browser API.

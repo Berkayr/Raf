@@ -1935,5 +1935,11 @@
  },
  "undoIncomplete": {
   "message": "Undo incomplete: $1 opened, $2 remaining. Press Undo again to retry."
+ },
+ "menu_sleepOther": {
+  "message": "Put other tabs to sleep"
+ },
+ "sleepResult": {
+  "message": "$1 tab(s) put to sleep."
  }
 }

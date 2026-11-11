@@ -605,6 +605,8 @@ async function copyGroup(group){
 
 function renderFolders() {
   const box = $('folders'); box.replaceChildren();
+  const rootTarget=document.querySelector('aside [data-view="all"]');
+  if(rootTarget&&!rootTarget.dataset.groupDropBound){enableGroupDrop(rootTarget,null);rootTarget.dataset.groupDropBound='1';}
   box.append(button('＋ '+t('folder'),async()=>{
     const result=await editFields(t('newFolder'),[{label:t('folderName'),value:''}]);
     const name=result?.[0];if(!name?.trim())return;
@@ -627,6 +629,7 @@ function renderFolders() {
       if(seen.has(f.id))continue; seen.add(f.id);
       if(visibleFolders&&!visibleFolders.has(f.id))continue;
       const row=text('div','', 'folderrow'); row.style.paddingInlineStart=`${depth*8}px`;
+      enableGroupDrop(row,f.id);
       const descendants=children.get(f.id)||[], count=state.groups.filter(g=>g.folder===f.id).length;
       if(descendants.length){const toggle=button(uiPrefs.folderCollapsed?.[f.id]?'▸':'▾',()=>{
         uiPrefs.folderCollapsed={...(uiPrefs.folderCollapsed||{}),[f.id]:!uiPrefs.folderCollapsed?.[f.id]};savePrefs();renderFolders();
@@ -659,6 +662,23 @@ function renderFolders() {
   draw('',0);
   const legacy=[...new Set(state.groups.map(g=>g.folder).filter(v=>v&&!state.folders.some(f=>f.id===v)))].sort();
   for(const folder of legacy) {const item=button(folder,()=>{state.view='folder:'+folder;render();});item.className='legacy-folder';item.title=folder;box.append(item);}
+}
+
+function enableGroupDrop(target,folder){
+  target.addEventListener('dragover',event=>{
+    if(event.dataTransfer.types.includes('application/x-raf-group')){event.preventDefault();target.classList.add('drop-target');}
+  });
+  target.addEventListener('dragleave',()=>target.classList.remove('drop-target'));
+  target.addEventListener('drop',async event=>{
+    if(!event.dataTransfer.types.includes('application/x-raf-group'))return;
+    event.preventDefault();target.classList.remove('drop-target');
+    try{
+      const moved=JSON.parse(event.dataTransfer.getData('application/x-raf-group')||'null');
+      const group=state.groups.find(item=>item.id===moved?.group);
+      if(!group||group.locked)throw Error(t('errLockedMove'));
+      await change(group,{folder:folder||null});
+    }catch(error){report(error);}
+  });
 }
 
 function visible(group, skipSearch = false) {
@@ -774,6 +794,12 @@ function render(incremental = false, changed = new Set()) {
     });
     const head=text('div','', 'grouphead');
     const titleBox=text('div','', 'titlebox');
+    titleBox.draggable=!group.locked;
+    titleBox.addEventListener('dragstart',event=>{
+      if(group.locked){event.preventDefault();return;}
+      event.dataTransfer.setData('application/x-raf-group',JSON.stringify({group:group.id}));
+      event.dataTransfer.effectAllowed='move';
+    });
     const title=text('h2',group.name+(group.part?` · ${group.part.order}/${group.part.total}`:'')+' · '+tp('nTabs',group.tab_count));
     title.title=group.name+' · '+t('titleToggleHint');
     title.tabIndex=0;

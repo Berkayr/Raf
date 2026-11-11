@@ -45,7 +45,7 @@ The default shortcuts are **Alt+Shift+J** for **Save this window** and **Alt+Shi
 
 ### Context menu
 
-Right-click a page, link, or the Raf toolbar action to see the available Raf actions. Depending on where you clicked, these include **Save this window**, **Save this tab**, **Save all but this tab**, **Save tabs to the left**, **Save tabs to the right**, **Save selected tabs**, **Save this tab group**, **Add link to Raf**, **Exclude this site from Raf**, **Open Raf library**, and **Open in side panel**.
+Right-click a page, link, or the Raf toolbar action to see the available Raf actions. Depending on where you clicked, these include **Save this window**, **Save this tab**, **Save all but this tab**, **Save tabs to the left**, **Save tabs to the right**, **Save selected tabs**, **Save this tab group**, **Add link to Raf**, **Exclude this site from Raf**, **Open Raf library**, and **Open in side panel**. Browsers that support it also offer **Put other tabs to sleep** on the toolbar menu; it discards inactive tabs in the current window and reports the number put to sleep.
 
 ### Library and address bar
 
@@ -70,7 +70,7 @@ The library is the place to find and manage saved groups and tabs.
 
 ### Folders and tags
 
-Folders appear in the sidebar. Use **New folder** to create one; folders can be nested, reordered, collapsed, renamed, deleted, and searched with **Search folders**. Move a group with **Move to folder**. Tags can be added to groups or tabs; choose a tag or use **Search tags** to filter.
+Folders appear in the sidebar. Use **New folder** to create one; folders can be nested, reordered, collapsed, renamed, deleted, and searched with **Search folders**. Move a group with **Move to folder**, or drag its title to a folder or **All** to move it to the folder or remove its folder assignment. Tags can be added to groups or tabs; choose a tag or use **Search tags** to filter.
 
 ### Search and filters
 

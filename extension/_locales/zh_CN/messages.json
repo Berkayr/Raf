@@ -1935,5 +1935,11 @@
  },
  "undoIncomplete": {
   "message": "撤销未完成：已打开 $1 个，剩余 $2 个。请再次点击撤销以重试。"
+ },
+ "menu_sleepOther": {
+  "message": "休眠其他标签页"
+ },
+ "sleepResult": {
+  "message": "已休眠 $1 个标签页。"
  }
 }

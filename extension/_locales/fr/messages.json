@@ -1935,5 +1935,11 @@
  },
  "undoIncomplete": {
   "message": "Annulation incomplète : $1 ouverts, $2 restants. Appuyez à nouveau sur Annuler pour réessayer."
+ },
+ "menu_sleepOther": {
+  "message": "Mettre les autres onglets en veille"
+ },
+ "sleepResult": {
+  "message": "$1 onglet(s) mis en veille."
  }
 }

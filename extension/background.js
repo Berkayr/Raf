@@ -1,4 +1,4 @@
-import {HOST, saveWindows, eligible, cleanUrl, ensureLibrary, undoGroups, tabGroupMeta, buildLiveTabs, prepareSavedGroups} from './core.js';
+import {HOST, saveWindows, eligible, cleanUrl, ensureLibrary, undoGroups, tabGroupMeta, buildLiveTabs, prepareSavedGroups, tabsToDiscard} from './core.js';
 import {initI18n, t, tp, bcp47} from './i18n.js';
 import {api as chrome, supports, openSidePanel} from './platform.js';
 
@@ -309,6 +309,7 @@ async function createMenus(){
   await chrome.contextMenus.removeAll();
   for (const id of MENU_IDS) chrome.contextMenus.create({id, title: t('menu_'+id),
     contexts:['library','panel'].includes(id)?['action']:id === 'link' ? ['link'] : ['page']});
+  if(supports.tabDiscard)chrome.contextMenus.create({id:'sleep-other',title:t('menu_sleepOther'),contexts:['action']});
 }
 chrome.runtime.onInstalled.addListener(async details => {
   await createMenus();
@@ -324,6 +325,13 @@ chrome.runtime.onStartup.addListener(()=>{
 });
 chrome.alarms.clear('refresh').catch(()=>{});
 chrome.contextMenus.onClicked.addListener((info, tab) => {
+  if(info.menuItemId==='sleep-other'){
+    (async()=>{const current=tab|| (await chrome.tabs.query({active:true,currentWindow:true}))[0];
+      if(!current)return;
+      const candidates=tabsToDiscard(await chrome.tabs.query({windowId:current.windowId}),current.windowId);
+      const discarded=await Promise.all(candidates.map(item=>chrome.tabs.discard(item.id).then(()=>true,()=>false)));
+      await notify(t('sleepResult',discarded.filter(Boolean).length));})().catch(e=>notify(e.message));return;
+  }
   if(info.menuItemId==='library'){showLibrary().catch(showSaveError);return;}
   if(info.menuItemId==='panel'){
     // Firefox requires sidebarAction.open during the user gesture, before awaiting.

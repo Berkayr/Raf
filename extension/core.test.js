@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {saveWindows, openMode, restoreTabs, cleanUrl, ensureLibrary, restoreGroups, undoGroups, reminderTime, tabGroupMeta, buildLiveTabs, reconcileGroupCards, computeStatistics, timeBuckets, openingPlan} from './core.js';
+import {saveWindows, openMode, restoreTabs, cleanUrl, ensureLibrary, restoreGroups, undoGroups, reminderTime, tabGroupMeta, buildLiveTabs, reconcileGroupCards, computeStatistics, timeBuckets, openingPlan, tabsToDiscard} from './core.js';
 
 test('bulk opening confirmation uses the configurable threshold',()=>{
   assert.equal(openingPlan(8,false).confirm,false);
@@ -183,4 +183,12 @@ test('sites merge www and bare hosts and sort by count',async()=>{
   assert.deepEqual(mergeSites([['www.youtube.com',6],['github.com',2],['YouTube.com',1],['a.test',2]]),
     [['youtube.com',7],['a.test',2],['github.com',2]]);
   assert.deepEqual(mergeSites(undefined),[]);
+});
+
+test('sleep candidates exclude active, pinned, audible, discarded and other-window tabs',()=>{
+  const tabs=[
+    {id:1,windowId:1}, {id:2,windowId:1,active:true}, {id:3,windowId:1,pinned:true},
+    {id:4,windowId:1,audible:true}, {id:5,windowId:1,discarded:true}, {id:6,windowId:2}
+  ];
+  assert.deepEqual(tabsToDiscard(tabs,1).map(tab=>tab.id),[1]);
 });

@@ -6,6 +6,11 @@ export const HOST = 'raf_host';
 // Both Chromium and Firefox internal URL schemes are covered.
 export const internal = url => !url || /^(?:brave|chrome|chrome-extension|about|devtools|moz-extension|resource|view-source):/i.test(url);
 export const eligible = tab => !tab.pinned && !internal(tab.url);
+export function tabsToDiscard(tabs, windowId) {
+  return tabs.filter(tab => tab.windowId === windowId && !tab.active && !tab.pinned &&
+    !tab.audible && !tab.discarded);
+}
+
 
 export function effectiveSortKey(tab) {
   const dated = Boolean(tab.added);
