@@ -246,7 +246,7 @@
   "message": "Commandes"
  },
  "compact": {
-  "message": "Compact"
+  "message": "Compacte"
  },
  "confirmCleanup": {
   "message": "Nettoyer : $P1$ pages vides, $P2$ doublons. Appliquer ?",
@@ -1175,6 +1175,7 @@
  "openSelected": {
   "message": "Ouvrir la sélection"
  },
+ "openingProgress_other": {"message":"Ouverture $P1$ / $P2$","placeholders":{"p1":{"content":"$1"},"p2":{"content":"$2"}}},
  "opsApplied_one": {
   "message": "$P1$ opération appliquée",
   "placeholders": {
@@ -1898,5 +1899,35 @@
  },
  "youtubePermission": {
   "message": "Autoriser l’enregistrement de la position de lecture YouTube"
+ },
+ "collapseAll": {
+  "message": "Tout réduire"
+ },
+ "expandAll": {
+  "message": "Tout développer"
+ },
+ "density": {
+  "message": "Densité"
+ },
+ "comfortable": {
+  "message": "Confortable"
+ },
+ "aiAgentTools": {
+  "message": "Outils de l’agent IA"
+ },
+ "searchFolders": {
+  "message": "Rechercher des dossiers"
+ },
+ "toggleFolder": {
+  "message": "Développer ou réduire le dossier"
+ },
+ "searchTags": {
+  "message": "Rechercher des étiquettes"
+ },
+ "showAll": {
+  "message": "Tout afficher"
+ },
+ "showLess": {
+  "message": "Afficher moins"
  }
 }

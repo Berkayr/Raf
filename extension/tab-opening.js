@@ -36,17 +36,22 @@ export async function createLibraryTab(chrome, tab, mode, windowId, options={}, 
   const discard=options.discard??(settings.discard_tabs!==false);
   const single=options.single===true;
   const foreground=single&&!opensInBackground(settings,mode);
-  const existing=(await chrome.tabs.query({})).find(t=>t.url===url);
-  if(existing&&target==='current'&&!mode.background){
-    // Focus an existing tab only when foreground opening was requested.
-    if(foreground){
-      await chrome.windows.update(existing.windowId,{focused:true});
-      await chrome.tabs.update(existing.id,{active:true});
+  // Bulk opening passes `serial` so tabs are created in source order while discard waits overlap.
+  const serial=options.serial||(fn=>fn());
+  const {existing,created}=await serial(async()=>{
+    const existing=(await chrome.tabs.query({})).find(t=>t.url===url);
+    if(existing&&target==='current'&&!mode.background){
+      // Focus an existing tab only when foreground opening was requested.
+      if(foreground){
+        await chrome.windows.update(existing.windowId,{focused:true});
+        await chrome.tabs.update(existing.id,{active:true});
+      }
+      return {existing};
     }
-    return existing;
-  }
-  const created=await chrome.tabs.create({url,active:foreground,pinned:target==='pinned',
-    ...(windowId?{windowId}:{})});
+    return {created:await chrome.tabs.create({url,active:foreground,pinned:target==='pinned',
+      ...(windowId?{windowId}:{})})};
+  });
+  if(existing)return existing;
   if(discard&&!single&&!foreground)await discardWhenCommitted(chrome,created.id);
   return created;
 }

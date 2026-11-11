@@ -17,12 +17,9 @@
   <img src="https://img.shields.io/badge/languages-7-d97706" alt="Seven languages">
 </p>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/library-dark.png">
-  <img src="docs/screenshots/library-light.png" alt="The Raf library with saved groups, folders and the sidebar">
-</picture>
-
-<sub>Screenshots use a generated demo library (`tools/demo_library.py`), not real browsing data.</sub>
+<p align="center">
+  <img src="docs/assets/promo/hero.svg" alt="Your tabs, on a shelf. Save every open tab to plain Markdown files you own and reopen them anytime.">
+</p>
 
 ## Install
 
@@ -41,6 +38,13 @@ Then load the `extension/` folder as an unpacked extension (Chromium) or a tempo
 
 ## Why Raf
 
+<p>
+  <img src="docs/assets/promo/benefit-memory.svg" width="49%" alt="Free up your browser: saved tabs are closed, and reopened tabs start asleep">
+  <img src="docs/assets/promo/benefit-focus.svg" width="49%" alt="Get back to your work: one click clears the tab bar">
+  <img src="docs/assets/promo/benefit-files.svg" width="49%" alt="Your tabs are files you own: plain Markdown in your own folder">
+  <img src="docs/assets/promo/benefit-themes.svg" width="49%" alt="Make it yours: light, dark, nine accent colours and your own background">
+</p>
+
 - **Your tabs are files you own.** Every saved group is a readable Markdown file. Search it with
   `grep`, keep it in git, back it up, or sync it with [Syncthing](https://syncthing.net/).
   Nothing is locked inside a browser profile, so a broken profile cannot take your tabs with it.
@@ -56,7 +60,7 @@ Then load the `extension/` folder as an unpacked extension (Chromium) or a tempo
   coloured or picture background.
 
 <p>
-  <img src="docs/screenshots/sites.png" width="49%" alt="Sites view listing every saved YouTube tab across groups">
+  <img src="docs/screenshots/sites.png" width="49%" alt="Sites view: every saved site with its tab count, across all groups">
   <img src="docs/screenshots/appearance.png" width="49%" alt="Appearance settings with a pink accent and background">
 </p>
 
@@ -89,6 +93,13 @@ Raf has no server, no account, no analytics and no telemetry.
 Found a security problem? See [SECURITY.md](SECURITY.md).
 
 ## Gallery
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/library-dark.png">
+  <img src="docs/screenshots/library-light.png" alt="The Raf library with saved groups, folders and the sidebar">
+</picture>
+
+<sub>Screenshots use a generated demo library (`tools/demo_library.py`), not real browsing data.</sub>
 
 <p>
   <img src="docs/screenshots/custom-background.png" width="49%" alt="Library with a pink background">

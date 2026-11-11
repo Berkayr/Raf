@@ -16,15 +16,15 @@ from host.raf import Raf, digest, import_onetab, parse, receive, render, send, u
 
 class RafTests(unittest.TestCase):
     def setUp(self):
-        # These tests check Turkish messages; direct parse() calls use the process language.
-        self.language = messages.language('tr')
+        # Direct parse() calls use the process language.
+        self.language = messages.language('en')
         self.language.__enter__()
         self.addCleanup(self.language.__exit__, None, None, None)
         self.temp = tempfile.TemporaryDirectory(dir=Path(__file__).parent.parent)
         root = Path(self.temp.name)
         config = root / 'config.json'
         config.write_text(json.dumps({'data_root': str(root / 'data'), 'extension_id': 'test',
-                                          'language': 'tr'}), encoding='utf-8')
+                                          'language': 'en'}), encoding='utf-8')
         self.config = config
         self.raf = Raf(config)
 
@@ -32,7 +32,7 @@ class RafTests(unittest.TestCase):
         self.temp.cleanup()
 
     def create(self):
-        return self.raf.run({'op': 'create', 'name': 'Deneme', 'tabs': [{'title':'Bir', 'url':'https://example.com/a|b) c'}]})
+        return self.raf.run({'op': 'create', 'name': 'Test', 'tabs': [{'title':'One', 'url':'https://example.com/a|b) c'}]})
 
     def test_create_list_read_edit_trash_changes(self):
         item = self.create()
@@ -56,7 +56,7 @@ class RafTests(unittest.TestCase):
 
     def test_revision_conflict_and_path_escape(self):
         item=self.create()
-        with self.assertRaisesRegex(ValueError,'çakışması'):
+        with self.assertRaisesRegex(ValueError,'conflict'):
             self.raf.run({'op':'edit','id':item['id'],'expected_revision':1,'expected_summary':'bad','fields':{'name':'X'}})
         for path in ('../escape','/tmp/escape','a/../../escape'):
             with self.assertRaises(ValueError): self.raf.path(path)
@@ -70,8 +70,8 @@ class RafTests(unittest.TestCase):
 
     def test_unknown_fields_and_manual_link(self):
         item=self.create(); path=self.raf.group_path(item['id'])
-        body=path.read_text(encoding='utf-8').replace('---\n\n#','extra_field: "keep"\ngelecek:\n  internal_field: "keep"\n---\n\n#')
-        body+='\n## Başka bölüm\n\n- [Elle](<https://x.test/a|b) c>)\n'
+        body=path.read_text(encoding='utf-8').replace('---\n\n#','extra_field: "keep"\nfuture:\n  internal_field: "keep"\n---\n\n#')
+        body+='\n## Other section\n\n- [Manual](<https://x.test/a|b) c>)\n'
         path.write_text(body,encoding='utf-8')
         doc=parse(body)
         self.assertEqual(doc['fields']['extra_field'],'keep')
@@ -81,14 +81,14 @@ class RafTests(unittest.TestCase):
         after=path.read_text(encoding='utf-8')
         self.assertIn('extra_field:',after)
         self.assertIn('  internal_field: "keep"',after)
-        self.assertIn('## Başka bölüm',after)
+        self.assertIn('## Other section',after)
         self.assertIn('id=',after)
 
     def test_onetab(self):
         sample=(Path(__file__).parent/'sample-onetab.txt').read_text(encoding='utf-8')
         preview=import_onetab(sample)
         self.assertEqual((preview['group_count'],preview['tab_count']), (2,5))
-        self.assertEqual(preview['groups'][0][1]['title'],'Dosya | Ek')
+        self.assertEqual(preview['groups'][0][1]['title'],'File | Attachment')
         self.assertEqual(preview['groups'][1][0]['url'],'chrome://settings')
         self.assertFalse(preview['groups'][1][1]['valid'])
         self.assertEqual(preview['groups'][1][2]['title'],'https://example.org/b')
@@ -104,11 +104,11 @@ class RafTests(unittest.TestCase):
         self.assertEqual(len(self.raf.run({'op':'conflicts'})['files']),1)
 
     def test_framing(self):
-        stream=io.BytesIO(); send(stream,{'ok':True,'text':'ç'})
+        stream=io.BytesIO(); send(stream,{'ok':True,'text':'é'})
         raw=stream.getvalue()
         self.assertEqual(struct.unpack('<I',raw[:4])[0],len(raw)-4)
         stream.seek(0)
-        self.assertEqual(receive(stream),{'ok':True,'text':'ç'})
+        self.assertEqual(receive(stream),{'ok':True,'text':'é'})
 
     def test_native_process_roundtrip(self):
         script=Path(__file__).parent.parent/'host'/'raf.py'
@@ -119,7 +119,7 @@ class RafTests(unittest.TestCase):
                 response=receive(process.stdout)
                 self.assertTrue(response['ok'],response)
                 return response['result']
-            created=call({'op':'create','name':'Süreç','tabs':[{'title':'A','url':'https://a.test'}]})
+            created=call({'op':'create','name':'Process','tabs':[{'title':'A','url':'https://a.test'}]})
             self.assertEqual(call({'op':'list'})['total'],1)
             changed=call({'op':'edit','id':created['id'],'expected_revision':1,
                           'expected_summary':created['summary'],'fields':{'starred':True}})
@@ -175,7 +175,7 @@ class RafTests(unittest.TestCase):
         self.assertFalse(path.exists())
 
     def test_future_schema_rejected(self):
-        with self.assertRaisesRegex(ValueError,'şema'):
+        with self.assertRaisesRegex(ValueError,'schema'):
             parse('---\nschema: raf/v99\nid: x\n---\n')
 
     def test_conflict_merge_preserves_both_tabs(self):
@@ -183,7 +183,7 @@ class RafTests(unittest.TestCase):
         original=self.raf.group_path(item['id'])
         doc=parse(original.read_text(encoding='utf-8'))
         original_date=doc['tabs'][0]['added']
-        right=render(doc['fields'],doc['tabs']+[{'title':'Yeni','url':'https://new.test'}])
+        right=render(doc['fields'],doc['tabs']+[{'title':'New','url':'https://new.test'}])
         conflict=original.with_name(original.stem+'.sync-conflict-test.md')
         conflict.write_text(right,encoding='utf-8')
         relative=conflict.relative_to(self.raf.root).as_posix()
@@ -197,13 +197,13 @@ class RafTests(unittest.TestCase):
         self.assertFalse(conflict.exists())
 
     def test_tab_metadata_roundtrip_and_old_file(self):
-        item=self.raf.run({'op':'create','name':'Geçmiş','system':'windows','tabs':[
+        item=self.raf.run({'op':'create','name':'History','system':'windows','tabs':[
             {'title':'A','url':'https://a.test','last_opened':'2026-09-30T10:00:00+02:00',
              'open_count':3,'source_window':1,
-             'tab_group':{'name':'İş','color':'blue','collapsed':True},
+             'tab_group':{'name':'Work','color':'blue','collapsed':True},
              'original_url':'https://a.test/?utm_source=x'}]})
         doc=self.raf.run({'op':'read','id':item['id']})
-        self.assertEqual(doc['tabs'][0]['tab_group']['name'],'İş')
+        self.assertEqual(doc['tabs'][0]['tab_group']['name'],'Work')
         self.assertEqual(doc['tabs'][0]['open_count'],3)
         self.assertIn('  - meta:',doc['text'])
         changed=self.raf.run({'op':'edit','id':item['id'],'expected_revision':1,
@@ -211,16 +211,16 @@ class RafTests(unittest.TestCase):
         after=self.raf.run({'op':'read','id':changed['id']})
         self.assertEqual(after['text'].count('  - meta:'),1)
         self.assertEqual(after['tabs'][0]['open_count'],3)
-        legacy='---\nschema: raf/v2\nid: x\n---\n\n- [Eski](<https://old.test>) <!-- id='+uid()+' -->\n'
+        legacy='---\nschema: raf/v2\nid: x\n---\n\n- [Old](<https://old.test>) <!-- id='+uid()+' -->\n'
         self.assertEqual(parse(legacy)['tabs'][0]['url'],'https://old.test')
 
     def test_settings_folders_and_persistent_changes(self):
         settings=self.raf.run({'op':'write_settings','settings':{'autosave_count':7}})
         self.assertEqual(settings['autosave_count'],7)
-        folder=self.raf.run({'op':'create_folder','name':'İş'})
+        folder=self.raf.run({'op':'create_folder','name':'Work'})
         child=self.raf.run({'op':'create_folder','name':'Proje','parent':folder['id']})
         self.assertEqual(len(self.raf.run({'op':'list_folders'})['folders']),2)
-        with self.assertRaisesRegex(ValueError,'boş değil'):
+        with self.assertRaisesRegex(ValueError,'not empty'):
             self.raf.run({'op':'delete_folder','id':folder['id']})
         self.raf.run({'op':'delete_folder','id':child['id']})
         item=self.create()
@@ -230,7 +230,7 @@ class RafTests(unittest.TestCase):
     def test_duplicate_rejection_preserves_all_tabs(self):
         first=self.create()
         self.raf.run({'op':'write_settings','settings':{'duplicates':'refuse'}})
-        with self.assertRaisesRegex(ValueError,messages.catalog('tr')['duplicate_refused']):
+        with self.assertRaisesRegex(ValueError,messages.catalog('en')['duplicate_refused']):
             self.raf.run({'op':'create','tabs':[
                 {'title':'A','url':'https://example.com/a|b) c'},
                 {'title':'B','url':'https://new.test'}]})
@@ -238,16 +238,16 @@ class RafTests(unittest.TestCase):
 
     def test_duplicate_title_policy(self):
         self.create()
-        kept=self.raf.run({'op':'create','tabs':[{'title':'Yeni başlık','url':'https://example.com/a|b) c'}]})
-        self.assertEqual(self.raf.run({'op':'read','id':kept['id']})['tabs'][0]['title'],'Bir')
+        kept=self.raf.run({'op':'create','tabs':[{'title':'New title','url':'https://example.com/a|b) c'}]})
+        self.assertEqual(self.raf.run({'op':'read','id':kept['id']})['tabs'][0]['title'],'One')
         self.raf.run({'op':'write_settings','settings':{'duplicate_title':'update'}})
-        updated=self.raf.run({'op':'create','tabs':[{'title':'Yeni başlık','url':'https://example.com/a|b) c'}]})
-        self.assertEqual(self.raf.run({'op':'read','id':updated['id']})['tabs'][0]['title'],'Yeni başlık')
+        updated=self.raf.run({'op':'create','tabs':[{'title':'New title','url':'https://example.com/a|b) c'}]})
+        self.assertEqual(self.raf.run({'op':'read','id':updated['id']})['tabs'][0]['title'],'New title')
 
     def test_merge_moves_sources_to_trash(self):
         a=self.create()
-        b=self.raf.run({'op':'create','name':'İkinci','tabs':[{'title':'B','url':'https://b.test'}]})
-        merged=self.raf.run({'op':'merge','ids':[a['id'],b['id']],'name':'Birleşik'})
+        b=self.raf.run({'op':'create','name':'Second','tabs':[{'title':'B','url':'https://b.test'}]})
+        merged=self.raf.run({'op':'merge','ids':[a['id'],b['id']],'name':'Combined'})
         doc=self.raf.run({'op':'read','id':merged['id']})
         self.assertEqual(len(doc['tabs']),2)
         self.assertEqual(doc['fields']['merged_from'],[a['id'],b['id']])
@@ -262,7 +262,7 @@ class RafTests(unittest.TestCase):
         self.assertEqual(self.raf.run({'op':'read_last_save'})['groups'],[])
 
     def test_domain_rule_selects_real_folder(self):
-        folder=self.raf.run({'op':'create_folder','name':'Belgeler'})
+        folder=self.raf.run({'op':'create_folder','name':'Documents'})
         self.raf.run({'op':'write_settings','settings':{'rules':[{'domain':'example.com','folder':folder['id']}]}})
         item=self.raf.run({'op':'create','tabs':[{'title':'A','url':'https://docs.example.com/a'}]})
         self.assertEqual(item['folder'],folder['id'])

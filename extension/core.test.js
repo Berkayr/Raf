@@ -10,12 +10,12 @@ test('bulk opening confirmation uses the configurable threshold',()=>{
   assert.equal(openingPlan(4,false,{open_confirmation_threshold:3}).confirm,true);
   assert.equal(openingPlan(9,false).target,'current');
   assert.equal(openingPlan(9,false).discard,true);
-  assert.throws(()=>openingPlan(101,false),/En çok 100/);
+  assert.throws(()=>openingPlan(101,false),/At most 100/);
 });
 
 test('statistics keep undated imports separate without inventing dates',()=>{
   const now=new Date('2026-09-30T12:00:00Z').getTime();
-  const groups=[{id:'g',folder:'İş',starred:true}];
+  const groups=[{id:'g',folder:'Work',starred:true}];
   const docs=[{tabs:[
     {url:'https://a.test/1',added:null,source:'onetab-import',open_count:0},
     {url:'https://a.test/2',added:'2026-09-29T12:00:00Z',open_count:2,last_opened:'2026-09-30T10:00:00Z'}]}];
@@ -38,7 +38,7 @@ test('refreshing identical data preserves card DOM nodes',()=>{
   const groups=[{id:'a'},{id:'b'}];
   reconcileGroupCards(root,groups,new Set(),group=>card(group.id));
   const first=[...root.children];
-  reconcileGroupCards(root,groups,new Set(),()=>{throw Error('Kart yeniden oluşturuldu');});
+  reconcileGroupCards(root,groups,new Set(),()=>{throw Error('Card recreated');});
   assert.strictEqual(root.children[0],first[0]);
   assert.strictEqual(root.children[1],first[1]);
   reconcileGroupCards(root,groups,new Set(['b']),group=>card(group.id));
@@ -68,8 +68,22 @@ test('left click removes, middle click retains, locked groups retain tabs',async
 });
 test('failed tab opening preserves the saved record',async()=>{
   let removed=false;
-  await assert.rejects(restoreTabs([{id:'t'}],async()=>{throw Error('kapalı');},async()=>{removed=true;},openMode({button:0})),/kapalı/);
+  await assert.rejects(restoreTabs([{id:'t'}],async()=>{throw Error('closed');},async()=>{removed=true;},openMode({button:0})),/closed/);
   assert.equal(removed,false);
+});
+
+test('bulk restore limits concurrency, preserves create order, and reports progress',async()=>{
+  const tabs=[0,1,2].map(id=>({id}));
+  const calls=[],progress=[];
+  const start=Date.now();
+  await restoreTabs(tabs,async tab=>{
+    calls.push(tab.id);
+    await new Promise(resolve=>setTimeout(resolve,45));
+    return {id:tab.id+10};
+  },async()=>{}, {keep:true},false,{concurrency:3,onProgress:(done,total)=>progress.push([done,total])});
+  assert.ok(Date.now()-start<120,'three waits should overlap instead of taking three timeouts');
+  assert.deepEqual(calls,[0,1,2]);
+  assert.deepEqual(progress,[[1,3],[2,3],[3,3]]);
 });
 
 test('library opens before closing the final eligible window tab',async()=>{
@@ -94,24 +108,24 @@ test('failure in a second window rolls back the first and leaves tabs open',asyn
   const events=[];let n=0;
   await assert.rejects(saveWindows([{tabs:[{id:1,url:'https://a.test'}]},{tabs:[{id:2,url:'https://b.test'}]}],
     async()=>{if (++n===2)throw Error('disk');return{id:'first',summary:'hash'};},
-    async()=>events.push('close'),{rollback:async group=>events.push('trash:'+group.id)}),/Yarım kalan kayıt geri alındı/);
+    async()=>events.push('close'),{rollback:async group=>events.push('trash:'+group.id)}),/incomplete save was rolled back/);
   assert.deepEqual(events,['trash:first']);
 });
 
 test('library opening failure rolls back the file and leaves tabs open',async()=>{
   const calls=[];
   await assert.rejects(saveWindows([{tabs:[{id:1,url:'https://a.test'}]}],async()=>({id:'g',summary:'h'}),
-    async()=>calls.push('close'),{prepare:async()=>{throw Error('page açılamadı');},
-      rollback:async()=>calls.push('trash')}),/Yarım kalan kayıt geri alındı/);
+    async()=>calls.push('close'),{prepare:async()=>{throw Error('page failed to open');},
+      rollback:async()=>calls.push('trash')}),/incomplete save was rolled back/);
   assert.deepEqual(calls,['trash']);
 });
 
 test('save requests preserve browser tab group metadata',async()=>{
   let payload;
-  const api={tabGroups:{get:async id=>{assert.equal(id,2);return{title:'Araştırma',color:'blue',collapsed:true};}}};
+  const api={tabGroups:{get:async id=>{assert.equal(id,2);return{title:'Research',color:'blue',collapsed:true};}}};
   await saveWindows([{tabs:[{id:7,url:'https://a.test',groupId:2}]}],async p=>{payload=p;return{id:'g',summary:'h'};},async()=>{},
     {system:'windows',tabMeta:tab=>tabGroupMeta(api,tab)});
-  assert.deepEqual(payload.tabs[0].tab_group,{name:'Araştırma',color:'blue',collapsed:true});
+  assert.deepEqual(payload.tabs[0].tab_group,{name:'Research',color:'blue',collapsed:true});
   assert.equal(payload.tabs[0].source_window,0);
 });
 
@@ -124,11 +138,11 @@ test('restore browser groups with their names and colors',async()=>{
   const calls=[];let id=10;
   const api={tabs:{group:async x=>{calls.push(x);return id++;}},tabGroups:{update:async(i,x)=>calls.push([i,x])}};
   await restoreGroups([
-    {tab:{tab_group:{name:'İş',color:'blue'}},result:{id:1}},
-    {tab:{tab_group:{name:'İş',color:'blue'}},result:{id:2}},
-    {tab:{tab_group:{name:'Ev',color:'red'}},result:{id:3}}],api,'Diğer',true);
-  assert.deepEqual(calls,[{tabIds:[1,2]},[10,{title:'İş',color:'blue',collapsed:true}],
-    {tabIds:[3]},[11,{title:'Ev',color:'red',collapsed:true}]]);
+    {tab:{tab_group:{name:'Work',color:'blue'}},result:{id:1}},
+    {tab:{tab_group:{name:'Work',color:'blue'}},result:{id:2}},
+    {tab:{tab_group:{name:'Home',color:'red'}},result:{id:3}}],api,'Other',true);
+  assert.deepEqual(calls,[{tabIds:[1,2]},[10,{title:'Work',color:'blue',collapsed:true}],
+    {tabIds:[3]},[11,{title:'Home',color:'red',collapsed:true}]]);
 });
 
 test('undo trashes groups before reopening tabs',async()=>{
@@ -154,12 +168,12 @@ test('YouTube playback position is added to the saved URL',async()=>{
 });
 
 test('live collections preserve tab identities and history',async()=>{
-  const updated=await buildLiveTabs([{id:'old',url:'https://a.test',title:'Eski',open_count:4,
+  const updated=await buildLiveTabs([{id:'old',url:'https://a.test',title:'Old',open_count:4,
     added:'2024-01-01T00:00:00Z'}],
-    [{id:1,url:'https://a.test',title:'Yeni'},{id:2,url:'https://b.test',title:'B'},
-     {id:3,url:'brave://settings',title:'Ayarlar'}],async()=>({tab_group:null}),'2026-09-30T00:00:00Z');
+    [{id:1,url:'https://a.test',title:'New'},{id:2,url:'https://b.test',title:'B'},
+     {id:3,url:'brave://settings',title:'Settings'}],async()=>({tab_group:null}),'2026-09-30T00:00:00Z');
   assert.equal(updated.length,2);assert.equal(updated[0].id,'old');
-  assert.equal(updated[0].open_count,4);assert.equal(updated[0].title,'Yeni');
+  assert.equal(updated[0].open_count,4);assert.equal(updated[0].title,'New');
   assert.equal(updated[0].added,'2024-01-01T00:00:00Z');
   assert.equal(updated[1].added,'2026-09-30T00:00:00Z');
 });

@@ -43,6 +43,30 @@ export function migrateSettings(value) {
   return result;
 }
 
+export function migrateUiPrefs(value={}) {
+  const prefs={...value};
+  if(prefs.density!=='compact'&&prefs.density!=='comfortable')
+    prefs.density=prefs.compact?'compact':'comfortable';
+  delete prefs.compact;
+  return prefs;
+}
+
+export function visibleFolderIds(folders,query='',locale) {
+  if(!query)return null;
+  const visible=new Set(), normalized=query.toLocaleLowerCase(locale);
+  for(const folder of folders)if(folder.name.toLocaleLowerCase(locale).includes(normalized)){
+    let current=folder;
+    while(current&&!visible.has(current.id)){
+      visible.add(current.id);current=folders.find(item=>item.id===current.parent);
+    }
+  }
+  return visible;
+}
+
+export function hasAiHistory(groups,suggestions=[],journals=[]) {
+  return groups.some(group=>group.ai_locked||group.ai)||suggestions.length>0||journals.length>0;
+}
+
 const pending=new WeakMap();
 export function migrateStoredSettings(api) {
   if(!api?.storage?.local)return Promise.resolve();

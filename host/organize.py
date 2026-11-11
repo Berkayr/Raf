@@ -33,7 +33,7 @@ def validate_fields(fields, allowed):
         if key not in fields:
             continue
         labels = fields[key]
-        if not isinstance(labels, list) or any(not re.fullmatch(r'[a-z0-9çğıöşü-]+(?:/[a-z0-9çğıöşü-]+)*', x) for x in labels):
+        if not isinstance(labels, list) or any(x != x.lower() or not re.fullmatch(r'[^\W_]+(?:-[^\W_]+)*(?:/[^\W_]+(?:-[^\W_]+)*)*', x, re.UNICODE) for x in labels):
             raise ValueError(t('tag_invalid'))
     if 'kind' in fields and fields['kind'] not in (
             None, 'video', 'article', 'document', 'tool', 'shopping', 'social', 'other'):

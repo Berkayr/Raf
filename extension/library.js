@@ -1,4 +1,4 @@
-import {LEGACY_AUTO_NAME} from './settings-migration.js';
+import {LEGACY_AUTO_NAME,migrateUiPrefs,visibleFolderIds,hasAiHistory} from './settings-migration.js';
 import {openMode, restoreTabs, restoreGroups, reminderTime, reconcileGroupCards,
   computeStatistics, timeBuckets, openingPlan, matchesColorAndTag, sortGroups,
   requireOpenTabs, toggleGroupList, hasTabs, mergeSites} from './core.js';
@@ -329,6 +329,15 @@ async function refresh() {
   for (const id of previous.keys()) if (!groups.some(group => group.id === id)) state.docs.delete(id);
   for (const id of changed) state.docs.delete(id);
   state.groups = groups;
+  if(uiPrefs.showAiTools===undefined){
+    try{
+      const [suggestions,journals]=await Promise.all([ask({op:'list_suggestions'}),ask({op:'organize_journals'})]);
+      uiPrefs.showAiTools=hasAiHistory(groups,suggestions.suggestions,journals.journals);
+    }
+    catch{uiPrefs.showAiTools=hasAiHistory(groups);}
+    savePrefs();
+  }
+  syncAiTools();
   state.settings = settings;
   state.folders = folders;
   state.dashboardMeta=initial;
@@ -441,23 +450,39 @@ async function openItems(items, event = {}, single = false) {
     const win = await openTargetWindow(chrome,{incognito: target === 'incognito'},background);
     windowId = win.id;
   }
-  let count=0;
+  let count=0, launched=0;
   const all=[];
-  for(const {group,current,tabs} of prepared){
-    const mode = openMode(event, current.fields.locked);
-    const created = [];
-    const opened = await restoreTabs(tabs, async tab => {
-      if(count && count%options.batch===0 && options.delay)await new Promise(resolve=>setTimeout(resolve,options.delay));
-      const result = await createTab(tab, mode, windowId,{...options,target,single});
-      created.push({tab, result});
-      count++;
-      return result;
-    }, async()=>{}, {...mode, keep:true}, current.fields.locked);
-    if (target === 'group' || target === 'collapsed') {
-      await restoreGroups(created,chrome,group.name,target==='collapsed',group.color||'grey');
+  const showProgress=total>1;
+  // Creation (and the batch delay) runs one at a time in source order; only discard waits overlap.
+  let chain=Promise.resolve();
+  const serial=fn=>{const step=chain.then(async()=>{
+    const position=launched++;
+    if(position && position%options.batch===0 && options.delay)await new Promise(resolve=>setTimeout(resolve,options.delay));
+    return fn();
+  });chain=step.catch(()=>{});return step;};
+  try {
+    for(const {group,current,tabs} of prepared){
+      const mode = openMode(event, current.fields.locked);
+      const created = new Array(tabs.length);
+      const opened = await restoreTabs(tabs, async (tab,index) => {
+        const result = await createTab(tab, mode, windowId,{...options,target,single,serial});
+        created[index]={tab,result};
+        return result;
+      }, async()=>{}, {...mode, keep:true}, current.fields.locked, {
+        concurrency:single?1:3,
+        onProgress:()=>{
+          count++;
+          if(showProgress)$('alert').textContent=tp('openingProgress',count,total);
+        }
+      });
+      if (target === 'group' || target === 'collapsed') {
+        await restoreGroups(created,chrome,group.name,target==='collapsed',group.color||'grey');
+      }
+      await recordOpened(group,current,opened,mode);
+      all.push(...opened);
     }
-    await recordOpened(group,current,opened,mode);
-    all.push(...opened);
+  } finally {
+    if(showProgress)$('alert').textContent='';
   }
   if(windowId&&background)await keepFocus(chrome,self);
   await refresh();
@@ -565,14 +590,14 @@ function download(name,content,type){
 async function copyGroup(group){
   const d=await doc(group);
   const answer=await editFields(t('copyLinks'),[{label:t('format'),
-    value:'markdown',options:[['markdown','Markdown'],['liste',t('plainList')],['zengin',t('richText')]]}]);
+    value:'markdown',options:[['markdown','Markdown'],['plain',t('plainList')],['rich',t('richText')]]}]);
   if(!answer)return;
   const format=answer[0];
   const markdown=`# ${group.name}\n\n${d.tabs.map(t=>`- [${t.title||t.url}](<${t.url}>)`).join('\n')}`;
   const plain=d.tabs.map(t=>`${t.url} | ${t.title||t.url}`).join('\n');
   if(format==='markdown')await navigator.clipboard.writeText(markdown);
-  else if(format==='liste')await navigator.clipboard.writeText(plain);
-  else if(format==='zengin')await navigator.clipboard.write([new ClipboardItem({
+  else if(format==='plain')await navigator.clipboard.writeText(plain);
+  else if(format==='rich')await navigator.clipboard.write([new ClipboardItem({
     'text/html':new Blob([groupHtml(group,d)],{type:'text/html'}),
     'text/plain':new Blob([plain],{type:'text/plain'})})]);
   else throw Error(t('errFormat'));
@@ -587,21 +612,36 @@ function renderFolders() {
     await ask({op:'create_folder',name:name.trim(),parent:state.folders.some(f=>f.id===parent)?parent:null,
       order:state.folders.length}); await refresh();
   }));
+  const folderSearch=text('input');folderSearch.type='search';folderSearch.placeholder=t('searchFolders');
+  folderSearch.setAttribute('aria-label',t('searchFolders'));folderSearch.value=uiPrefs.folderQuery||'';
+  folderSearch.addEventListener('input',()=>{const value=folderSearch.value,start=folderSearch.selectionStart,end=folderSearch.selectionEnd;
+    uiPrefs.folderQuery=value;savePrefs();renderFolders();const replacement=$('folders').querySelector('input[type="search"]');
+    replacement.focus();replacement.setSelectionRange(start,end);});
+  box.append(folderSearch);
   const children = new Map();
   for(const f of state.folders){const parent=f.parent||'';if(!children.has(parent))children.set(parent,[]);children.get(parent).push(f);}
   const seen=new Set();
+  const query=folderSearch.value.trim(), visibleFolders=visibleFolderIds(state.folders,query,LOCALE);
   const draw=(parent,depth)=>{
     for(const f of (children.get(parent)||[]).sort((a,b)=>Number(b.pinned)-Number(a.pinned)||a.order-b.order||a.name.localeCompare(b.name,LOCALE))){
       if(seen.has(f.id))continue; seen.add(f.id);
-      const row=text('div','', 'folderrow'); row.style.paddingInlineStart=`${depth*12}px`;
-      const folderButton=button('📁 '+f.name,()=>{state.view='folder:'+f.id;render();});
+      if(visibleFolders&&!visibleFolders.has(f.id))continue;
+      const row=text('div','', 'folderrow'); row.style.paddingInlineStart=`${depth*8}px`;
+      const descendants=children.get(f.id)||[], count=state.groups.filter(g=>g.folder===f.id).length;
+      if(descendants.length){const toggle=button(uiPrefs.folderCollapsed?.[f.id]?'▸':'▾',()=>{
+        uiPrefs.folderCollapsed={...(uiPrefs.folderCollapsed||{}),[f.id]:!uiPrefs.folderCollapsed?.[f.id]};savePrefs();renderFolders();
+      });toggle.className='folder-expand';toggle.setAttribute('aria-label',t('toggleFolder'));row.append(toggle);}
+      else row.append(text('span','','folder-expand-placeholder'));
+      const folderButton=button(f.name,()=>{state.view='folder:'+f.id;render();});
+      folderButton.classList.add('folder-name');folderButton.dataset.open=String(!uiPrefs.folderCollapsed?.[f.id]);
       folderButton.title=f.name;row.append(folderButton);
+      row.append(text('span',String(count),'folder-count'));
       row.append(button('⋯',async()=>{
-        const result=await editFields(t('folderAction'),[{label:t('action'),value:'name',options:[['name',t('name')],['order',t('order')],['sabitle',t('pin')],['sil',t('delete')]]}]);
+        const result=await editFields(t('folderAction'),[{label:t('action'),value:'name',options:[['name',t('name')],['order',t('order')],['pin',t('pin')],['delete',t('delete')]]}]);
         const action=result?.[0];if(!action)return;
-        if(action==='sil'){
+        if(action==='delete'){
           if(confirm(t('confirmDeleteFolder',f.name)))await ask({op:'delete_folder',id:f.id});
-        }else if(action==='sabitle')await ask({op:'edit_folder',id:f.id,pinned:!f.pinned});
+        }else if(action==='pin')await ask({op:'edit_folder',id:f.id,pinned:!f.pinned});
         else if(action==='order'){
           const result=await editFields(t('folderOrder'),[{label:t('order'),value:String(f.order),type:'number'}]);
           const order=result?.[0];if(order===undefined)return;
@@ -613,12 +653,12 @@ function renderFolders() {
         }else throw Error(t('errAction'));
         await refresh();
       }));
-      box.append(row);draw(f.id,depth+1);
+      box.append(row);if(!uiPrefs.folderCollapsed?.[f.id]||query)draw(f.id,depth+1);
     }
   };
   draw('',0);
   const legacy=[...new Set(state.groups.map(g=>g.folder).filter(v=>v&&!state.folders.some(f=>f.id===v)))].sort();
-  for(const folder of legacy) box.append(button('📁 '+folder,()=>{state.view='folder:'+folder;render();}));
+  for(const folder of legacy) {const item=button(folder,()=>{state.view='folder:'+folder;render();});item.className='legacy-folder';item.title=folder;box.append(item);}
 }
 
 function visible(group, skipSearch = false) {
@@ -647,7 +687,7 @@ function visible(group, skipSearch = false) {
 }
 
 function render(incremental = false, changed = new Set()) {
-  document.body.classList.toggle('compact',isCompact());
+  document.body.classList.toggle('density-compact',isCompact());
   for(const view of ['quick','tasks']){
     const item=document.querySelector(`aside [data-view="${view}"]`);
     if(item)item.hidden=!state.settings.show_legacy_marks;
@@ -671,11 +711,18 @@ function render(incremental = false, changed = new Set()) {
     const counts=new Map();
     for(const group of state.groups.filter(hasTabs))for(const label of group.tags||[])
       counts.set(label,(counts.get(label)||0)+1);
-    for(const [label,count] of [...counts].sort((a,b)=>a[0].localeCompare(b[0],LOCALE))){
-      const item=button(`${label} ${count}`,()=>{
+    const ordered=[...counts].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],LOCALE));
+    const tagSearch=text('input');tagSearch.type='search';tagSearch.placeholder=t('searchTags');tagSearch.setAttribute('aria-label',t('searchTags'));
+    tagSearch.value=uiPrefs.tagQuery||'';tagSearch.addEventListener('input',async()=>{const start=tagSearch.selectionStart,end=tagSearch.selectionEnd;uiPrefs.tagQuery=tagSearch.value;savePrefs();await render();
+      const replacement=$('tagFilters')?.querySelector('input[type="search"]');replacement?.focus();replacement?.setSelectionRange(start,end);});tagBox.append(tagSearch);
+    const filtered=ordered.filter(([label])=>label.toLocaleLowerCase(LOCALE).includes(tagSearch.value.toLocaleLowerCase(LOCALE)));
+    const shown=uiPrefs.showAllTags||tagSearch.value?filtered:filtered.slice(0,12);
+    for(const [label,count] of shown){
+      const item=button('',()=>{
         state.tagFilter=state.tagFilter===label?null:label;render();
-      });item.classList.toggle('active',state.tagFilter===label);tagBox.append(item);
+      });item.title=label;item.append(text('span',label,'tag-name'),text('span',String(count),'folder-count'));item.classList.toggle('active',state.tagFilter===label);tagBox.append(item);
     }
+    if(filtered.length>12&&!tagSearch.value)tagBox.append(button(uiPrefs.showAllTags?t('showLess'):t('showAll'),()=>{uiPrefs.showAllTags=!uiPrefs.showAllTags;savePrefs();render();}));
   }
   const root = $('groups');
   if (!incremental){pageObserver?.disconnect();root.replaceChildren();}
@@ -733,7 +780,7 @@ function render(incremental = false, changed = new Set()) {
     title.classList.add('toggle-title');
     // Title clicks collapse the list without opening or removing tabs.
     title.addEventListener('click',()=>{
-      toggleGroupList(group.id,ul,title,collapsedGroups,expandedGroups,isCompact());
+      toggleGroupList(group.id,ul,title,collapsedGroups,expandedGroups,false);
     });
     const taskLabel={pending:t('taskPending'),done:t('taskDone')}[group.task]||group.task;
     const flags=[group.locked?'🔒 '+t('locked'):'',state.settings.show_legacy_marks&&group.task?'☑ '+taskLabel:'',state.settings.show_legacy_marks&&group.quick_list?'⚡ '+t('quick'):'',group.archived?t('archive'):''].filter(Boolean);
@@ -816,7 +863,7 @@ function render(incremental = false, changed = new Set()) {
     }));
     side.append(actions);
     head.append(titleBox,side); card.append(head);
-    const ul=text('ul','', 'tabs'); ul.hidden=collapsedGroups.has(group.id) || (isCompact()&&!expandedGroups.has(group.id));
+    const ul=text('ul','', 'tabs'); ul.hidden=collapsedGroups.has(group.id);
     title.dataset.collapsed=ul.hidden?'1':''; card.append(ul);
     doc(group).then(d=>{
       if(isAutoNamed(group)){
@@ -1200,19 +1247,20 @@ function chart(rows, fields=['saved'], compact=false){
   return svg;
 }
 const uiPrefs={siteLimit:10,siteExpanded:false,dashRange:'30d',statsRange:'30d',layout:'folder',
-  compact:false,sidebarWidth:290,foldersOpen:true,tagsOpen:false,
+  density:'comfortable',sidebarWidth:290,foldersOpen:true,tagsOpen:false,folderCollapsed:{},
   statsSiteLimit:10,statsSiteExpanded:false};
-try{chrome.storage.local.get('uiPrefs').then(({uiPrefs:saved})=>{Object.assign(uiPrefs,saved||{});
+try{chrome.storage.local.get('uiPrefs').then(({uiPrefs:saved})=>{Object.assign(uiPrefs,migrateUiPrefs(saved||{}));
+  if(saved&&Object.hasOwn(saved,'compact'))savePrefs();
   document.documentElement.style.setProperty('--sidebar-width',`${Math.max(240,Math.min(600,Number(uiPrefs.sidebarWidth)||290))}px`);
-  $('compactToggle').checked=!!uiPrefs.compact;
+  $('densitySelect').value=uiPrefs.density;
+  if($('aiToolsToggle'))$('aiToolsToggle').checked=!!uiPrefs.showAiTools;
   for(const [id,key] of [['folderSection','foldersOpen'],['tagSection','tagsOpen']])$(id).open=!!uiPrefs[key];
   state.layout=uiPrefs.layout==='time'?'time':'folder';$('layout').value=state.layout;
   $('sort').hidden=state.layout==='time';$('timeSort').hidden=state.layout!=='time';
   if(state.groups.length)render();
   state.dashboardFingerprint=null;renderDashboard().catch(report);}).catch(()=>{});}catch{}
 // Large views start collapsed for this visit only; the saved preference stays as the user set it.
-const AUTO_COMPACT_VIEWS=['archive','topics','cleanup'];
-function isCompact(){return state.compactOverride??!!uiPrefs.compact;}
+function isCompact(){return uiPrefs.density==='compact';}
 function savePrefs(){try{chrome.storage.local.set({uiPrefs});}catch{}}
 const rangeLabels=[['7d',t('range7d')],['30d',t('range30d')],['12m',t('range12m')],['all',t('all')]];
 function rangePicker(key,onChange,ranges=rangeLabels){
@@ -1442,6 +1490,7 @@ function setupExtraUi(){
     ['journals',t('aiEdits')],['suggestions',t('aiSuggestions')]]){
     const item=button(label,()=>{state.view=view;render();});
     item.dataset.view=view;aside.insertBefore(item,first);
+    if(['ai_locked','journals','suggestions'].includes(view))item.dataset.aiTool='true';
   }
   const tags=text('div','', 'sidebar-tags');tags.id='tagFilters';
   const tagSection=document.createElement('details');tagSection.id='tagSection';
@@ -1558,9 +1607,17 @@ function setupAppearance(){
   const dim=document.createElement('input');dim.type='range';dim.min='0';dim.max='90';dim.setAttribute('aria-label',t('imageDim'));
   dim.addEventListener('change',()=>update({dim:Number(dim.value)}));
   row(t('theme'),segmented('theme',[['system',t('themeAuto')],['light',t('themeLight')],['dark',t('themeDark')]]));
+  const density=document.createElement('select');density.id='densitySelect';
+  for(const [value,key] of [['comfortable','comfortable'],['compact','compact']]){const option=text('option',t(key));option.value=value;density.append(option);}
+  density.value=uiPrefs.density;density.addEventListener('change',()=>{uiPrefs.density=density.value;savePrefs();render();});
+  row(t('density'),density);
+  const aiLine=text('label','');const aiToggle=document.createElement('input');aiToggle.type='checkbox';aiToggle.id='aiToolsToggle';aiToggle.checked=!!uiPrefs.showAiTools;
+  aiToggle.addEventListener('change',()=>{uiPrefs.showAiTools=aiToggle.checked;savePrefs();syncAiTools();});
+  aiLine.append(aiToggle,document.createTextNode(' '+t('aiAgentTools')));
   row(t('accentColor'),accentRow);
   row(t('background'),segmented('background',[['none',t('none')],['tint',t('backgroundTint')],['color',t('backgroundColor')],['image',t('backgroundImage')]]),bgPicker,choose,file);
   const dimRow=row(t('imageDim'),dim);
+  box.append(aiLine);
   const settings=$('settingsDialog');settings.insertBefore(box,settings.querySelector('h2').nextSibling);
   function sync(){
     for(const group of box.querySelectorAll('.segmented'))
@@ -1577,18 +1634,28 @@ function setupAppearance(){
   }
   loadAppearance(chrome,root).then(value=>{prefs=value;sync();});
 }
+function syncAiTools(){for(const item of document.querySelectorAll('[data-ai-tool]'))item.hidden=!uiPrefs.showAiTools;}
 
 const layoutLabel=text('label',t('view')+' ','view-toggle');
-const compactLabel=text('label',t('compact')+' ','view-toggle');
-const compactToggle=document.createElement('input');compactToggle.type='checkbox';compactToggle.id='compactToggle';
-compactLabel.append(compactToggle);$('count').before(compactLabel);
-compactToggle.addEventListener('change',()=>{uiPrefs.compact=compactToggle.checked;state.compactOverride=null;savePrefs();render();});
+// One icon button toggles every group open or closed, keeping the search box wide.
+let allCollapsed=false;
+const collapseAll=button('',()=>{
+  allCollapsed=!allCollapsed;
+  if(allCollapsed)for(const group of state.groups)collapsedGroups.add(group.id);else collapsedGroups.clear();
+  expandedGroups.clear();syncFoldAll();render();
+});
+collapseAll.className='fold-all';$('count').before(collapseAll);
+function syncFoldAll(){
+  const label=t(allCollapsed?'expandAll':'collapseAll');
+  collapseAll.title=label;collapseAll.setAttribute('aria-label',label);collapseAll.dataset.state=allCollapsed?'collapsed':'expanded';
+}
+syncFoldAll();
 const layoutSelect=document.createElement('select');layoutSelect.id='layout';
 for(const [value,label] of [['folder',t('layoutFolders')],['time',t('layoutTime')]]){
   const option=text('option',label);option.value=value;layoutSelect.append(option);
 }
 layoutLabel.append(layoutSelect);
-compactLabel.before(layoutLabel);
+collapseAll.before(layoutLabel);
 layoutSelect.addEventListener('change',()=>{
   state.layout=layoutSelect.value;uiPrefs.layout=state.layout;savePrefs();
   $('sort').hidden=state.layout==='time';$('timeSort').hidden=state.layout!=='time';render();
@@ -1650,7 +1717,7 @@ $('clearSelection').addEventListener('click',()=>{state.selected.clear();state.s
 $('openSelected').addEventListener('click',event=>openSelected(event).catch(report));
 $('bulkTrash').addEventListener('click',async()=>{
   if(!confirm(tp('confirmTrashGroups',state.selected.size)))return;
-  await ask({op:'backup',reason:'bulk-cope-move'});
+  await ask({op:'backup',reason:'bulk-trash-move'});
   for(const id of state.selected){
     const group=state.groups.find(item=>item.id===id);
     if(group)await ask({op:'move_to_trash',id,expected_summary:group.summary});
@@ -1744,8 +1811,6 @@ for(const b of document.querySelectorAll('aside [data-view]'))b.addEventListener
     state.siteFilter=null;state.siteSubdomains=false;state.layout=uiPrefs.layout==='time'?'time':'folder';$('layout').value=state.layout;
   }
   state.view=b.dataset.view;
-  state.compactOverride=AUTO_COMPACT_VIEWS.includes(state.view)?true:null;
-  $('compactToggle').checked=isCompact();
   document.querySelectorAll('aside [data-view]')
     .forEach(x=>x.classList.toggle('active',x===b));
   render();

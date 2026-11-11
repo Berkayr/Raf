@@ -94,9 +94,9 @@ class RevisionFiveTests(unittest.TestCase):
                    'tab': source_id, 'expected_revision': {source['id']: 1, target['id']: 1}})
         self.plan({'op': 'split_group', 'group': target['id'],
                    'expected_revision': self.doc(target)['fields']['revision'],
-                   'clusters': [{'tabs': [source_id], 'name': 'Bölüm'}]})
+                   'clusters': [{'tabs': [source_id], 'name': 'Section'}]})
         split = next(g for g in self.raf.run({'op': 'list', 'size': 10})['groups']
-                     if g['name'] == 'Bölüm')
+                     if g['name'] == 'Section')
         self.plan({'op': 'merge_groups', 'groups': [source['id'], split['id']],
                    'expected_revision': {source['id']: self.doc(source)['fields']['revision'],
                                          split['id']: self.doc(split)['fields']['revision']}})
@@ -112,11 +112,11 @@ class RevisionFiveTests(unittest.TestCase):
     def test_time_list_paging_filters_and_reads_do_not_write(self):
         tabs = [{'title': f'Sekme {n}', 'url': f'https://a.test/{n}',
                  'source_order': n} for n in range(230)]
-        first = self.create('Bir', tabs, {'color': 'blue', 'tags': ['iş']})
+        first = self.create('One', tabs, {'color': 'blue', 'tags': ['work']})
         # A dated tab saved after the import must sort first. The date is relative to now;
         # a fixed calendar date silently became older than the import instant over time.
         later = (datetime.now(timezone.utc) + timedelta(days=1)).isoformat(timespec='seconds')
-        second = self.create('İki', [{'title': 'Özel', 'url': 'https://b.test',
+        second = self.create('Two', [{'title': 'Special', 'url': 'https://b.test',
                                       'added': later}],
                              {'color': 'red'})
         root = self.raf.root
@@ -145,9 +145,9 @@ class RevisionFiveTests(unittest.TestCase):
     def test_same_second_saves_have_deterministic_order(self):
         fixed = '2026-10-15T10:00:00+00:00'
         with patch('host.raf.now', return_value=fixed):
-            first = self.create('Bir', [{'title': f'A{n}', 'url': f'https://a.test/{n}'}
+            first = self.create('One', [{'title': f'A{n}', 'url': f'https://a.test/{n}'}
                                         for n in range(5)], source='raf')
-            second = self.create('İki', [{'title': f'B{n}', 'url': f'https://b.test/{n}'}
+            second = self.create('Two', [{'title': f'B{n}', 'url': f'https://b.test/{n}'}
                                          for n in range(5)], source='raf')
         newest = self.raf.run({'op': 'time_list', 'sort': 'newest'})['rows']
         self.assertEqual([row['title'] for row in newest],
@@ -169,9 +169,9 @@ class RevisionFiveTests(unittest.TestCase):
         self.assertTrue(all(len(x) == 26 for x in ids))
 
     def test_empty_cleanup_deletes_all_empty_groups(self):
-        empty = self.create('Boş arşiv', [], {'archived': True})
+        empty = self.create('Empty archive', [], {'archived': True})
         active = self.create('Etkin', [], {'archived': False})
-        full = self.create('Dolu arşiv', [{'title': 'A', 'url': 'https://a.test'}],
+        full = self.create('Full archive', [{'title': 'A', 'url': 'https://a.test'}],
                            {'archived': True})
         self.assertEqual(self.raf.run({'op': 'delete_empty_groups'}), {'deleted': 2})
         remaining = {g['id'] for g in self.raf.run({'op': 'list'})['groups']}

@@ -173,16 +173,16 @@ class HostCatalogTests(unittest.TestCase):
             config.write_text(json.dumps({'data_root': str(Path(tmp) / 'data')}), encoding='utf-8')
             raf = Raf(config)
             with self.assertRaisesRegex(ValueError, 'Unknown operation'):
-                raf.run({'op': 'yok'})
+                raf.run({'op': 'unknown_op'})
             with self.assertRaisesRegex(ValueError, 'Bilinmeyen işlem'):
-                raf.run({'op': 'yok', '_locale': 'tr-TR'})
+                raf.run({'op': 'unknown_op', '_locale': 'tr-TR'})
             with self.assertRaisesRegex(ValueError, 'عملية غير معروفة'):
-                raf.run({'op': 'yok', '_locale': 'ar'})
+                raf.run({'op': 'unknown_op', '_locale': 'ar'})
             created = raf.run({'op': 'create', '_locale': 'es', 'tabs': []})
             self.assertEqual(created['name'], 'Grupo nuevo')
             config.write_text(json.dumps({'data_root': str(Path(tmp) / 'data'), 'language': 'tr'}), encoding='utf-8')
             with self.assertRaisesRegex(ValueError, 'Bilinmeyen işlem'):
-                Raf(config).run({'op': 'yok'})
+                Raf(config).run({'op': 'unknown_op'})
 
     def test_auto_named_groups_are_recognised_in_any_language(self):
         with tempfile.TemporaryDirectory(dir=PROJECT) as tmp:

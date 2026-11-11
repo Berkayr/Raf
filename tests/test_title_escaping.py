@@ -8,7 +8,7 @@ from host.raf import parse, render  # noqa: E402
 
 FIELDS = {'schema': 'raf/v2', 'id': '01M3S2CZ3R98HAQDEB8ZD8AHEP', 'name': 'Deneme', 'revision': 1}
 TITLES = ['[GitHub] Sudo email verification code', 'Workflows - n8n[DEV]', 'a ] b [ c',
-          r'C:\Ornek\yol\file', r'ters \] kaçış', '[[çift]]', 'sonu \\', 'Updated [October 2025]']
+          r'C:\Example\path\file', r'back \] slash', '[[double]]', 'end \\', 'Updated [October 2025]']
 
 
 class TitleEscapingTests(unittest.TestCase):
@@ -39,7 +39,7 @@ class TitleEscapingTests(unittest.TestCase):
             cfg = Path(tmp) / 'config.json'
             cfg.write_text('{"data_root": "%s"}' % (Path(tmp) / 'data').as_posix(), encoding='utf-8')
             raf = Raf(cfg)
-            bad = render(FIELDS, []) + '- [kırık başlık] (https://a.test/)\n'
+            bad = render(FIELDS, []) + '- [broken title] (https://a.test/)\n'
             with self.assertRaises(ValueError):
                 raf.atomic(Path(tmp) / 'data' / 'x.md', bad)
             self.assertFalse((Path(tmp) / 'data' / 'x.md').exists())

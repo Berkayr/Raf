@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400">
+  <defs>
+    <linearGradient id="cardBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fdfdfd"/>
+      <stop offset="100%" stop-color="#f5f5f9"/>
+    </linearGradient>
+
+    <linearGradient id="shelfGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6d6af8"/>
+      <stop offset="100%" stop-color="#4338ca"/>
+    </linearGradient>
+
+    <linearGradient id="clickGlow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7976ff"/>
+      <stop offset="100%" stop-color="#5b5bd6"/>
+    </linearGradient>
+
+    <filter id="softShadow" x="-6%" y="-8%" width="112%" height="120%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#18181b" flood-opacity="0.06"/>
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#18181b" flood-opacity="0.03"/>
+    </filter>
+  </defs>
+
+  <style>
+    .font { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif; }
+    .heading { font-size: 27px; font-weight: 750; fill: #18181b; letter-spacing: -0.6px; }
+    .sentence { font-size: 15px; font-weight: 400; fill: #6b6b76; line-height: 1.5; }
+    .badge-label { font-size: 10px; font-weight: 700; fill: #5b5bd6; letter-spacing: 0.08em; }
+    .tab-title { font-size: 11px; font-weight: 550; fill: #18181b; }
+    .shelf-title { font-size: 12px; font-weight: 650; fill: #18181b; }
+    .shelf-sub { font-size: 10.5px; font-weight: 450; fill: #8a8a96; }
+    .btn-text { font-size: 11.5px; font-weight: 600; fill: #ffffff; }
+  </style>
+
+  <!-- Background container -->
+  <rect width="640" height="400" fill="url(#cardBg)"/>
+  <rect x="1" y="1" width="638" height="398" rx="16" fill="none" stroke="#e3e3e8" stroke-width="1.5"/>
+
+  <!-- ================= TOP ILLUSTRATION ================= -->
+  <g class="font" transform="translate(100, 34)">
+    <g filter="url(#softShadow)">
+      <!-- Main container surface -->
+      <rect width="440" height="188" rx="12" fill="#ffffff" stroke="#e3e3e8" stroke-width="1"/>
+
+      <!-- Top browser bar: Clear, focused single tab -->
+      <rect width="440" height="42" rx="12" fill="#f8f8fb"/>
+      <path d="M0 30h440v12H0z" fill="#f8f8fb"/>
+      <line x1="0" y1="42" x2="440" y2="42" stroke="#e3e3e8" stroke-width="1"/>
+
+      <!-- Window controls -->
+      <circle cx="18" cy="21" r="4.5" fill="#ff5f56"/>
+      <circle cx="32" cy="21" r="4.5" fill="#ffbd2e"/>
+      <circle cx="46" cy="21" r="4.5" fill="#27c93f"/>
+
+      <!-- Single focused clean tab -->
+      <g transform="translate(64, 8)">
+        <rect width="148" height="34" rx="7" fill="#ffffff" stroke="#e3e3e8" stroke-width="1"/>
+        <line x1="1" y1="34" x2="147" y2="34" stroke="#ffffff" stroke-width="2"/>
+        <!-- Target / focus indicator -->
+        <circle cx="16" cy="17" r="4" fill="#5b5bd6"/>
+        <circle cx="16" cy="17" r="1.5" fill="#ffffff"/>
+        <text x="28" y="21" class="tab-title">Deep Work — Focus</text>
+      </g>
+
+      <!-- The "Save tabs" trigger button (center-right) with click indicator -->
+      <g transform="translate(268, 7)">
+        <rect width="138" height="28" rx="6" fill="url(#clickGlow)"/>
+        <!-- Downward arrow to shelf icon -->
+        <g transform="translate(10, 6)" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 12h11"/>
+          <path d="M7.5 2v7.5M4 6.5l3.5 3.5 3.5-3.5"/>
+        </g>
+        <text x="30" y="18.5" class="btn-text">One-click save</text>
+
+        <!-- Click cursor arrow & pulse ring -->
+        <g transform="translate(132, 20)">
+          <circle cx="0" cy="0" r="10" fill="none" stroke="#5b5bd6" stroke-width="1.5" opacity="0.4"/>
+          <!-- Mouse pointer arrow -->
+          <polygon points="0,0 2,12 5,8 10,11 11,9 6,6 10,4" fill="#18181b" stroke="#ffffff" stroke-width="1"/>
+        </g>
+      </g>
+
+      <!-- Mid section: Motion transition to the shelf -->
+      <g transform="translate(24, 52)">
+        <!-- Subtle arrow guides indicating tabs swept onto the shelf -->
+        <path d="M120 4 C 120 18, 140 22, 160 22" fill="none" stroke="#cfcfd7" stroke-width="1.5" stroke-dasharray="3 3"/>
+        <path d="M320 4 C 320 18, 300 22, 280 22" fill="none" stroke="#cfcfd7" stroke-width="1.5" stroke-dasharray="3 3"/>
+
+        <!-- "Research waiting safely on shelf" card -->
+        <g transform="translate(48, 20)">
+          <rect width="296" height="56" rx="8" fill="#fbfbfc" stroke="#e3e3e8" stroke-width="1"/>
+
+          <!-- Group folder color bar -->
+          <rect x="0" y="0" width="4" height="56" rx="2" fill="#5b5bd6"/>
+
+          <!-- Content inside the waiting card -->
+          <g transform="translate(16, 12)">
+            <!-- Group icon -->
+            <g transform="translate(0, 4)" fill="none" stroke="#5b5bd6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="1" y="1" width="14" height="14" rx="2"/>
+              <line x1="1" y1="5" x2="15" y2="5"/>
+              <line x1="5" y1="1" x2="5" y2="5"/>
+            </g>
+            <text x="24" y="14" class="shelf-title">Research: market trends</text>
+            <text x="24" y="30" class="shelf-sub">12 tabs saved • Reopen anytime</text>
+          </g>
+
+          <!-- Status badge: Waiting on shelf -->
+          <g transform="translate(210, 15)">
+            <rect width="72" height="22" rx="11" fill="#eeeffc"/>
+            <text x="36" y="15" font-size="10" font-weight="650" fill="#5b5bd6" text-anchor="middle">On Shelf</text>
+          </g>
+        </g>
+      </g>
+
+      <!-- The Shelf Bar at bottom -->
+      <g transform="translate(24, 146)">
+        <rect width="392" height="8" rx="4" fill="url(#shelfGrad)"/>
+        <!-- Shelf reflection -->
+        <rect x="6" y="16" width="380" height="3" rx="1.5" fill="#5b5bd6" opacity="0.12"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- ================= BOTTOM TEXT CONTENT ================= -->
+  <g class="font" transform="translate(320, 268)" text-anchor="middle">
+    <!-- Category Badge -->
+    <rect x="-60" y="0" width="120" height="22" rx="11" fill="#eeeffc"/>
+    <text x="0" y="15" class="badge-label">CLUTTER-FREE</text>
+
+    <!-- Main Card Title -->
+    <text x="0" y="52" class="heading">Get back to your work</text>
+
+    <!-- 1 Descriptive Sentence (wrapped with tspans) -->
+    <text x="0" y="84" class="sentence">
+      <tspan x="0" dy="0">One click clears the tab bar;</tspan>
+      <tspan x="0" dy="24">your research waits on the shelf.</tspan>
+    </text>
+  </g>
+</svg>

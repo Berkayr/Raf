@@ -14,7 +14,7 @@ class RevisionSixTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory(dir=PROJECT)
         self.base = Path(self.temp.name)
         config = self.base / 'config.json'
-        config.write_text(json.dumps({'data_root': str(self.base / 'data'), 'language': 'tr'}), encoding='utf-8')
+        config.write_text(json.dumps({'data_root': str(self.base / 'data'), 'language': 'en'}), encoding='utf-8')
         self.raf = Raf(config)
 
     def tearDown(self):
@@ -25,7 +25,7 @@ class RevisionSixTests(unittest.TestCase):
                              'fields': fields or {}, 'source': source})
 
     def test_empty_groups_permanent_delete_with_backup_and_log(self):
-        empty = self.create('Boş', [], {'archived': True, 'topic': 'Konu'})
+        empty = self.create('Empty', [], {'archived': True, 'topic': 'Konu'})
         full = self.create('Dolu', [{'title': 'A', 'url': 'https://a.test'}])
         result = self.raf.run({'op': 'delete_empty_groups'})
         self.assertEqual(result['deleted'], 1)
@@ -65,16 +65,16 @@ class RevisionSixTests(unittest.TestCase):
             {'site': 'music.youtube.com'}})['total'], 1)
 
     def test_folder_names_and_empty_statistics(self):
-        parent = self.raf.run({'op': 'create_folder', 'name': 'Eğlence'})
+        parent = self.raf.run({'op': 'create_folder', 'name': 'Entertainment'})
         child = self.raf.run({'op': 'create_folder', 'name': 'Anime', 'parent': parent['id']})
         self.create('A', [{'title': 'A', 'url': 'https://a.test'}], {'folder': child['id']})
         self.create('B', [{'title': 'B', 'url': 'https://b.test'}])
-        self.create('Boş', [], {'folder': child['id']})
+        self.create('Empty', [], {'folder': child['id']})
         stats = self.raf.run({'op': 'statistics'})
         self.assertEqual(stats['groups'], 2)
-        self.assertIn(('Eğlence / Anime', 1), stats['folders'])
-        self.assertIn(('Klasörsüz', 1), stats['folders'])
-        self.assertEqual(stats['folderIds']['Eğlence / Anime'], child['id'])
+        self.assertIn(('Entertainment / Anime', 1), stats['folders'])
+        self.assertIn(('No folder', 1), stats['folders'])
+        self.assertEqual(stats['folderIds']['Entertainment / Anime'], child['id'])
 
     def test_import_batch_source_order_survives_different_instants(self):
         self.create('Older import second', [{'title': 'B', 'url': 'https://b.test',
@@ -87,9 +87,9 @@ class RevisionSixTests(unittest.TestCase):
         self.assertEqual([r['title'] for r in rows], ['A', 'B'])
 
     def test_trash_search_order_and_single_tab_restore(self):
-        group = self.create('İki tab', [
+        group = self.create('Two tabs', [
             {'title': 'Bir', 'url': 'https://a.test/one'},
-            {'title': 'İki', 'url': 'https://b.test/two'}])
+            {'title': 'Two', 'url': 'https://b.test/two'}])
         moved = self.raf.run({'op': 'move_to_trash', 'id': group['id'],
                               'expected_summary': group['summary']})
         path = moved['file']
@@ -97,7 +97,7 @@ class RevisionSixTests(unittest.TestCase):
         tabs = self.raf.run({'op': 'read_trash', 'file': path})['tabs']
         self.raf.run({'op': 'restore_trash_tab', 'file': path, 'tab': tabs[0]['id']})
         remaining = self.raf.run({'op': 'read_trash', 'file': path})['tabs']
-        self.assertEqual([t['title'] for t in remaining], ['İki'])
+        self.assertEqual([t['title'] for t in remaining], ['Two'])
         self.assertEqual(self.raf.run({'op': 'list'})['total'], 1)
 
 

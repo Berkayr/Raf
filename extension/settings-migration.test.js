@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {migrateSettings,migrateStoredSettings} from './settings-migration.js';
+import {migrateSettings,migrateStoredSettings,migrateUiPrefs,visibleFolderIds,hasAiHistory} from './settings-migration.js';
 
 test('v1 settings migrate keys and enums without changing defaults or user text',()=>{
   const old={kopya:'reddet',kopya_baslik:'koru',anlik_dakika:9,arka_planda_ac:false,
@@ -36,4 +36,20 @@ test('failed settings write retains original keys and can be retried',async()=>{
   assert.deepEqual(stored,{kopya:'reddet'});
   fail=false;await migrateStoredSettings(api);
   assert.equal(stored.duplicates,'refuse');assert.equal(stored.settingsSchema,'raf/v2');
+});
+
+test('UI preferences migrate compact density and preserve explicit density',()=>{
+  assert.equal(migrateUiPrefs({compact:true}).density,'compact');
+  assert.equal(migrateUiPrefs({compact:false}).density,'comfortable');
+  assert.equal(migrateUiPrefs({compact:true,density:'comfortable'}).density,'comfortable');
+});
+
+test('folder search includes matches and ancestors, and AI tools infer existing data',()=>{
+  const folders=[{id:'root',name:'Projects'},{id:'child',name:'Raf',parent:'root'},{id:'other',name:'Archive'}];
+  assert.deepEqual([...visibleFolderIds(folders,'raf')].sort(),['child','root']);
+  assert.equal(visibleFolderIds(folders,''),null);
+  assert.equal(hasAiHistory([{ai_locked:true}]),true);
+  assert.equal(hasAiHistory([], [{file:'suggestion.json'}]),true);
+  assert.equal(hasAiHistory([], [], [{file:'organize.json'}]),true);
+  assert.equal(hasAiHistory([]),false);
 });

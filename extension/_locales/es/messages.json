@@ -1175,6 +1175,7 @@
  "openSelected": {
   "message": "Abrir selección"
  },
+ "openingProgress_other": {"message":"Abriendo $P1$ / $P2$","placeholders":{"p1":{"content":"$1"},"p2":{"content":"$2"}}},
  "opsApplied_one": {
   "message": "$P1$ operación aplicada",
   "placeholders": {
@@ -1898,5 +1899,35 @@
  },
  "youtubePermission": {
   "message": "Permitir guardar la posición de reproducción de YouTube"
+ },
+ "collapseAll": {
+  "message": "Contraer todo"
+ },
+ "expandAll": {
+  "message": "Expandir todo"
+ },
+ "density": {
+  "message": "Densidad"
+ },
+ "comfortable": {
+  "message": "Cómoda"
+ },
+ "aiAgentTools": {
+  "message": "Herramientas del agente de IA"
+ },
+ "searchFolders": {
+  "message": "Buscar carpetas"
+ },
+ "toggleFolder": {
+  "message": "Expandir o contraer carpeta"
+ },
+ "searchTags": {
+  "message": "Buscar etiquetas"
+ },
+ "showAll": {
+  "message": "Mostrar todo"
+ },
+ "showLess": {
+  "message": "Mostrar menos"
  }
 }

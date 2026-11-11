@@ -1175,6 +1175,7 @@
  "openSelected": {
   "message": "打开所选"
  },
+ "openingProgress_other": {"message":"正在打开 $P1$ / $P2$","placeholders":{"p1":{"content":"$1"},"p2":{"content":"$2"}}},
  "opsApplied_one": {
   "message": "已应用 $P1$ 项操作",
   "placeholders": {
@@ -1898,5 +1899,35 @@
  },
  "youtubePermission": {
   "message": "允许保存 YouTube 播放进度"
+ },
+ "collapseAll": {
+  "message": "全部折叠"
+ },
+ "expandAll": {
+  "message": "全部展开"
+ },
+ "density": {
+  "message": "密度"
+ },
+ "comfortable": {
+  "message": "宽松"
+ },
+ "aiAgentTools": {
+  "message": "AI 代理工具"
+ },
+ "searchFolders": {
+  "message": "搜索文件夹"
+ },
+ "toggleFolder": {
+  "message": "展开或折叠文件夹"
+ },
+ "searchTags": {
+  "message": "搜索标签"
+ },
+ "showAll": {
+  "message": "显示全部"
+ },
+ "showLess": {
+  "message": "收起"
  }
 }

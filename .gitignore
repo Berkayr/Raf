@@ -1,5 +1,4 @@
-# private key and secrets
-anahtar/
+# private keys and secrets
 *.pem
 .env
 # logs, temp, caches
@@ -8,14 +7,3 @@ anahtar/
 tmp*/
 __pycache__/
 node_modules/
-# internal agent task/report notes (may contain personal paths)
-GOREV.md
-FIREFOX-GOREV.md
-AI-DUZEN.md
-RAPOR.md
-REVIZYON-*.md
-SONRAKI.md
-TASLAK.md
-GOREV-*.md
-RAPOR-*.md
-codex-*.log

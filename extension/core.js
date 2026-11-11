@@ -310,13 +310,22 @@ export function openMode(event = {}, locked = false) {
     background: event.button === 1};
 }
 
-export async function restoreTabs(tabs, create, remove, mode, locked = false) {
-  const opened = [];
-  for (const tab of tabs) {
-    const result = await create(tab);
-    if (!result?.id) throw Error(t('errTabNotOpened'));
-    opened.push(tab);
-  }
+export async function restoreTabs(tabs, create, remove, mode, locked = false, options = {}) {
+  const opened = new Array(tabs.length);
+  const limit = Math.max(1, Math.min(tabs.length || 1, Number(options.concurrency) || 1));
+  let next = 0, completed = 0, failure;
+  await Promise.all(Array.from({length:limit}, async()=>{
+    while (next < tabs.length && !failure) {
+      const index = next++;
+      try {
+        const result = await create(tabs[index], index);
+        if (!result?.id) throw Error(t('errTabNotOpened'));
+        opened[index] = tabs[index];
+        options.onProgress?.(++completed, tabs.length);
+      } catch (error) { failure ||= error; }
+    }
+  }));
+  if (failure) throw failure;
   if (!mode.keep && !locked && opened.length) await remove(opened);
   return opened;
 }

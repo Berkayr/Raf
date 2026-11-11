@@ -107,7 +107,7 @@ class LinuxInstallerTests(unittest.TestCase):
     def test_librewolf_custom_dirs_and_invalid_browser(self):
         self.install('--browser', 'librewolf', '--data-root', str(self.home / 'data'))
         self.assertTrue((self.home / '.librewolf/native-messaging-hosts' / f'{HOST}.json').exists())
-        custom = self.home / 'profil'
+        custom = self.home / 'profile'
         self.install('--browser', 'chromium', '--browser-directory', str(custom))
         self.assertTrue((custom / 'NativeMessagingHosts' / f'{HOST}.json').exists())
         target = self.home / 'flatpak-hosts'
@@ -191,10 +191,10 @@ class WindowsInstallerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(dir=PROJECT) as tmp:
             raf = Path(tmp) / 'Raf'
             raf.mkdir()
-            (raf / 'config.json').write_text(json.dumps({'data_root': r'D:\Senkron\Raf', 'language': 'tr'}), encoding='utf-8')
+            (raf / 'config.json').write_text(json.dumps({'data_root': r'D:\Sync\Raf', 'language': 'en'}), encoding='utf-8')
             run = self.run_script('-Browser', 'all', local=tmp)
             # Windows PowerShell 5.1 writes non-ASCII to pipes in the OEM code page; check ASCII only.
-            self.assertIn(r'D:\Senkron\Raf', run.stdout)
+            self.assertIn(r'D:\Sync\Raf', run.stdout)
             self.assertIn(r'HKCU:\Software\LibreWolf\NativeMessagingHosts\raf_host', run.stdout)
 
 

@@ -5,7 +5,7 @@ import {matchesColorAndTag, sortGroups} from './core.js';
 test('priority, color, tag and due-date sorting with combined filters',()=>{
   const groups=[
     {id:'a',name:'A',priority:2,color:'red',tags:['okul'],due_date:'2026-10-03',topic:'z'},
-    {id:'b',name:'B',priority:5,color:'blue',tags:['iş'],due_date:'2026-10-01',topic:'a'},
+    {id:'b',name:'B',priority:5,color:'blue',tags:['work'],due_date:'2026-10-01',topic:'a'},
     {id:'c',name:'C',priority:1,color:'blue',tags:['okul'],due_date:null,topic:'m'}
   ];
   assert.deepEqual(sortGroups(groups,'importance').map(g=>g.id),['b','a','c']);

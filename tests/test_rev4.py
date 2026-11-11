@@ -11,7 +11,7 @@ class RevisionFourTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory(dir=Path(__file__).parent.parent)
         base = Path(self.temp.name)
         config = base / 'config.json'
-        config.write_text(json.dumps({'data_root': str(base / 'data'), 'language': 'tr'}), encoding='utf-8')
+        config.write_text(json.dumps({'data_root': str(base / 'data'), 'language': 'en'}), encoding='utf-8')
         self.raf = Raf(config)
 
     def tearDown(self):
@@ -61,7 +61,7 @@ class RevisionFourTests(unittest.TestCase):
         second = self.raf.run({'op': 'statistics'})
         self.assertIs(first, second)
         self.assertEqual(first['tabs'], 1)
-        self.create('Başka', url='https://example.org/b')
+        self.create('Other', url='https://example.org/b')
         self.assertEqual(self.raf.run({'op': 'statistics'})['tabs'], 2)
 
     def test_locked_target_ai_note_and_cleanup_rule(self):
@@ -76,8 +76,8 @@ class RevisionFourTests(unittest.TestCase):
                  'fields': {'ai_note': 'sil'}}]}})
         self.assertEqual([entry['status'] for entry in result['ops']],
                          ['rejected', 'rejected'])
-        self.assertIn('AI kilidi', result['ops'][0]['error'])
-        self.assertIn('Desteklenmeyen alan', result['ops'][1]['error'])
+        self.assertIn('AI lock', result['ops'][0]['error'])
+        self.assertIn('Unsupported field', result['ops'][1]['error'])
         candidates = self.raf.run({'op': 'preview_cleanup'})['candidates']
         self.assertEqual([(c['group'], c['reason']) for c in candidates],
                          [(source['id'], 'blank_page')])

@@ -1175,6 +1175,7 @@
  "openSelected": {
   "message": "चयनित खोलें"
  },
+ "openingProgress_other": {"message":"खोला जा रहा है $P1$ / $P2$","placeholders":{"p1":{"content":"$1"},"p2":{"content":"$2"}}},
  "opsApplied_one": {
   "message": "$P1$ कार्रवाई लागू की गई",
   "placeholders": {
@@ -1898,5 +1899,35 @@
  },
  "youtubePermission": {
   "message": "YouTube प्लेबैक स्थिति सहेजने की अनुमति दें"
+ },
+ "collapseAll": {
+  "message": "सभी समेटें"
+ },
+ "expandAll": {
+  "message": "सभी फैलाएँ"
+ },
+ "density": {
+  "message": "घनत्व"
+ },
+ "comfortable": {
+  "message": "आरामदायक"
+ },
+ "aiAgentTools": {
+  "message": "AI एजेंट टूल"
+ },
+ "searchFolders": {
+  "message": "फ़ोल्डर खोजें"
+ },
+ "toggleFolder": {
+  "message": "फ़ोल्डर खोलें या बंद करें"
+ },
+ "searchTags": {
+  "message": "टैग खोजें"
+ },
+ "showAll": {
+  "message": "सभी दिखाएँ"
+ },
+ "showLess": {
+  "message": "कम दिखाएँ"
  }
 }

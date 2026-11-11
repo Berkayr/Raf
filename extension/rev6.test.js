@@ -38,7 +38,7 @@ test('bulk opening waits for URL commitment before discarding',async()=>{
 test('empty groups reject opening and title clicks only collapse lists',()=>{
   assert.equal(hasTabs({tab_count:0}),false);
   assert.equal(hasTabs({tab_count:1}),true);
-  assert.throws(()=>requireOpenTabs([]),/boş/);
+  assert.throws(()=>requireOpenTabs([]),/group is empty/);
   const list={hidden:false},title={dataset:{}},collapsed=new Set(),expanded=new Set();
   toggleGroupList('g',list,title,collapsed,expanded,false);
   assert.equal(list.hidden,true);assert.equal(title.dataset.collapsed,'1');
@@ -62,4 +62,17 @@ test('saving keeps the library closed by default',async()=>{
   await prepareSavedGroups([{id:'g',summary:'h'}],{open_library_after_save:true},
     async payload=>calls.push(payload.op),async()=>calls.push('library'));
   assert.deepEqual(calls.slice(1),['write_last_save','library']);
+});
+
+test('serial bulk opening creates tabs in source order even when lookups finish out of order',async()=>{
+  const created=[],delays=[30,0,10];let n=0,id=0;
+  const chrome={tabs:{query:async()=>{await new Promise(r=>setTimeout(r,delays[n++]));return [];},
+    create:async input=>{created.push(input.url);return {id:++id,url:'about:blank',active:false};},
+    get:async()=>({url:'about:blank',active:false}),discard:async()=>{},
+    onUpdated:{addListener:()=>{},removeListener:()=>{}}}};
+  let chain=Promise.resolve();
+  const serial=fn=>{const step=chain.then(fn);chain=step.catch(()=>{});return step;};
+  const urls=['https://a.test','https://b.test','https://c.test'];
+  await Promise.all(urls.map(url=>createLibraryTab(chrome,{url},{},null,{single:false,discard:false,serial},{})));
+  assert.deepEqual(created,urls);
 });

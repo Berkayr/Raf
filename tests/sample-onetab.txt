@@ -1,6 +1,6 @@
-https://example.com/a | İlk başlık
-file:///tmp/report.txt | Dosya | Ek
+https://example.com/a | First title
+file:///tmp/report.txt | File | Attachment
 
-chrome://settings | Ayarlar
+chrome://settings | Settings
 model:XXXX | model:XXXX
 https://example.org/b

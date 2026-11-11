@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400">
+  <defs>
+    <linearGradient id="cardBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fdfdfd"/>
+      <stop offset="100%" stop-color="#f5f5f9"/>
+    </linearGradient>
+
+    <linearGradient id="shelfGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6d6af8"/>
+      <stop offset="100%" stop-color="#4338ca"/>
+    </linearGradient>
+
+    <filter id="softShadow" x="-6%" y="-8%" width="112%" height="120%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#18181b" flood-opacity="0.06"/>
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#18181b" flood-opacity="0.03"/>
+    </filter>
+  </defs>
+
+  <style>
+    .font { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif; }
+    .heading { font-size: 27px; font-weight: 750; fill: #18181b; letter-spacing: -0.6px; }
+    .sentence { font-size: 15px; font-weight: 400; fill: #6b6b76; line-height: 1.5; }
+    .badge-label { font-size: 10px; font-weight: 700; fill: #5b5bd6; letter-spacing: 0.08em; }
+    .tab-title { font-size: 11px; font-weight: 550; fill: #18181b; }
+    .tab-asleep { font-size: 11px; font-weight: 450; fill: #8a8a96; }
+    .sleep-tag { font-size: 9.5px; font-weight: 600; fill: #5b5bd6; }
+    .shelf-note { font-size: 11.5px; font-weight: 550; fill: #5b5bd6; }
+  </style>
+
+  <!-- Background container -->
+  <rect width="640" height="400" fill="url(#cardBg)"/>
+  <rect x="1" y="1" width="638" height="398" rx="16" fill="none" stroke="#e3e3e8" stroke-width="1.5"/>
+
+  <!-- ================= TOP ILLUSTRATION ================= -->
+  <g class="font" transform="translate(100, 36)">
+    <!-- Browser window card -->
+    <g filter="url(#softShadow)">
+      <rect width="440" height="184" rx="12" fill="#ffffff" stroke="#e3e3e8" stroke-width="1"/>
+
+      <!-- Browser Header / Tab bar -->
+      <rect width="440" height="42" rx="12" fill="#f8f8fb"/>
+      <path d="M0 30h440v12H0z" fill="#f8f8fb"/>
+      <line x1="0" y1="42" x2="440" y2="42" stroke="#e3e3e8" stroke-width="1"/>
+
+      <!-- Window controls -->
+      <circle cx="18" cy="21" r="4.5" fill="#ff5f56"/>
+      <circle cx="32" cy="21" r="4.5" fill="#ffbd2e"/>
+      <circle cx="46" cy="21" r="4.5" fill="#27c93f"/>
+
+      <!-- Tab 1: Active Tab -->
+      <g transform="translate(64, 8)">
+        <rect width="128" height="34" rx="7" fill="#ffffff" stroke="#e3e3e8" stroke-width="1"/>
+        <line x1="1" y1="34" x2="127" y2="34" stroke="#ffffff" stroke-width="2"/>
+        <circle cx="16" cy="17" r="3.5" fill="#16a34a"/>
+        <text x="27" y="21" class="tab-title">Active workspace</text>
+      </g>
+
+      <!-- Tab 2: Reopened / Sleeping Tab -->
+      <g transform="translate(198, 8)">
+        <rect width="138" height="34" rx="7" fill="#f5f5f9" stroke="#cfcfd7" stroke-width="1" stroke-dasharray="3 2"/>
+        <!-- Moon / sleep icon -->
+        <g transform="translate(10, 9)" fill="none" stroke="#5b5bd6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 1.5a5.5 5.5 0 1 0 5.5 5.5A4.5 4.5 0 0 1 9 1.5z"/>
+        </g>
+        <text x="28" y="21" class="tab-asleep">Research note</text>
+        <!-- Asleep badge -->
+        <rect x="96" y="8" width="34" height="17" rx="4" fill="#eeeffc"/>
+        <text x="113" y="20" class="sleep-tag" text-anchor="middle">Zzz</text>
+      </g>
+
+      <!-- Tab 3: Reopened / Sleeping Tab 2 -->
+      <g transform="translate(342, 8)">
+        <rect width="86" height="34" rx="7" fill="#f5f5f9" stroke="#cfcfd7" stroke-width="1" stroke-dasharray="3 2"/>
+        <!-- Moon / sleep icon -->
+        <g transform="translate(10, 9)" fill="none" stroke="#5b5bd6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 1.5a5.5 5.5 0 1 0 5.5 5.5A4.5 4.5 0 0 1 9 1.5z"/>
+        </g>
+        <text x="28" y="21" class="tab-asleep">Docs...</text>
+      </g>
+
+      <!-- Window Body Area -->
+      <!-- Calm, light shelf section inside the view -->
+      <g transform="translate(24, 60)">
+        <!-- Clean workspace illustration: Light breeze / feather feeling -->
+        <rect width="392" height="66" rx="8" fill="#fbfbfc" stroke="#ebebef" stroke-width="1"/>
+
+        <!-- Resting tab items on shelf -->
+        <g transform="translate(16, 14)">
+          <rect width="108" height="38" rx="6" fill="#ffffff" stroke="#e3e3e8" stroke-width="1"/>
+          <path d="M12 12h18M12 18h28M12 24h14" stroke="#8a8a96" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="88" cy="19" r="6" fill="#eeeffc"/>
+          <!-- Little sleep moon -->
+          <path d="M88 15a3.5 3.5 0 1 0 3.5 3.5A3 3 0 0 1 88 15z" fill="#5b5bd6"/>
+        </g>
+
+        <g transform="translate(132, 14)">
+          <rect width="108" height="38" rx="6" fill="#ffffff" stroke="#e3e3e8" stroke-width="1"/>
+          <path d="M12 12h22M12 18h26M12 24h16" stroke="#8a8a96" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="88" cy="19" r="6" fill="#eeeffc"/>
+          <path d="M88 15a3.5 3.5 0 1 0 3.5 3.5A3 3 0 0 1 88 15z" fill="#5b5bd6"/>
+        </g>
+
+        <!-- Status notice on right -->
+        <g transform="translate(254, 18)">
+          <rect width="124" height="28" rx="14" fill="#eeeffc"/>
+          <!-- Sparkle / clean breeze icon -->
+          <g transform="translate(12, 6)" fill="none" stroke="#5b5bd6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 1v12M1 7h12M3 3l8 8M3 11l8-8"/>
+          </g>
+          <text x="32" y="18.5" class="shelf-note">Asleep until clicked</text>
+        </g>
+      </g>
+
+      <!-- The Shelf Bar (signature Raf element) -->
+      <g transform="translate(24, 142)">
+        <rect width="392" height="8" rx="4" fill="url(#shelfGrad)"/>
+        <!-- Shelf reflection -->
+        <rect x="4" y="16" width="384" height="3" rx="1.5" fill="#5b5bd6" opacity="0.12"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- ================= BOTTOM TEXT CONTENT ================= -->
+  <g class="font" transform="translate(320, 268)" text-anchor="middle">
+    <!-- Category Badge -->
+    <rect x="-68" y="0" width="136" height="22" rx="11" fill="#eeeffc"/>
+    <text x="0" y="15" class="badge-label">TABS START ASLEEP</text>
+
+    <!-- Main Card Title -->
+    <text x="0" y="52" class="heading">Free up your browser</text>
+
+    <!-- 1 Descriptive Sentence (wrapped with tspans, NO numbers/percentages) -->
+    <text x="0" y="84" class="sentence">
+      <tspan x="0" dy="0">Saved tabs are closed, not hidden; reopened tabs</tspan>
+      <tspan x="0" dy="24">start asleep until you click them.</tspan>
+    </text>
+  </g>
+</svg>

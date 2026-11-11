@@ -1175,6 +1175,7 @@
  "openSelected": {
   "message": "Open selected"
  },
+ "openingProgress_other": {"message":"Opening $P1$ / $P2$","placeholders":{"p1":{"content":"$1"},"p2":{"content":"$2"}}},
  "opsApplied_one": {
   "message": "$P1$ operation applied",
   "placeholders": {
@@ -1898,5 +1899,35 @@
  },
  "youtubePermission": {
   "message": "Allow saving the YouTube playback position"
+ },
+ "collapseAll": {
+  "message": "Collapse all"
+ },
+ "expandAll": {
+  "message": "Expand all"
+ },
+ "density": {
+  "message": "Density"
+ },
+ "comfortable": {
+  "message": "Comfortable"
+ },
+ "aiAgentTools": {
+  "message": "AI agent tools"
+ },
+ "searchFolders": {
+  "message": "Search folders"
+ },
+ "toggleFolder": {
+  "message": "Expand or collapse folder"
+ },
+ "searchTags": {
+  "message": "Search tags"
+ },
+ "showAll": {
+  "message": "Show all"
+ },
+ "showLess": {
+  "message": "Show less"
  }
 }

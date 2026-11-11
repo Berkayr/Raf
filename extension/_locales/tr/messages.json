@@ -246,7 +246,7 @@
   "message": "Komutlar"
  },
  "compact": {
-  "message": "Kompakt"
+  "message": "Sıkı"
  },
  "confirmCleanup": {
   "message": "Ayıkla: $P1$ boş sayfa, $P2$ kopya. Uygulansın mı?",
@@ -1175,6 +1175,7 @@
  "openSelected": {
   "message": "Seçilileri aç"
  },
+ "openingProgress_other": {"message":"Açılıyor: $P1$ / $P2$","placeholders":{"p1":{"content":"$1"},"p2":{"content":"$2"}}},
  "opsApplied_one": {
   "message": "$P1$ işlem uygulandı",
   "placeholders": {
@@ -1898,5 +1899,35 @@
  },
  "youtubePermission": {
   "message": "YouTube oynatma zamanına izin ver"
+ },
+ "collapseAll": {
+  "message": "Tümünü daralt"
+ },
+ "expandAll": {
+  "message": "Tümünü genişlet"
+ },
+ "density": {
+  "message": "Yoğunluk"
+ },
+ "comfortable": {
+  "message": "Rahat"
+ },
+ "aiAgentTools": {
+  "message": "AI aracı özellikleri"
+ },
+ "searchFolders": {
+  "message": "Klasörlerde ara"
+ },
+ "toggleFolder": {
+  "message": "Klasörü aç veya kapat"
+ },
+ "searchTags": {
+  "message": "Etiketlerde ara"
+ },
+ "showAll": {
+  "message": "Tümünü göster"
+ },
+ "showLess": {
+  "message": "Daha az göster"
  }
 }

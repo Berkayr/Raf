@@ -1087,6 +1087,7 @@
  "openSelected": {
   "message": "فتح المحدد"
  },
+ "openingProgress_other": {"message":"جارٍ الفتح $P1$ / $P2$","placeholders":{"p1":{"content":"$1"},"p2":{"content":"$2"}}},
  "opsApplied_one": {
   "message": "طُبّقت عملية واحدة"
  },
@@ -1785,5 +1786,35 @@
  },
  "youtubePermission": {
   "message": "السماح بحفظ موضع التشغيل في YouTube"
+ },
+ "collapseAll": {
+  "message": "طي الكل"
+ },
+ "expandAll": {
+  "message": "توسيع الكل"
+ },
+ "density": {
+  "message": "الكثافة"
+ },
+ "comfortable": {
+  "message": "مريح"
+ },
+ "aiAgentTools": {
+  "message": "أدوات وكيل الذكاء الاصطناعي"
+ },
+ "searchFolders": {
+  "message": "البحث في المجلدات"
+ },
+ "toggleFolder": {
+  "message": "توسيع المجلد أو طيه"
+ },
+ "searchTags": {
+  "message": "البحث في الوسوم"
+ },
+ "showAll": {
+  "message": "عرض الكل"
+ },
+ "showLess": {
+  "message": "عرض أقل"
  }
 }
