@@ -330,7 +330,7 @@ ENUM_FIELDS = {'kind', 'status', 'duplicates', 'duplicate_title', 'ai_mode',
                'special', 'name_source', 'cleanup_reason', 'choice', 'op', 'author', 'task'}
 
 def path_name(value):
-    parts = value.split('/')
+    parts = value.replace('\\', '/').split('/')
     # Historical backup trees must retain their original paths and bytes.
     if len(parts) > 1 and PATHS.get(parts[0], parts[0]) == 'backups':
         return '/'.join([PATHS.get(parts[0], parts[0]), *parts[1:]])
@@ -361,6 +361,7 @@ def normalize(value):
 
 def markdown(text):
     """Map syntax only, preserving link titles, note contents and the manual body."""
+    text = text.replace('\r\n', '\n')
     if not text.startswith('---\n'):
         return text
     end = text.find('\n---\n', 4)

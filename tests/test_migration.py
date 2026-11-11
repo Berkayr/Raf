@@ -6,6 +6,7 @@ import sys
 import tempfile
 import unittest
 import zipfile
+from contextlib import contextmanager
 from pathlib import Path
 from unittest.mock import patch
 
@@ -60,6 +61,71 @@ class MigrationTests(unittest.TestCase):
     def snapshot(self):
         return {p.relative_to(self.root).as_posix(): (p.read_bytes(), p.stat().st_mtime_ns)
                 for p in migration.sources(self.root) if 'backups' not in p.relative_to(self.root).parts}
+
+    @contextmanager
+    def windows_newlines(self):
+        for path in (self.path, self.root / 'trash' / '2026-01' / 'deleted.md'):
+            path.write_bytes(path.read_text(encoding='utf-8').replace('\n', '\r\n').encode('utf-8'))
+        self.original = self.snapshot()
+        path_open = Path.open
+
+        def windows_open(path, mode='r', buffering=-1, encoding=None, errors=None, newline=None):
+            if 'b' not in mode and any(flag in mode for flag in 'wax') and newline is None:
+                newline = '\r\n'
+            return path_open(path, mode, buffering, encoding, errors, newline)
+
+        with patch.object(Path, 'open', windows_open):
+            yield
+
+    def test_windows_full_migration_backup_counts_timestamps_and_idempotence(self):
+        with self.windows_newlines():
+            self.test_full_migration_backup_counts_timestamps_and_idempotence()
+
+    def test_windows_full_migration_backup_can_be_listed_and_restored(self):
+        with self.windows_newlines():
+            self.test_full_migration_backup_can_be_listed_and_restored()
+
+    def test_windows_concurrent_v1_update_preserves_both_versions(self):
+        with self.windows_newlines():
+            self.test_concurrent_v1_update_of_existing_group_preserves_both_versions()
+
+    def test_windows_migration_preserves_plan_undo_with_revision_guards(self):
+        with self.windows_newlines():
+            self.test_migration_preserves_plan_undo_with_revision_guards()
+
+    def test_crlf_markdown_has_same_semantics_as_lf(self):
+        text = self.path.read_text(encoding='utf-8')
+        for text in (text, legacy.markdown(text)):
+            with self.subTest(schema=parse(text)['fields']['schema'], legacy='raf/v1' in text):
+                self.assertEqual(parse(text.replace('\n', '\r\n')), parse(text))
+
+    def test_windows_journal_paths_and_stale_revision_guards(self):
+        from host.raf import digest
+        journal = self.root / 'duzen-gunlugu' / '2026-01' / 'plan.json'
+        journal.parent.mkdir(parents=True)
+        original = self.path.read_text(encoding='utf-8')
+        stale = digest(original + 'concurrent edit')
+        entry = {'once': {self.gid: {
+            'dosya': self.path.relative_to(self.root).as_posix().replace('/', '\\'),
+            'metin': original.replace('User sekme name', 'Earlier name')}},
+            'sonra': {self.gid: stale}}
+        journal.write_text(json.dumps(entry), encoding='utf-8')
+        raf = Raf(self.config)
+        relative = 'organize-log/2026-01/plan.json'
+        migrated = json.loads((self.root / relative).read_text(encoding='utf-8'))
+        self.assertEqual(migrated['before'][self.gid]['file'],
+                         'groups/' + self.path.name)
+        self.assertEqual(migrated['after'][self.gid], stale)
+        with raf.lock():
+            pass
+        before = self.snapshot()
+        with self.assertRaisesRegex(ValueError, 'Revision conflict'):
+            raf.run({'op': 'undo_organize', 'journal': relative})
+        self.assertEqual(self.snapshot(), before)
+        migrated['after'][self.gid] = digest(raf.group_path(self.gid).read_text(encoding='utf-8'))
+        (self.root / relative).write_text(json.dumps(migrated), encoding='utf-8')
+        self.assertEqual(raf.run({'op': 'undo_organize', 'journal': relative})['undone'], 1)
+        self.assertEqual(raf.run({'op': 'read', 'id': self.gid})['fields']['name'], 'Earlier name')
 
     def test_full_migration_backup_counts_timestamps_and_idempotence(self):
         before = migration.inventory(self.root)

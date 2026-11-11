@@ -281,7 +281,7 @@ def _migrate(root, dry_run=False):
             if '.sync-conflict-' not in path.name:
                 try:
                     text = content.decode('utf-8')
-                    if text.startswith('---\n') and legacy.PATHS.get(rel.split('/')[0], rel.split('/')[0]) in ('trash', 'autosave'):
+                    if text.startswith(('---\n', '---\r\n')) and legacy.PATHS.get(rel.split('/')[0], rel.split('/')[0]) in ('trash', 'autosave'):
                         converted = legacy.markdown(text).encode('utf-8')
                     elif known_json:
                         obj = legacy.normalize(json.loads(text))
@@ -344,17 +344,17 @@ def _migrate(root, dry_run=False):
                     if not LINK.match(line) and not line.startswith('  - meta: ')
                     and line != '# ' + str(doc['fields'].get('name')))
                 converted = render(doc['fields'], doc['tabs'], extra)
-            target.write_text(converted, encoding='utf-8')
+            target.write_bytes(converted.encode('utf-8'))
             selected = max(records, key=lambda record: (record[0], record[1]))
             os.utime(target, ns=timestamps[selected[1]])
-        # Journal revision guards refer to file bytes, so update only guards that
+        # Journal revision guards hash universal-newline text, so update only guards that
         # matched the original active file. Already stale guards must stay stale.
         hash_updates = {}
         for records in groups.values():
             if len(records) == 1:
                 _, rel, text = records[0]
                 hash_updates[hashlib.sha256(text.encode('utf-8')).hexdigest()] = hashlib.sha256(
-                    (stage / legacy.path_name(rel)).read_bytes()).hexdigest()
+                    (stage / legacy.path_name(rel)).read_text(encoding='utf-8').encode('utf-8')).hexdigest()
         for path in (stage / 'organize-log').rglob('*.json'):
             if '.sync-conflict-' in path.name:
                 continue
