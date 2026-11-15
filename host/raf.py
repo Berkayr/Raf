@@ -32,13 +32,23 @@ FIREFOX_ID = 'raf@raf.local'
 # Native host locations: registry keys on Windows, manifest directories elsewhere.
 REGISTRY_KEYS = [('Brave', r'Software\BraveSoftware\Brave-Browser\NativeMessagingHosts'),
                  ('Chrome', r'Software\Google\Chrome\NativeMessagingHosts'),
+                 ('Edge', r'Software\Microsoft\Edge\NativeMessagingHosts'),
                  ('Firefox', r'Software\Mozilla\NativeMessagingHosts'),
                  ('LibreWolf', r'Software\LibreWolf\NativeMessagingHosts')]
 MANIFEST_DIRS = [('Brave', '.config/BraveSoftware/Brave-Browser/NativeMessagingHosts'),
                  ('Chrome', '.config/google-chrome/NativeMessagingHosts'),
                  ('Chromium', '.config/chromium/NativeMessagingHosts'),
+                 ('Edge', '.config/microsoft-edge/NativeMessagingHosts'),
+                 ('Vivaldi', '.config/vivaldi/NativeMessagingHosts'),
                  ('Firefox', '.mozilla/native-messaging-hosts'),
                  ('LibreWolf', '.librewolf/native-messaging-hosts')]
+MACOS_MANIFEST_DIRS = [('Brave', 'Library/Application Support/BraveSoftware/Brave-Browser/NativeMessagingHosts'),
+                       ('Chrome', 'Library/Application Support/Google/Chrome/NativeMessagingHosts'),
+                       ('Chromium', 'Library/Application Support/Chromium/NativeMessagingHosts'),
+                       ('Edge', 'Library/Application Support/Microsoft Edge/NativeMessagingHosts'),
+                       ('Vivaldi', 'Library/Application Support/Vivaldi/NativeMessagingHosts'),
+                       ('Firefox', 'Library/Application Support/Mozilla/NativeMessagingHosts'),
+                       ('LibreWolf', 'Library/Application Support/LibreWolf/NativeMessagingHosts')]
 LIMIT = 900_000
 GROUP = re.compile(r'^([0-9A-HJKMNP-TV-Z]{26})--[\w-]+\.md$')
 # Titles may contain escaped brackets and backslashes, or an unescaped opening bracket.
@@ -72,6 +82,25 @@ def now():
 
 def digest(data):
     return hashlib.sha256(data.encode('utf-8')).hexdigest()
+
+
+def host_locations(platform=os.name, home=None):
+    """Return registered native host manifest paths for each supported browser."""
+    if platform == 'nt':
+        import winreg
+        locations = {}
+        for browser, key in REGISTRY_KEYS:
+            try:
+                with winreg.OpenKey(winreg.HKEY_CURRENT_USER, key + '\\' + HOST) as handle:
+                    locations[browser] = winreg.QueryValueEx(handle, None)[0]
+            except OSError:
+                locations[browser] = None
+        return locations
+    base = Path.home() if home is None else Path(home)
+    directories = MACOS_MANIFEST_DIRS if platform == 'darwin' else MANIFEST_DIRS
+    return {browser: (str(path) if path.exists() else None)
+            for browser, folder in directories
+            for path in [base / folder / (HOST + '.json')]}
 
 
 def val(raw):
@@ -1618,23 +1647,11 @@ class Raf:
                 self.manifest_path, 'allowed_origins', 'chrome-extension://' + self.extension_id + '/')
             firefox_ok = bool(self.firefox_manifest_path) and manifest_matches(
                 self.firefox_manifest_path, 'allowed_extensions', self.firefox_id)
-            host_locations = {}
-            if os.name == 'nt':
-                import winreg
-                for browser, key in REGISTRY_KEYS:
-                    try:
-                        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, key + '\\' + HOST) as handle:
-                            host_locations[browser] = winreg.QueryValueEx(handle, None)[0]
-                    except OSError:
-                        host_locations[browser] = None
-            else:
-                for browser, folder in MANIFEST_DIRS:
-                    path = Path.home() / folder / (HOST + '.json')
-                    host_locations[browser] = str(path) if path.exists() else None
+            locations = host_locations(sys.platform if sys.platform == 'darwin' else os.name)
             return {'write_read_delete': read_ok, 'data_root': str(self.root),
                     'extension_id': self.extension_id, 'manifest_path': self.manifest_path,
                     'manifest_matches': manifest_ok, 'firefox_manifest_path': self.firefox_manifest_path,
-                    'firefox_manifest_matches': firefox_ok, 'host_locations': host_locations,
+                    'firefox_manifest_matches': firefox_ok, 'host_locations': locations,
                     'conflicts': self.run({'op': 'conflicts'})['files'],
                     'broken': broken}
         raise ValueError(t('unknown_operation'))

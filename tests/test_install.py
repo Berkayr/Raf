@@ -7,13 +7,43 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import nullcontext
 from pathlib import Path
+from unittest.mock import patch
 
-from host.raf import FIREFOX_ID, HOST, command_line
+from host.raf import FIREFOX_ID, HOST, REGISTRY_KEYS, command_line, host_locations
 from host import legacy
 
 PROJECT = Path(__file__).resolve().parent.parent
 CHROMIUM_ID = 'cmaeobgbijmgkiplaoleppfheiggdkmn'
+
+
+class DoctorHostLocationTests(unittest.TestCase):
+    def test_windows_registry_locations_include_every_installer_browser(self):
+        registry_values = {
+            key + '\\' + HOST: f'C:\\Raf\\{browser}.json'
+            for browser, key in REGISTRY_KEYS
+        }
+        fake_winreg = type('Winreg', (), {
+            'HKEY_CURRENT_USER': object(),
+            'OpenKey': staticmethod(lambda _root, key: nullcontext(key)),
+            'QueryValueEx': staticmethod(lambda key, _name: (registry_values[key], 1)),
+        })
+        with patch.dict(sys.modules, {'winreg': fake_winreg}):
+            locations = host_locations('nt')
+        self.assertEqual(set(locations), {'Brave', 'Chrome', 'Edge', 'Firefox', 'LibreWolf'})
+        self.assertEqual(locations['Edge'], r'C:\Raf\Edge.json')
+
+    def test_linux_and_macos_locations_include_installer_browser_folders(self):
+        with tempfile.TemporaryDirectory(dir=PROJECT) as tmp:
+            home = Path(tmp)
+            linux = host_locations('posix', home)
+            macos = host_locations('darwin', home)
+            self.assertEqual(set(linux), {'Brave', 'Chrome', 'Chromium', 'Edge', 'Vivaldi', 'Firefox', 'LibreWolf'})
+            self.assertEqual(linux['Edge'], None)
+            self.assertEqual(macos['Vivaldi'], None)
+            for locations in (linux, macos):
+                self.assertEqual(set(locations), set(linux))
 
 
 def frame(message):
@@ -94,6 +124,7 @@ class LinuxInstallerTests(unittest.TestCase):
         self.assertEqual(doctor['host_locations']['Firefox'], str(firefox))
         self.assertEqual(doctor['host_locations']['Brave'], str(brave))
         self.assertIsNone(doctor['host_locations']['LibreWolf'])
+        self.assertIsNone(doctor['host_locations']['Edge'])
 
     def test_host_starts_with_firefox_and_chromium_launch_arguments(self):
         self.install('--browser', 'firefox', '--data-root', str(self.home / 'data'))
@@ -121,6 +152,10 @@ class LinuxInstallerTests(unittest.TestCase):
         self.assertTrue((self.home / '.config/microsoft-edge/NativeMessagingHosts' / f'{HOST}.json').exists())
         self.install('--browser', 'vivaldi')
         self.assertTrue((self.home / '.config/vivaldi/NativeMessagingHosts' / f'{HOST}.json').exists())
+        doctor = json.loads(subprocess.run([str(self.home / '.local/share/raf/raf-host.sh'), '--doctor'],
+                                           env=self.env, capture_output=True, text=True, check=True).stdout)
+        self.assertEqual(doctor['host_locations']['Edge'], str(self.home / '.config/microsoft-edge/NativeMessagingHosts' / f'{HOST}.json'))
+        self.assertEqual(doctor['host_locations']['Vivaldi'], str(self.home / '.config/vivaldi/NativeMessagingHosts' / f'{HOST}.json'))
         self.env['RAF_OS'] = 'Darwin'
         try:
             self.install('--browser', 'chrome')
