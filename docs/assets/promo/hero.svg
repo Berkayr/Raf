@@ -6,9 +6,9 @@
       <stop offset="100%" stop-color="#ebebf3"/>
     </linearGradient>
 
-    <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#6d6af8"/>
-      <stop offset="100%" stop-color="#4338ca"/>
+    <linearGradient id="logoGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#635bff"/>
+      <stop offset="100%" stop-color="#3a30aa"/>
     </linearGradient>
 
     <filter id="winShadow" x="-6%" y="-4%" width="112%" height="114%">
@@ -54,10 +54,23 @@
     <!-- Brand row: Logo + Name + Category badge -->
     <g transform="translate(0, 0)">
       <!-- Mini Raf Logo -->
-      <rect width="36" height="36" rx="9" fill="url(#logoGrad)"/>
-      <path d="M4.2 23.6c1.4 0 2-.6 2-2v-4.2a2.5 2.5 0 0 1 2.5-2.5h3.4a2.5 2.5 0 0 1 2.5 2.5v4.2c0 1.4.6 2 2 2z" fill="#fff" opacity="0.62"/>
-      <path d="M17.1 23.6c1.4 0 2-.6 2-2v-8.1a2.8 2.8 0 0 1 2.8-2.8h4.5a2.8 2.8 0 0 1 2.8 2.8v8.1c0 1.4.6 2 2 2z" fill="#fff"/>
-      <rect x="3.9" y="24.8" width="28.2" height="2.8" rx="1.4" fill="#fff"/>
+      <g transform="scale(0.28125)">
+<rect width="128" height="128" rx="28" fill="url(#logoGrad)"/>
+  <path d="M26 92h20v6H34v14h-8z" fill="#fff"/>
+  <path d="M34 98h10L34 108z" fill="#fff" opacity=".8"/>
+  <path d="M102 92H82v6h12v14h8z" fill="#fff"/>
+  <path d="M94 98H84l10 10z" fill="#fff" opacity=".8"/>
+  <rect x="14" y="82" width="100" height="10" rx="5" fill="#fff"/>
+  <path d="M21 82V50a6 6 0 0 1 6-6h14a6 6 0 0 1 6 6v32z" fill="#fff" opacity=".65"/>
+  <rect x="26" y="52" width="16" height="3" rx="1.5" fill="#3a30aa" opacity=".4"/>
+  <path d="M45 82V38a8 8 0 0 1 8-8h22a8 8 0 0 1 8 8v44z" fill="#fff"/>
+  <circle cx="55" cy="40" r="3.5" fill="#5b5bd6"/>
+  <rect x="62" y="38.5" width="15" height="3" rx="1.5" fill="#5b5bd6" opacity=".5"/>
+  <rect x="53" y="49" width="22" height="3" rx="1.5" fill="#5b5bd6" opacity=".25"/>
+  <rect x="53" y="56" width="15" height="3" rx="1.5" fill="#5b5bd6" opacity=".2"/>
+  <path d="M81 82V44a6 6 0 0 1 6-6h14a6 6 0 0 1 6 6v38z" fill="#fff" opacity=".8"/>
+  <rect x="86" y="47" width="14" height="3" rx="1.5" fill="#3a30aa" opacity=".4"/>
+      </g>
 
       <!-- Brand name -->
       <text x="46" y="25" class="brand-title">Raf</text>
