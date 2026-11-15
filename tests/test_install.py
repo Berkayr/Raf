@@ -39,11 +39,10 @@ class DoctorHostLocationTests(unittest.TestCase):
             home = Path(tmp)
             linux = host_locations('posix', home)
             macos = host_locations('darwin', home)
-            self.assertEqual(set(linux), {'Brave', 'Chrome', 'Chromium', 'Edge', 'Vivaldi', 'Firefox', 'LibreWolf'})
+            self.assertEqual(set(linux), {'Brave', 'Brave Origin', 'Chrome', 'Chromium', 'Edge', 'Vivaldi', 'Firefox', 'LibreWolf'})
             self.assertEqual(linux['Edge'], None)
             self.assertEqual(macos['Vivaldi'], None)
-            for locations in (linux, macos):
-                self.assertEqual(set(locations), set(linux))
+            self.assertEqual(set(macos), set(linux) - {'Brave Origin'})
 
 
 def frame(message):
@@ -168,6 +167,16 @@ class LinuxInstallerTests(unittest.TestCase):
         subprocess.run(['bash', str(PROJECT / 'uninstall-linux.sh')], env=self.env, capture_output=True, check=True)
         self.assertFalse((app / 'Google/Chrome/NativeMessagingHosts' / f'{HOST}.json').exists())
         self.assertFalse((self.home / '.config/vivaldi/NativeMessagingHosts' / f'{HOST}.json').exists())
+
+    def test_brave_origin_install_doctor_and_uninstall(self):
+        self.install('--browser', 'brave-origin')
+        manifest = self.home / '.config/BraveSoftware/Brave-Origin/NativeMessagingHosts' / f'{HOST}.json'
+        self.assertTrue(manifest.exists())
+        doctor = json.loads(subprocess.run([str(self.home / '.local/share/raf/raf-host.sh'), '--doctor'],
+                                           env=self.env, capture_output=True, text=True, check=True).stdout)
+        self.assertEqual(doctor['host_locations']['Brave Origin'], str(manifest))
+        subprocess.run(['bash', str(PROJECT / 'uninstall-linux.sh')], env=self.env, capture_output=True, check=True)
+        self.assertFalse(manifest.exists())
 
     def test_upgrade_preserves_legacy_config_and_cleans_old_manifest(self):
         install = self.home/'.local/share/raf'

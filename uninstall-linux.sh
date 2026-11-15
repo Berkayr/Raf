@@ -3,6 +3,7 @@ set -euo pipefail
 legacy_host=$(python3 -c "import base64; print(base64.b64decode('dHIuYmVya2F5LnJhZg==').decode())")
 app="$HOME/Library/Application Support"
 for dir in "$HOME/.config/BraveSoftware/Brave-Browser/NativeMessagingHosts" \
+           "$HOME/.config/BraveSoftware/Brave-Origin/NativeMessagingHosts" \
            "$HOME/.config/google-chrome/NativeMessagingHosts" "$HOME/.config/chromium/NativeMessagingHosts" \
            "$HOME/.config/microsoft-edge/NativeMessagingHosts" "$HOME/.config/vivaldi/NativeMessagingHosts" \
            "$HOME/.mozilla/native-messaging-hosts" "$HOME/.librewolf/native-messaging-hosts" \

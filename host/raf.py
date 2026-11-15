@@ -36,6 +36,7 @@ REGISTRY_KEYS = [('Brave', r'Software\BraveSoftware\Brave-Browser\NativeMessagin
                  ('Firefox', r'Software\Mozilla\NativeMessagingHosts'),
                  ('LibreWolf', r'Software\LibreWolf\NativeMessagingHosts')]
 MANIFEST_DIRS = [('Brave', '.config/BraveSoftware/Brave-Browser/NativeMessagingHosts'),
+                 ('Brave Origin', '.config/BraveSoftware/Brave-Origin/NativeMessagingHosts'),
                  ('Chrome', '.config/google-chrome/NativeMessagingHosts'),
                  ('Chromium', '.config/chromium/NativeMessagingHosts'),
                  ('Edge', '.config/microsoft-edge/NativeMessagingHosts'),

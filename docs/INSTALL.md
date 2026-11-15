@@ -28,12 +28,12 @@ To remove the registrations (your tab data is kept): `./uninstall-windows.ps1` (
 ## 1b. Linux and macOS
 
 ```bash
-bash install-linux.sh --browser brave --data-root "$HOME/Documents/Raf"   # brave | chrome | chromium | edge | vivaldi | firefox | librewolf
+bash install-linux.sh --browser brave --data-root "$HOME/Documents/Raf"   # brave | brave-origin | chrome | chromium | edge | vivaldi | firefox | librewolf
 bash install-linux.sh --browser firefox                                     # add another browser later
 ```
 
 `config.json` and `raf-host.sh` go to `~/.local/share/raf/`. The host manifest goes to the browser’s
-`NativeMessagingHosts/` folder (Chromium family) or to `~/.mozilla/native-messaging-hosts/`
+`NativeMessagingHosts/` folder (Chromium family, including Brave Origin) or to `~/.mozilla/native-messaging-hosts/`
 (Firefox) / `~/.librewolf/native-messaging-hosts/` (LibreWolf). Options: `--python PATH`,
 `--browser-directory DIR` (a non-default browser profile root) and `--manifest-directory DIR` (put the
 manifest exactly here). To remove the registrations (tab data is kept): `bash uninstall-linux.sh`.

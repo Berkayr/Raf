@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-#   bash install-linux.sh [--browser brave|chrome|chromium|edge|vivaldi|firefox|librewolf]
+#   bash install-linux.sh [--browser brave|brave-origin|chrome|chromium|edge|vivaldi|firefox|librewolf]
 #   Linux and macOS.
 #
 set -euo pipefail
@@ -25,6 +25,7 @@ if [[ "${RAF_OS:-$(uname -s)}" == Darwin ]]; then
   app="${HOME}/Library/Application Support"
   case "$browser" in
     brave) kind=chromium; default_dir="$app/BraveSoftware/Brave-Browser" ;;
+    brave-origin) browser_error=1 ;;
     chrome) kind=chromium; default_dir="$app/Google/Chrome" ;;
     chromium) kind=chromium; default_dir="$app/Chromium" ;;
     edge) kind=chromium; default_dir="$app/Microsoft Edge" ;;
@@ -37,6 +38,7 @@ if [[ "${RAF_OS:-$(uname -s)}" == Darwin ]]; then
 else
   case "$browser" in
     brave) kind=chromium; default_dir="${HOME}/.config/BraveSoftware/Brave-Browser" ;;
+    brave-origin) kind=chromium; default_dir="${HOME}/.config/BraveSoftware/Brave-Origin" ;;
     chrome) kind=chromium; default_dir="${HOME}/.config/google-chrome" ;;
     chromium) kind=chromium; default_dir="${HOME}/.config/chromium" ;;
     edge) kind=chromium; default_dir="${HOME}/.config/microsoft-edge" ;;
@@ -48,7 +50,7 @@ else
   hosts_folder="native-messaging-hosts"
 fi
 if [[ -n "${browser_error:-}" ]]; then
-  echo "Browser must be brave, chrome, chromium, edge, vivaldi, firefox or librewolf" >&2; exit 2
+  echo "Browser must be brave, brave-origin, chrome, chromium, edge, vivaldi, firefox or librewolf" >&2; exit 2
 fi
 if [[ -z "$manifest_dir" ]]; then
   if [[ "$kind" == chromium ]]; then manifest_dir="${browser_dir:-$default_dir}/NativeMessagingHosts"

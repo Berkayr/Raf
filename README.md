@@ -28,7 +28,7 @@ You need **Python 3.9+**.
 
 | System | One command (run in the project folder) |
 |---|---|
-| Linux | `bash install-linux.sh --browser brave` &nbsp;(`chrome`, `chromium`, `edge`, `vivaldi`, `firefox`, `librewolf`) |
+| Linux | `bash install-linux.sh --browser brave` &nbsp;(`brave-origin`, `chrome`, `chromium`, `edge`, `vivaldi`, `firefox`, `librewolf`) |
 | macOS | `bash install-linux.sh --browser chrome` &nbsp;(same options; untested) |
 | Windows | `./install-windows.ps1` &nbsp;(`-Browser chromium`, `firefox`, `librewolf` or `all`) |
 
@@ -71,6 +71,7 @@ How to use every feature: **[docs/USER-GUIDE.md](docs/USER-GUIDE.md)**.
 | Browser | Linux | Windows | macOS |
 |---|---|---|---|
 | Brave | ✅ used daily | ✅ used daily | untested |
+| Brave Origin | ✅ used daily | untested | untested |
 | Google Chrome / Chromium | ✅ automated checks | ✅ automated checks | untested |
 | Microsoft Edge | untested | untested | untested |
 | Vivaldi | untested | untested | untested |
