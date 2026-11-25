@@ -192,3 +192,20 @@ test('sleep candidates exclude active, pinned, audible, discarded and other-wind
   ];
   assert.deepEqual(tabsToDiscard(tabs,1).map(tab=>tab.id),[1]);
 });
+
+test('helper errors are translated and reminder notifications never trigger undo', async () => {
+  const {helperErrorMessage, handleNotificationButton, handleNotificationClick, normalizeNumericSettings} =
+    await import('./core.js');
+  const key = name => name;
+  assert.equal(helperErrorMessage('Specified native messaging host not found.', key), 'errHelperNotFound');
+  assert.equal(helperErrorMessage('', key), 'errHelperDisconnected');
+  let undone = 0;
+  assert.equal(await handleNotificationButton('reminder:g:all', 0, () => undone++), false);
+  assert.equal(await handleNotificationButton('raf-status', 0, () => undone++), true);
+  assert.equal(undone, 1);
+  let opened;
+  await handleNotificationClick('reminder:g1:all', () => {}, id => { opened = id; });
+  assert.equal(opened, 'g1');
+  const n = normalizeNumericSettings({open_batch_size: -3, open_limit: 'x', autosave_count: 9999});
+  assert.deepEqual([n.open_batch_size, n.open_limit, n.autosave_count], [1, 100, 500]);
+});

@@ -7,18 +7,21 @@ export function settingsTabs(dialog, heading, categories, label) {
   content.className = 'settings-content';
   const panels = {}, tabs = {};
   const keys = Object.keys(categories);
+  const visibleKeys = () => keys.filter(name => !tabs[name].hidden);
   let invoker;
   let active = keys[0];
 
   function select(key, focus = true) {
-    active = key;
+    const available = visibleKeys();
+    const nextKey = available.includes(key) ? key : (available[0] ?? keys[0]);
+    active = nextKey;
     for (const name of keys) {
-      const chosen = name === key;
+      const chosen = name === nextKey && !tabs[name].hidden;
       tabs[name].setAttribute('aria-selected', String(chosen));
       tabs[name].tabIndex = chosen ? 0 : -1;
       panels[name].hidden = !chosen;
     }
-    if (focus) tabs[key].focus();
+    if (focus) tabs[nextKey]?.focus();
   }
 
   for (const [key, title] of Object.entries(categories)) {
@@ -39,14 +42,16 @@ export function settingsTabs(dialog, heading, categories, label) {
     content.append(panel);
   }
   nav.addEventListener('keydown', event => {
+    const available = visibleKeys();
+    if (!available.length) return;
     const rtl = getComputedStyle(nav).direction === 'rtl';
     const offset = {ArrowLeft: rtl ? 1 : -1, ArrowRight: rtl ? -1 : 1, ArrowUp: -1, ArrowDown: 1}[event.key];
-    const position = keys.indexOf(active);
+    const position = Math.max(0, available.indexOf(active));
     if (offset === undefined && !['Home', 'End'].includes(event.key)) return;
     event.preventDefault();
-    const next = event.key === 'Home' ? 0 : event.key === 'End' ? keys.length - 1 :
-      (position + offset + keys.length) % keys.length;
-    select(keys[next]);
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? available.length - 1 :
+      (position + offset + available.length) % available.length;
+    select(available[next]);
   });
   dialog.addEventListener('keydown', event => {
     if (event.key !== 'Tab') return;
@@ -69,10 +74,12 @@ export function settingsTabs(dialog, heading, categories, label) {
   select(active, false);
   return {
     panels,
+    tabs,
+    select,
     open(key) {
       invoker = document.activeElement;
       dialog.showModal();
-      select(key ?? keys[0]);
+      select(key ?? visibleKeys()[0] ?? keys[0]);
     }
   };
 }

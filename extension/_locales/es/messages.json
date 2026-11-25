@@ -581,7 +581,12 @@
   "message": "No se pudo abrir la pestaña; la entrada se conservó."
  },
  "errUnopenable": {
-  "message": "El navegador no puede abrir esta dirección; se copió al portapapeles."
+  "message": "El navegador no puede abrir esta dirección: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  },
  "errWindowNotFound": {
   "message": "No se encontró la ventana"
@@ -2082,5 +2087,44 @@
  },
  "exportScope": {
   "message": "El archivo JSON contiene los grupos, carpetas y ajustes de la biblioteca. Las instantáneas, la papelera y el historial de copias se quedan en su almacenamiento original."
+ },
+ "errHelperNotFound": {
+  "message": "El programa auxiliar no está instalado para este navegador. Consulta Ajustes, Almacenamiento."
+ },
+ "errHelperForbidden": {
+  "message": "El programa auxiliar no acepta esta extensión. Regístralo de nuevo para este navegador."
+ },
+ "errHelperOnly": {
+  "message": "Esta acción necesita el programa auxiliar local."
+ },
+ "errImportTooLarge": {
+  "message": "El archivo supera los 150 MB."
+ },
+ "importTextLabel": {
+  "message": "Texto para importar"
+ },
+ "sidebarFilters": {
+  "message": "Carpetas y filtros"
+ },
+ "youtubeRevoke": {
+  "message": "Quitar el permiso de YouTube"
+ },
+ "emptySearch": {
+  "message": "Nada coincide con la búsqueda o los filtros."
+ },
+ "emptyStarred": {
+  "message": "Aún no hay grupos destacados."
+ },
+ "emptyArchive": {
+  "message": "El archivo está vacío."
+ },
+ "emptyTopics": {
+  "message": "Aún no hay temas."
+ },
+ "emptyFolder": {
+  "message": "Esta carpeta está vacía."
+ },
+ "emptyView": {
+  "message": "Aún no hay nada aquí."
  }
 }

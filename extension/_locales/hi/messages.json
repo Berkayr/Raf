@@ -581,7 +581,12 @@
   "message": "टैब नहीं खुल सका; प्रविष्टि सुरक्षित रखी गई।"
  },
  "errUnopenable": {
-  "message": "ब्राउज़र यह पता नहीं खोल सकता; इसे क्लिपबोर्ड पर कॉपी किया गया।"
+  "message": "ब्राउज़र यह पता नहीं खोल सकता: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  },
  "errWindowNotFound": {
   "message": "विंडो नहीं मिली"
@@ -2082,5 +2087,44 @@
  },
  "exportScope": {
   "message": "JSON फ़ाइल में लाइब्रेरी के समूह, फ़ोल्डर और सेटिंग होती हैं। स्नैपशॉट, ट्रैश और बैकअप का इतिहास अपने मूल संग्रहण में रहता है।"
+ },
+ "errHelperNotFound": {
+  "message": "इस ब्राउज़र के लिए सहायक इंस्टॉल नहीं है। सेटिंग्स में स्टोरेज देखें।"
+ },
+ "errHelperForbidden": {
+  "message": "सहायक इस एक्सटेंशन को स्वीकार नहीं करता। इस ब्राउज़र के लिए फिर से पंजीकृत करें।"
+ },
+ "errHelperOnly": {
+  "message": "इस कार्य के लिए स्थानीय सहायक चाहिए।"
+ },
+ "errImportTooLarge": {
+  "message": "फ़ाइल 150 MB से बड़ी है।"
+ },
+ "importTextLabel": {
+  "message": "आयात करने का टेक्स्ट"
+ },
+ "sidebarFilters": {
+  "message": "फ़ोल्डर और फ़िल्टर"
+ },
+ "youtubeRevoke": {
+  "message": "YouTube अनुमति हटाएँ"
+ },
+ "emptySearch": {
+  "message": "खोज या फ़िल्टर से कुछ मेल नहीं खाता।"
+ },
+ "emptyStarred": {
+  "message": "अभी कोई तारांकित समूह नहीं।"
+ },
+ "emptyArchive": {
+  "message": "संग्रह खाली है।"
+ },
+ "emptyTopics": {
+  "message": "अभी कोई विषय नहीं।"
+ },
+ "emptyFolder": {
+  "message": "यह फ़ोल्डर खाली है।"
+ },
+ "emptyView": {
+  "message": "यहाँ अभी कुछ नहीं है।"
  }
 }

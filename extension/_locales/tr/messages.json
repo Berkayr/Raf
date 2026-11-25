@@ -581,7 +581,12 @@
   "message": "Sekme açılamadı; kayıt korundu."
  },
  "errUnopenable": {
-  "message": "Bu adres tarayıcıdan açılamıyor; panoya kopyalandı."
+  "message": "Tarayıcı bu adresi açamıyor: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  },
  "errWindowNotFound": {
   "message": "Pencere bulunamadı"
@@ -2082,5 +2087,44 @@
  },
  "exportScope": {
   "message": "JSON dosyası kütüphanenin gruplarını, klasörlerini ve ayarlarını içerir. Anlık görüntüler, çöp kutusu ve yedek geçmişi kendi deposunda kalır."
+ },
+ "errHelperNotFound": {
+  "message": "Yardımcı bu tarayıcı için kurulu değil. Ayarlar, Depolama bölümüne bak."
+ },
+ "errHelperForbidden": {
+  "message": "Yardımcı bu eklentiyi kabul etmiyor. Bu tarayıcı için yeniden kaydet."
+ },
+ "errHelperOnly": {
+  "message": "Bu işlem için yerel yardımcı gerekir."
+ },
+ "errImportTooLarge": {
+  "message": "Dosya 150 MB’den büyük."
+ },
+ "importTextLabel": {
+  "message": "İçe aktarılacak metin"
+ },
+ "sidebarFilters": {
+  "message": "Klasörler ve filtreler"
+ },
+ "youtubeRevoke": {
+  "message": "YouTube iznini kaldır"
+ },
+ "emptySearch": {
+  "message": "Arama ya da filtrelerle eşleşen yok."
+ },
+ "emptyStarred": {
+  "message": "Henüz yıldızlı grup yok."
+ },
+ "emptyArchive": {
+  "message": "Arşiv boş."
+ },
+ "emptyTopics": {
+  "message": "Henüz konu yok."
+ },
+ "emptyFolder": {
+  "message": "Bu klasör boş."
+ },
+ "emptyView": {
+  "message": "Burada henüz bir şey yok."
  }
 }

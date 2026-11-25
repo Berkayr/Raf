@@ -2,6 +2,7 @@ import {t, bcp47} from './i18n.js';
 
 // Native messaging host name; the Python host and installers use the same constant.
 export const HOST = 'raf_host';
+export const STATUS_NOTIFICATION_ID = 'raf-status';
 // Exclude browser internal pages and extension pages, including Raf itself.
 // Both Chromium and Firefox internal URL schemes are covered.
 export const internal = url => !url || /^(?:brave|chrome|chrome-extension|about|devtools|moz-extension|resource|view-source):/i.test(url);
@@ -11,6 +12,55 @@ export function tabsToDiscard(tabs, windowId) {
     !tab.audible && !tab.discarded);
 }
 
+export function helperErrorMessage(raw, translate = t) {
+  const message = String(raw || '').trim();
+  if (!message) return translate('errHelperDisconnected');
+  if (/specified native messaging host not found|no such native application|host not found/i.test(message))
+    return translate('errHelperNotFound');
+  if (/forbidden|access denied|access to the specified native messaging host/i.test(message))
+    return translate('errHelperForbidden');
+  if (/native host has exited|communicating with the native messaging host|disconnected/i.test(message))
+    return translate('errHelperDisconnected');
+  return message;
+}
+
+const clampInt = (value, min, max, fallback) => {
+  const n = Number(value);
+  if (value === '' || value === null || value === undefined || !Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, Math.trunc(n)));
+};
+
+export function normalizeNumericSettings(raw = {}) {
+  return {
+    open_confirmation_threshold: clampInt(raw.open_confirmation_threshold, 1, 1000, 8),
+    open_batch_size: clampInt(raw.open_batch_size, 1, 100, 5),
+    autosave_minutes: clampInt(raw.autosave_minutes, 0, 10080, 15),
+    autosave_count: clampInt(raw.autosave_count, 1, 500, 50),
+    autosave_days: clampInt(raw.autosave_days, 1, 3650, 14),
+    open_limit: clampInt(raw.open_limit, 1, 1000, 100)
+  };
+}
+
+export const reminderNotificationId = alarmName => String(alarmName || '');
+
+export async function handleNotificationButton(id, index, undoSave, onError) {
+  if (id !== STATUS_NOTIFICATION_ID || index !== 0) return false;
+  try {
+    await undoSave();
+  } catch (error) {
+    await onError?.(error);
+  }
+  return true;
+}
+
+export async function handleNotificationClick(id, clear, openLibrary) {
+  const isReminder = typeof id === 'string' && id.startsWith('reminder:');
+  if (id !== STATUS_NOTIFICATION_ID && !isReminder) return false;
+  await clear?.(id);
+  const groupId = isReminder ? id.split(':')[1] || null : null;
+  await openLibrary?.(groupId);
+  return true;
+}
 
 export function effectiveSortKey(tab) {
   const dated = Boolean(tab.added);
@@ -45,6 +95,7 @@ export function toggleGroupList(id, list, title, collapsed, expanded, compact){
   else {collapsed.add(id);expanded.delete(id);}
   list.hidden=collapsed.has(id)||(compact&&!expanded.has(id));
   title.dataset.collapsed=list.hidden?'1':'';
+  title.setAttribute?.('aria-expanded',String(!list.hidden));
 }
 
 export function sortGroups(groups,mode){
@@ -129,7 +180,7 @@ export function computeStatistics(groups, documents, now = Date.now()) {
     mostOpened: [...tabs].sort((a,b) => Number(b.open_count || 0) - Number(a.open_count || 0))
       .filter(tab => Number(tab.open_count || 0) > 0).slice(0,10),
     recentOpened: [...tabs].filter(tab => tab.last_opened)
-      .sort((a,b) => String(b.last_opened).localeCompare(String(a.last_opened))).slice(0,5),
+      .sort((a,b) => String(tab.last_opened).localeCompare(String(a.last_opened))).slice(0,5),
     savedDates, openedDates,
     starred: groups.filter(group => group.starred).length,
     tasks: groups.filter(group => group.task).length,

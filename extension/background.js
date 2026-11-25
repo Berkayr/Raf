@@ -1,4 +1,4 @@
-import {HOST, saveWindows, eligible, cleanUrl, ensureLibrary, undoGroups, tabGroupMeta, buildLiveTabs, prepareSavedGroups, tabsToDiscard} from './core.js';
+import {HOST, STATUS_NOTIFICATION_ID, helperErrorMessage, reminderNotificationId, handleNotificationButton, handleNotificationClick, saveWindows, eligible, cleanUrl, ensureLibrary, undoGroups, tabGroupMeta, buildLiveTabs, prepareSavedGroups, tabsToDiscard} from './core.js';
 import {initI18n, t, tp, bcp47, LOCALES} from './i18n.js';
 import {api as chrome, supports, openSidePanel} from './platform.js';
 import {createLocalStore, localOperations, localWrites} from './local-store.js';
@@ -241,7 +241,7 @@ async function resumeUndoSave() {
   await undoGroups(saved, group => call({op:'move_to_trash',id:group.id,expected_summary:group.summary}),
     tab => {
       const url=savedUrl(tab.url,true);
-      if(!url)throw Error(t('errUnopenable'));
+      if(!url)throw Error(t('errUnopenable',String(tab.blocked_url||tab.url||'').slice(0,200)));
       return chrome.tabs.create({url,active:false});
     },
     progress => call({op:'write_last_save',
@@ -285,7 +285,7 @@ function nativeConnection(){
     if(nativePort!==port)return;
     nativePort=null;clearTimeout(nativeIdleTimer);
     // Firefox reports port errors on port.error; Chromium uses runtime.lastError.
-    const error=Error(port.error?.message||chrome.runtime.lastError?.message||t('errHelperDisconnected'));
+    const error=Error(helperErrorMessage(port.error?.message||chrome.runtime.lastError?.message,t));
     const interrupted=[...pendingNative.values()];pendingNative.clear();
     for(const entry of interrupted){
       if(!mutating.has(entry.request.op) && !entry.retried){
@@ -304,7 +304,7 @@ function sendNative(entry){
     clearTimeout(nativeIdleTimer);
     // Use the UI locale for host-generated names and errors.
     port.postMessage({_locale:bcp47(),...entry.request,_raf_id:id});
-  }catch(error){if(id)pendingNative.delete(id);entry.reject(error);}
+  }catch(error){if(id)pendingNative.delete(id);entry.reject(Error(helperErrorMessage(error?.message,t)));}
 }
 const nativeCall=request=>new Promise((resolve,reject)=>sendNative({request,resolve,reject,retried:false}));
 async function call(request) {
@@ -327,9 +327,9 @@ async function call(request) {
   return result;
 }
 
-async function notify(message, undo = false) {
+async function notify(message, undo = false, id = STATUS_NOTIFICATION_ID) {
   await i18nReady;
-  await chrome.notifications.create('raf-status', {type: 'basic', iconUrl: 'icons/icon-128.png', title: 'Raf', message,
+  await chrome.notifications.create(id, {type: 'basic', iconUrl: 'icons/icon-128.png', title: 'Raf', message,
     ...(undo && supports.notificationButtons ? {buttons: [{title: t('undo')}]} : {})});
 }
 
@@ -377,7 +377,7 @@ async function saveSelection(mode, info, tab) {
   if (mode === 'selected') selected = all.filter(t => t.highlighted);
   if (mode === 'group') selected = all.filter(t => t.groupId >= 0 && t.groupId === current.groupId);
   if (mode === 'link') {
-    if(!savedUrl(info.linkUrl,true))throw Error(t('errUnopenable'));
+    if(!savedUrl(info.linkUrl,true))throw Error(t('errUnopenable',String(info.linkUrl||'').slice(0,200)));
     const settings = await call({op: 'read_settings'});
     const system=(await call({op:'status'})).platform;
     const saved = await call({op: 'create', name: info.linkUrl, system:system,
@@ -389,7 +389,23 @@ async function saveSelection(mode, info, tab) {
 }
 
 chrome.action.onClicked.addListener(tab => exclusive(()=>saveAll(tab)).catch(showSaveError));
-chrome.notifications.onButtonClicked?.addListener((id, index) => {if(id === 'raf-status' && index === 0) undoSave().catch(e => notify(e.message));});
+chrome.notifications.onButtonClicked?.addListener((id, index) => {
+  handleNotificationButton(id, index, () => {
+    chrome.notifications.clear?.(id)?.catch?.(()=>{});
+    return undoSave();
+  }, e => notify(e.message).catch(()=>{}));
+});
+chrome.notifications.onClicked?.addListener(id => {
+  handleNotificationClick(id,
+    targetId => chrome.notifications.clear?.(targetId)?.catch?.(()=>{}),
+    async groupId => {
+      const tab = await showLibrary();
+      if (tab?.id != null && /^[0-9A-HJKMNP-TV-Z]{26}$/.test(groupId || '') && (await policy.read()).permitted) {
+        await chrome.tabs.update(tab.id, {url: `${libraryUrl}#${groupId}`, active: true}).catch(()=>{});
+      }
+    }
+  ).catch(()=>{});
+});
 const MENU_IDS=['window','tab','other','left','right','selected','group','link','exclude','library','panel'];
 async function createMenus(){
   await i18nReady;
@@ -547,14 +563,15 @@ chrome.runtime.onMessage.addListener((request, sender, reply) => {
 chrome.alarms.onAlarm.addListener(async alarm => {
   if(alarm.name.startsWith('reminder:')){
     const [,groupId,tabId]=alarm.name.split(':');
+    const notificationId=reminderNotificationId(alarm.name);
     try{await exclusive(async()=>{
       const doc=await call({op:'read',id:groupId});
       const tab=tabId==='all'?null:doc.tabs.find(t=>t.id===tabId);
-      await notify(t('reminderDue',tab?tab.title:doc.fields.name));
+      await notify(t('reminderDue',tab?tab.title:doc.fields.name),false,notificationId);
       const tabs=tab?doc.tabs.map(t=>t.id===tabId?{...t,snooze_until:null}:t):undefined;
       await call({op:'edit',id:groupId,expected_revision:doc.fields.revision,
         expected_summary:doc.summary,fields:tab?{}:{snooze_until:null},...(tabs?{tabs:tabs}:{})});
-    });}catch(e){await notify(t('errReminder',e.message));}
+    });}catch(e){await notify(t('errReminder',e.message),false,notificationId);}
     return;
   }
   if (alarm.name === 'autosave') {

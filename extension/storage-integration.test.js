@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {storagePolicy, trustedSender, validLocale} from './storage-policy.js';
-import {savedUrl, errorQuery} from './saved-url.js';
+import {savedUrl, errorQuery,consumeErrorQuery} from './saved-url.js';
 import {createLibraryTab, openTargetWindow} from './tab-opening.js';
 import {buildLiveTabs, eligible, saveWindows} from './core.js';
 import {LOCALES} from './i18n.js';
@@ -111,9 +111,12 @@ test('the error query is capped and written to the existing alert as text', () =
   const read=errorQuery('?error='+encodeURIComponent(hostile));
   assert.equal(read,hostile.slice(0,500));
   const library=readFileSync(new URL('./library.js',import.meta.url),'utf8');
-  assert.match(library,/const openingError=errorQuery\(location.search\)/);
-  assert.match(library,/\$\('alert'\)\.textContent\s*=\s*openingNotice/);
-  assert.doesNotMatch(library,/innerHTML[^\n]*openingNotice/);
+  assert.match(library,/const openingError=consumeErrorQuery\(location,history\)/);
+  assert.doesNotMatch(library,/innerHTML[^\n]*[nN]otice/);
+  let cleaned;
+  const location={search:'?error=x&keep=1',href:'https://raf.test/library.html?error=x&keep=1'};
+  assert.equal(consumeErrorQuery(location,{replaceState:(a,b,url)=>{cleaned=String(url);}}),'x');
+  assert.equal(cleaned,'https://raf.test/library.html?keep=1');
 });
 
 test('the integration catalog uses the same message keys in all seven languages', () => {

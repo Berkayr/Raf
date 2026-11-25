@@ -8,6 +8,8 @@ import {savedUrl} from './saved-url.js';
 export const opensInBackground = (settings = {}, mode = {}) =>
   Boolean(mode.background) || settings.open_in_background !== false;
 
+const shownAddress = tab => String(tab?.blocked_url || tab?.url || '').slice(0, 200);
+
 export function discardWhenCommitted(chrome, tabId, timeout=8000){
   return new Promise(resolve=>{
     let finished=false;
@@ -27,12 +29,9 @@ export function discardWhenCommitted(chrome, tabId, timeout=8000){
   });
 }
 
-export async function createLibraryTab(chrome, tab, mode, windowId, options={}, settings={}, clipboard){
+export async function createLibraryTab(chrome, tab, mode, windowId, options={}, settings={}){
   const url=savedUrl(tab.url,true);
-  if(!url){
-    await clipboard?.writeText(tab.blocked_url || tab.url);
-    throw Error(t('errUnopenable'));
-  }
+  if(!url)throw Error(t('errUnopenable',shownAddress(tab)));
   const target=options.target||settings.open_target||'current';
   const discard=options.discard??(settings.discard_tabs!==false);
   const single=options.single===true;
@@ -61,8 +60,9 @@ export async function createLibraryTab(chrome, tab, mode, windowId, options={}, 
 // Create target windows without focus when opening in the background.
 // If focused:false is unsupported, the caller restores focus with keepFocus.
 export async function openTargetWindow(chrome, {incognito=false,tabs=[]}={}, background=true){
+  const bad=tabs.find(tab=>!savedUrl(tab.url,true));
+  if(bad)throw Error(t('errUnopenable',shownAddress(bad)));
   const urls=tabs.map(tab=>savedUrl(tab.url,true));
-  if(urls.some(url=>!url))throw Error(t('errUnopenable'));
   const options={incognito,...(urls.length?{url:urls}:{})};
   if(background){
     try{return await chrome.windows.create({...options,focused:false});}catch{}

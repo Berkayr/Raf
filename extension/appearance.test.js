@@ -25,3 +25,10 @@ test('applyAppearance sets data attributes and custom properties',()=>{
   applyAppearance(root,{background:'tint'});
   assert.equal(props['--custom-image'],undefined);
 });
+
+test('accent text keeps at least 4.5:1 contrast on preset and custom accents', async () => {
+  const {ACCENTS: presets, effectiveAccent, accentTextColor, contrastRatio} = await import('./appearance.js');
+  const colors = [...Object.values(presets), '#000000', '#ffffff', '#777777', '#ffff00'];
+  for (const color of colors) for (const dark of [false, true])
+    assert.ok(contrastRatio(effectiveAccent(color, dark), accentTextColor(color, dark)) >= 4.5, `${color} ${dark}`);
+});

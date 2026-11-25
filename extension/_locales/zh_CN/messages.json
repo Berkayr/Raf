@@ -581,7 +581,12 @@
   "message": "无法打开标签页；条目已保留。"
  },
  "errUnopenable": {
-  "message": "浏览器无法打开此网址；已复制到剪贴板。"
+  "message": "浏览器无法打开此地址:$P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  },
  "errWindowNotFound": {
   "message": "找不到窗口"
@@ -2082,5 +2087,44 @@
  },
  "exportScope": {
   "message": "JSON 文件包含书库的分组、文件夹和设置。快照、回收站内容和备份记录保留在原存储位置。"
+ },
+ "errHelperNotFound": {
+  "message": "此浏览器未安装辅助程序。请查看设置中的存储部分。"
+ },
+ "errHelperForbidden": {
+  "message": "辅助程序不接受此扩展。请为此浏览器重新注册。"
+ },
+ "errHelperOnly": {
+  "message": "此操作需要本地辅助程序。"
+ },
+ "errImportTooLarge": {
+  "message": "文件超过 150 MB。"
+ },
+ "importTextLabel": {
+  "message": "要导入的文本"
+ },
+ "sidebarFilters": {
+  "message": "文件夹和筛选"
+ },
+ "youtubeRevoke": {
+  "message": "移除 YouTube 权限"
+ },
+ "emptySearch": {
+  "message": "没有符合搜索或筛选的内容。"
+ },
+ "emptyStarred": {
+  "message": "还没有加星标的分组。"
+ },
+ "emptyArchive": {
+  "message": "归档为空。"
+ },
+ "emptyTopics": {
+  "message": "还没有主题。"
+ },
+ "emptyFolder": {
+  "message": "此文件夹为空。"
+ },
+ "emptyView": {
+  "message": "这里还没有内容。"
  }
 }

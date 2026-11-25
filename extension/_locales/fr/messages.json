@@ -581,7 +581,12 @@
   "message": "Impossible d’ouvrir l’onglet ; l’entrée est conservée."
  },
  "errUnopenable": {
-  "message": "Le navigateur ne peut pas ouvrir cette adresse ; elle a été copiée dans le presse-papiers."
+  "message": "Le navigateur ne peut pas ouvrir cette adresse : $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  },
  "errWindowNotFound": {
   "message": "Fenêtre introuvable"
@@ -2082,5 +2087,44 @@
  },
  "exportScope": {
   "message": "Le fichier JSON contient les groupes, les dossiers et les réglages de la bibliothèque. Les instantanés, la corbeille et l’historique des sauvegardes restent dans leur emplacement d’origine."
+ },
+ "errHelperNotFound": {
+  "message": "L’assistant n’est pas installé pour ce navigateur. Voir Paramètres, Stockage."
+ },
+ "errHelperForbidden": {
+  "message": "L’assistant n’accepte pas cette extension. Enregistrez-le à nouveau pour ce navigateur."
+ },
+ "errHelperOnly": {
+  "message": "Cette action nécessite l’assistant local."
+ },
+ "errImportTooLarge": {
+  "message": "Le fichier dépasse 150 Mo."
+ },
+ "importTextLabel": {
+  "message": "Texte à importer"
+ },
+ "sidebarFilters": {
+  "message": "Dossiers et filtres"
+ },
+ "youtubeRevoke": {
+  "message": "Retirer l’autorisation YouTube"
+ },
+ "emptySearch": {
+  "message": "Aucun résultat pour la recherche ou les filtres."
+ },
+ "emptyStarred": {
+  "message": "Aucun groupe favori pour l’instant."
+ },
+ "emptyArchive": {
+  "message": "L’archive est vide."
+ },
+ "emptyTopics": {
+  "message": "Aucun sujet pour l’instant."
+ },
+ "emptyFolder": {
+  "message": "Ce dossier est vide."
+ },
+ "emptyView": {
+  "message": "Rien ici pour l’instant."
  }
 }

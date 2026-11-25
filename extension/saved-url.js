@@ -14,3 +14,13 @@ export function savedUrl(value, allowFile = false) {
 export function errorQuery(search) {
   return (new URLSearchParams(search).get('error') || '').slice(0, 500);
 }
+
+export function consumeErrorQuery(locationObj, historyObj) {
+  const error = errorQuery(locationObj?.search || '');
+  if (error && locationObj?.href) {
+    const url = new URL(locationObj.href);
+    url.searchParams.delete('error');
+    historyObj?.replaceState?.(null, '', url);
+  }
+  return error;
+}

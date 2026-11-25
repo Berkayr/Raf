@@ -581,7 +581,12 @@
   "message": "The tab could not be opened; the entry was kept."
  },
  "errUnopenable": {
-  "message": "The browser cannot open this address; it was copied to the clipboard."
+  "message": "The browser cannot open this address: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  },
  "errWindowNotFound": {
   "message": "Window not found"
@@ -2082,5 +2087,44 @@
  },
  "exportScope": {
   "message": "The JSON file contains the library’s groups, folders and settings. Snapshots, trash and backup history stay in their original storage."
+ },
+ "errHelperNotFound": {
+  "message": "The helper is not installed for this browser. See Settings, Storage & sync."
+ },
+ "errHelperForbidden": {
+  "message": "The helper does not accept this extension. Register it again for this browser."
+ },
+ "errHelperOnly": {
+  "message": "This action needs the local helper."
+ },
+ "errImportTooLarge": {
+  "message": "The file is larger than 150 MB."
+ },
+ "importTextLabel": {
+  "message": "Text to import"
+ },
+ "sidebarFilters": {
+  "message": "Folders and filters"
+ },
+ "youtubeRevoke": {
+  "message": "Remove YouTube permission"
+ },
+ "emptySearch": {
+  "message": "Nothing matches your search or filters."
+ },
+ "emptyStarred": {
+  "message": "No starred groups yet."
+ },
+ "emptyArchive": {
+  "message": "The archive is empty."
+ },
+ "emptyTopics": {
+  "message": "No topics yet."
+ },
+ "emptyFolder": {
+  "message": "This folder is empty."
+ },
+ "emptyView": {
+  "message": "Nothing here yet."
  }
 }
