@@ -23,6 +23,7 @@ Raf supports two separate local storage modes. Neither mode transmits data over 
 
 - **Browser storage (default for new installations):** Saved groups, tabs, folders, library settings, trash entries, and snapshots are stored locally inside the browser profile using IndexedDB. Consent status, storage mode selection, last export timestamp, language selection, and interface preferences are stored in `chrome.storage.local`. Active live-window bindings for the current browser session are stored in `chrome.storage.session`. Raf requests persistent browser storage (`navigator.storage.persist()`) where supported and uses `unlimitedStorage` so large libraries are not subject to standard extension storage quotas.
 - **Local helper (optional; preserved on upgrades from earlier helper-based installations):** If the user installs the optional local Python helper on the same computer, switches storage mode to the helper, and grants the `nativeMessaging` permission, Raf sends library operations over the browser's local native messaging channel to `raf_host`. The helper writes plain Markdown files, folder metadata, settings, trash files, snapshots, and local ZIP backups inside the local data folder configured by the user.
+- **Markdown folder copy (optional, Browser storage only):** In browsers that support the File System Access API, the user can choose a folder and Raf writes a one-way copy of the groups, folders, and library settings there. The browser asks for permission and Raf does not read the folder back into the library. If that folder is synchronized by other software, that software may transmit the files.
 
 Switching between Browser storage and Local helper does not automatically merge or delete either library; each library remains in its own local store unless exported and imported by the user.
 
@@ -84,11 +85,13 @@ Users can export their data at any time:
 
 ## 11. Withdrawing Consent and Revoking Permissions
 
-- Users can withdraw consent at any time via **Settings > Privacy > Withdraw consent**. Withdrawing consent immediately stops window tracking, live-window synchronization, and automatic snapshot alarms. Existing saved groups remain accessible in the library so the user can still view, export, or delete them, while new tab-saving actions pause until consent is granted again.
+- Users can withdraw consent at any time via **Settings > Privacy > Withdraw consent**. Withdrawing consent immediately stops window tracking, live-window synchronization, and automatic snapshot alarms. Existing saved groups remain accessible in the library so the user can still view, export, or delete them, while new tab-saving actions pause until consent is granted again. The Markdown folder copy stops and Raf forgets the folder; files already written stay there.
 - Users can toggle **Automatic window snapshots** off independently under **Settings > Privacy** without withdrawing consent for manual tab saving.
 - Optional permissions (`nativeMessaging`, `bookmarks`, `readingList`, `scripting`, and `https://www.youtube.com/*`) can be revoked at any time in the browser's extension management settings.
 
 ## 12. Uninstalling Raf
+
+Files written by the Markdown folder copy stay in the chosen folder after **Delete all data** or uninstalling; the user can delete them manually.
 
 - **Browser storage mode:** Uninstalling the Raf extension from the browser causes the browser to remove the extension's local IndexedDB database and `chrome.storage` data. Users who want to keep their saved tabs should export their library to JSON or HTML before uninstalling.
 - **Local helper mode:** Uninstalling the browser extension or running the helper unregistration script (`uninstall-linux.sh` or `uninstall-windows.ps1`) removes the browser registration files but leaves the user's Markdown tab data folder intact on disk until the user deletes that folder manually.

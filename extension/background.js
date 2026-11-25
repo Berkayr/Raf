@@ -209,7 +209,7 @@ async function tabMeta(tab) {
 async function saveOptions() {
   const settings = await call({op: 'read_settings'});
   const status = await call({op: 'status'});
-  return {tabMeta, system: status.platform,
+  return {getTab: id => chrome.tabs.get(id), tabMeta, system: status.platform,
     cleanTracking: !!settings.clean_tracking,
     excludedDomains: settings.excluded_domains || [],
     prepare: groups => prepareSavedGroups(groups,settings,call,showLibrary),

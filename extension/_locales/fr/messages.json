@@ -2126,5 +2126,73 @@
  },
  "emptyView": {
   "message": "Rien ici pour l’instant."
+ },
+ "mirrorTitle": {
+  "message": "Copie dans un dossier Markdown"
+ },
+ "mirrorHelp": {
+  "message": "Raf écrit une copie de votre bibliothèque dans le dossier choisi. Les changements de ce dossier ne sont pas relus ; Raf ignore les fichiers qu’il n’a pas écrits ou qui ont été modifiés."
+ },
+ "mirrorChoose": {
+  "message": "Choisir un dossier"
+ },
+ "mirrorSync": {
+  "message": "Copier maintenant"
+ },
+ "mirrorReconnect": {
+  "message": "Reconnecter le dossier"
+ },
+ "mirrorStop": {
+  "message": "Arrêter la copie"
+ },
+ "mirrorUnsupported": {
+  "message": "Ce navigateur ne permet pas d’écrire dans un dossier. Utilisez Exporter."
+ },
+ "mirrorNeedsPermission": {
+  "message": "Le navigateur a de nouveau besoin de votre autorisation pour « $P1$ ».",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorFolder": {
+  "message": "Dossier : $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorSynced": {
+  "message": "Copié dans « $P1$ » à $P2$.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "mirrorConflicts": {
+  "message": "Fichiers ignorés : $P1$ ($P2$)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "mirrorCorrupt": {
+  "message": "Le fichier .raf-mirror.json du dossier est endommagé. Rien n’a été modifié."
+ },
+ "mirrorEmpty": {
+  "message": "La bibliothèque ne contient aucun groupe ; le dossier est resté inchangé."
+ },
+ "mirrorOther": {
+  "message": "Ce dossier contient la copie d’une autre bibliothèque Raf. Rien n’a été modifié ; choisissez un autre dossier."
  }
 }

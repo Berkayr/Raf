@@ -8,6 +8,7 @@ import {api as chrome,supports} from './platform.js';
 import {ACCENTS,applyAppearance,loadAppearance,saveAppearance,imageToDataUrl} from './appearance.js';
 import {savedUrl,consumeErrorQuery} from './saved-url.js';
 import {settingsTabs} from './settings-dialog.js';
+import {syncMirror,mirrorHandle} from './folder-mirror.js';
 
 await initI18n(chrome);
 applyI18n(document);
@@ -1968,6 +1969,75 @@ async function exportData(){
   storageState.lastExport=new Date().toISOString();
   syncStorageSettings();
 }
+const mirrorAllowed=()=>storageState.permitted&&storageState.storageMode==='browser';
+const mirrorError=error=>({manifestCorrupt:t('mirrorCorrupt'),otherLibrary:t('mirrorOther'),stopped:'',emptyGuard:t('mirrorEmpty')})[error?.code]??(error?.message||String(error));
+async function syncMirrorSettings(){
+  const box=$('folderMirror');
+  if(!box)return;
+  box.hidden=!mirrorAllowed();
+  if(box.hidden)return;
+  const supported=typeof window.showDirectoryPicker==='function';
+  const dir=supported?await mirrorHandle.get():null;
+  const granted=dir&&await dir.queryPermission({mode:'readwrite'})==='granted';
+  $('mirrorChoose').hidden=!supported||!!dir;
+  $('mirrorSync').hidden=!granted;
+  $('mirrorReconnect').hidden=!dir||granted;
+  $('mirrorStop').hidden=!dir;
+  if(!supported)$('mirrorStatus').textContent=t('mirrorUnsupported');
+  else if(!dir)$('mirrorStatus').textContent='';
+  else if(!granted)$('mirrorStatus').textContent=t('mirrorNeedsPermission',dir.name);
+  else if(!$('mirrorStatus').textContent)$('mirrorStatus').textContent=t('mirrorFolder',dir.name);
+}
+async function runMirror(){
+  const dir=await mirrorHandle.get();
+  if(!dir||!mirrorAllowed()||await dir.queryPermission({mode:'readwrite'})!=='granted')return;
+  try{
+    const result=await syncMirror({dir,library:await mirrorHandle.library(),active:()=>mirrorActive(dir),files:async()=>(await ask({op:'export_library'})).files});
+    const lines=[t('mirrorSynced',dir.name,new Date().toLocaleTimeString(LOCALE))];
+    if(result.conflicts.length)lines.push(t('mirrorConflicts',result.conflicts.length,result.conflicts.slice(0,10).join(', ')));
+    $('mirrorStatus').textContent=lines.join(' ');
+  }catch(error){$('mirrorStatus').textContent=mirrorError(error);}
+}
+async function mirrorActive(dir){
+  const now=await message('storage-state'),stored=await mirrorHandle.get();
+  return now.permitted&&now.storageMode==='browser'&&!!stored&&stored.isSameEntry(dir);
+}
+let mirrorTimer;
+function scheduleMirror(){
+  if(!mirrorAllowed())return;
+  clearTimeout(mirrorTimer);
+  mirrorTimer=setTimeout(()=>runMirror().catch(report),5000);
+}
+async function stopMirror(){
+  clearTimeout(mirrorTimer);
+  await mirrorHandle.clear();
+  $('mirrorStatus').textContent='';
+  await syncMirrorSettings();
+}
+function createMirrorSettings(){
+  const box=text('section','','settings-section');box.id='folderMirror';
+  const actions=text('div','','settings-inline-actions');
+  const add=(id,label,run)=>{const item=button(t(label),run);item.id=id;item.hidden=true;actions.append(item);};
+  const connected=async dir=>{
+    if(await dir.requestPermission({mode:'readwrite'})!=='granted')throw Error(t('permissionDenied'));
+    await mirrorHandle.set(dir);
+    $('mirrorStatus').textContent='';
+    await syncMirrorSettings();
+    await runMirror();
+  };
+  add('mirrorChoose','mirrorChoose',async()=>{
+    let dir;
+    try{dir=await window.showDirectoryPicker({id:'raf-mirror',mode:'readwrite'});}
+    catch(error){if(error?.name==='AbortError')return;throw error;}
+    await connected(dir);
+  });
+  add('mirrorSync','mirrorSync',runMirror);
+  add('mirrorReconnect','mirrorReconnect',async()=>{const dir=await mirrorHandle.get();if(dir)await connected(dir);});
+  add('mirrorStop','mirrorStop',stopMirror);
+  const status=text('p');status.id='mirrorStatus';status.setAttribute('role','status');
+  box.append(text('h3',t('mirrorTitle')),text('p',t('mirrorHelp'),'meta'),actions,status);
+  return box;
+}
 function openImport(){
   clearDialogError($('importDialog'));
   $('importDialog').showModal();
@@ -1984,6 +2054,8 @@ function parseExport(value){
 async function deleteBrowserData(){
   const result=await editFields(t('deleteAllData'),[{label:t('typeDelete'),pattern:'DELETE'}],t('deleteAllData'));
   if(result?.[0]!=='DELETE')return;
+  await stopMirror();
+  await mirrorHandle.reset();
   await ask({op:'delete_all_data',confirmation:result[0]});
   $('settingsDialog').close();
   await refresh();
@@ -2049,7 +2121,7 @@ function setupStorageSettings(){
   const exportButton=button(t('exportData'),exportData);exportButton.id='exportData';
   dataActions.append(exportButton,button(t('importData'),openImport));
   panels.storage.append(labeledControl('modeSetting',t('storageMode'),mode),text('p',t('storageModeHelp')),
-    dataActions,text('p',t('exportScope'),'meta'),reminder,browserData);
+    dataActions,text('p',t('exportScope'),'meta'),reminder,createMirrorSettings(),browserData);
 
   const backups=button(t('backups'),()=>{dialog.close();state.view='backups';render();});
   panels.backups.append(backups);
@@ -2057,7 +2129,7 @@ function setupStorageSettings(){
   check.addEventListener('change',()=>message('set-consent',{snapshots:check.checked}).catch(error=>{
     check.checked=!check.checked;report(error);
   }));
-  const revoke=button(t('withdrawConsent'),()=>message('set-consent',{snapshots:null}));revoke.id='withdrawConsent';
+  const revoke=button(t('withdrawConsent'),async()=>{await message('set-consent',{snapshots:null});await stopMirror();});revoke.id='withdrawConsent';
   const grant=button(t('reviewConsent'),()=>{dialog.close();showOnboarding();});grant.id='reviewConsent';
   const snapshotLabel=labeledControl('snapshotConsent',t('automaticSnapshots'),check);
   panels.privacy.prepend(snapshotLabel,revoke,grant);
@@ -2120,6 +2192,7 @@ function syncStorageSettings(){
     settingsNav.tabs.ai.hidden=browser;
     if(browser&&settingsNav.tabs.ai.getAttribute('aria-selected')==='true')settingsNav.select('appearance',false);
   }
+  syncMirrorSettings().catch(report);
   if(browser&&['ai_locked','journals','suggestions'].includes(state.view))state.view='all';
   syncAiTools();
 }
@@ -2535,7 +2608,7 @@ chrome.permissions.onAdded?.addListener(()=>{refreshFailed=false;initializeLibra
 chrome.permissions.onRemoved?.addListener(()=>{refreshFailed=false;initializeLibrary().catch(report);});
 setInterval(()=>{if(document.visibilityState==='visible'&&!refreshFailed)refresh().catch(report);}, 30000);
 chrome.runtime.onMessage.addListener(msg=>{
-  if(msg.type==='changed'){refreshFailed=false;refresh().catch(report);}
+  if(msg.type==='changed'){refreshFailed=false;refresh().catch(report);scheduleMirror();}
 });
 
 let activeConflict;

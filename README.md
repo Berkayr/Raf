@@ -53,7 +53,8 @@ How to use every feature: **[docs/USER-GUIDE.md](docs/USER-GUIDE.md)**.
 
 - **Your tabs can be files you own.** With the optional helper, every saved group is a readable
   Markdown file. Search it with `grep`, keep it in git, back it up, or sync it with
-  [Syncthing](https://syncthing.net/). Without the helper, export the library to a JSON file any time.
+  [Syncthing](https://syncthing.net/). Without the helper, Chrome and Edge can
+  keep a one-way Markdown copy in a folder you choose, and every browser can export to JSON.
 - **Fewer open tabs.** One click saves the tabs of every window and closes them. Bring back one
   tab, a whole group or a selection later, as sleeping tabs that load only when you click them.
 - **Find things again.** Folders, tags, colours, stars, notes and reminders; a search across

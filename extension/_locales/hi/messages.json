@@ -2126,5 +2126,73 @@
  },
  "emptyView": {
   "message": "यहाँ अभी कुछ नहीं है।"
+ },
+ "mirrorTitle": {
+  "message": "Markdown फ़ोल्डर प्रति"
+ },
+ "mirrorHelp": {
+  "message": "Raf आपकी लाइब्रेरी की प्रति चुने हुए फ़ोल्डर में लिखता है। उस फ़ोल्डर के बदलाव वापस नहीं पढ़े जाते; Raf उन फ़ाइलों को छोड़ देता है जो उसने नहीं लिखीं या जो संपादित हुईं।"
+ },
+ "mirrorChoose": {
+  "message": "फ़ोल्डर चुनें"
+ },
+ "mirrorSync": {
+  "message": "अभी कॉपी करें"
+ },
+ "mirrorReconnect": {
+  "message": "फ़ोल्डर फिर से जोड़ें"
+ },
+ "mirrorStop": {
+  "message": "कॉपी करना रोकें"
+ },
+ "mirrorUnsupported": {
+  "message": "यह ब्राउज़र फ़ोल्डर में लिखने का समर्थन नहीं करता। इसके बजाय निर्यात करें।"
+ },
+ "mirrorNeedsPermission": {
+  "message": "ब्राउज़र को “$P1$” के लिए फिर से अनुमति चाहिए।",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorFolder": {
+  "message": "फ़ोल्डर: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorSynced": {
+  "message": "$P2$ पर “$P1$” में कॉपी किया गया।",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "mirrorConflicts": {
+  "message": "छोड़ी गई फ़ाइलें: $P1$ ($P2$)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "mirrorCorrupt": {
+  "message": "फ़ोल्डर की .raf-mirror.json फ़ाइल खराब है। कुछ नहीं बदला गया।"
+ },
+ "mirrorEmpty": {
+  "message": "लाइब्रेरी में कोई समूह नहीं है; फ़ोल्डर नहीं बदला गया।"
+ },
+ "mirrorOther": {
+  "message": "इस फ़ोल्डर में किसी दूसरी Raf लाइब्रेरी की प्रति है। कुछ नहीं बदला गया; दूसरा फ़ोल्डर चुनें।"
  }
 }

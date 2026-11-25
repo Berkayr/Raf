@@ -2126,5 +2126,73 @@
  },
  "emptyView": {
   "message": "这里还没有内容。"
+ },
+ "mirrorTitle": {
+  "message": "Markdown 文件夹副本"
+ },
+ "mirrorHelp": {
+  "message": "Raf 会将资料库的副本写入您选择的文件夹。不会读回该文件夹中的更改；Raf 会跳过并非由它写入或已被编辑的文件。"
+ },
+ "mirrorChoose": {
+  "message": "选择文件夹"
+ },
+ "mirrorSync": {
+  "message": "立即复制"
+ },
+ "mirrorReconnect": {
+  "message": "重新连接文件夹"
+ },
+ "mirrorStop": {
+  "message": "停止复制"
+ },
+ "mirrorUnsupported": {
+  "message": "此浏览器不支持写入文件夹。请改用导出。"
+ },
+ "mirrorNeedsPermission": {
+  "message": "浏览器需要您再次授权访问“$P1$”。",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorFolder": {
+  "message": "文件夹：$P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorSynced": {
+  "message": "已于 $P2$ 复制到“$P1$”。",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "mirrorConflicts": {
+  "message": "已跳过的文件：$P1$（$P2$）",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "mirrorCorrupt": {
+  "message": "文件夹中的 .raf-mirror.json 已损坏。未做任何更改。"
+ },
+ "mirrorEmpty": {
+  "message": "资料库中没有分组，文件夹保持不变。"
+ },
+ "mirrorOther": {
+  "message": "此文件夹包含另一个 Raf 资料库的副本。未做任何更改；请选择其他文件夹。"
  }
 }

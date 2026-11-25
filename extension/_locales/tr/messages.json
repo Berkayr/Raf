@@ -2126,5 +2126,73 @@
  },
  "emptyView": {
   "message": "Burada henüz bir şey yok."
+ },
+ "mirrorTitle": {
+  "message": "Markdown klasör kopyası"
+ },
+ "mirrorHelp": {
+  "message": "Raf, kitaplığının bir kopyasını seçtiğin klasöre yazar. Klasördeki değişiklikler geri okunmaz; Raf kendisinin yazmadığı ya da düzenlenmiş dosyalara dokunmaz."
+ },
+ "mirrorChoose": {
+  "message": "Klasör seç"
+ },
+ "mirrorSync": {
+  "message": "Şimdi kopyala"
+ },
+ "mirrorReconnect": {
+  "message": "Klasöre yeniden bağlan"
+ },
+ "mirrorStop": {
+  "message": "Kopyalamayı durdur"
+ },
+ "mirrorUnsupported": {
+  "message": "Bu tarayıcı klasöre yazmayı desteklemiyor. Bunun yerine Dışa aktar’ı kullan."
+ },
+ "mirrorNeedsPermission": {
+  "message": "Tarayıcı “$P1$” için yeniden izin istiyor.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorFolder": {
+  "message": "Klasör: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorSynced": {
+  "message": "“$P1$” klasörüne kopyalandı, saat $P2$.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "mirrorConflicts": {
+  "message": "Atlanan dosya: $P1$ ($P2$)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "mirrorCorrupt": {
+  "message": "Klasördeki .raf-mirror.json dosyası bozuk. Hiçbir şey değiştirilmedi."
+ },
+ "mirrorEmpty": {
+  "message": "Kitaplıkta grup yok; klasör olduğu gibi bırakıldı."
+ },
+ "mirrorOther": {
+  "message": "Bu klasörde başka bir Raf kitaplığının kopyası var. Hiçbir şey değiştirilmedi; başka klasör seç."
  }
 }

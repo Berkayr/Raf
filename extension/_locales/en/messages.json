@@ -2126,5 +2126,73 @@
  },
  "emptyView": {
   "message": "Nothing here yet."
+ },
+ "mirrorTitle": {
+  "message": "Markdown folder copy"
+ },
+ "mirrorHelp": {
+  "message": "Raf writes a copy of your library to a folder you choose. Changes made in that folder are not read back; Raf skips files it did not write or that were edited."
+ },
+ "mirrorChoose": {
+  "message": "Choose folder"
+ },
+ "mirrorSync": {
+  "message": "Copy now"
+ },
+ "mirrorReconnect": {
+  "message": "Reconnect folder"
+ },
+ "mirrorStop": {
+  "message": "Stop copying"
+ },
+ "mirrorUnsupported": {
+  "message": "This browser does not support writing to a folder. Use Export instead."
+ },
+ "mirrorNeedsPermission": {
+  "message": "The browser needs your permission again for “$P1$”.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorFolder": {
+  "message": "Folder: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorSynced": {
+  "message": "Copied to “$P1$” at $P2$.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "mirrorConflicts": {
+  "message": "Skipped files: $P1$ ($P2$)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "mirrorCorrupt": {
+  "message": "The .raf-mirror.json file in the folder is damaged. Nothing was changed."
+ },
+ "mirrorEmpty": {
+  "message": "The library has no groups, so the folder was left unchanged."
+ },
+ "mirrorOther": {
+  "message": "This folder holds the copy of another Raf library. Nothing was changed; choose another folder."
  }
 }

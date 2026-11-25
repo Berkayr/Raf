@@ -326,6 +326,15 @@ export function cleanUrl(address, enabled = false) {
   return url.href === address ? {url: address} : {url: url.href, original_url: address};
 }
 
+// A tab that moved to another address after it was saved must stay open.
+export async function closableTabs(tabs, get) {
+  const current = await Promise.all(tabs.map(tab => get(tab.id).catch(() => null)));
+  return tabs.filter((tab, index) => {
+    const now = current[index];
+    return now && now.url === tab.url && (!now.pendingUrl || now.pendingUrl === tab.url);
+  });
+}
+
 export async function saveWindows(windows, write, close, options = {}) {
   const groups = [];
   const closings = [];
@@ -360,8 +369,7 @@ export async function saveWindows(windows, write, close, options = {}) {
     };
     const saved = await write(payload);
     if (!saved?.id || !saved?.summary) throw Error(t('errNotVerified'));
-    closings.push(tabs.map(tab => tab.id));
-    savedTabs.push(...tabs);
+    closings.push(tabs);
     groups.push(saved);
   }
   if (closings.length && options.prepare) await options.prepare(groups);
@@ -375,7 +383,11 @@ export async function saveWindows(windows, write, close, options = {}) {
     if (groups.length) throw Error(t('errSaveRolledBack',error.message));
     throw error;
   }
-  for (const ids of closings) await close(ids);
+  for (const tabs of closings) {
+    const closable = options.getTab ? await closableTabs(tabs, options.getTab) : tabs;
+    if (closable.length) await close(closable.map(tab => tab.id));
+    savedTabs.push(...closable);
+  }
   return {groups, skipped, savedTabs};
 }
 

@@ -209,3 +209,14 @@ test('helper errors are translated and reminder notifications never trigger undo
   const n = normalizeNumericSettings({open_batch_size: -3, open_limit: 'x', autosave_count: 9999});
   assert.deepEqual([n.open_batch_size, n.open_limit, n.autosave_count], [1, 100, 500]);
 });
+
+test('a tab that navigates during saving stays open and is left out of undo', async () => {
+  const tabs = [{id: 1, url: 'https://a.test/'}, {id: 2, url: 'https://b.test/'}, {id: 3, url: 'https://c.test/'}];
+  const now = {1: {url: 'https://a.test/'}, 2: {url: 'https://moved.test/'},
+    3: {url: 'https://c.test/', pendingUrl: 'https://next.test/'}};
+  const closed = [];
+  const result = await saveWindows([{tabs}], async () => ({id: 'g', summary: 'h'}), async ids => closed.push(...ids),
+    {getTab: async id => now[id]});
+  assert.deepEqual(closed, [1]);
+  assert.deepEqual(result.savedTabs.map(tab => tab.id), [1]);
+});
