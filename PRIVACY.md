@@ -1,0 +1,111 @@
+# Privacy Policy for Raf
+
+Effective date: 2026-11-25
+
+Raf is a local-first tab and window manager for Chromium-based browsers and Firefox. Raf operates without user accounts, remote servers, analytics, or telemetry.
+
+## 1. Information Raf Reads
+
+Raf reads browser data only to provide local tab management features initiated or enabled by the user:
+
+- **Saved tabs and windows:** When the user saves all windows, a single window, selected tabs, a tab group, or tabs via context menus or keyboard shortcuts, Raf reads each eligible non-incognito tab's URL, title, window identifier, selection/highlight state, and tab group metadata (such as group membership, title, color, and collapsed state via `tabs` and `tabGroups`). If tracking-parameter cleaning is enabled in settings, Raf strips recognized tracking parameters locally when saving.
+- **Context-menu actions:** When the user chooses the context-menu action to save a link, Raf reads the target link URL (`linkUrl`). When the user chooses to exclude a domain, Raf reads the current tab's hostname and adds it to the local excluded-domains list.
+- **Live-bound windows (user-initiated):** When the user binds a saved group to an open normal browser window, Raf monitors tab creation, URL/title updates, moves, attachments, detachments, and removals in that bound window to keep the saved group synchronized locally.
+- **Automatic window snapshots (off by default):** Only if the user explicitly enables automatic window snapshots, Raf tracks eligible tab URLs and titles in open normal windows so it can save local recovery snapshots when a window closes and at the configured autosave interval.
+- **User-provided library content:** Raf stores names, folders, tags, colors, priority ratings, statuses, due dates, notes, snooze/reminder timestamps, appearance preferences (including any background image chosen from the local device), and data imported by the user from OneTab text exports or Raf JSON exports.
+- **Optional permission data:** Additional data (local native helper messages, browser bookmarks, reading list entries, or YouTube video playback timestamps) is accessed only if the user triggers the corresponding feature and grants the optional browser permission described below.
+
+Raf does not read general web page text, form inputs, passwords, cookies, browsing history beyond the open tabs it handles, or network traffic.
+
+## 2. Where Data Is Stored: Browser Storage vs. Local Helper
+
+Raf supports two separate local storage modes. Neither mode transmits data over the network:
+
+- **Browser storage (default for new installations):** Saved groups, tabs, folders, library settings, trash entries, and snapshots are stored locally inside the browser profile using IndexedDB. Consent status, storage mode selection, last export timestamp, language selection, and interface preferences are stored in `chrome.storage.local`. Active live-window bindings for the current browser session are stored in `chrome.storage.session`. Raf requests persistent browser storage (`navigator.storage.persist()`) where supported and uses `unlimitedStorage` so large libraries are not subject to standard extension storage quotas.
+- **Local helper (optional; preserved on upgrades from earlier helper-based installations):** If the user installs the optional local Python helper on the same computer, switches storage mode to the helper, and grants the `nativeMessaging` permission, Raf sends library operations over the browser's local native messaging channel to `raf_host`. The helper writes plain Markdown files, folder metadata, settings, trash files, snapshots, and local ZIP backups inside the local data folder configured by the user.
+
+Switching between Browser storage and Local helper does not automatically merge or delete either library; each library remains in its own local store unless exported and imported by the user.
+
+## 3. Consent and Automatic Window Snapshots (Off by Default)
+
+On a fresh installation, Raf opens a local onboarding screen before saving any tabs or monitoring any windows. Automatic window snapshots are **off by default**.
+
+- Until consent is granted on the onboarding screen, Raf does not save tabs or record automatic snapshots.
+- Automatic window snapshots run only when the user turns on the **Automatic window snapshots** switch during onboarding or later under **Settings > Privacy**.
+- When upgrading an existing helper installation that predates the onboarding record, Raf preserves existing local operation and shows a dismissible notice in the library so the user can review or change privacy settings at any time.
+
+## 4. Incognito and Private Windows
+
+Raf does not record or monitor incognito or private browsing windows:
+
+- The extension manifest sets `"incognito": "not_allowed"`.
+- Background and library handlers explicitly ignore incognito windows and tabs (`window.incognito` and `tab.incognito`) across manual saves, context-menu actions, live-window bindings, automatic window snapshots, and internal extension message checks.
+- If the user chooses to open saved tabs from the Raf library into an incognito window, the browser opens those URLs in an incognito window while leaving the saved group unchanged in the library.
+
+## 5. Optional Permissions
+
+Raf requests optional permissions at runtime only when the user chooses the corresponding action:
+
+- **`nativeMessaging`:** Requested only when the user clicks to connect or reconnect the optional local Python helper. Used solely to exchange local library commands with `raf_host` on the user's computer.
+- **`bookmarks`:** Requested only when the user clicks to import browser bookmarks in the Import dialog. Used to read `http:`, `https:`, and `file:` bookmark titles and URLs into the local Raf library.
+- **`readingList`:** Requested only when the user clicks to import the browser Reading List in the Import dialog (on browsers that support the Reading List API). Used to copy Reading List titles and URLs into the local Raf library.
+- **`scripting` and `https://www.youtube.com/*`:** Requested only when the user clicks the YouTube permission button under **Settings > Privacy**.
+
+## 6. YouTube Playback Position
+
+If and only if the user grants the optional `scripting` and `https://www.youtube.com/*` permissions, Raf reads the current playback position (`document.querySelector('video')?.currentTime`) when saving or live-syncing a `https://www.youtube.com/watch` tab. Only the numeric playback time in seconds is stored with the saved tab entry. Raf does not read YouTube comments, account details, recommendations, or video streams.
+
+## 7. Local Favicon Cache
+
+On Chromium-based browsers, Raf displays icons for saved tabs and sites by referencing the browser's built-in local favicon cache (`/_favicon/` extension endpoint and `chrome://favicon` within the extension Content Security Policy). Raf never fetches favicons from external websites or third-party icon services. On Firefox, where no local browser favicon endpoint is available to extensions, favicon images are hidden rather than fetched over the network.
+
+## 8. No Sharing, Sale, Analytics, or Telemetry
+
+- Raf runs entirely on the user's device.
+- Raf collects no analytics, crash reports, usage metrics, or telemetry.
+- Raf does not sell, rent, license, share, or transfer user data to any third party.
+- Raf does not use user data for advertising, profiling, creditworthiness, or lending decisions.
+- Optional AI organization fields, journals, and suggestions visible in the interface operate solely on local data files when using the local helper; the extension makes no network calls to external AI services.
+
+## 9. Data Retention and Deletion
+
+All data remains on the user's device under the user's control:
+
+- **Removing tabs and groups:** Removing a group moves it to the local Raf Trash. A daily local cleanup alarm (`daily-cleanup`) prunes Trash items older than the configured retention period (`trash_retention`, 30 days by default). Users can restore items or click **Empty trash** at any time to permanently delete trashed groups immediately.
+- **Deleting all Browser storage data:** In **Browser storage** mode, **Settings > Storage & sync > Delete all data** permanently erases all groups, folders, settings, trash entries, and snapshots stored in IndexedDB after the user types `DELETE` to confirm.
+- **Deleting Local helper data:** In **Local helper** mode, all records live as files inside the user's chosen local data folder and can be deleted from the Raf interface or directly in the operating system file manager. Note that the helper protocol does not expose a single bulk-wipe command for all historical snapshots and ZIP backups; users who want to erase snapshot and backup history in helper mode can delete the corresponding subdirectories directly inside their local data folder.
+
+## 10. Exporting Data
+
+Users can export their data at any time:
+
+- **JSON export (`Settings > Storage & sync > Export library (JSON)`):** Downloads a portable `raf-export-YYYY-MM-DD.json` file containing saved groups, folders, and library settings. Snapshots, trash items, and backup archives remain in their respective local stores and are not included in the JSON export. Raf records the timestamp of the last JSON export locally in `chrome.storage.local` to show a local reminder in Settings if 14 days pass without an export while groups exist.
+- **HTML and clipboard export:** Visible groups can be downloaded as a standalone HTML file (`raf-export.html`), and individual groups can be copied to the clipboard as Markdown, plain text, or rich HTML.
+
+## 11. Withdrawing Consent and Revoking Permissions
+
+- Users can withdraw consent at any time via **Settings > Privacy > Withdraw consent**. Withdrawing consent immediately stops window tracking, live-window synchronization, and automatic snapshot alarms. Existing saved groups remain accessible in the library so the user can still view, export, or delete them, while new tab-saving actions pause until consent is granted again.
+- Users can toggle **Automatic window snapshots** off independently under **Settings > Privacy** without withdrawing consent for manual tab saving.
+- Optional permissions (`nativeMessaging`, `bookmarks`, `readingList`, `scripting`, and `https://www.youtube.com/*`) can be revoked at any time in the browser's extension management settings.
+
+## 12. Uninstalling Raf
+
+- **Browser storage mode:** Uninstalling the Raf extension from the browser causes the browser to remove the extension's local IndexedDB database and `chrome.storage` data. Users who want to keep their saved tabs should export their library to JSON or HTML before uninstalling.
+- **Local helper mode:** Uninstalling the browser extension or running the helper unregistration script (`uninstall-linux.sh` or `uninstall-windows.ps1`) removes the browser registration files but leaves the user's Markdown tab data folder intact on disk until the user deletes that folder manually.
+
+## 13. Google APIs Limited Use Disclosure
+
+The use of information received from Google APIs will adhere to the Chrome Web Store User Data Policy, including the Limited Use requirements.
+
+## 14. Children's Privacy
+
+Raf is a general-audience productivity tool, is not directed at children, and does not knowingly collect or transmit personal information from anyone, including children.
+
+## 15. Changes to This Privacy Policy
+
+Updates to this policy are published in `PRIVACY.md` in the project repository along with the version history. Any change that expands local data handling or permissions will be reflected in the extension manifest or consent flow before taking effect.
+
+## 16. Contact
+
+- For privacy questions, bug reports, or documentation issues, open an issue in the project's GitHub repository Issues tab.
+- For security or privacy vulnerabilities, do not open a public issue; report privately through GitHub Security Advisories (**Security > Report a vulnerability** in the project's GitHub repository), as described in `SECURITY.md`.

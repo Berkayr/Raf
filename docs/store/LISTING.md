@@ -1,0 +1,183 @@
+# Store Listing Specification for Raf
+
+This document contains the store metadata, permission justifications, data-usage disclosures, reviewer instructions, and cross-store notes aligned with the extension code in `extension/`.
+
+---
+
+## 1. Name and Descriptions
+
+### Extension Name
+`Raf`
+
+### Short Description (taken from `extDescription` in the manifest locales, at most 132 characters)
+`Save open tabs to a private library in your browser, find them later and reopen them asleep. No account, no server.`
+
+### Detailed Description
+Raf is a local-first tab and window manager for Chromium browsers and Firefox. Save open tabs to clear your browser window, organize them with folders and tags, search across everything you saved, and reopen tabs later without accounts, cloud sync, or telemetry.
+
+PROMINENT BROWSING DATA DISCLOSURE
+To function as a tab manager, Raf reads and processes browsing data from open non-incognito tabs: specifically tab URLs, tab titles, and tab group metadata. On first install, Raf presents a local consent screen before saving any tabs. Automatic window snapshots are turned off by default and only run if you opt in. Incognito windows are never saved or monitored. By default, all data stays on your device inside the browser's local IndexedDB storage. If you optionally install the local Python helper and grant permission, Raf writes plain Markdown files to a folder you choose on your own computer. Raf operates no servers and never transmits your browsing data over the network.
+
+KEY FEATURES
+- Save and close tabs: Save all open windows, the current window, selected tabs, a tab group, tabs to the left or right, or a single tab or link from the toolbar button, keyboard shortcuts, or context menus. Undo the last save in one click.
+- Reopen on your terms: Restore a single tab, selected tabs, or multiple groups in the background, in a new window, or as tab groups. Restored tabs can start discarded (sleeping) until clicked, with configurable confirmation thresholds and batch opening.
+- Organize and search: Group tabs into nested folders, add tags, colors, stars, locks, archives, priorities, statuses, due dates, and notes. Search titles, URLs, and notes, browse by timeline, or use the Sites view to list every saved tab from a domain across all groups. Type `raf` in the address bar to jump to saved groups.
+- Reminders and live windows: Set local snooze reminders on a group or tab, or bind a saved group to an open normal browser window so tab changes stay synchronized locally.
+- Safety and portability: Deleted groups go to a local Trash with configurable retention. Export and import your groups, folders, and settings as JSON, export visible groups as standalone HTML, or import from OneTab text exports, browser bookmarks, or the browser Reading List.
+- Optional local Markdown files: Use Browser storage out of the box with zero external setup, or connect the optional open-source Python helper (`nativeMessaging`) to store every group as a plain Markdown file on your disk for local backup, `git`, or file-level sync tools such as Syncthing.
+- Customizable and multilingual: Light, dark, or system theme, accent colors, optional local background image, compact or comfortable density, and seven interface languages (English, Turkish, Spanish, French, Arabic with RTL layout, Hindi, and Simplified Chinese).
+
+---
+
+## 2. Category Recommendation
+
+- **Chrome Web Store:** `Productivity` -> `Workflow & Planning` (primary); `Productivity` -> `Tools` if a secondary classification is needed.
+- **Microsoft Edge Add-ons:** `Productivity`.
+- **Firefox Add-ons (AMO):** `Tabs` (primary) and `Bookmarks` (secondary).
+
+---
+
+## 3. Single Purpose Statement
+
+**Single purpose:** Local browser tab and window session management — saving, organizing, searching, and reopening the user's browser tabs locally on the user's device.
+
+All features in Raf (folders, tags, notes, search, Sites view, local snooze reminders, optional window recovery snapshots, import/export, and the optional local file helper) directly support managing and restoring saved tabs.
+
+---
+
+## 4. Permission Justifications (Required and Optional)
+
+### Required Permissions (`permissions` in `extension/manifest.json`)
+
+1. **`tabs`**
+   Reads the URL, title, window ID, selection state, and group ID of non-incognito tabs when the user saves tabs, binds a live window, or explicitly enables automatic window snapshots; closes saved tabs (`tabs.remove`); reopens saved tabs (`tabs.create`); discards inactive tabs on user command (`tabs.discard`); and opens or focuses the local `library.html` extension page.
+
+2. **`tabGroups`**
+   Reads tab group metadata (such as group title, color, and collapsed state) when saving grouped tabs (`tabGroupMeta`) and recreates browser tab groups with their name and color when the user chooses to restore a saved group as a tab group (`restoreGroups`).
+
+3. **`storage`**
+   Stores local extension state in `chrome.storage.local` (storage mode selection, user consent state, last export timestamp, interface preferences, appearance settings, and UI language) and stores active live-window session bindings in `chrome.storage.session`.
+
+4. **`unlimitedStorage`**
+   Prevents browser storage quota failures and automatic storage eviction in Chromium when users store large tab libraries, trash history, window snapshots, or custom local background images in IndexedDB and `chrome.storage.local`.
+
+5. **`contextMenus`**
+   Adds right-click menu items on pages, links, and the extension action icon so users can save the current tab, window, other tabs, tabs to the left/right, selected tabs, tab group, or a clicked link, sleep other tabs, exclude a domain from saving, or open the Raf library in a tab or side panel.
+
+6. **`alarms`**
+   Schedules user-created tab and group snooze reminders (`reminder:*`), runs a once-daily local trash retention cleanup (`daily-cleanup`), and runs periodic local window snapshots (`autosave`) only when the user has explicitly enabled automatic window snapshots.
+
+7. **`notifications`**
+   Displays local desktop notifications confirming how many tabs were saved (with an Undo button where supported), reporting save errors, confirming domain exclusions and tab sleeping, and alerting the user when a scheduled local tab/group reminder comes due.
+
+8. **`sidePanel`**
+   Allows the user to open the local Raf library (`library.html`) inside the browser's side panel via the extension action context menu.
+
+9. **`favicon`**
+   Displays icons next to saved tabs and domains in `library.html` using Chromium's built-in local `/_favicon/` cache without making external network requests to websites or third-party favicon services.
+
+### Optional Permissions (`optional_permissions` in `extension/manifest.json`)
+
+1. **`nativeMessaging`**
+   Requested only when the user selects Local helper storage mode and clicks to connect the helper. Used to communicate locally with `raf_host` (a user-installed Python script on the same computer) so saved groups can be stored as plain Markdown files in a local folder chosen by the user.
+
+2. **`bookmarks`**
+   Requested only when the user clicks "Import bookmarks" inside the Import dialog. Used to read the browser bookmark tree (`bookmarks.getTree()`) and import `http:`, `https:`, and `file:` bookmarks into local Raf groups.
+
+3. **`readingList`**
+   Requested only when the user clicks "Import reading list" inside the Import dialog. Used to query `chrome.readingList.query({})` and import Reading List entries into local Raf groups.
+
+4. **`scripting`**
+   Requested only together with `https://www.youtube.com/*` when the user clicks the YouTube playback-position permission button in **Settings > Privacy**. Used solely to execute a one-line inline check (`document.querySelector('video')?.currentTime || 0`) on `https://www.youtube.com/watch` tabs when saving or live-syncing so the user's playback timestamp in seconds is saved locally.
+
+### Optional Host Permissions (`optional_host_permissions` in `extension/manifest.json`)
+
+1. **`https://www.youtube.com/*`**
+   Paired with the optional `scripting` permission and requested only on explicit user action in **Settings > Privacy**. Grants access strictly to `https://www.youtube.com/watch` tabs at save time to read the HTML5 `<video>` element's `currentTime` value in seconds.
+
+---
+
+## 5. Remote Code Declaration
+
+- **Are you using remote code?** `No`
+- **Justification:** Every script, stylesheet, HTML document, icon, and locale file executed by Raf is packaged directly inside the extension archive. Raf uses zero runtime third-party libraries, has no build/bundling step that injects external loaders, never calls `eval` or `new Function`, and never fetches remote scripts or WebAssembly. Extension pages enforce `"default-src 'self'; script-src 'self'; object-src 'none'"` in `manifest.json`. The optional `scripting.executeScript` call on YouTube runs a static function literal bundled inside `extension/background.js`.
+
+---
+
+## 6. Chrome Web Store Data Usage Disclosures
+
+Raf transmits no data off the user's device. Because Chrome Web Store requires disclosing user data processed by the extension for its core functionality, configure the Privacy Practices checkboxes as follows:
+
+| Data Category | Selection | Code-Verified Justification |
+|---|---|---|
+| Personally identifiable information | **No** | Raf requires no name, email address, account, or identifier. |
+| Health information | **No** | Not read or processed. |
+| Financial and payment information | **No** | Not read or processed. |
+| Authentication information | **No** | Raf never reads passwords, cookies, tokens, or credentials. |
+| Personal communications | **No** | Raf never reads emails, messages, or chat content. |
+| Location | **No** | Raf never reads geolocation or IP address data. |
+| **Web history** | **Yes** | Raf reads and locally stores the URLs and titles of non-incognito tabs and windows that the user saves, binds as a live window, imports from bookmarks/reading list, or opts into snapshotting, solely to organize, search, and reopen them on the user's device. Nothing is sent over the network. |
+| User activity | **No** | Raf does not track clicks, keystrokes, scrolling, or browsing behavior across web pages. |
+| **Website content** | **Yes** | Only with the optional `scripting` and `https://www.youtube.com/*` permissions: the playback position in seconds (`video.currentTime`) on `https://www.youtube.com/watch` tabs. Raf defines no content scripts and reads no page text, images, audio or video. |
+
+---
+
+## 7. Developer Data Usage Certifications
+
+Check all three required Chrome Web Store certification boxes:
+
+- [x] Raf does not sell or transfer user data to third parties, outside of the approved use cases.
+- [x] Raf does not use or transfer user data for purposes that are unrelated to the item's single purpose.
+- [x] Raf does not use or transfer user data to determine creditworthiness or for lending purposes.
+
+Limited Use compliance statement (also included verbatim in `PRIVACY.md`):
+"The use of information received from Google APIs will adhere to the Chrome Web Store User Data Policy, including the Limited Use requirements."
+
+---
+
+## 8. Reviewer Test Instructions
+
+Paste the following instructions into the store dashboard's **Instructions for reviewers** field:
+
+```text
+No account, login credentials, API key, or external companion program is required to test Raf.
+
+1. Fresh install & consent:
+   - Upon installation, Raf opens its local onboarding screen (library.html).
+   - Verify that "Automatic window snapshots" is OFF by default.
+   - Click "Agree and start". Raf defaults to local Browser storage (IndexedDB) and works immediately without installing the optional Python helper.
+
+2. Saving & restoring tabs:
+   - Open 2 or 3 normal HTTP/HTTPS tabs in the window.
+   - Click the Raf toolbar icon (or press Alt+Shift+J, or right-click a page and choose a Raf save option).
+   - Verify that the open tabs are saved into a new group and closed.
+   - Open the Raf library (Alt+Shift+K, or right-click the Raf toolbar icon -> Open library / Open side panel).
+   - Search for a saved tab, assign a tag or folder, and click a saved tab or "Open all" to restore it.
+
+3. Optional permissions & privacy controls:
+   - Open Settings (gear icon in the library) -> Privacy:
+     * Toggle "Automatic window snapshots" on/off.
+     * Click the YouTube playback position button to verify the runtime optional permission prompt for scripting + https://www.youtube.com/*.
+     * Click "Withdraw consent" to verify that tracking stops while existing saved groups remain viewable and exportable.
+   - Open Import -> "Import bookmarks" or "Import reading list" to verify runtime optional permission prompts.
+   - Open Settings -> Storage & sync:
+     * Click "Export library (JSON)" to download a JSON export.
+     * Click "Delete all data" and type DELETE to verify permanent local erasure of Browser storage.
+     * Note: "Local helper" mode is strictly optional for advanced users who install the open-source Python script locally to store tabs as plain Markdown files; it is not required for normal use or review.
+```
+
+---
+
+## 9. Microsoft Edge Add-ons and Firefox Add-ons (AMO) Notes
+
+### Microsoft Edge Add-ons (Partner Center)
+- **Manifest compatibility:** The Chromium Manifest V3 package works on Microsoft Edge. Firefox-specific keys present in `extension/manifest.json` (`sidebar_action`, `background.scripts`, and `browser_specific_settings.gecko`) are removed from the Chrome package by `tools/package.py`.
+- **Permissions and disclosures:** Reuse the permission justifications, Single Purpose statement, Privacy Policy URL, and Reviewer Test Instructions from this document. Edge Partner Center requires a public Privacy Policy URL whenever browsing/tab permissions are requested.
+- **Optional local helper note:** Edge assigns its own 32-character store extension ID. For users who enable the optional local Python helper on Edge, the Edge store extension origin (`chrome-extension://<EDGE_STORE_ID>/`) must be listed in the helper's Chromium `allowed_origins` alongside the Chrome Web Store origin.
+
+### Firefox Add-ons (addons.mozilla.org / AMO)
+- **Gecko manifest metadata:** `extension/manifest.json` already declares `browser_specific_settings.gecko` with `"id": "raf@raf.local"`, `"strict_min_version": "128.0"`, and `"data_collection_permissions": { "required": ["none"] }`, plus `background.scripts: ["background.js"]` and `sidebar_action` for Firefox compatibility.
+- **Manifest warnings on AMO:** Chromium-specific permissions (`sidePanel`, `favicon`, `readingList`) and the Chromium `"key"` field are not supported by Firefox and are removed from the Firefox package by `tools/package.py`. At runtime, Raf already guards unsupported APIs (`library.js` hides local favicons when `supports.favicon` is false and hides Reading List import when `supports.readingList` is false).
+- **Data collection & privacy policy:** To confirm against the current Mozilla policy (it changes on 1 December 2026): `"required": ["none"]` in `data_collection_permissions` matches Raf's behavior because no data is transmitted off the user's device. Still provide the full `PRIVACY.md` text in the AMO Privacy Policy field because Raf stores tab URLs/titles locally and offers optional `nativeMessaging`.
+- **Source code submission:** Raf has no transpilation, bundling, or minification step. When AMO asks whether source code is required, select **No** (the files inside the extension archive are the exact human-readable source files), or attach the repository archive if requested by a reviewer.
+- **Local helper compatibility:** Firefox identifies native messaging callers by `gecko.id` (`raf@raf.local`) via `allowed_extensions`, so publishing on AMO with the same `raf@raf.local` ID preserves compatibility with existing Firefox/LibreWolf helper registrations (provided `raf@raf.local` is available under the maintainer's AMO account; otherwise update both `manifest.json` and the helper's Firefox manifest template together).

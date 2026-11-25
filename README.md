@@ -5,7 +5,7 @@
 <h1 align="center">Raf</h1>
 
 <p align="center">
-  <strong>Put all your tabs on a shelf — as plain Markdown files on your own disk.</strong><br>
+  <strong>Put all your tabs on a shelf — in your browser, or as plain Markdown files on your own disk.</strong><br>
   A local-first tab manager for Chromium browsers and Firefox. No account, no server, no telemetry.
 </p>
 
@@ -18,13 +18,18 @@
 </p>
 
 <p align="center">
-  <img src="docs/assets/promo/hero.svg" alt="Your tabs, on a shelf. Save every open tab to plain Markdown files you own and reopen them anytime.">
+  <img src="docs/assets/promo/hero.png" alt="Your tabs, on a shelf. Save every open tab to plain Markdown files you own and reopen them anytime.">
 </p>
 
 ## Install
 
-Raf has two parts: the browser extension and a small Python helper that writes your files.
-You need **Python 3.9+**.
+Raf is not in the extension stores yet. Load the `extension/` folder from source (*Load unpacked*
+in Chromium browsers, *Load Temporary Add-on* in Firefox 128+). The library is kept in the browser
+and works right away.
+
+### Optional: Markdown files on your disk
+
+To store every group as a plain Markdown file, register the local helper (**Python 3.9+**):
 
 | System | One command (run in the project folder) |
 |---|---|
@@ -32,9 +37,8 @@ You need **Python 3.9+**.
 | macOS | `bash install-linux.sh --browser chrome` &nbsp;(same options; untested) |
 | Windows | `./install-windows.ps1` &nbsp;(`-Browser chromium`, `firefox`, `librewolf` or `all`) |
 
-Then load the `extension/` folder as an unpacked extension (Chromium) or a temporary add-on
-(Firefox). Step-by-step instructions, the health check and uninstalling:
-**[docs/INSTALL.md](docs/INSTALL.md)**.
+Then change the storage in **Settings > Storage & sync** and approve the permission prompt.
+Step-by-step setup, the health check and uninstalling: **[docs/INSTALL.md](docs/INSTALL.md)**.
 
 How to use every feature: **[docs/USER-GUIDE.md](docs/USER-GUIDE.md)**.
 
@@ -47,17 +51,17 @@ How to use every feature: **[docs/USER-GUIDE.md](docs/USER-GUIDE.md)**.
   <img src="docs/assets/promo/benefit-themes.svg" width="49%" alt="Make it yours: light, dark, nine accent colours and your own background">
 </p>
 
-- **Your tabs are files you own.** Every saved group is a readable Markdown file. Search it with
-  `grep`, keep it in git, back it up, or sync it with [Syncthing](https://syncthing.net/).
-  Nothing is locked inside a browser profile, so a broken profile cannot take your tabs with it.
+- **Your tabs can be files you own.** With the optional helper, every saved group is a readable
+  Markdown file. Search it with `grep`, keep it in git, back it up, or sync it with
+  [Syncthing](https://syncthing.net/). Without the helper, export the library to a JSON file any time.
 - **Fewer open tabs.** One click saves the tabs of every window and closes them. Bring back one
   tab, a whole group or a selection later, as sleeping tabs that load only when you click them.
 - **Find things again.** Folders, tags, colours, stars, notes and reminders; a search across
   titles, addresses and notes; a timeline; and a **Sites** view that lists every site you saved —
   for example every YouTube video, whichever group it is in.
 - **Hard to lose data.** Writes are verified before they replace a file, every risky step makes a
-  backup first, deleted groups go to a trash, open windows are snapshotted automatically, and the
-  last save can be undone.
+  backup first, deleted groups go to a trash, optional snapshots record open windows, and the last
+  save can be undone.
 - **Make it yours.** Light, dark or system theme, nine accent colours or your own, and a tinted,
   coloured or picture background.
 
@@ -82,18 +86,16 @@ Snap and Flatpak browsers are sandboxed and usually cannot start the helper. Saf
 
 ## Privacy and security
 
-Raf has no server, no account, no analytics and no telemetry.
+Raf has no server, no account, no analytics, and no telemetry.
 
-- **What is read:** the address, title and tab group of tabs you choose to save; the browser's
-  local favicon cache (Chromium) to show icons.
-- **Where it goes:** only to the helper on your own computer, over the browser's native messaging
-  channel. The helper writes files in the data folder you chose. Nothing is sent over the network.
-- **Optional permissions** are asked for only when you use the feature: bookmarks and reading list
-  (imports) and `youtube.com` (to remember the playback position of a video).
-- The helper uses only the Python standard library. The extension has no runtime dependencies and
-  no build step, so what you load is the code in this repository.
+- **Consent first, snapshots off by default:** On first install, Raf shows a local onboarding screen before saving any tabs. Automatic window snapshots are off by default and only run if you turn them on. You can withdraw consent at any time in **Settings > Privacy**.
+- **What Raf reads:** The URL, title, and tab group metadata of non-incognito tabs you choose to save (or windows you bind live or opt into snapshotting), plus Chromium's local favicon cache (`/_favicon/`) to display icons without network requests. Incognito windows are never saved or monitored.
+- **Where data stays:** By default, inside your browser profile's local storage (IndexedDB and `chrome.storage`). If you switch to the optional local helper, data goes over the browser's native messaging channel only to the helper on your own computer, which writes Markdown files in the local folder you chose. Nothing is sent over the network.
+- **Export, deletion, and uninstall:** Export groups, folders, and settings as JSON (or visible groups as HTML) at any time. In Browser storage mode, permanently erase all stored data via **Settings > Storage & sync > Delete all data**, and export before uninstalling if you want to keep your library. In Local helper mode, your Markdown files remain in your folder even if you uninstall the extension.
+- **Optional permissions** are requested only when you use the feature: `nativeMessaging` (connecting the local file helper), `bookmarks` and `readingList` (imports), and `scripting` + `https://www.youtube.com/*` (saving the playback timestamp of a YouTube video).
+- The optional helper uses only the Python standard library. The extension has no runtime dependencies and no build step, so what runs in your browser is the exact source code in this repository.
 
-Found a security problem? See [SECURITY.md](SECURITY.md).
+Full details: **[PRIVACY.md](PRIVACY.md)**. Found a security problem? See **[SECURITY.md](SECURITY.md)**.
 
 ## Gallery
 
@@ -112,8 +114,8 @@ Found a security problem? See [SECURITY.md](SECURITY.md).
 ## FAQ
 
 **How is this different from OneTab?**
-OneTab keeps your tabs in the browser's extension storage. Raf keeps them in Markdown files that
-any program can read, sync and back up. Raf can import your OneTab export.
+Both can keep tabs in the browser. Raf can also keep them in Markdown files that any program can
+read, sync and back up, and it can import your OneTab export.
 
 **Does Raf reduce memory use?**
 Closed tabs use no memory, and tabs restored by Raf start asleep until you open them. How much

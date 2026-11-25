@@ -1,9 +1,10 @@
 # Installing Raf
 
-Requirements: Python **3.9 or newer** and one of Brave, Chrome, Chromium, Edge, Vivaldi, Firefox (128+)
+Requirements: Python **3.9 or newer** for the optional helper, and one of Brave, Chrome, Chromium, Edge, Vivaldi, Firefox (128+)
 or LibreWolf. Keep the project folder where it is: the helper is started from it.
 
-The steps are: **(1)** register the helper program for your browser, **(2)** load the extension,
+Raf works without the helper: load the extension (step 2) and the library is kept in the browser.
+To store groups as Markdown files, also **(1)** register the helper program for your browser and
 **(3)** check the setup with the *doctor*.
 
 ## 1a. Windows

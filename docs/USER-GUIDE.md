@@ -2,15 +2,15 @@
 
 ## 1. What Raf is
 
-Raf is a local-first tab manager for Chromium browsers and Firefox. It saves groups of tabs as readable Markdown files in a data folder you choose. The helper uses the Python standard library, and the extension has no runtime dependencies. Raf has no account, server, analytics, or telemetry; tab information is passed to the helper on your computer through native messaging.
+Raf is a local-first tab manager for Chromium browsers and Firefox. New installations keep the library inside the browser and need nothing else. With the optional Python helper, Raf saves groups as readable Markdown files in a data folder you choose. Raf has no account, server, analytics, or telemetry, and the extension has no runtime dependencies.
 
 Saved tabs can be edited, searched, backed up, and synced as files. Raf closes tabs when it saves them. When reopened, tabs start as sleeping tabs by default and load their pages when selected. Raf also includes folders, tags, notes, reminders, themes, snapshots, backups, trash, and optional tools for local AI agents. See [INSTALL.md](INSTALL.md) and [DATA-FORMAT.md](DATA-FORMAT.md).
 
 ## 2. Install
 
-Raf has a browser extension and a Python helper. Requirements are Python 3.9+ and Brave, Chrome, Chromium, Edge, Vivaldi, Firefox 128+, or LibreWolf. Keep the project folder in place because the helper runs from it. Snap and Flatpak browser packages may not be able to start the helper; this setup is not tested. Safari is unsupported.
+Raf needs Brave, Chrome, Chromium, Edge, Vivaldi, Firefox 128+, or LibreWolf. Load the extension (step 2), read the first-run page, and choose **Agree and start**. The helper is optional: it needs Python 3.9+ and the project folder must stay in place because the helper runs from it. To use it, do steps 1 and 3, then change the storage in **Settings > Storage & sync**. Switching storage does not move groups; export first and import afterwards. Snap and Flatpak browser packages may not be able to start the helper; this setup is not tested. Safari is unsupported.
 
-### Step 1: Register the helper
+### Step 1: Register the helper (optional)
 
 In a terminal or PowerShell opened in the project folder, use the installer and choose the browser(s) and data folder. For example:
 
@@ -29,7 +29,7 @@ See [INSTALL.md](INSTALL.md) for browser options, registering additional browser
 - **Brave / Chrome / Chromium / Edge / Vivaldi:** open the browser's extensions page, enable **Developer mode**, choose **Load unpacked**, and select the `extension/` folder.
 - **Firefox / LibreWolf:** open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on…**, and select `extension/manifest.json`. A temporary add-on is removed when Firefox restarts. Permanent installation options are in [INSTALL.md](INSTALL.md).
 
-### Step 3: Check the setup
+### Step 3: Check the helper setup (optional)
 
 Run the doctor command from [INSTALL.md](INSTALL.md), using the config path for your operating system. It checks whether the data folder is writable, whether native messaging manifests match, where the helper is registered, and whether unreadable groups or Syncthing conflicts exist.
 
@@ -182,4 +182,4 @@ See [DATA-FORMAT.md](DATA-FORMAT.md) for the `raf/v2` format.
 English, Turkish, Spanish, French, Arabic, Hindi, and Simplified Chinese are included. The README notes that translations other than English and Turkish have not been reviewed by native speakers.
 
 **Is telemetry or tracking included?**  
-No. Raf has no account, server, analytics, or telemetry. The README describes the browser data Raf reads and confirms that it is sent only to the local helper.
+No. Raf has no account, server, analytics, or telemetry. The README describes the browser data Raf reads and confirms that it stays in the browser or goes only to the local helper. See [PRIVACY.md](../PRIVACY.md).
