@@ -590,7 +590,7 @@
   "message": "导出 HTML"
  },
  "extDescription": {
-  "message": "将标签页保存为你自己磁盘上的 Markdown 文件。"
+  "message": "将打开的标签页保存到浏览器内的私人书库,随时查找并以休眠状态重新打开。无需账号,没有服务器。"
  },
  "extName": {
   "message": "Raf"

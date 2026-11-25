@@ -590,7 +590,7 @@
   "message": "HTML dışa aktar"
  },
  "extDescription": {
-  "message": "Sekmelerinizi Markdown dosyalarında saklayın."
+  "message": "Açık sekmeleri tarayıcındaki özel kitaplığa kaydet, sonra bul ve uykuda geri aç. Hesap yok, sunucu yok."
  },
  "extName": {
   "message": "Raf"

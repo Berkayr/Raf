@@ -590,7 +590,7 @@
   "message": "Export HTML"
  },
  "extDescription": {
-  "message": "Save your tabs as plain Markdown files on your own disk."
+  "message": "Save open tabs to a private library in your browser, find them later and reopen them asleep. No account, no server."
  },
  "extName": {
   "message": "Raf"
