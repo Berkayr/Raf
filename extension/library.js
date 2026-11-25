@@ -1661,7 +1661,9 @@ async function persistBrowserData(){
   persistenceRequest ??= (async()=>{
     try{
       if(await navigator.storage?.persist?.())return true;
-      return Boolean(await navigator.storage?.persisted?.());
+      if(await navigator.storage?.persisted?.())return true;
+      // unlimitedStorage already exempts extension data from eviction in Chromium.
+      return await chrome.permissions.contains({permissions:['unlimitedStorage']});
     }catch{return false;}
   })();
   const persisted=await persistenceRequest;
@@ -1684,8 +1686,12 @@ function showOnboarding(){
   });
   agree.className='primary';
   const details=storageState.storageMode==='browser'?'consentBrowserLocation':'consentHelperLocation';
-  root.replaceChildren(title,text('p',t('consentSavedTabs')),text('p',t('consentSnapshots')),
-    text('p',t(details)),text('p',t('consentLocalOnly')),option,agree,error);
+  const logo=document.createElement('img');logo.src='icons/icon.svg';logo.alt='';logo.className='onboarding-logo';
+  const facts=text('ul');
+  for(const key of ['consentSavedTabs',details,'consentLocalOnly'])facts.append(text('li',t(key)));
+  const hint=text('p',t('consentSnapshots'));hint.id='onboardSnapshotsHint';
+  snapshots.setAttribute('aria-describedby',hint.id);
+  root.replaceChildren(logo,title,facts,option,hint,agree,error);
   if(storageState.revoked)root.append(button(t('backToLibrary'),()=>{
     const url=new URL(location.href);url.searchParams.delete('onboarding');history.replaceState(null,'',url);
     root.hidden=true;$('libraryShell').hidden=false;$('save').focus();
@@ -1882,7 +1888,7 @@ function syncStorageSettings(){
   $('snapshotConsent').hidden=!storageState.permitted;
   $('withdrawConsent').hidden=!storageState.permitted;
   $('reviewConsent').hidden=storageState.permitted;
-  $('exportReminder').hidden=Date.now()-Date.parse(storageState.lastExport)<exportInterval;
+  $('exportReminder').hidden=!state.groups?.length||Date.now()-Date.parse(storageState.lastExport)<exportInterval;
   $('saveSettings').disabled=!browser&&!storageState.helperPermission;
   syncAiTools();
 }

@@ -511,7 +511,16 @@ dialog label select { margin-inline-start: 6px; }
   border: 1px solid var(--border);
   border-radius: var(--radius-l);
 }
-#onboarding label { display: block; margin-block: 20px; }
+body:has(#libraryShell[hidden]) { display: flow-root; }
+#onboarding { box-shadow: var(--shadow-pop); font-size: 15px; line-height: 1.55; }
+#onboarding h1 { margin: var(--space-4) 0; font-size: 24px; line-height: 1.25; outline: none; }
+#onboarding ul { margin: 0; padding-inline-start: 1.25em; }
+#onboarding li { margin-block: var(--space-2); }
+#onboarding li::marker { color: var(--accent); }
+#onboarding p { margin: var(--space-1) 0 var(--space-5); color: var(--muted); font-size: 13px; }
+#onboarding .primary { padding: 10px 20px; font-size: 15px; }
+.onboarding-logo { display: block; width: 56px; height: 56px; }
+#onboarding label { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-5); font-weight: 600; }
 #onboarding button { margin: 0 8px 8px 0; }
 #helperNotice, #privacyNotice, .settings-inline-actions, .library-empty {
   display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap;
@@ -540,9 +549,14 @@ dialog label select { margin-inline-start: 6px; }
   display: flex; flex-direction: column; gap: 4px; overflow: auto;
   padding: 4px; border-inline-end: 1px solid var(--border);
 }
-.settings-tabs button { text-align: start; white-space: nowrap; }
-.settings-tabs button[aria-selected="true"] { background: var(--accent-soft); }
-.settings-content { overflow: auto; padding: 4px; min-width: 0; }
+.settings-tabs button {
+  padding: 9px 12px; border-color: transparent; background: none; color: var(--muted);
+  font-size: 14px; text-align: start; white-space: nowrap;
+}
+.settings-tabs button:hover { background: var(--surface-2); color: var(--text); }
+.settings-tabs button[aria-selected="true"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.settings-content { overflow: auto; padding: 4px; min-width: 0; font-size: 14px; line-height: 1.5; }
+.settings-content > section, .settings-content > section > section:first-child { border-top: 0; }
 .settings-content label :is(input, select, textarea) { max-width: 100%; }
 .settings-content code { display: block; overflow-wrap: anywhere; margin-block: var(--space-3); }
 #settingsError:empty, #importError:empty { display: none; }
@@ -550,7 +564,7 @@ dialog label select { margin-inline-start: 6px; }
 @media (max-width: 640px) {
   #settingsDialog { padding: var(--space-3); }
   .settings-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: var(--space-2); }
-  .settings-tabs { flex-direction: row; border-inline-end: 0; border-bottom: 1px solid var(--border); }
+  .settings-tabs { flex-direction: row; scrollbar-width: none; border-inline-end: 0; border-bottom: 1px solid var(--border); }
   .settings-tabs button { flex: none; }
   .appearance .segmented { flex-wrap: wrap; max-width: 100%; }
 }
