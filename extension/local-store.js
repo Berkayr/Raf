@@ -448,7 +448,7 @@ function folderParent(id, parent, find, error) {
   }
 }
 
-function importFiles(files) {
+export function importFiles(files) {
   if (!object(files)) fail('Invalid library files');
   let size = 0;
   for (const content of Object.values(files)) {
@@ -490,6 +490,20 @@ function importFiles(files) {
     } else fail('Invalid library path');
   }
   return {groups, folders, preferences};
+}
+
+// Normalize legacy helper headers while preserving current Markdown exports.
+export function portableGroup(doc) {
+  try {
+    parseMarkdown(doc.text);
+    return doc.text;
+  } catch {
+    return header(doc.fields) + renderBody(doc.fields, doc.tabs, extras(doc.body), idGenerator(() => new Date()));
+  }
+}
+
+export function helperGroup(doc) {
+  return {fields: doc.fields, tabs: doc.tabs.map(safeTab), extraBody: extras(doc.body)};
 }
 
 class Operation {
@@ -1156,6 +1170,9 @@ function recordCount(operation, count) {
   }
 }
 
+export const localWrites = new Set([...Object.keys(writes), 'delete_all_data']);
+export const localOperations = new Set([...Object.keys(reads), ...localWrites, ...HOST_WRITES, 'changes']);
+
 export function createLocalStore({adapter, t = key => key, now = () => new Date(), uid = idGenerator(now)}) {
   let current;
   let queue = Promise.resolve();
@@ -1173,6 +1190,12 @@ export function createLocalStore({adapter, t = key => key, now = () => new Date(
       const files = Object.keys(signature).filter(file => json(previous[file] ?? null) !== json(signature[file]));
       files.push(...Object.keys(previous).filter(file => !Object.hasOwn(signature, file)));
       return {files, signature, conflicts: []};
+    }
+    if (op === 'delete_all_data') {
+      await adapter.commit({puts: {}, deletes: Object.keys(current)});
+      current = Object.create(null);
+      signature = {};
+      return {deleted: true};
     }
     const date = now();
     if (Object.hasOwn(reads, op)) return reads[op](new Operation(current, date, uid, t), request);

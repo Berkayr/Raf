@@ -6,12 +6,19 @@ const event = () => ({listeners: [], addListener(fn) { this.listeners.push(fn); 
 
 // Mock a Firefox Promise API without Chromium-specific features.
 function firefoxApi(calls) {
+  const local = {};
+  const session = {};
+  const storage = data => ({
+    get: async () => ({...data}), set: async patch => { Object.assign(data,patch); },
+    remove: async key => { delete data[key]; }
+  });
   return {
-    runtime: {getBrowserInfo: async () => ({name: 'Firefox'}), getURL: path => 'moz-extension://raf/' + path,
+    runtime: {id:'raf@raf.local',getBrowserInfo: async () => ({name: 'Firefox'}), getURL: path => 'moz-extension://raf/' + path,
       connectNative() { throw Error('no host in test'); }, sendMessage: async () => {},
       onInstalled: event(), onStartup: event(), onMessage: event()},
     i18n: {getUILanguage: () => 'en-US'},
-    storage: {local: {get: async () => ({})}, session: {get: async () => ({}), set: async () => {}}},
+    storage: {local: storage(local), session: storage(session)},
+    permissions: {contains: async () => true},
     windows: {getAll: async () => [], getCurrent: async () => ({id: 1}), onRemoved: event()},
     tabs: {onCreated: event(), onUpdated: event(), onMoved: event(), onAttached: event(), onDetached: event(),
       onRemoved: event(), query: async () => [], create: async input => { calls.push(['tabs.create', input]); return {id: 1}; }},
@@ -92,7 +99,9 @@ test('undo worker checkpoints partial progress, serializes clicks and clears the
     if(firstAttempt && ['https://2.test','https://4.test'].includes(tab.url))throw Error('injected');
     return {id:attempts.length};
   };
-  const request=listener=>new Promise(resolve=>listener({type:'undo-save'},{},resolve));
+  const request=listener=>new Promise(resolve=>listener({type:'undo-save'},
+    {id:browser.runtime.id,url:browser.runtime.getURL('library.html')},resolve));
+  await browser.storage.local.set({consent:{version:1,at:new Date().toISOString(),snapshots:false}});
   globalThis.browser=browser;
   try{
     await import('./background.js?undo-first');

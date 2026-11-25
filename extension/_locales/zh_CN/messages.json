@@ -635,7 +635,7 @@
   "message": "导入"
  },
  "importHelp": {
-  "message": "粘贴导出的文本或选择 TXT 文件。预览之前不会导入任何内容。"
+  "message": "请选择 Raf 导出的 JSON 文件或 OneTab 文本文件，也可以直接粘贴 OneTab 文本。"
  },
  "importOneTab": {
   "message": "导入 OneTab"
@@ -647,7 +647,7 @@
   "message": "导入"
  },
  "importTitle": {
-  "message": "导入 OneTab TXT"
+  "message": "导入 Raf 或 OneTab 数据"
  },
  "importance": {
   "message": "重要性"
@@ -1941,5 +1941,146 @@
  },
  "sleepResult": {
   "message": "已休眠 $1 个标签页。"
+ },
+ "errHelperPermission": {
+  "message": "Raf 需要权限才能连接本机助手。"
+ },
+ "errInvalidRequest": {
+  "message": "无效的 Raf 请求。"
+ },
+ "browserDataOnly": {
+  "message": "此操作适用于浏览器存储。"
+ },
+ "settingsGeneral": {
+  "message": "常规"
+ },
+ "settingsOpening": {
+  "message": "打开标签页"
+ },
+ "settingsStorage": {
+  "message": "存储与同步"
+ },
+ "settingsAi": {
+  "message": "AI"
+ },
+ "settingsPrivacy": {
+  "message": "隐私"
+ },
+ "settingsAdvanced": {
+  "message": "高级"
+ },
+ "storageMode": {
+  "message": "数据存储位置"
+ },
+ "browserStorage": {
+  "message": "此浏览器"
+ },
+ "helperStorage": {
+  "message": "本机助手"
+ },
+ "storageModeHelp": {
+  "message": "切换存储位置后，各书库仍保留在原处。要迁移书库，请先导出，再切换存储位置并导入文件。"
+ },
+ "persistenceGranted": {
+  "message": "浏览器已授予持久存储权限。"
+ },
+ "persistenceUnavailable": {
+  "message": "浏览器未授予持久存储权限。"
+ },
+ "browserUninstall": {
+  "message": "卸载 Raf 会清除其浏览器数据。卸载或删除数据前，请先导出书库。"
+ },
+ "exportReminder": {
+  "message": "你尚未导出书库，或距上次导出已至少两周。"
+ },
+ "exportData": {
+  "message": "导出书库（JSON）"
+ },
+ "importData": {
+  "message": "导入文件"
+ },
+ "deleteAllData": {
+  "message": "删除所有数据"
+ },
+ "typeDelete": {
+  "message": "此操作会永久删除浏览器中的书库、快照、回收站和备份。若要留存副本，请先导出书库。输入 DELETE 确认。"
+ },
+ "reconnectHelper": {
+  "message": "重新连接助手"
+ },
+ "testConnection": {
+  "message": "测试连接"
+ },
+ "helperConnected": {
+  "message": "已连接本机助手。"
+ },
+ "helperInstallWhere": {
+  "message": "请在 Raf 项目文件夹中运行此命令。"
+ },
+ "operatingSystem": {
+  "message": "操作系统"
+ },
+ "copyCommand": {
+  "message": "复制命令"
+ },
+ "consentTitle": {
+  "message": "Raf 如何保存你的标签页"
+ },
+ "consentSavedTabs": {
+  "message": "保存标签页时，Raf 会记录其网址、标题和标签页分组。"
+ },
+ "consentSnapshots": {
+  "message": "自动窗口快照是可选功能。开启后，Raf 也会记录普通窗口中已打开标签页的网址和标题。"
+ },
+ "consentBrowserLocation": {
+  "message": "书库保存在此浏览器中。卸载 Raf 会删除书库。你可以导出书库以留存副本。"
+ },
+ "consentHelperLocation": {
+  "message": "本机助手将书库保存在此设备上的文件夹中。你可以导出书库以留存副本。"
+ },
+ "consentLocalOnly": {
+  "message": "Raf 不会通过互联网发送这些数据。"
+ },
+ "automaticSnapshots": {
+  "message": "自动窗口快照"
+ },
+ "agreeAndStart": {
+  "message": "同意并开始"
+ },
+ "withdrawConsent": {
+  "message": "撤回同意"
+ },
+ "reviewConsent": {
+  "message": "查看说明并同意"
+ },
+ "existingConsentNotice": {
+  "message": "Raf 会保留现有书库和快照设置。你可以在“设置 → 隐私”中管理标签页访问。"
+ },
+ "backToLibrary": {
+  "message": "返回书库"
+ },
+ "emptyLibrary": {
+  "message": "你的书库还没有内容。"
+ },
+ "saveThisWindow": {
+  "message": "保存此窗口"
+ },
+ "importFromOneTab": {
+  "message": "从 OneTab 导入"
+ },
+ "invalidRafExport": {
+  "message": "此文件不是有效的 Raf 导出文件。"
+ },
+ "rafExportReady": {
+  "message": "已选择 Raf 导出文件。"
+ },
+ "errStorageChanged": {
+  "message": "存储位置已更改。请重新打开书库后重试。"
+ },
+ "helperBrowser": {
+  "message": "浏览器"
+ },
+ "exportScope": {
+  "message": "JSON 文件包含书库的分组、文件夹和设置。快照、回收站内容和备份记录保留在原存储位置。"
  }
 }

@@ -28,7 +28,8 @@ test('long titles remain complete in DOM text and CSS',()=>{
   const script=readFileSync(new URL('./library.js',import.meta.url),'utf8');
   const css=readFileSync(new URL('./style.css',import.meta.url),'utf8');
   assert.match(script,/const title=text\('h2',group\.name/);
-  assert.match(script,/const li=text\('li'\); const a=text\('a',tab\.title\|\|tab\.url\)/);
+  assert.match(script,/const a=savedLink\(tab\)/);
+  assert.match(script,/const label=text\(url\?'a':'span',tab\.title\|\|tab\.blocked_url\|\|tab\.url/);
   assert.match(css,/\.group h2,\.tabinfo a \{white-space:normal;overflow:visible;text-overflow:clip/);
   const lastRule=css.lastIndexOf('.group h2,.tabinfo a');
   assert.ok(lastRule>css.lastIndexOf('text-overflow:ellipsis'));

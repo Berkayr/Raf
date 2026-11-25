@@ -6,6 +6,8 @@ import {createLibraryTab,opensInBackground,openTargetWindow,keepFocus} from './t
 import {initI18n,applyI18n,t,tp,has,bcp47,direction,LOCALES,NATIVE_NAMES,storedLanguage} from './i18n.js';
 import {api as chrome,supports} from './platform.js';
 import {ACCENTS,loadAppearance,saveAppearance,imageToDataUrl} from './appearance.js';
+import {savedUrl,errorQuery} from './saved-url.js';
+import {settingsTabs} from './settings-dialog.js';
 
 await initI18n(chrome);
 applyI18n(document);
@@ -13,6 +15,8 @@ applyI18n(document);
 const LOCALE=bcp47();
 
 const $ = id => document.getElementById(id);
+let storageState = {storageMode:'helper',permitted:false};
+let settingsNav;
 const state = {
   groups: [],
   docs: new Map(),
@@ -61,25 +65,27 @@ function loadDocument(group){
     scheduleDocumentBatch();
   });
 }
-const initialParams=new URLSearchParams(location.search);
-const openingNotice=initialParams.get('error') ? t('noticeSaveFailed',initialParams.get('error')) :
-  initialParams.has('welcome') ? t('noticeWelcome') : '';
-// Host requests carry the UI locale so errors use the same language.
-const ask = async payload => {
-  const response = await chrome.runtime.sendMessage({type: 'native', payload: {...payload, _locale: LOCALE}});
+const openingError=errorQuery(location.search);
+const openingNotice=openingError ? t('noticeSaveFailed',openingError) : '';
+const message = async (type, fields={}) => {
+  const response = await chrome.runtime.sendMessage({type,...fields});
   if (!response?.ok) throw Error(response?.error || t('errHelper'));
   return response.result;
 };
+const ask = payload => message('native',{modeAtRequest:storageState.storageMode,payload:{...payload,_locale:LOCALE}});
 const report = error => {
   const message = error?.message || String(error);
-  $('alert').textContent = openingNotice ? `${openingNotice} ${message}` : message;
+  const target=$('settingsDialog').open ? $('settingsError') :
+    $('importDialog').open ? $('importError') : $('onboardingError') && !$('onboarding').hidden ?
+      $('onboardingError') : $('alert');
+  target.textContent = target === $('alert') && openingNotice ? `${openingNotice} ${message}` : message;
 };
 const button = (label, fn) => {
   const element = document.createElement('button');
   element.textContent = label;
-  element.addEventListener('click', event => {
+  element.addEventListener('click', async event => {
     event.stopPropagation();
-    Promise.resolve(fn(event)).catch(report);
+    try { await fn(event); } catch(error) { report(error); }
   });
   return element;
 };
@@ -153,7 +159,7 @@ async function splitGroup(group){
       topic:topic,clusters}]}});
   await refresh();
 }
-function editFields(title, fields) {
+function editFields(title, fields, confirmLabel=t('save')) {
   return new Promise(resolve => {
     const dialog = $('editDialog');
     const body = $('editFields');
@@ -170,6 +176,7 @@ function editFields(title, fields) {
           control.append(option);
         }
       } else if (!field.multiline) control.type = field.type || 'text';
+      if(field.pattern){control.required=true;control.pattern=field.pattern;}
       control.value = field.value ?? '';
       label.append(control);
       if(field.suggestions?.length && control.tagName==='INPUT'){
@@ -192,10 +199,12 @@ function editFields(title, fields) {
       return control;
     });
     const done = accepted => {
+      if(accepted && !controls.every(control=>control.reportValidity()))return;
       const values = accepted ? controls.map(control => control.value) : null;
       dialog.close();
       resolve(values);
     };
+    $('confirmEdit').textContent=confirmLabel;
     $('confirmEdit').onclick = () => done(true);
     $('cancelEdit').onclick = () => done(false);
     dialog.oncancel = event => {event.preventDefault();done(false);};
@@ -293,9 +302,22 @@ const faviconUrl = address => {
   return u.toString();
 };
 const setFavicon=(img,address)=>{
-  if(supports.favicon)img.src=faviconUrl(address);
+  if(supports.favicon&&savedUrl(address))img.src=faviconUrl(address);
   else img.hidden=true;
 };
+function savedLink(tab){
+  const url=savedUrl(tab.url,true);
+  const label=text(url?'a':'span',tab.title||tab.blocked_url||tab.url,'saved-tab-title');
+  if(url)label.href=url;
+  return label;
+}
+function handleSavedLink(link,group,tab){
+  if(!link.hasAttribute('href'))return;
+  link.addEventListener('click',event=>{event.preventDefault();open(group,tab,event).catch(report);});
+  link.addEventListener('auxclick',event=>{
+    if(event.button===1){event.preventDefault();open(group,tab,event).catch(report);}
+  });
+}
 const addressLabel = address => {
   const mode = state.settings.address_display || 'full';
   if (mode === 'none') return '';
@@ -309,13 +331,15 @@ const addressLabel = address => {
 
 let refreshSequence=0;
 async function refresh() {
+  if(!(storageState.permitted||storageState.revoked) ||
+    (storageState.storageMode==='helper'&&!storageState.helperPermission))return;
   const sequence=++refreshSequence;
   const previous = new Map(state.groups.map(group => [group.id, group]));
   const oldSettings = JSON.stringify(state.settings);
   const oldFolders = JSON.stringify(state.folders);
   const initial=await ask({op:'startup'});
   const {groups:groups,settings:settings,folders:folders}=initial;
-  const conflicts={files:initial.conflicts};
+  const conflicts={files:storageState.storageMode==='helper'?initial.conflicts:[]};
   if(sequence!==refreshSequence)return;
   $('alert').textContent = openingNotice;
   if (conflicts.files.length) {
@@ -330,12 +354,14 @@ async function refresh() {
   for (const id of changed) state.docs.delete(id);
   state.groups = groups;
   if(uiPrefs.showAiTools===undefined){
-    try{
-      const [suggestions,journals]=await Promise.all([ask({op:'list_suggestions'}),ask({op:'organize_journals'})]);
-      uiPrefs.showAiTools=hasAiHistory(groups,suggestions.suggestions,journals.journals);
+    state.aiToolsInferred ||= hasAiHistory(groups);
+    if(storageState.storageMode==='helper'&&!state.aiHistoryChecked){
+      state.aiHistoryChecked=true;
+      try{
+        const [suggestions,journals]=await Promise.all([ask({op:'list_suggestions'}),ask({op:'organize_journals'})]);
+        state.aiToolsInferred ||= hasAiHistory(groups,suggestions.suggestions,journals.journals);
+      }catch{state.aiHistoryChecked=false;}
     }
-    catch{uiPrefs.showAiTools=hasAiHistory(groups);}
-    savePrefs();
   }
   syncAiTools();
   state.settings = settings;
@@ -396,7 +422,7 @@ async function change(group, fields = {}, tabs = undefined, allowedRemoval = 0) 
 }
 
 async function createTab(tab, mode, windowId, options={}) {
-  return createLibraryTab(chrome,tab,mode,windowId,options,state.settings,navigator.clipboard);
+  return createLibraryTab(chrome,tab,mode,windowId,{...options,matchExisting:storageState.permitted},state.settings,navigator.clipboard);
 }
 
 function confirmBulkOpen(count, defaults){
@@ -432,8 +458,10 @@ async function openItems(items, event = {}, single = false) {
     const tabs=item.tabs?current.tabs.filter(t=>item.tabs.some(s=>matchesSelection(t,s))):current.tabs;
     // Opening an empty group must not move it to trash.
     requireOpenTabs(tabs,!!item.tabs);
-    prepared.push({group:item.group,current,tabs});
+    const safe=tabs.filter(tab=>savedUrl(tab.url,true));
+    if(safe.length)prepared.push({group:item.group,current,tabs:safe});
   }
+  if(!prepared.length)throw Error(t('errUnopenable'));
   const total=prepared.reduce((n,item)=>n+item.tabs.length,0);
   const plan=openingPlan(total,single,state.settings);
   let options=plan;
@@ -443,13 +471,16 @@ async function openItems(items, event = {}, single = false) {
   }
   const eventMode=openMode(event);
   const background=opensInBackground(state.settings,eventMode);
-  const self=await Promise.resolve(chrome.tabs.getCurrent?.()).catch(()=>null);
+  const self=storageState.permitted ? await Promise.resolve(chrome.tabs.getCurrent?.()).catch(()=>null) : null;
   let windowId;
   const target = eventMode.newWindow?'new':options.target;
-  if (target === 'new' || target === 'incognito') {
-    const win = await openTargetWindow(chrome,{incognito: target === 'incognito'},background);
-    windowId = win.id;
+  if(target==='incognito'){
+    const tabs=prepared.flatMap(item=>item.tabs);
+    await openTargetWindow(chrome,{incognito:true,tabs},background);
+    if(background)await keepFocus(chrome,self);
+    return tabs;
   }
+  if(target==='new')windowId=(await openTargetWindow(chrome,{},background)).id;
   let count=0, launched=0;
   const all=[];
   const showProgress=total>1;
@@ -553,7 +584,10 @@ async function snooze(group, tab=null){
 async function toggleLive(group){
   let windowId=null;
   if(group.live_window==null){
-    const windows=await chrome.windows.getAll({populate:true});
+    if(!storageState.permitted)return showOnboarding();
+    const normal=(await chrome.windows.getAll()).filter(w=>!w.incognito);
+    const windows=await Promise.all(normal.map(async w=>({...w,tabs:(await chrome.tabs.query({windowId:w.id}))
+      .filter(tab=>!tab.incognito)})));
     const answer=await editFields(t('liveWindow'),[{label:t('window'),
       value:String(windows[0]?.id||''),options:windows.map(w=>[
         String(w.id),`${w.id}: ${tp('nTabs',(w.tabs||[]).length)}`])}]);
@@ -569,9 +603,9 @@ async function toggleLive(group){
 const escapeHtml = value => String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function groupHtml(group,d){
   const links=d.tabs.map(t=>{
-    const title=escapeHtml(t.title||t.url);
-    const label=/^(https?:|file:)/i.test(t.url) ?
-      `<a href="${escapeHtml(t.url)}">${title}</a>` : title;
+    const title=escapeHtml(t.title||t.blocked_url||t.url);
+    const url=savedUrl(t.url,true);
+    const label=url ? `<a href="${escapeHtml(url)}">${title}</a>` : title;
     return `<li>${label}</li>`;
   }).join('');
   return `<section><h2>${escapeHtml(group.name)}</h2><ul>${links}</ul></section>`;
@@ -746,6 +780,13 @@ function render(incremental = false, changed = new Set()) {
   }
   const root = $('groups');
   if (!incremental){pageObserver?.disconnect();root.replaceChildren();}
+  if(!state.groups.length && state.view==='all' && !state.query){
+    const empty=text('div','', 'library-empty');
+    empty.append(text('p',t('emptyLibrary')),button(t('saveThisWindow'),()=>saveFromLibrary('save-window')),
+      button(t('importFromOneTab'),()=>$('import').click()));
+    root.replaceChildren(empty);
+    return;
+  }
   if (state.view === 'timeline') {renderTimeline(root).catch(report);return;}
   if (state.view === 'trash') {renderTrash(root).catch(report);return;}
   if (state.view === 'empty') {renderEmpty(root);return;}
@@ -835,7 +876,7 @@ function render(incremental = false, changed = new Set()) {
       button('↗ '+t('openAll'),e=>open(group,null,e)),
       iconButton(group.starred?'★':'☆',group.starred?t('unstar'):t('star'),()=>change(group,{starred:!group.starred}),group.starred),
       iconButton(group.locked?'🔒':'🔓',group.locked?t('unlock'):t('lock'),()=>change(group,{locked:!group.locked}),group.locked),
-      iconButton('AI🔒',t('aiLockHint'),()=>change(group,{ai_locked:!group.ai_locked}),group.ai_locked),
+      aiTool(iconButton('AI🔒',t('aiLockHint'),()=>change(group,{ai_locked:!group.ai_locked}),group.ai_locked)),
       iconButton('🗑',t('moveToTrash'),async()=>{if(confirm(t('confirmTrashGroup'))){await ask({op:'move_to_trash',id:group.id,expected_summary:group.summary});await refresh();}}),
       menuButton([
         [t('openInNewWindow'),()=>open(group,null,{shiftKey:true})],
@@ -913,7 +954,7 @@ function render(incremental = false, changed = new Set()) {
           lastReason=tab.cleanup_reason;
           ul.append(text('li',reasonLabel(lastReason),'reason-heading'));
         }
-        const li=text('li'); const a=text('a',tab.title||tab.url);
+        const li=text('li'); const a=savedLink(tab);
         li.dataset.tabId=tab.id||'';
         li.draggable=true;
         li.addEventListener('dragstart',e=>e.dataTransfer.setData('application/x-raf-tab',JSON.stringify({group:group.id,tab:tab.id})));
@@ -930,10 +971,9 @@ function render(incremental = false, changed = new Set()) {
           const [picked]=reordered.splice(from,1);reordered.splice(to,0,picked);
           await change(group,{},reordered);
         });
-        a.href=tab.url; a.title=`${tab.title||tab.url}\n${tab.url}\n`+
+        a.title=`${tab.title||tab.blocked_url||tab.url}\n${tab.blocked_url||tab.url}\n`+
           tp('lastOpenedTooltip',tab.open_count||0,tab.last_opened?fullDate(tab.last_opened):t('never'));
-        a.addEventListener('click',e=>{e.preventDefault();open(group,tab,e).catch(report);});
-        a.addEventListener('auxclick',e=>{if(e.button===1){e.preventDefault();open(group,tab,e).catch(report);}});
+        handleSavedLink(a,group,tab);
         const icon=document.createElement('img');
         icon.className='favicon'; icon.alt=''; icon.loading='lazy';
         setFavicon(icon,tab.url);
@@ -941,7 +981,7 @@ function render(incremental = false, changed = new Set()) {
         const info=text('div','', 'tabinfo');
         info.append(a);
         const sub=text('div','', 'tabsub');
-        if(addressLabel(tab.url))sub.append(text('span',addressLabel(tab.url),'address'));
+        if(addressLabel(tab.blocked_url||tab.url))sub.append(text('span',addressLabel(tab.blocked_url||tab.url),'address'));
         if(state.settings.show_tab_date!==false){
           if(tab.added)sub.append(dateLabel(tab.added,'tabdate'));
           else sub.append(text('span',tab.imported?t('noDateImported',fullDate(tab.imported)):t('noDate'),'tabdate'));
@@ -1074,10 +1114,9 @@ function timeRow(row){
   const icon=document.createElement('img');icon.className='favicon';icon.alt='';
   icon.loading='lazy';setFavicon(icon,row.url);
   const info=text('div','', 'time-info');
-  const link=text('a',row.title||row.url);link.href=row.url;
+  const link=savedLink(row);
   link.title=`${row.title||row.url}\n${row.url}`;
-  link.addEventListener('click',e=>{e.preventDefault();open(group,row,e).catch(report);});
-  link.addEventListener('auxclick',e=>{if(e.button===1){e.preventDefault();open(group,row,e).catch(report);}});
+  handleSavedLink(link,group,row);
   const sub=text('div','', 'tabsub');sub.append(text('span',row.url,'address'));
   if(row.added)sub.append(text('span',fullDate(row.added),'tabdate'));
   else sub.append(text('span',[t('noDate'),row.imported?t('importedOn',shortDate(row.imported)):'',
@@ -1165,7 +1204,7 @@ async function renderTimeline(root) {
       const d=await ask({op:'read_snapshot',file:entry.file});
       if(d.tabs.length>Number(state.settings.open_limit||100))throw Error(t('errOpenLimit'));
       if(d.tabs.length>30&&!confirm(tp('confirmOpenTabs',d.tabs.length)))return;
-      for(const tab of d.tabs)await createTab(tab,{},null,{single:d.tabs.length===1});
+      for(const tab of d.tabs.filter(tab=>savedUrl(tab.url,true)))await createTab(tab,{},null,{single:d.tabs.length===1});
     }));
     root.append(row);
   }
@@ -1279,12 +1318,12 @@ try{chrome.storage.local.get('uiPrefs').then(({uiPrefs:saved})=>{Object.assign(u
   if(saved&&Object.hasOwn(saved,'compact'))savePrefs();
   document.documentElement.style.setProperty('--sidebar-width',`${Math.max(240,Math.min(600,Number(uiPrefs.sidebarWidth)||290))}px`);
   $('densitySelect').value=uiPrefs.density;
-  if($('aiToolsToggle'))$('aiToolsToggle').checked=!!uiPrefs.showAiTools;
+  if($('aiToolsToggle'))$('aiToolsToggle').checked=showAiTools();
   for(const [id,key] of [['folderSection','foldersOpen'],['tagSection','tagsOpen']])$(id).open=!!uiPrefs[key];
   state.layout=uiPrefs.layout==='time'?'time':'folder';$('layout').value=state.layout;
   $('sort').hidden=state.layout==='time';$('timeSort').hidden=state.layout!=='time';
   if(state.groups.length)render();
-  state.dashboardFingerprint=null;renderDashboard().catch(report);}).catch(()=>{});}catch{}
+  if(state.dashboardMeta){state.dashboardFingerprint=null;renderDashboard().catch(report);}}).catch(()=>{});}catch{}
 // Large views start collapsed for this visit only; the saved preference stays as the user set it.
 function isCompact(){return uiPrefs.density==='compact';}
 function savePrefs(){try{chrome.storage.local.set({uiPrefs});}catch{}}
@@ -1519,7 +1558,7 @@ function setupExtraUi(){
     ['journals',t('aiEdits')],['suggestions',t('aiSuggestions')]]){
     const item=button(label,()=>{state.view=view;render();});
     item.dataset.view=view;aside.insertBefore(item,first);
-    if(['ai_locked','journals','suggestions'].includes(view))item.dataset.aiTool='true';
+    if(['ai_locked','journals','suggestions'].includes(view))aiTool(item,view!=='ai_locked');
   }
   const tags=text('div','', 'sidebar-tags');tags.id='tagFilters';
   const tagSection=document.createElement('details');tagSection.id='tagSection';
@@ -1548,11 +1587,11 @@ function setupExtraUi(){
   }
   $('selectionBar').append(button(t('color'),()=>editColor(state.groups.filter(g=>state.selected.has(g.id)))),
     button(t('tag'),()=>editTags(state.groups.filter(g=>state.selected.has(g.id)))),
-    button(t('aiLock'),async()=>{
+    aiTool(button(t('aiLock'),async()=>{
       const groups=state.groups.filter(g=>state.selected.has(g.id));
       const locked=!groups.every(g=>g.ai_locked);
       for(const group of groups)await change(group,{ai_locked:locked});
-    }));
+    })));
   const cleanup=button(t('cleanup'),async()=>{
     const data=await ask({op:'preview_cleanup'});
     if(!data.candidates.length){$('alert').textContent=t('nothingToClean');return;}
@@ -1561,8 +1600,7 @@ function setupExtraUi(){
   });cleanup.className='menuitem';cleanup.setAttribute('role','menuitem');$('moreMenu').append(cleanup);
   const settings=$('settingsDialog');
   const target=settings.querySelector('.dialogActions');
-  const close=button('✕ '+t('close'),()=>settings.close());close.id='settingsClose';
-  settings.prepend(close);
+
   // Language is a browser-local preference and applies immediately.
   const language=text('label',t('language')+' ');
   const languageSelect=document.createElement('select');languageSelect.id='settingLanguage';
@@ -1586,24 +1624,269 @@ function setupExtraUi(){
   for(const [value,label] of [['free',t('aiModeFree')],['approval',t('aiModeApproval')]]){
     const option=text('option',label);option.value=value;select.append(option);
   }
-  mode.append(select);settings.insertBefore(mode,target);
+  mode.id='aiModeRow';mode.append(select);settings.insertBefore(mode,target);
   const meanings=text('label',t('settingColorMeanings'));
   const area=document.createElement('textarea');area.id='settingColorMeanings';meanings.append(area);
   settings.insertBefore(meanings,target);
   const rules=text('label',t('settingCleanupRules'));
   const ruleArea=document.createElement('textarea');ruleArea.id='settingCleanupRules';rules.append(ruleArea);
   settings.insertBefore(rules,target);
-  settings.insertBefore(button(t('backups'),()=>{$('settingsDialog').close();state.view='backups';render();}),target);
-  settings.insertBefore(button(t('cleanEmptyGroups'),async()=>{
+
+  const cleanEmpty=button(t('cleanEmptyGroups'),async()=>{
     const count=state.groups.filter(group=>!group.tab_count).length;
     if(!count){$('alert').textContent=t('noEmptyGroups');return;}
     if(!confirm(tp('confirmDeleteEmpty',count)))return;
     const result=await ask({op:'delete_empty_groups'});
     $('settingsDialog').close();await refresh();
     $('alert').textContent=tp('deletedEmpty',result.deleted);
-  }),target);
+  });cleanEmpty.id='cleanEmptySetting';settings.insertBefore(cleanEmpty,target);
 }
 setupExtraUi();
+const helperPermission={permissions:['nativeMessaging']};
+const exportInterval=14*86400000;
+let persistenceRequest;
+const helperBrowsers={
+  'chrome':'Google Chrome', 'chromium':'Chromium', 'brave':'Brave', 'brave-origin':'Brave Origin',
+  'edge':'Microsoft Edge', 'vivaldi':'Vivaldi', 'firefox':'Firefox', 'librewolf':'LibreWolf'
+};
+
+function helperCommand(os,browser){
+  if(os!=='windows')return `bash install-linux.sh --browser ${browser}`;
+  const target=['firefox','librewolf'].includes(browser)?browser:'chromium';
+  return `./install-windows.ps1 -Browser ${target}`;
+}
+
+async function persistBrowserData(){
+  if(storageState.storageMode!=='browser')return;
+  persistenceRequest ??= (async()=>{
+    try{
+      if(await navigator.storage?.persist?.())return true;
+      return Boolean(await navigator.storage?.persisted?.());
+    }catch{return false;}
+  })();
+  const persisted=await persistenceRequest;
+  $('persistenceStatus').textContent=t(persisted?'persistenceGranted':'persistenceUnavailable');
+}
+
+function showOnboarding(){
+  const root=$('onboarding');
+  const title=text('h1',t('consentTitle'));title.id='consentTitle';title.tabIndex=-1;
+  root.setAttribute('role','main');root.setAttribute('aria-labelledby',title.id);
+  const snapshots=document.createElement('input');snapshots.type='checkbox';snapshots.setAttribute('role','switch');snapshots.id='onboardSnapshots';
+  const option=text('label');option.append(snapshots,document.createTextNode(' '+t('automaticSnapshots')));
+  const error=text('div',openingNotice);error.id='onboardingError';error.setAttribute('role','alert');
+  const agree=button(t('agreeAndStart'),async()=>{
+    agree.disabled=true;
+    try{
+      if(storageState.storageMode==='browser')await persistBrowserData();
+      await message('set-consent',{snapshots:snapshots.checked});
+    }finally{agree.disabled=false;}
+  });
+  agree.className='primary';
+  const details=storageState.storageMode==='browser'?'consentBrowserLocation':'consentHelperLocation';
+  root.replaceChildren(title,text('p',t('consentSavedTabs')),text('p',t('consentSnapshots')),
+    text('p',t(details)),text('p',t('consentLocalOnly')),option,agree,error);
+  if(storageState.revoked)root.append(button(t('backToLibrary'),()=>{
+    const url=new URL(location.href);url.searchParams.delete('onboarding');history.replaceState(null,'',url);
+    root.hidden=true;$('libraryShell').hidden=false;$('save').focus();
+  }));
+  $('libraryShell').hidden=true;root.hidden=false;title.focus();
+}
+
+async function saveFromLibrary(type){
+  storageState=await message('storage-state');
+  if(!storageState.permitted)return showOnboarding();
+  const windowId=type==='save-window'?(await chrome.windows.getCurrent()).id:undefined;
+  await message(type,{windowId,modeAtRequest:storageState.storageMode});
+  await refresh();
+}
+
+async function reconnectHelper(){
+  const granted=await chrome.permissions?.request(helperPermission);
+  if(!granted)throw Error(t('permissionDenied'));
+  storageState=await message('storage-state');
+  syncStorageSettings();
+  await testHelper();
+  await message('settings-changed');
+  await refresh();
+}
+async function testHelper(){
+  try{
+    const status=await ask({op:'status'});
+    $('helperStatus').textContent=t('helperConnected');
+    $('helperRoot').textContent=status.data_root||'';
+    $('helperNotice').hidden=true;
+  }catch(error){
+    $('helperStatus').textContent=error.message;
+    throw error;
+  }
+}
+async function initializeLibrary(){
+  storageState=await message('storage-state');
+  syncStorageSettings();
+  if(!storageState.permitted&&(!storageState.revoked || new URLSearchParams(location.search).has('onboarding'))){
+    if(storageState.revoked){
+      const url=new URL(location.href);url.searchParams.delete('onboarding');history.replaceState(null,'',url);
+    }
+    return showOnboarding();
+  }
+  $('onboarding').hidden=true;$('libraryShell').hidden=false;
+  $('alert').textContent=openingNotice;
+  if(storageState.storageMode==='browser')await persistBrowserData();
+  if(storageState.storageMode==='helper'&&!storageState.helperPermission){
+    $('status').textContent=t('errHelperPermission');
+    return;
+  }
+  await refresh();
+}
+
+async function exportData(){
+  const {files}=await ask({op:'export_library'});
+  const date=new Date().toISOString().slice(0,10);
+  download(`raf-export-${date}.json`,JSON.stringify({format:'raf-export',version:1,files}),'application/json');
+  await message('export-complete');
+  storageState.lastExport=new Date().toISOString();
+  syncStorageSettings();
+}
+function openImport(){
+  $('importError').textContent='';
+  $('importDialog').showModal();
+}
+function isJsonImport(value){
+  return value.trimStart().startsWith('{');
+}
+function parseExport(value){
+  let data;
+  try{data=JSON.parse(value);}catch{throw Error(t('invalidRafExport'));}
+  if(data?.format!=='raf-export'||data.version!==1||!data.files)throw Error(t('invalidRafExport'));
+  return data.files;
+}
+async function deleteBrowserData(){
+  const result=await editFields(t('deleteAllData'),[{label:t('typeDelete'),pattern:'DELETE'}],t('deleteAllData'));
+  if(result?.[0]!=='DELETE')return;
+  await ask({op:'delete_all_data',confirmation:result[0]});
+  $('settingsDialog').close();
+  await refresh();
+}
+function selectControl(id,options){
+  const select=document.createElement('select');select.id=id;
+  for(const [value,label] of options){
+    const option=text('option',label);option.value=value;select.append(option);
+  }
+  return select;
+}
+function labeledControl(id,label,control){
+  const line=text('label',label);line.id=id;line.append(control);return line;
+}
+function moveSettings(panel, ids){
+  for(const id of ids){
+    const control=$(id);
+    panel.append(control.closest('label')||control);
+  }
+}
+function setupStorageSettings(){
+  const dialog=$('settingsDialog');
+  dialog.setAttribute('aria-labelledby','settingsTitle');
+  settingsNav=settingsTabs(dialog,$('settingsTitle'),{
+    appearance:'appearance',general:'settingsGeneral',opening:'settingsOpening',storage:'settingsStorage',
+    ai:'settingsAi',backups:'backups',privacy:'settingsPrivacy',advanced:'settingsAdvanced'
+  },t);
+  const panels=settingsNav.panels;
+  moveSettings(panels.general,['settingLanguage','settingLegacy','settingOpenAfterSave','settingTabDate',
+    'settingAddress','settingDuplicate','settingTitle','settingColorMeanings']);
+  moveSettings(panels.opening,['settingConfirmOpen','settingOpenThreshold','settingOpenTarget',
+    'settingBackground','settingDiscard','settingBatch','settingLimit']);
+  moveSettings(panels.ai,['settingAiMode']);
+  moveSettings(panels.backups,['settingTrashRetention','settingMinutes','settingCount','settingDays']);
+  moveSettings(panels.privacy,['settingTracking','settingExcluded','youtubePermission']);
+  moveSettings(panels.advanced,['settingRules','folderIds','settingCleanupRules','cleanEmptySetting']);
+
+  const mode=selectControl('storageMode',[['browser',t('browserStorage')],['helper',t('helperStorage')]]);
+  mode.addEventListener('change',async()=>{
+    mode.disabled=true;
+    const next=mode.value;
+    try{
+      await message('set-storage-mode',{mode:next});
+    }catch(error){mode.disabled=false;mode.value=storageState.storageMode;report(error);}
+  });
+  const persistence=text('p');persistence.id='persistenceStatus';persistence.setAttribute('role','status');
+  const reminder=text('p',t('exportReminder'),'meta');reminder.id='exportReminder';
+  const browserData=text('div');browserData.id='browserDataSettings';
+  browserData.append(persistence,text('p',t('browserUninstall')),button(t('deleteAllData'),deleteBrowserData));
+  const dataActions=text('div','', 'settings-inline-actions');
+  const exportButton=button(t('exportData'),exportData);exportButton.id='exportData';
+  dataActions.append(exportButton,button(t('importData'),openImport));
+  panels.storage.append(labeledControl('modeSetting',t('storageMode'),mode),text('p',t('storageModeHelp')),
+    dataActions,text('p',t('exportScope'),'meta'),reminder,browserData);
+
+  const backups=button(t('backups'),()=>{dialog.close();state.view='backups';render();});
+  panels.backups.append(backups);
+  const check=document.createElement('input');check.type='checkbox';check.setAttribute('role','switch');check.id='automaticSnapshots';
+  check.addEventListener('change',()=>message('set-consent',{snapshots:check.checked}).catch(error=>{
+    check.checked=!check.checked;report(error);
+  }));
+  const revoke=button(t('withdrawConsent'),()=>message('set-consent',{snapshots:null}));revoke.id='withdrawConsent';
+  const grant=button(t('reviewConsent'),()=>{dialog.close();showOnboarding();});grant.id='reviewConsent';
+  const snapshotLabel=labeledControl('snapshotConsent',t('automaticSnapshots'),check);
+  panels.privacy.prepend(snapshotLabel,revoke,grant);
+
+  const helper=text('section');helper.id='helperSettings';
+  const os=selectControl('helperOs',[['linux','Linux'],['mac','macOS'],['windows','Windows']]);
+  const platform=navigator.userAgentData?.platform || navigator.platform;
+  os.value=/win/i.test(platform)?'windows':/mac/i.test(platform)?'mac':'linux';
+  const browser=selectControl('helperBrowser',Object.entries(helperBrowsers));
+  const command=text('code');command.id='helperCommand';
+  const updateCommand=()=>{
+    browser.querySelector('[value="brave-origin"]').disabled=os.value!=='linux';
+    if(browser.selectedOptions[0].disabled)browser.value='brave';
+    command.textContent=helperCommand(os.value,browser.value);
+  };
+  browser.value=supports.favicon?'chrome':'firefox';
+  const userAgent=navigator.userAgent;
+  if(/Edg\//.test(userAgent))browser.value='edge';
+  if(/Vivaldi\//.test(userAgent))browser.value='vivaldi';
+  navigator.brave?.isBrave().then(isBrave=>{
+    if(isBrave && browser.value==='chrome'){browser.value='brave';updateCommand();}
+  }).catch(()=>{});
+  os.addEventListener('change',updateCommand);
+  browser.addEventListener('change',updateCommand);
+  updateCommand();
+  const status=text('p');status.id='helperStatus';status.setAttribute('role','status');
+  const root=text('p');root.id='helperRoot';root.className='meta';
+  const reconnect=button(t('reconnectHelper'),reconnectHelper);reconnect.id='helperReconnectSetting';
+  const test=button(t('testConnection'),testHelper);test.id='helperTest';
+  helper.append(text('h3',t('settingsStorage')),labeledControl('helperOsRow',t('operatingSystem'),os),
+    labeledControl('helperBrowserRow',t('helperBrowser'),browser),text('p',t('helperInstallWhere')),command,button(t('copyCommand'),()=>navigator.clipboard.writeText(command.textContent)),
+    reconnect,test,status,root);
+  panels.advanced.append(helper);
+
+  $('helperNotice').append(text('span',t('errHelperPermission')),button(t('reconnectHelper'),reconnectHelper),
+    button(t('settingsStorage'),()=>openSettings('storage')));
+  $('privacyNotice').append(text('span',t('existingConsentNotice')),button(t('close'),async()=>{
+    await message('dismiss-consent-notice');
+    storageState.consentNotice=false;
+    syncStorageSettings();
+  }));
+}
+
+function syncStorageSettings(){
+  const browser=storageState.storageMode==='browser';
+  $('storageMode').value=storageState.storageMode;
+  $('browserDataSettings').hidden=!browser;
+  $('helperSettings').hidden=browser;
+  $('helperNotice').hidden=browser||storageState.helperPermission;
+  $('helperReconnectSetting').hidden=storageState.helperPermission;
+  $('helperTest').disabled=!storageState.helperPermission;
+  $('privacyNotice').hidden=!storageState.consentNotice;
+  $('automaticSnapshots').checked=!!storageState.snapshots;
+  $('snapshotConsent').hidden=!storageState.permitted;
+  $('withdrawConsent').hidden=!storageState.permitted;
+  $('reviewConsent').hidden=storageState.permitted;
+  $('exportReminder').hidden=Date.now()-Date.parse(storageState.lastExport)<exportInterval;
+  $('saveSettings').disabled=!browser&&!storageState.helperPermission;
+  syncAiTools();
+}
+
 function setupAppearance(){
   let prefs;const root=document.documentElement;
   const box=text('div','', 'settings-section appearance');box.append(text('h3',t('appearance')));
@@ -1640,14 +1923,14 @@ function setupAppearance(){
   for(const [value,key] of [['comfortable','comfortable'],['compact','compact']]){const option=text('option',t(key));option.value=value;density.append(option);}
   density.value=uiPrefs.density;density.addEventListener('change',()=>{uiPrefs.density=density.value;savePrefs();render();});
   row(t('density'),density);
-  const aiLine=text('label','');const aiToggle=document.createElement('input');aiToggle.type='checkbox';aiToggle.id='aiToolsToggle';aiToggle.checked=!!uiPrefs.showAiTools;
+  const aiLine=text('label','');const aiToggle=document.createElement('input');aiToggle.type='checkbox';aiToggle.id='aiToolsToggle';aiToggle.checked=showAiTools();
   aiToggle.addEventListener('change',()=>{uiPrefs.showAiTools=aiToggle.checked;savePrefs();syncAiTools();});
   aiLine.append(aiToggle,document.createTextNode(' '+t('aiAgentTools')));
   row(t('accentColor'),accentRow);
   row(t('background'),segmented('background',[['none',t('none')],['tint',t('backgroundTint')],['color',t('backgroundColor')],['image',t('backgroundImage')]]),bgPicker,choose,file);
   const dimRow=row(t('imageDim'),dim);
-  box.append(aiLine);
-  const settings=$('settingsDialog');settings.insertBefore(box,settings.querySelector('h2').nextSibling);
+  settingsNav.panels.ai.prepend(aiLine);
+  settingsNav.panels.appearance.append(box);
   function sync(){
     for(const group of box.querySelectorAll('.segmented'))
       for(const item of group.children)item.setAttribute('aria-pressed',String(item.dataset.value===prefs[group.dataset.key]));
@@ -1663,7 +1946,17 @@ function setupAppearance(){
   }
   loadAppearance(chrome,root).then(value=>{prefs=value;sync();});
 }
-function syncAiTools(){for(const item of document.querySelectorAll('[data-ai-tool]'))item.hidden=!uiPrefs.showAiTools;}
+function showAiTools(){return uiPrefs.showAiTools ?? !!state.aiToolsInferred;}
+function aiTool(element, helperOnly=false){
+  element.dataset.aiTool=helperOnly?'helper':'true';
+  element.hidden=!showAiTools()||(helperOnly&&storageState.storageMode!=='helper');
+  return element;
+}
+function syncAiTools(){
+  if($('aiToolsToggle'))$('aiToolsToggle').checked=showAiTools();
+  for(const item of document.querySelectorAll('[data-ai-tool]'))aiTool(item,item.dataset.aiTool==='helper');
+  if($('aiModeRow'))$('aiModeRow').hidden=!showAiTools()||storageState.storageMode!=='helper';
+}
 
 const layoutLabel=text('label',t('view')+' ','view-toggle');
 // One icon button toggles every group open or closed, keeping the search box wide.
@@ -1765,7 +2058,7 @@ $('bulkFolder').addEventListener('click',async()=>{
 $('undo').addEventListener('click',()=>chrome.runtime.sendMessage({type:'undo-save'}).then(response=>{
   if(!response?.ok)report(response?.error);else return refresh();
 }).catch(report));
-$('settingsButton').addEventListener('click',()=>{
+function openSettings(category){
   const s=state.settings;
   $('settingTracking').checked=!!s.clean_tracking;
   $('settingLegacy').checked=!!s.show_legacy_marks;
@@ -1789,8 +2082,11 @@ $('settingsButton').addEventListener('click',()=>{
     .map(([color,meaning])=>`${color}: ${meaning}`).join('\n');
   $('settingCleanupRules').value=(s.cleanup_rules||[]).join('\n');
   $('folderIds').textContent=state.folders.map(f=>`${f.name}: ${f.id}`).join(' · ');
-  $('settingsDialog').showModal();
-});
+  $('settingsError').textContent='';
+  syncStorageSettings();
+  settingsNav.open(category);
+}
+$('settingsButton').addEventListener('click',()=>openSettings());
 $('exportHtml').addEventListener('click',async()=>{
   const groups=state.groups.filter(visible);
   const chunks=await Promise.all(groups.map(async g=>groupHtml(g,await doc(g))));
@@ -1801,7 +2097,7 @@ $('youtubePermission').addEventListener('click',async()=>{
   const allowed=await chrome.permissions.request({permissions:['scripting'],origins:['https://www.youtube.com/*']});
   $('youtubePermission').textContent=allowed?t('youtubeGranted'):t('permissionDenied');
 });
-$('saveSettings').addEventListener('click',async()=>{
+async function saveSettings(){
   const rules=$('settingRules').value.split('\n').filter(Boolean).map(line=>{
     const [domain,folder]=line.split(' | ');if(!domain?.trim()||!folder?.trim())throw Error(t('errRuleFormat'));
     return {domain:domain.trim(),folder:folder.trim()};
@@ -1822,7 +2118,7 @@ $('saveSettings').addEventListener('click',async()=>{
     autosave_minutes:Number($('settingMinutes').value),autosave_count:Number($('settingCount').value),
     autosave_days:Number($('settingDays').value),open_limit:Number($('settingLimit').value),
     excluded_domains:$('settingExcluded').value.split('\n').map(x=>x.trim()).filter(Boolean),
-    rules:rules,ai_mode:$('settingAiMode').value,
+    rules:rules,...(storageState.storageMode==='helper'?{ai_mode:$('settingAiMode').value}:{}),
     cleanup_rules:$('settingCleanupRules').value.split('\n').map(x=>x.trim()).filter(Boolean),
     color_meanings:Object.fromEntries($('settingColorMeanings').value.split('\n').filter(Boolean)
       .map(line=>{const [color,...rest]=line.split(':');return [color.trim(),rest.join(':').trim()];}))};
@@ -1831,9 +2127,10 @@ $('saveSettings').addEventListener('click',async()=>{
   chrome.runtime.sendMessage({type:'settings-changed'});
   $('settingsDialog').close();
   render();
-});
+}
+$('saveSettings').addEventListener('click',()=>saveSettings().catch(report));
 $('sort').addEventListener('change',render);
-$('save').addEventListener('click',()=>chrome.runtime.sendMessage({type:'save-all'}).then(response=>{if(!response?.ok)report(response?.error);else return refresh();}).catch(report));
+$('save').addEventListener('click',()=>saveFromLibrary('save-all').catch(report));
 for(const b of document.querySelectorAll('aside [data-view]'))b.addEventListener('click',()=>{
   // Entering or leaving the sites view drops its site filter and restores the chosen layout.
   if(b.dataset.view==='sites'||state.view==='sites'){
@@ -1849,21 +2146,44 @@ $('moreButton').addEventListener('click',event=>{
   event.stopPropagation();const open=!$('moreMenu').classList.contains('open');closeMenus();
   $('moreMenu').classList.toggle('open',open);$('moreButton').setAttribute('aria-expanded',String(open));
 });
+setupStorageSettings();
 setupAppearance();
-$('import').addEventListener('click',()=>$('importDialog').showModal());
+$('import').addEventListener('click',openImport);
 $('cancelImport').addEventListener('click',()=>$('importDialog').close());
-$('importFile').addEventListener('change',async e=>{$('importText').value=await e.target.files[0].text();});
+$('importFile').accept='.txt,.json,text/plain,application/json';
+$('importFile').addEventListener('change',async event=>{
+  const file=event.target.files[0];
+  if(!file)return;
+  try{
+    if(file.size>150*1024*1024)throw Error(t('invalidRafExport'));
+    $('importText').value=await file.text();
+    $('importText').dispatchEvent(new Event('input'));
+  }catch(error){report(error);}
+});
+$('importText').addEventListener('input',()=>{
+  $('confirmImport').disabled=true;
+  $('preview').textContent='';
+  $('importError').textContent='';
+});
 $('previewButton').addEventListener('click',async()=>{
   try{
-    const result=await ask({op:'preview_onetab',text:$('importText').value});
-    $('preview').textContent=[tp('nGroups',result.group_count),tp('nTabs',result.tab_count),
-      tp('nInvalid',result.invalid.length)].join(', ');
+    const value=$('importText').value;
+    if(isJsonImport(value)){
+      parseExport(value);
+      $('preview').textContent=t('rafExportReady');
+    }else{
+      const result=await ask({op:'preview_onetab',text:value});
+      $('preview').textContent=[tp('nGroups',result.group_count),tp('nTabs',result.tab_count),
+        tp('nInvalid',result.invalid.length)].join(', ');
+    }
     $('confirmImport').disabled=false;
   }catch(e){report(e);}
 });
 $('confirmImport').addEventListener('click',async()=>{
   try{
-    await ask({op:'import_onetab',text:$('importText').value});
+    const value=$('importText').value;
+    await ask(isJsonImport(value)?{op:'import_library',files:parseExport(value)}:{op:'import_onetab',text:value});
+    $('importText').value='';$('importFile').value='';$('importText').dispatchEvent(new Event('input'));
     $('importDialog').close();await refresh();
   }catch(e){report(e);}
 });
@@ -1918,6 +2238,7 @@ document.addEventListener('keydown',e=>{
     e.preventDefault();paletteResults();$('palette').showModal();$('paletteQuery').focus();return;
   }
   if(e.key==='Escape'&&$('palette').open){$('palette').close();return;}
+  if(document.querySelector('dialog[open]')||$('onboarding').hidden===false)return;
   if(e.key==='/'&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)){
     e.preventDefault();$('search').focus();return;
   }
@@ -1935,7 +2256,20 @@ document.addEventListener('keydown',e=>{
     if(group&&confirm(t('confirmTrashNamed',group.name)))ask({op:'move_to_trash',id:group.id,expected_summary:group.summary}).then(refresh).catch(report);
   }
 });
-refresh().catch(report);
+initializeLibrary().catch(error=>{
+  $('libraryShell').hidden=false;report(error);
+});
+chrome.storage.onChanged?.addListener((changes,area)=>{
+  if(area!=='local')return;
+  if(changes.storageMode){location.reload();return;}
+  if(changes.consent)message('storage-state').then(next=>{
+    storageState=next;
+    syncStorageSettings();
+    if(next.permitted && !$('onboarding').hidden)return initializeLibrary();
+  }).catch(report);
+});
+chrome.permissions.onAdded?.addListener(()=>initializeLibrary().catch(report));
+chrome.permissions.onRemoved?.addListener(()=>initializeLibrary().catch(report));
 setInterval(()=>{if(document.visibilityState==='visible')refresh().catch(report);}, 30000);
 chrome.runtime.onMessage.addListener(message=>{
   if(message.type==='changed')refresh().catch(report);

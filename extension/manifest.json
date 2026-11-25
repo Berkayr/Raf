@@ -11,10 +11,14 @@
     "128": "icons/icon-128.png"
   },
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxxWTcH9QETTLFBZLrF4BR6Loyw2wMhSrp34ncrEcvgQ7pBuBq41isASybbXD7KryN8JCLv7lvpZWTKWSHpH13beW/pTe4/JrGFsujBJQ/z28A0imaC1ULW4ElewTW6Be05yZ5qD7UfNGSpA/1PQYIkGJMcXFDaEceMmrzTHf8LBizRnGumQbLFepwV1rh4I6dx5A7HaNFwYS5fS+fW2sJVwwnUQ2U2KwHWXpDy8/O9qVPcvXOH5g0zC/9v0N8LC6lstUf+8oafpFSCBihlUfA5vWECCiFlumqH58ze6q4gPY94IXpecdWydHFf5mVXrZSwiiafbD5PNA+Pf9q2VCHQIDAQAB",
+  "incognito": "not_allowed",
+  "content_security_policy": {
+    "extension_pages": "default-src 'self'; script-src 'self'; object-src 'none'; img-src 'self' data: blob: chrome://favicon; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+  },
   "permissions": [
     "tabs",
     "tabGroups",
-    "nativeMessaging",
+    "unlimitedStorage",
     "storage",
     "contextMenus",
     "alarms",
@@ -23,6 +27,7 @@
     "favicon"
   ],
   "optional_permissions": [
+    "nativeMessaging",
     "bookmarks",
     "readingList",
     "scripting"

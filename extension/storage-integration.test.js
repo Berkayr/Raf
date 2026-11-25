@@ -1,0 +1,167 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {storagePolicy, trustedSender, validLocale} from './storage-policy.js';
+import {savedUrl, errorQuery} from './saved-url.js';
+import {createLibraryTab, openTargetWindow} from './tab-opening.js';
+import {buildLiveTabs, eligible, saveWindows} from './core.js';
+import {LOCALES} from './i18n.js';
+import {exportHelper, importHelper} from './helper-transfer.js';
+import {createLocalStore} from './local-store.js';
+
+function storage(initial={}) {
+  const state = {...initial};
+  return {state, async get() { return structuredClone(state); },
+    async set(patch) { Object.assign(state,patch); }};
+}
+
+test('mode defaults to helper until install is classified, and pending calls see the installed mode', async () => {
+  const fresh = storage();
+  const policy=storagePolicy(fresh);
+  assert.equal((await policy.read()).storageMode,'helper');
+  assert.equal((await policy.read()).permitted,false);
+  const reading=policy.read();
+  const installing=policy.install('install');
+  assert.equal((await reading).storageMode,'browser');
+  await installing;
+  assert.equal((await policy.read()).snapshots,false);
+  await policy.install('update');
+  assert.equal((await policy.read()).permitted,false);
+
+  const legacy = storage();
+  const updated=storagePolicy(legacy);
+  await updated.install('update');
+  assert.equal((await updated.read()).storageMode,'helper');
+  assert.equal((await updated.read()).permitted,true);
+  assert.equal((await updated.read()).consentNotice,true);
+  await legacy.set({storageMode:'browser',consent:null,consentNotice:false});
+  await updated.install('update');
+  const after=await updated.read();
+  assert.equal(after.storageMode,'browser');
+  assert.equal(after.permitted,false);
+  assert.equal(after.snapshots,false);
+  assert.equal(after.revoked,true);
+});
+
+test('reading during a pending install write waits instead of choosing the helper', async () => {
+  const saved=storage();
+  const set=saved.set;
+  const gate=Promise.withResolvers();
+  saved.set=async patch=>{await gate.promise;await set(patch);};
+  const policy=storagePolicy(saved);
+  const installing=policy.install('install');
+  let resolved=false;
+  const reading=policy.read().then(status=>{resolved=true;return status;});
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(resolved,false);
+  gate.resolve();
+  await installing;
+  assert.equal((await reading).storageMode,'browser');
+});
+
+test('private tabs are rejected before touching their address and private windows never save', async () => {
+  const privateTab={id:2,incognito:true,get url(){throw Error('private URL read');}};
+  const regular={id:1,url:'https://example.test',title:'Regular'};
+  assert.equal(eligible(privateTab),false);
+  const requests=[], closed=[];
+  const result=await saveWindows([{tabs:[privateTab,regular]}, {incognito:true,tabs:[regular]}],
+    async request=>{requests.push(request);return {id:'g',summary:'verified'};},
+    async ids=>closed.push(ids), {excludedDomains:['private.test']});
+  assert.equal(result.groups.length,1);
+  assert.deepEqual(requests[0].tabs.map(tab=>tab.url),[regular.url]);
+  assert.deepEqual(closed,[[1]]);
+  assert.equal((await buildLiveTabs([], [privateTab,regular], async()=>({}))).length,1);
+});
+
+test('runtime sender must belong to the extension origin and a supported locale is canonical', () => {
+  const runtime={id:'raf',getURL:()=> 'chrome-extension://raf/'};
+  for(const sender of [
+    {id:'other',url:'chrome-extension://raf/library.html'},
+    {id:'raf',url:'https://raf.test'},
+    {id:'raf',url:'chrome-extension://raf.evil/library.html'},
+    {id:'raf',url:'chrome-extension://raf/library.html',tab:{incognito:true}},
+    {id:'raf'}, null
+  ]) assert.equal(trustedSender(runtime,sender),false);
+  assert.equal(trustedSender(runtime,{id:'raf',url:'chrome-extension://raf/library.html'}),true);
+  assert.equal(validLocale('zh-CN',LOCALES),true);
+  assert.equal(validLocale('zh_CN',LOCALES),true);
+  assert.equal(validLocale('en<script>',LOCALES),false);
+  assert.equal(validLocale({toString:()=> 'en'},LOCALES),false);
+});
+
+test('only web and explicitly allowed saved file URLs can open', async () => {
+  const blocked=['javascript:alert(1)','\njav\tascript:alert(1)','data:text/html,hi','about:blank',
+    'blob:https://example.test/a','ftp://example.test','//example.test','chrome://settings','https://'];
+  const api={tabs:{query:async()=>{throw Error('queried');},create:async()=>{throw Error('opened');}}};
+  for(const url of blocked){
+    assert.equal(savedUrl(url,true),null);
+    await assert.rejects(createLibraryTab(api,{url},{},null));
+  }
+  assert.equal(savedUrl('file:///tmp/report.txt'),null);
+  assert.equal(savedUrl('file:///tmp/report.txt',true),'file:///tmp/report.txt');
+  assert.equal(savedUrl('https://example.test',''), 'https://example.test');
+  const created=[];
+  api.tabs.create=async input=>{created.push(input);return {id:3};};
+  await createLibraryTab(api,{url:'https://example.test'},{},null,{single:true,matchExisting:false});
+  assert.equal(created.length,1);
+});
+
+test('the error query is capped and written to the existing alert as text', () => {
+  const hostile='<img src=x onerror=alert(1)>'+ 'x'.repeat(500);
+  const read=errorQuery('?error='+encodeURIComponent(hostile));
+  assert.equal(read,hostile.slice(0,500));
+  const library=readFileSync(new URL('./library.js',import.meta.url),'utf8');
+  assert.match(library,/const openingError=errorQuery\(location.search\)/);
+  assert.match(library,/\$\('alert'\)\.textContent\s*=\s*openingNotice/);
+  assert.doesNotMatch(library,/innerHTML[^\n]*openingNotice/);
+});
+
+test('the integration catalog uses the same message keys in all seven languages', () => {
+  const catalog=locale=>JSON.parse(readFileSync(new URL(`./_locales/${locale}/messages.json`,import.meta.url)));
+  const expected=Object.keys(catalog('en')).sort();
+  for(const locale of LOCALES)assert.deepEqual(Object.keys(catalog(locale)).sort(),expected);
+});
+
+function memoryStore(){
+  const state={};
+  return createLocalStore({adapter:{
+    load:async()=>state,
+    commit:async({puts,deletes})=>{Object.assign(state,puts);for(const key of deletes)delete state[key];}
+  }});
+}
+
+test('browser export, import and permanent deletion preserve group data across round trip', async () => {
+  const source=memoryStore(), destination=memoryStore();
+  await source.run({op:'create',name:'Library',tabs:[{url:'https://example.test'}]});
+  await source.run({op:'save_snapshot',windows:[{tabs:[{url:'https://snapshot.test'}]}]});
+  const {files}=await source.run({op:'export_library'});
+  await destination.run({op:'import_library',files});
+  assert.equal((await destination.run({op:'startup'})).total,1);
+  await source.run({op:'delete_all_data'});
+  assert.equal((await source.run({op:'startup'})).total,0);
+  assert.deepEqual((await source.run({op:'list_snapshots'})).records,[]);
+  assert.deepEqual((await source.run({op:'list_backups'})).backups,[]);
+});
+
+test('helper transfer uses existing native operations and remaps parent and group folders', async () => {
+  const a=memoryStore(), b=memoryStore();
+  const parent=await a.run({op:'create_folder',name:'Parent'});
+  const folder=await a.run({op:'create_folder',name:'Child',parent:parent.id});
+  await a.run({op:'create',name:'Test',folder:folder.id,tabs:[{url:'https://example.test'}]});
+  const {files}=await exportHelper(a.run);
+  const result=await importHelper(b.run,files);
+  assert.deepEqual(result,{group_count:1,folder_count:2,tab_count:1});
+  const current=await b.run({op:'startup'});
+  const importedFolder=current.folders.find(item=>item.name==='Child');
+  assert.equal(importedFolder.parent,current.folders.find(item=>item.name==='Parent').id);
+  assert.equal(current.groups[0].folder,importedFolder.id);
+});
+
+test('private restore passes only validated saved URLs to the window API', async () => {
+  const calls=[];
+  const api={windows:{create:async options=>{calls.push(options);return null;}}};
+  await assert.rejects(openTargetWindow(api,{incognito:true,tabs:[{url:'about:config'}]}));
+  assert.deepEqual(calls,[]);
+  await openTargetWindow(api,{incognito:true,tabs:[{url:'https://example.test'}]});
+  assert.deepEqual(calls,[{incognito:true,url:['https://example.test'],focused:false}]);
+});

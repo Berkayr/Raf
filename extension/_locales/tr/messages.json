@@ -635,7 +635,7 @@
   "message": "İçe aktar"
  },
  "importHelp": {
-  "message": "Dosyanın içeriğini yapıştırın veya TXT dosyasını seçin. Önizlemeden sonra içe aktarılır."
+  "message": "Bir Raf JSON dışa aktarımı veya OneTab metin dosyası seç. OneTab metnini yapıştırabilirsin."
  },
  "importOneTab": {
   "message": "OneTab içe aktar"
@@ -647,7 +647,7 @@
   "message": "İçe aktarma"
  },
  "importTitle": {
-  "message": "OneTab TXT içe aktar"
+  "message": "Raf veya OneTab’den içe aktar"
  },
  "importance": {
   "message": "Önem"
@@ -1941,5 +1941,146 @@
  },
  "sleepResult": {
   "message": "$1 sekme uyutuldu."
+ },
+ "errHelperPermission": {
+  "message": "Raf’ın yerel yardımcıya bağlanmak için izne ihtiyacı var."
+ },
+ "errInvalidRequest": {
+  "message": "Geçersiz Raf isteği."
+ },
+ "browserDataOnly": {
+  "message": "Bu işlem tarayıcı deposunda kullanılabilir."
+ },
+ "settingsGeneral": {
+  "message": "Genel"
+ },
+ "settingsOpening": {
+  "message": "Sekme açma"
+ },
+ "settingsStorage": {
+  "message": "Depolama ve eşitleme"
+ },
+ "settingsAi": {
+  "message": "Yapay zekâ"
+ },
+ "settingsPrivacy": {
+  "message": "Gizlilik"
+ },
+ "settingsAdvanced": {
+  "message": "Gelişmiş"
+ },
+ "storageMode": {
+  "message": "Verilerin saklanacağı yer"
+ },
+ "browserStorage": {
+  "message": "Bu tarayıcı"
+ },
+ "helperStorage": {
+  "message": "Yerel yardımcı"
+ },
+ "storageModeHelp": {
+  "message": "Depo değiştirince her kütüphane kendi yerinde kalır. Kütüphaneni taşımak için dışa aktar, depoyu değiştir ve dosyayı içe aktar."
+ },
+ "persistenceGranted": {
+  "message": "Tarayıcı kalıcı depolamaya izin verdi."
+ },
+ "persistenceUnavailable": {
+  "message": "Tarayıcı kalıcı depolama izni vermedi."
+ },
+ "browserUninstall": {
+  "message": "Raf’ı kaldırınca tarayıcıdaki verileri silinir. Raf’ı kaldırmadan veya verileri silmeden önce kütüphaneni dışa aktar."
+ },
+ "exportReminder": {
+  "message": "Son dışa aktarmanın üzerinden en az iki hafta geçti ya da henüz hiç dışa aktarmadın."
+ },
+ "exportData": {
+  "message": "Kütüphaneyi dışa aktar (JSON)"
+ },
+ "importData": {
+  "message": "Dosyadan içe aktar"
+ },
+ "deleteAllData": {
+  "message": "Tüm verileri sil"
+ },
+ "typeDelete": {
+  "message": "Bu işlem tarayıcıdaki kütüphaneyi, anlık görüntüleri, çöp kutusunu ve yedekleri kalıcı olarak siler. Bir kopya saklamak istiyorsan önce kütüphaneyi dışa aktar. Onaylamak için DELETE yaz."
+ },
+ "reconnectHelper": {
+  "message": "Yardımcıya yeniden bağlan"
+ },
+ "testConnection": {
+  "message": "Bağlantıyı sına"
+ },
+ "helperConnected": {
+  "message": "Yerel yardımcıya bağlanıldı."
+ },
+ "helperInstallWhere": {
+  "message": "Bu komutu Raf proje klasöründe çalıştır."
+ },
+ "operatingSystem": {
+  "message": "İşletim sistemi"
+ },
+ "copyCommand": {
+  "message": "Komutu kopyala"
+ },
+ "consentTitle": {
+  "message": "Raf sekmelerini nasıl kaydeder"
+ },
+ "consentSavedTabs": {
+  "message": "Sekmeleri kaydettiğinde Raf adreslerini, başlıklarını ve sekme gruplarını kaydeder."
+ },
+ "consentSnapshots": {
+  "message": "Otomatik pencere anlık görüntüleri isteğe bağlıdır. Açarsan Raf normal pencerelerdeki açık sekmelerin adreslerini ve başlıklarını da kaydeder."
+ },
+ "consentBrowserLocation": {
+  "message": "Kütüphanen bu tarayıcıda kalır. Raf’ı kaldırınca silinir. Bir kopyasını saklamak için kütüphaneyi dışa aktar."
+ },
+ "consentHelperLocation": {
+  "message": "Yerel yardımcı kütüphaneni bu cihazdaki bir klasöre kaydeder. Bir kopyasını saklamak için kütüphaneyi dışa aktarabilirsin."
+ },
+ "consentLocalOnly": {
+  "message": "Raf bu verileri internet üzerinden göndermez."
+ },
+ "automaticSnapshots": {
+  "message": "Otomatik pencere anlık görüntüleri"
+ },
+ "agreeAndStart": {
+  "message": "Kabul et ve başla"
+ },
+ "withdrawConsent": {
+  "message": "Onayı geri çek"
+ },
+ "reviewConsent": {
+  "message": "Bilgileri incele ve onay ver"
+ },
+ "existingConsentNotice": {
+  "message": "Raf mevcut kütüphaneni ve anlık görüntü ayarlarını koruyor. Sekme erişimini Ayarlar → Gizlilik bölümünden yönetebilirsin."
+ },
+ "backToLibrary": {
+  "message": "Kütüphaneye dön"
+ },
+ "emptyLibrary": {
+  "message": "Kütüphanen boş."
+ },
+ "saveThisWindow": {
+  "message": "Bu pencereyi kaydet"
+ },
+ "importFromOneTab": {
+  "message": "OneTab’den içe aktar"
+ },
+ "invalidRafExport": {
+  "message": "Bu dosya geçerli bir Raf dışa aktarımı değil."
+ },
+ "rafExportReady": {
+  "message": "Raf dışa aktarım dosyası seçildi."
+ },
+ "errStorageChanged": {
+  "message": "Depo değişti. Kütüphaneyi yeniden açıp tekrar dene."
+ },
+ "helperBrowser": {
+  "message": "Tarayıcı"
+ },
+ "exportScope": {
+  "message": "JSON dosyası kütüphanenin gruplarını, klasörlerini ve ayarlarını içerir. Anlık görüntüler, çöp kutusu ve yedek geçmişi kendi deposunda kalır."
  }
 }

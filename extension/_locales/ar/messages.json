@@ -610,7 +610,7 @@
   "message": "استيراد"
  },
  "importHelp": {
-  "message": "الصق النص المُصدَّر أو اختر ملف TXT. لا يُستورد شيء قبل المعاينة."
+  "message": "اختر ملف تصدير JSON من Raf أو ملفًا نصيًا من OneTab. يمكنك أيضًا لصق نص OneTab."
  },
  "importOneTab": {
   "message": "استيراد من OneTab"
@@ -622,7 +622,7 @@
   "message": "استيراد"
  },
  "importTitle": {
-  "message": "استيراد ملف TXT من OneTab"
+  "message": "الاستيراد من Raf أو OneTab"
  },
  "importance": {
   "message": "الأهمية"
@@ -1828,5 +1828,146 @@
  },
  "sleepResult": {
   "message": "تم إسبات $1 من علامات التبويب."
+ },
+ "errHelperPermission": {
+  "message": "يحتاج Raf إلى إذن للاتصال بالمساعد المحلي."
+ },
+ "errInvalidRequest": {
+  "message": "طلب Raf غير صالح."
+ },
+ "browserDataOnly": {
+  "message": "هذا الإجراء متاح للبيانات المخزّنة في المتصفح."
+ },
+ "settingsGeneral": {
+  "message": "عام"
+ },
+ "settingsOpening": {
+  "message": "فتح علامات التبويب"
+ },
+ "settingsStorage": {
+  "message": "التخزين والمزامنة"
+ },
+ "settingsAi": {
+  "message": "الذكاء الاصطناعي"
+ },
+ "settingsPrivacy": {
+  "message": "الخصوصية"
+ },
+ "settingsAdvanced": {
+  "message": "متقدم"
+ },
+ "storageMode": {
+  "message": "مكان حفظ البيانات"
+ },
+ "browserStorage": {
+  "message": "هذا المتصفح"
+ },
+ "helperStorage": {
+  "message": "المساعد المحلي"
+ },
+ "storageModeHelp": {
+  "message": "تبقى كل مكتبة في مكانها عند تبديل التخزين. لنقل المكتبة، صدّرها أولًا، ثم بدّل التخزين واستورد الملف."
+ },
+ "persistenceGranted": {
+  "message": "منح المتصفح إذن التخزين الدائم."
+ },
+ "persistenceUnavailable": {
+  "message": "لم يمنح المتصفح إذن التخزين الدائم."
+ },
+ "browserUninstall": {
+  "message": "تؤدي إزالة Raf إلى مسح بياناته من المتصفح. صدّر مكتبتك قبل إزالة Raf أو حذف بياناتك."
+ },
+ "exportReminder": {
+  "message": "لم تصدّر مكتبتك بعد، أو مضى أسبوعان على الأقل منذ آخر تصدير."
+ },
+ "exportData": {
+  "message": "تصدير المكتبة (JSON)"
+ },
+ "importData": {
+  "message": "استيراد ملف"
+ },
+ "deleteAllData": {
+  "message": "حذف كل البيانات"
+ },
+ "typeDelete": {
+  "message": "يحذف هذا الإجراء مكتبة المتصفح ولقطاتها ومحتويات سلة المهملات والنسخ الاحتياطية نهائيًا. صدّر المكتبة أولًا إذا أردت الاحتفاظ بنسخة. اكتب DELETE للتأكيد."
+ },
+ "reconnectHelper": {
+  "message": "إعادة الاتصال بالمساعد"
+ },
+ "testConnection": {
+  "message": "اختبار الاتصال"
+ },
+ "helperConnected": {
+  "message": "تم الاتصال بالمساعد المحلي."
+ },
+ "helperInstallWhere": {
+  "message": "شغّل هذا الأمر من مجلد مشروع Raf."
+ },
+ "operatingSystem": {
+  "message": "نظام التشغيل"
+ },
+ "copyCommand": {
+  "message": "نسخ الأمر"
+ },
+ "consentTitle": {
+  "message": "كيف يحفظ Raf علامات تبويبك"
+ },
+ "consentSavedTabs": {
+  "message": "عند حفظ علامات التبويب، يسجّل Raf عناوين صفحاتها وأسماءها ومجموعاتها."
+ },
+ "consentSnapshots": {
+  "message": "اللقطات التلقائية للنوافذ اختيارية. عند تفعيلها، يسجّل Raf أيضًا عناوين الصفحات وأسماء علامات التبويب المفتوحة في النوافذ العادية."
+ },
+ "consentBrowserLocation": {
+  "message": "تبقى مكتبتك في هذا المتصفح. تُحذف المكتبة عند إزالة Raf. صدّرها للاحتفاظ بنسخة منها."
+ },
+ "consentHelperLocation": {
+  "message": "يحفظ المساعد المحلي مكتبتك في مجلد على هذا الجهاز. يمكنك تصديرها للاحتفاظ بنسخة منها."
+ },
+ "consentLocalOnly": {
+  "message": "لا يرسل Raf هذه البيانات عبر الإنترنت أبدًا."
+ },
+ "automaticSnapshots": {
+  "message": "لقطات تلقائية للنوافذ"
+ },
+ "agreeAndStart": {
+  "message": "الموافقة والبدء"
+ },
+ "withdrawConsent": {
+  "message": "سحب الموافقة"
+ },
+ "reviewConsent": {
+  "message": "مراجعة المعلومات ومنح الموافقة"
+ },
+ "existingConsentNotice": {
+  "message": "يحتفظ Raf بمكتبتك الحالية وإعدادات اللقطات. يمكنك إدارة الوصول إلى علامات التبويب في الإعدادات ← الخصوصية."
+ },
+ "backToLibrary": {
+  "message": "العودة إلى المكتبة"
+ },
+ "emptyLibrary": {
+  "message": "مكتبتك فارغة."
+ },
+ "saveThisWindow": {
+  "message": "حفظ هذه النافذة"
+ },
+ "importFromOneTab": {
+  "message": "الاستيراد من OneTab"
+ },
+ "invalidRafExport": {
+  "message": "هذا الملف ليس ملف تصدير صالحًا من Raf."
+ },
+ "rafExportReady": {
+  "message": "تم اختيار ملف تصدير Raf."
+ },
+ "errStorageChanged": {
+  "message": "تغيّر مكان التخزين. أعد فتح المكتبة وحاول مرة أخرى."
+ },
+ "helperBrowser": {
+  "message": "المتصفح"
+ },
+ "exportScope": {
+  "message": "يتضمّن ملف JSON مجموعات المكتبة ومجلداتها وإعداداتها. وتبقى اللقطات ومحتويات سلة المهملات وسجل النسخ الاحتياطية في موقع التخزين الأصلي."
  }
 }

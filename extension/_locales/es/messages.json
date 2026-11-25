@@ -635,7 +635,7 @@
   "message": "Importar"
  },
  "importHelp": {
-  "message": "Pega el texto exportado o elige el archivo TXT. No se importa nada antes de la vista previa."
+  "message": "Elige una exportación JSON de Raf o un archivo de texto de OneTab. También puedes pegar el texto de OneTab."
  },
  "importOneTab": {
   "message": "Importar OneTab"
@@ -647,7 +647,7 @@
   "message": "Importación"
  },
  "importTitle": {
-  "message": "Importar TXT de OneTab"
+  "message": "Importar de Raf o OneTab"
  },
  "importance": {
   "message": "Importancia"
@@ -1941,5 +1941,146 @@
  },
  "sleepResult": {
   "message": "$1 pestaña(s) suspendida(s)."
+ },
+ "errHelperPermission": {
+  "message": "Raf necesita permiso para conectarse al asistente local."
+ },
+ "errInvalidRequest": {
+  "message": "La solicitud de Raf no es válida."
+ },
+ "browserDataOnly": {
+  "message": "Esta acción está disponible para el almacenamiento del navegador."
+ },
+ "settingsGeneral": {
+  "message": "General"
+ },
+ "settingsOpening": {
+  "message": "Apertura de pestañas"
+ },
+ "settingsStorage": {
+  "message": "Almacenamiento y sincronización"
+ },
+ "settingsAi": {
+  "message": "IA"
+ },
+ "settingsPrivacy": {
+  "message": "Privacidad"
+ },
+ "settingsAdvanced": {
+  "message": "Avanzado"
+ },
+ "storageMode": {
+  "message": "Guardar datos en"
+ },
+ "browserStorage": {
+  "message": "Este navegador"
+ },
+ "helperStorage": {
+  "message": "Asistente local"
+ },
+ "storageModeHelp": {
+  "message": "Al cambiar de almacenamiento, cada biblioteca permanece en su ubicación. Para trasladarla, expórtala, cambia de almacenamiento e importa el archivo."
+ },
+ "persistenceGranted": {
+  "message": "El navegador ha concedido el almacenamiento persistente."
+ },
+ "persistenceUnavailable": {
+  "message": "El navegador no ha concedido el almacenamiento persistente."
+ },
+ "browserUninstall": {
+  "message": "Al desinstalar Raf se borran sus datos del navegador. Exporta tu biblioteca antes de desinstalar Raf o borrar tus datos."
+ },
+ "exportReminder": {
+  "message": "Aún no has exportado la biblioteca o han pasado al menos dos semanas desde la última exportación."
+ },
+ "exportData": {
+  "message": "Exportar biblioteca (JSON)"
+ },
+ "importData": {
+  "message": "Importar un archivo"
+ },
+ "deleteAllData": {
+  "message": "Borrar todos los datos"
+ },
+ "typeDelete": {
+  "message": "Esto borra de forma permanente la biblioteca del navegador, sus instantáneas, la papelera y las copias de seguridad. Exporta la biblioteca primero si quieres conservar una copia. Escribe DELETE para confirmar."
+ },
+ "reconnectHelper": {
+  "message": "Volver a conectar el asistente"
+ },
+ "testConnection": {
+  "message": "Probar conexión"
+ },
+ "helperConnected": {
+  "message": "El asistente local está conectado."
+ },
+ "helperInstallWhere": {
+  "message": "Ejecuta este comando desde la carpeta del proyecto Raf."
+ },
+ "operatingSystem": {
+  "message": "Sistema operativo"
+ },
+ "copyCommand": {
+  "message": "Copiar comando"
+ },
+ "consentTitle": {
+  "message": "Cómo guarda Raf tus pestañas"
+ },
+ "consentSavedTabs": {
+  "message": "Cuando guardas pestañas, Raf registra sus direcciones, títulos y grupos."
+ },
+ "consentSnapshots": {
+  "message": "Las instantáneas automáticas de ventanas son opcionales. Si las activas, Raf también registra las direcciones y los títulos de las pestañas abiertas en ventanas normales."
+ },
+ "consentBrowserLocation": {
+  "message": "Tu biblioteca se guarda en este navegador. Al desinstalar Raf, se borra. Expórtala para conservar una copia."
+ },
+ "consentHelperLocation": {
+  "message": "El asistente local guarda tu biblioteca en una carpeta de este dispositivo. Puedes exportarla para conservar una copia."
+ },
+ "consentLocalOnly": {
+  "message": "Raf nunca envía estos datos por internet."
+ },
+ "automaticSnapshots": {
+  "message": "Instantáneas automáticas de ventanas"
+ },
+ "agreeAndStart": {
+  "message": "Aceptar y empezar"
+ },
+ "withdrawConsent": {
+  "message": "Retirar el consentimiento"
+ },
+ "reviewConsent": {
+  "message": "Revisar y dar el consentimiento"
+ },
+ "existingConsentNotice": {
+  "message": "Raf conserva tu biblioteca y tus ajustes de instantáneas. Puedes gestionar el acceso a las pestañas en Ajustes → Privacidad."
+ },
+ "backToLibrary": {
+  "message": "Volver a la biblioteca"
+ },
+ "emptyLibrary": {
+  "message": "Tu biblioteca está vacía."
+ },
+ "saveThisWindow": {
+  "message": "Guardar esta ventana"
+ },
+ "importFromOneTab": {
+  "message": "Importar desde OneTab"
+ },
+ "invalidRafExport": {
+  "message": "Este archivo no es una exportación válida de Raf."
+ },
+ "rafExportReady": {
+  "message": "Archivo de exportación de Raf seleccionado."
+ },
+ "errStorageChanged": {
+  "message": "Ha cambiado la ubicación de almacenamiento. Vuelve a abrir la biblioteca e inténtalo de nuevo."
+ },
+ "helperBrowser": {
+  "message": "Navegador"
+ },
+ "exportScope": {
+  "message": "El archivo JSON contiene los grupos, carpetas y ajustes de la biblioteca. Las instantáneas, la papelera y el historial de copias se quedan en su almacenamiento original."
  }
 }

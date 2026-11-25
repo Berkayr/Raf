@@ -5,9 +5,9 @@ export const HOST = 'raf_host';
 // Exclude browser internal pages and extension pages, including Raf itself.
 // Both Chromium and Firefox internal URL schemes are covered.
 export const internal = url => !url || /^(?:brave|chrome|chrome-extension|about|devtools|moz-extension|resource|view-source):/i.test(url);
-export const eligible = tab => !tab.pinned && !internal(tab.url);
+export const eligible = tab => !tab.incognito && !tab.pinned && !internal(tab.url);
 export function tabsToDiscard(tabs, windowId) {
-  return tabs.filter(tab => tab.windowId === windowId && !tab.active && !tab.pinned &&
+  return tabs.filter(tab => !tab.incognito && tab.windowId === windowId && !tab.active && !tab.pinned &&
     !tab.audible && !tab.discarded);
 }
 
@@ -184,7 +184,8 @@ export function openingPlan(count, singleTab, settings = {}) {
 }
 
 export async function ensureLibrary(api, libraryUrl) {
-  const existing = (await api.tabs.query({})).find(t => t.url?.startsWith(libraryUrl));
+  const existing = (await api.tabs.query({})).find(t => !t.incognito && (t.url === libraryUrl ||
+    t.url?.startsWith(libraryUrl + '?') || t.url?.startsWith(libraryUrl + '#')));
   if (existing) {
     await api.windows.update(existing.windowId,{focused:true});
     await api.tabs.update(existing.id,{active:true});
@@ -281,12 +282,14 @@ export async function saveWindows(windows, write, close, options = {}) {
   let skipped = 0;
   try {
   for (const [index, window] of windows.entries()) {
+    if (window.incognito) continue;
     const tabs = (window.tabs || []).filter(tab => {
+      if (!eligible(tab)) { skipped++; return false; }
       const excluded = options.excludedDomains?.some(domain => {
         try { const host = new URL(tab.url).hostname; return host === domain || host.endsWith('.' + domain); }
         catch { return false; }
       });
-      if (!eligible(tab) || excluded) { skipped++; return false; }
+      if (excluded) { skipped++; return false; }
       return true;
     });
     if (!tabs.length) continue;

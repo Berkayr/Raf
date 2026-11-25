@@ -434,11 +434,9 @@ dialog label input[type=number] { width: 6rem; }
 dialog label select { margin-inline-start: 6px; }
 .dialogActions { display: flex; gap: var(--space-2); justify-content: flex-end; margin-top: var(--space-4); flex-wrap: wrap; }
 #editFields input, #editFields select, #editFields textarea { display: block; width: 100%; margin-top: 4px; }
-#settingsDialog { max-width: 720px; }
 #settingsDialog label { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
 #settingsDialog label textarea { flex-basis: 100%; }
 #settingsDialog input[type=number] { width: 5.5rem; }
-#settingsClose { position: sticky; top: 0; float: inline-end; z-index: 2; }
 .settings-section { border-top: 1px solid var(--border); padding-top: var(--space-3); margin-top: var(--space-4); }
 .settings-section > h3 { margin: 0 0 var(--space-2); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 #paletteResults { display: grid; gap: 2px; margin: var(--space-3) 0; max-height: 55vh; overflow: auto; }
@@ -504,3 +502,57 @@ dialog label select { margin-inline-start: 6px; }
 .site-bar { height: 6px; border-radius: 3px; background: linear-gradient(var(--accent), var(--accent)) 0 / var(--share) 100% no-repeat, var(--surface-2); }
 .site-count { text-align: end; color: var(--muted); font-variant-numeric: tabular-nums; }
 @media (max-width: 760px) { .site-row { grid-template-columns: 16px 1fr 3rem; } .site-bar { display: none; } }
+
+#onboarding {
+  width: min(100% - 32px, 600px);
+  margin: clamp(24px, 9vh, 88px) auto;
+  padding: clamp(16px, 5vw, 40px);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-l);
+}
+#onboarding label { display: block; margin-block: 20px; }
+#onboarding button { margin: 0 8px 8px 0; }
+#helperNotice, #privacyNotice, .settings-inline-actions, .library-empty {
+  display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap;
+}
+#helperNotice, #privacyNotice {
+  padding: var(--space-3) var(--space-5);
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+}
+#helperNotice[hidden], #privacyNotice[hidden], #settingsDialog [hidden], [data-ai-tool][hidden] { display: none; }
+.library-empty { padding: var(--space-5) 0; }
+.library-empty p { flex-basis: 100%; margin: 0; }
+.tabinfo > span.saved-tab-title, .time-info > span.saved-tab-title {
+  display: block; overflow-wrap: anywhere;
+}
+#settingsDialog {
+  width: min(960px, 92vw); height: min(720px, 88vh);
+  max-width: none; max-height: none; overflow: hidden;
+}
+#settingsDialog[open] { display: flex; flex-direction: column; }
+.settings-body {
+  display: grid; grid-template-columns: minmax(150px, 24%) minmax(0, 1fr);
+  gap: var(--space-4); flex: 1; min-height: 0;
+}
+.settings-tabs {
+  display: flex; flex-direction: column; gap: 4px; overflow: auto;
+  padding: 4px; border-inline-end: 1px solid var(--border);
+}
+.settings-tabs button { text-align: start; white-space: nowrap; }
+.settings-tabs button[aria-selected="true"] { background: var(--accent-soft); }
+.settings-content { overflow: auto; padding: 4px; min-width: 0; }
+.settings-content label :is(input, select, textarea) { max-width: 100%; }
+.settings-content code { display: block; overflow-wrap: anywhere; margin-block: var(--space-3); }
+#settingsError:empty, #importError:empty { display: none; }
+#settingsError, #importError, #onboardingError { color: var(--danger, var(--warn)); }
+@media (max-width: 640px) {
+  #settingsDialog { padding: var(--space-3); }
+  .settings-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: var(--space-2); }
+  .settings-tabs { flex-direction: row; border-inline-end: 0; border-bottom: 1px solid var(--border); }
+  .settings-tabs button { flex: none; }
+  .appearance .segmented { flex-wrap: wrap; max-width: 100%; }
+}
+
+.settings-content > section, #helperSettings { padding: 0; }

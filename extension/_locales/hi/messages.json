@@ -635,7 +635,7 @@
   "message": "आयात करें"
  },
  "importHelp": {
-  "message": "निर्यात किया गया पाठ चिपकाएँ या TXT फ़ाइल चुनें। पूर्वावलोकन से पहले कुछ भी आयात नहीं होता।"
+  "message": "Raf की JSON निर्यात फ़ाइल या OneTab की टेक्स्ट फ़ाइल चुनें। OneTab का टेक्स्ट पेस्ट भी कर सकते हैं।"
  },
  "importOneTab": {
   "message": "OneTab आयात करें"
@@ -647,7 +647,7 @@
   "message": "आयात"
  },
  "importTitle": {
-  "message": "OneTab TXT आयात करें"
+  "message": "Raf या OneTab से आयात करें"
  },
  "importance": {
   "message": "महत्व"
@@ -1941,5 +1941,146 @@
  },
  "sleepResult": {
   "message": "$1 टैब सुलाए गए।"
+ },
+ "errHelperPermission": {
+  "message": "स्थानीय सहायक से जुड़ने के लिए Raf को अनुमति चाहिए।"
+ },
+ "errInvalidRequest": {
+  "message": "Raf का अनुरोध मान्य नहीं है।"
+ },
+ "browserDataOnly": {
+  "message": "यह कार्रवाई ब्राउज़र में सहेजे गए डेटा के लिए उपलब्ध है।"
+ },
+ "settingsGeneral": {
+  "message": "सामान्य"
+ },
+ "settingsOpening": {
+  "message": "टैब खोलना"
+ },
+ "settingsStorage": {
+  "message": "संग्रहण और सिंक"
+ },
+ "settingsAi": {
+  "message": "एआई"
+ },
+ "settingsPrivacy": {
+  "message": "निजता"
+ },
+ "settingsAdvanced": {
+  "message": "उन्नत"
+ },
+ "storageMode": {
+  "message": "डेटा कहाँ सहेजें"
+ },
+ "browserStorage": {
+  "message": "यह ब्राउज़र"
+ },
+ "helperStorage": {
+  "message": "स्थानीय सहायक"
+ },
+ "storageModeHelp": {
+  "message": "संग्रहण बदलने पर हर लाइब्रेरी अपनी जगह रहती है। लाइब्रेरी ले जाने के लिए उसे निर्यात करें, संग्रहण बदलें और फिर फ़ाइल आयात करें।"
+ },
+ "persistenceGranted": {
+  "message": "ब्राउज़र ने स्थायी संग्रहण की अनुमति दी है।"
+ },
+ "persistenceUnavailable": {
+  "message": "ब्राउज़र ने स्थायी संग्रहण की अनुमति नहीं दी है।"
+ },
+ "browserUninstall": {
+  "message": "Raf हटाने पर ब्राउज़र में सहेजा उसका डेटा मिट जाता है। Raf हटाने या डेटा मिटाने से पहले लाइब्रेरी निर्यात करें।"
+ },
+ "exportReminder": {
+  "message": "आपने अभी तक निर्यात नहीं किया है या पिछले निर्यात को कम से कम दो हफ़्ते हो चुके हैं।"
+ },
+ "exportData": {
+  "message": "लाइब्रेरी निर्यात करें (JSON)"
+ },
+ "importData": {
+  "message": "फ़ाइल आयात करें"
+ },
+ "deleteAllData": {
+  "message": "सारा डेटा मिटाएँ"
+ },
+ "typeDelete": {
+  "message": "इससे ब्राउज़र की लाइब्रेरी, स्नैपशॉट, ट्रैश और बैकअप हमेशा के लिए मिट जाएँगे। एक कॉपी रखने के लिए पहले लाइब्रेरी निर्यात करें। पुष्टि के लिए DELETE लिखें।"
+ },
+ "reconnectHelper": {
+  "message": "सहायक से फिर जुड़ें"
+ },
+ "testConnection": {
+  "message": "कनेक्शन जाँचें"
+ },
+ "helperConnected": {
+  "message": "स्थानीय सहायक से कनेक्शन हो गया है।"
+ },
+ "helperInstallWhere": {
+  "message": "यह कमांड Raf के प्रोजेक्ट फ़ोल्डर से चलाएँ।"
+ },
+ "operatingSystem": {
+  "message": "ऑपरेटिंग सिस्टम"
+ },
+ "copyCommand": {
+  "message": "कमांड कॉपी करें"
+ },
+ "consentTitle": {
+  "message": "Raf आपके टैब कैसे सहेजता है"
+ },
+ "consentSavedTabs": {
+  "message": "जब आप टैब सहेजते हैं, Raf उनके पते, शीर्षक और टैब समूह दर्ज करता है।"
+ },
+ "consentSnapshots": {
+  "message": "विंडो के अपने-आप लिए जाने वाले स्नैपशॉट वैकल्पिक हैं। इन्हें चालू करने पर Raf सामान्य विंडो में खुले टैब के पते और शीर्षक भी दर्ज करता है।"
+ },
+ "consentBrowserLocation": {
+  "message": "आपकी लाइब्रेरी इसी ब्राउज़र में रहती है। Raf हटाने पर वह मिट जाती है। एक कॉपी रखने के लिए लाइब्रेरी निर्यात करें।"
+ },
+ "consentHelperLocation": {
+  "message": "स्थानीय सहायक आपकी लाइब्रेरी इस डिवाइस के एक फ़ोल्डर में सहेजता है। एक कॉपी रखने के लिए आप लाइब्रेरी निर्यात कर सकते हैं।"
+ },
+ "consentLocalOnly": {
+  "message": "Raf यह डेटा इंटरनेट पर कभी नहीं भेजता।"
+ },
+ "automaticSnapshots": {
+  "message": "विंडो के स्वचालित स्नैपशॉट"
+ },
+ "agreeAndStart": {
+  "message": "सहमत होकर शुरू करें"
+ },
+ "withdrawConsent": {
+  "message": "सहमति वापस लें"
+ },
+ "reviewConsent": {
+  "message": "जानकारी पढ़कर सहमति दें"
+ },
+ "existingConsentNotice": {
+  "message": "Raf आपकी मौजूदा लाइब्रेरी और स्नैपशॉट सेटिंग रखता है। टैब की ऐक्सेस सेटिंग → निजता में प्रबंधित करें।"
+ },
+ "backToLibrary": {
+  "message": "लाइब्रेरी पर लौटें"
+ },
+ "emptyLibrary": {
+  "message": "आपकी लाइब्रेरी खाली है।"
+ },
+ "saveThisWindow": {
+  "message": "यह विंडो सहेजें"
+ },
+ "importFromOneTab": {
+  "message": "OneTab से आयात करें"
+ },
+ "invalidRafExport": {
+  "message": "यह फ़ाइल मान्य Raf निर्यात फ़ाइल नहीं है।"
+ },
+ "rafExportReady": {
+  "message": "Raf की निर्यात फ़ाइल चुन ली गई है।"
+ },
+ "errStorageChanged": {
+  "message": "संग्रहण की जगह बदल गई है। लाइब्रेरी दोबारा खोलें और फिर कोशिश करें।"
+ },
+ "helperBrowser": {
+  "message": "ब्राउज़र"
+ },
+ "exportScope": {
+  "message": "JSON फ़ाइल में लाइब्रेरी के समूह, फ़ोल्डर और सेटिंग होती हैं। स्नैपशॉट, ट्रैश और बैकअप का इतिहास अपने मूल संग्रहण में रहता है।"
  }
 }

@@ -3,6 +3,7 @@
 // With that setting disabled, a single left click focuses the tab.
 
 import {t} from './i18n.js';
+import {savedUrl} from './saved-url.js';
 
 export const opensInBackground = (settings = {}, mode = {}) =>
   Boolean(mode.background) || settings.open_in_background !== false;
@@ -14,22 +15,22 @@ export function discardWhenCommitted(chrome, tabId, timeout=8000){
       if(finished)return;finished=true;
       chrome.tabs.onUpdated.removeListener(listener);clearTimeout(timer);
       if(ok){try{const tab=await chrome.tabs.get(tabId);
-        if(!tab.active&&/^(https?:|file:)/i.test(tab.url||''))await chrome.tabs.discard(tabId);}catch{}}
+        if(!tab.incognito&&!tab.active&&savedUrl(tab.url,true))await chrome.tabs.discard(tabId);}catch{}}
       resolve();
     };
     const listener=(id,info,tab)=>{
-      if(id===tabId&&/^(https?:|file:)/i.test(info.url||tab.url||''))finish(true);
+      if(id===tabId&&!tab.incognito&&savedUrl(info.url||tab.url,true))finish(true);
     };
     const timer=setTimeout(()=>finish(false),timeout);
     chrome.tabs.onUpdated.addListener(listener);
-    chrome.tabs.get(tabId).then(tab=>{if(/^(https?:|file:)/i.test(tab.url||''))finish(true);}).catch(()=>finish(false));
+    chrome.tabs.get(tabId).then(tab=>{if(savedUrl(tab.url,true))finish(true);}).catch(()=>finish(false));
   });
 }
 
 export async function createLibraryTab(chrome, tab, mode, windowId, options={}, settings={}, clipboard){
-  const url=tab.url;
-  if(!/^(https?:|file:)/i.test(url)){
-    await clipboard.writeText(url);
+  const url=savedUrl(tab.url,true);
+  if(!url){
+    await clipboard?.writeText(tab.blocked_url || tab.url);
     throw Error(t('errUnopenable'));
   }
   const target=options.target||settings.open_target||'current';
@@ -39,7 +40,8 @@ export async function createLibraryTab(chrome, tab, mode, windowId, options={}, 
   // Bulk opening passes `serial` so tabs are created in source order while discard waits overlap.
   const serial=options.serial||(fn=>fn());
   const {existing,created}=await serial(async()=>{
-    const existing=(await chrome.tabs.query({})).find(t=>t.url===url);
+    const existing=options.matchExisting === false || target !== 'current' || mode.background ? null :
+      (await chrome.tabs.query({})).find(t=>!t.incognito && t.url===url);
     if(existing&&target==='current'&&!mode.background){
       // Focus an existing tab only when foreground opening was requested.
       if(foreground){
@@ -52,17 +54,20 @@ export async function createLibraryTab(chrome, tab, mode, windowId, options={}, 
       ...(windowId?{windowId}:{})})};
   });
   if(existing)return existing;
-  if(discard&&!single&&!foreground)await discardWhenCommitted(chrome,created.id);
+  if(discard&&!single&&!foreground&&options.matchExisting!==false&&target!=='incognito')await discardWhenCommitted(chrome,created.id);
   return created;
 }
 
 // Create target windows without focus when opening in the background.
 // If focused:false is unsupported, the caller restores focus with keepFocus.
-export async function openTargetWindow(chrome, {incognito=false}={}, background=true){
+export async function openTargetWindow(chrome, {incognito=false,tabs=[]}={}, background=true){
+  const urls=tabs.map(tab=>savedUrl(tab.url,true));
+  if(urls.some(url=>!url))throw Error(t('errUnopenable'));
+  const options={incognito,...(urls.length?{url:urls}:{})};
   if(background){
-    try{return await chrome.windows.create({url:'about:blank',incognito,focused:false});}catch{}
+    try{return await chrome.windows.create({...options,focused:false});}catch{}
   }
-  return chrome.windows.create({url:'about:blank',incognito});
+  return chrome.windows.create(options);
 }
 
 // Restore focus to the Raf tab when running outside the sidebar.

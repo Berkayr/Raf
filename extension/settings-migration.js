@@ -75,7 +75,9 @@ export function migrateStoredSettings(api) {
     const stored=await api.storage.local.get(null);
     if(!stored||stored.settingsSchema==='raf/v2')return;
     const converted=migrateSettings(stored);
-    await api.storage.local.set({...converted,settingsSchema:'raf/v2'});
+    const changes=Object.fromEntries(Object.entries(converted).filter(([key,value])=>
+      JSON.stringify(stored[key])!==JSON.stringify(value)));
+    await api.storage.local.set({...changes,settingsSchema:'raf/v2'});
     const obsolete=Object.keys(stored).filter(key=>KEYS[key]&&KEYS[key]!==key);
     if(obsolete.length)await api.storage.local.remove(obsolete);
   })();

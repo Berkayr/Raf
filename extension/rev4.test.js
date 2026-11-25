@@ -23,7 +23,7 @@ test('six updates read one window and idle periods do not start the host',async(
   globalThis.setTimeout=(fn,delay)=>{const id=++nextTimer;timers.set(id,{when:clock+delay,fn});return id;};
   globalThis.clearTimeout=id=>timers.delete(id);
   const event=()=>({listeners:[],addListener(fn){this.listeners.push(fn);}});
-  const runtime={getURL:path=>'chrome-extension://test/'+path,connectNative(){
+  const runtime={id:'test',getURL:path=>'chrome-extension://test/'+path,connectNative(){
     starts++;
     const port={onMessage:event(),onDisconnect:event(),postMessage(request){
       posts.push(request.op);
@@ -34,8 +34,9 @@ test('six updates read one window and idle periods do not start the host',async(
     },disconnect(){for(const fn of port.onDisconnect.listeners)fn();}};
     return port;
   },sendMessage:()=>Promise.resolve(),onInstalled:event(),onStartup:event(),onMessage:event()};
-  const chrome={runtime,storage:{session:{get:async()=>({}),set:async()=>{}}},
-    windows:{getAll:async()=>[],onRemoved:event()},
+  const chrome={runtime,storage:{local:{get:async()=>({legacyConsent:true,settingsSchema:'raf/v2'})},
+    session:{get:async()=>({}),set:async()=>{}}},permissions:{contains:async()=>true},
+    windows:{getAll:async()=>[],get:async id=>({id}),onRemoved:event()},
     tabs:{onCreated:event(),onUpdated:event(),onMoved:event(),onAttached:event(),
       onDetached:event(),onRemoved:event(),query:async()=>{windowReads++;return [];}},
     action:{onClicked:event(),setBadgeText:async()=>{},setBadgeBackgroundColor:async()=>{},setTitle:async()=>{}},
@@ -63,11 +64,12 @@ test('six updates read one window and idle periods do not start the host',async(
     for(const change of changes)for(const fn of chrome.tabs.onUpdated.listeners)
       fn(1,change,{windowId:4});
     await advance(500);
+    await new Promise(resolve=>setImmediate(resolve));
     assert.equal(windowReads,1);
     await advance(600000);
     assert.equal(starts,initialStarts);
     const native=payload=>new Promise(resolve=>{
-      chrome.runtime.onMessage.listeners[0]({type:'native',payload},null,resolve);
+      chrome.runtime.onMessage.listeners[0]({type:'native',payload},{id:'test',url:runtime.getURL('library.html')},resolve);
     });
     dropNext=true;
     const read=await native({op:'status'});

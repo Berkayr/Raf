@@ -1,6 +1,11 @@
 import {HOST, saveWindows, eligible, cleanUrl, ensureLibrary, undoGroups, tabGroupMeta, buildLiveTabs, prepareSavedGroups, tabsToDiscard} from './core.js';
-import {initI18n, t, tp, bcp47} from './i18n.js';
+import {initI18n, t, tp, bcp47, LOCALES} from './i18n.js';
 import {api as chrome, supports, openSidePanel} from './platform.js';
+import {createLocalStore, localOperations, localWrites} from './local-store.js';
+import {idbAdapter} from './local-store-idb.js';
+import {exportHelper, importHelper} from './helper-transfer.js';
+import {storagePolicy, trustedSender, validLocale} from './storage-policy.js';
+import {savedUrl} from './saved-url.js';
 
 // Handlers displaying text wait for the locale catalog.
 let i18nReady = initI18n(chrome);
@@ -12,17 +17,27 @@ const closingForSave = new Set();
 const liveBindings = new Map();
 const liveTimers = new Map();
 let liveSession;
-let autosaveMinutes=15;
 let lastAutosaveSignature;
+let cacheSnapshots=false;
+let libraryTab;
+let localStore;
 const libraryUrl = chrome.runtime.getURL('library.html');
-  const mutating = new Set(['create','edit','move_to_trash','empty_trash','restore_trash','restore_trash_tab',
-  'import_onetab','merge','write_settings','create_folder','edit_folder','delete_folder',
-  'prune_trash','save_snapshot','write_last_save','delete_last_save','resolve_conflict','organize',
-  'undo_organize','backup','restore_backup','keep_cleanup','cleanup_by_rules','accept_suggestion','reject_suggestion']);
+const policy = storagePolicy(chrome.storage.local);
+const mutating = new Set([...localWrites, 'resolve_conflict', 'undo_organize', 'accept_suggestion', 'reject_suggestion']);
+let work = Promise.resolve();
+function exclusive(run) {
+  const result = work.then(run);
+  work = result.catch(() => {});
+  return result;
+}
+const nativePermission = {permissions: ['nativeMessaging']};
+const hasHelperPermission = () => chrome.permissions.contains(nativePermission);
+const skipSave = () => ({groups: [], skipped: 0});
+const liveKey = mode => mode === 'browser' ? 'rafBrowserLiveBindings' : 'rafLiveBindings';
 function announceChanged(){chrome.runtime.sendMessage({type:'changed'}).catch(()=>{});}
 async function showSaveError(error){
   await i18nReady;
-  const message=error?.message||String(error);
+  const message=(error?.message||String(error)).slice(0,500);
   await chrome.action.setBadgeBackgroundColor({color:'#c53030'});
   await chrome.action.setBadgeText({text:'!'});
   await chrome.action.setTitle({title:`Raf: ${message}`});
@@ -41,95 +56,141 @@ async function showSaveSuccess(count){
 }
 async function sessionToken(){
   if(liveSession)return liveSession;
+  if(!chrome.storage.session)return liveSession=crypto.randomUUID();
   const value=await chrome.storage.session.get('rafLiveSession');
   liveSession=value.rafLiveSession||crypto.randomUUID();
   if(!value.rafLiveSession)await chrome.storage.session.set({rafLiveSession:liveSession});
   return liveSession;
 }
-async function loadLiveBindings(){
-  const stored=await chrome.storage.session.get(['rafLiveSession','rafLiveBindings']);
-  if(stored.rafLiveBindings){
-    for(const [id,windowId] of Object.entries(stored.rafLiveBindings))liveBindings.set(id,windowId);
+async function loadLiveBindings(mode){
+  if(!chrome.storage.session)return;
+  const key=liveKey(mode);
+  const stored=await chrome.storage.session.get(['rafLiveSession',key]);
+  if(stored[key]){
+    for(const [id,windowId] of Object.entries(stored[key]))liveBindings.set(id,windowId);
     return;
   }
-  // One-time upgrade from sessions created before live bindings were cached.
-  if(!stored.rafLiveSession)return;
+  // Recover helper sessions created before live bindings were cached.
+  if(mode!=='helper'||!stored.rafLiveSession)return;
   liveSession=stored.rafLiveSession;
   const result=await call({op:'startup'});
   for(const group of result.groups)if(group.live_window!=null&&group.live_session===liveSession)
     liveBindings.set(group.id,group.live_window);
-  await chrome.storage.session.set({rafLiveBindings:Object.fromEntries(liveBindings)});
+  await chrome.storage.session.set({[key]:Object.fromEntries(liveBindings)});
 }
-loadLiveBindings().catch(()=>{});
 async function syncLive(groupId,windowId){
-  if(liveBindings.get(groupId)!==windowId)return;
+  if(!(await policy.read()).permitted||liveBindings.get(groupId)!==windowId)return;
   const current=await call({op:'read',id:groupId});
   if(current.fields.live_window!==windowId || current.fields.live_session!==await sessionToken())return;
-  const tabs=await chrome.tabs.query({windowId});
+  const tabs=await normalTabs(windowId);
+  if(!tabs)return;
   const updated=await buildLiveTabs(current.tabs,tabs,tabMeta);
   if(JSON.stringify(updated)===JSON.stringify(current.tabs))return;
   await call({op:'edit',id:groupId,expected_revision:current.fields.revision,
-    expected_summary:current.summary,fields:{},tabs:updated});
+    expected_summary:current.summary,fields:{},tabs:updated,
+    allowed_decrease:Math.max(0,current.tabs.length-updated.length)});
 }
 function scheduleLive(windowId){
   for(const [groupId,boundWindow] of liveBindings)if(boundWindow===windowId){
     clearTimeout(liveTimers.get(groupId));
-    liveTimers.set(groupId,setTimeout(()=>syncLive(groupId,windowId).catch(()=>chrome.action.setBadgeText({text:'!'})),1000));
+    liveTimers.set(groupId,setTimeout(()=>{
+      liveTimers.delete(groupId);
+      exclusive(()=>syncLive(groupId,windowId)).catch(()=>chrome.action.setBadgeText({text:'!'}));
+    },1000));
   }
 }
 async function setLive(groupId,windowId){
+  if(windowId!=null && (!(await policy.read()).permitted || !await normalWindow(windowId)))
+    throw Error(t('errWindowNotFound'));
   const current=await call({op:'read',id:groupId});
   const token=windowId==null?null:await sessionToken();
   await call({op:'edit',id:groupId,expected_revision:current.fields.revision,
     expected_summary:current.summary,fields:{live_window:windowId,live_session:token}});
   if(windowId==null)liveBindings.delete(groupId);
   else {liveBindings.set(groupId,windowId);scheduleLive(windowId);}
-  await chrome.storage.session.set({rafLiveBindings:Object.fromEntries(liveBindings)});
+  const key=liveKey((await policy.read()).storageMode);
+  await chrome.storage.session?.set({[key]:Object.fromEntries(liveBindings)});
 }
 const windowTimers = new Map();
+async function normalWindow(windowId) {
+  const window = await chrome.windows.get(windowId).catch(() => null);
+  return window && !window.incognito ? window : null;
+}
+async function normalTabs(windowId) {
+  if (!await normalWindow(windowId)) return null;
+  return (await chrome.tabs.query({windowId})).filter(tab => !tab.incognito);
+}
+async function normalWindows() {
+  const windows = (await chrome.windows.getAll()).filter(window => !window.incognito);
+  const results = await Promise.all(windows.map(async window => {
+    const tabs=await normalTabs(window.id);
+    return tabs && {...window,tabs};
+  }));
+  return results.filter(Boolean);
+}
+const snapshotTabs = tabs => tabs.filter(eligible).map(tab => ({title: tab.title || tab.url, url: tab.url}));
 async function cacheWindow(windowId){
-  if(windowId==null)return;
+  if(!(await policy.read()).snapshots)return;
   try{
-    const tabs=await chrome.tabs.query({windowId});
-    windowCache.set(windowId,tabs.filter(eligible).map(t=>({title:t.title||t.url,url:t.url})));
+    const tabs=await normalTabs(windowId);
+    if(tabs)windowCache.set(windowId,snapshotTabs(tabs));
   }catch{windowCache.delete(windowId);}
 }
 function scheduleWindow(windowId){
   if(windowId==null)return;
   clearTimeout(windowTimers.get(windowId));
   windowTimers.set(windowId,setTimeout(()=>{
-    windowTimers.delete(windowId);cacheWindow(windowId).catch(()=>{});
+    windowTimers.delete(windowId);
+    exclusive(()=>cacheWindow(windowId)).catch(()=>{});
   },500));
 }
-chrome.windows.getAll({populate:true}).then(windows=>{
-  for(const win of windows)windowCache.set(win.id,(win.tabs||[]).filter(eligible)
-    .map(t=>({title:t.title||t.url,url:t.url})));
-}).catch(()=>{});
-chrome.tabs.onCreated.addListener(tab=>scheduleWindow(tab.windowId));
+function trackWindow(windowId){
+  if(cacheSnapshots)scheduleWindow(windowId);
+  scheduleLive(windowId);
+}
+chrome.tabs.onCreated.addListener(tab=>{if(!tab.incognito)trackWindow(tab.windowId);});
 chrome.tabs.onUpdated.addListener((id,changes,tab)=>{
-  if('url' in changes || 'title' in changes)scheduleWindow(tab.windowId);
+  if(!tab.incognito && ('url' in changes || 'title' in changes))trackWindow(tab.windowId);
 });
-chrome.tabs.onMoved.addListener((id,info)=>scheduleWindow(info.windowId));
-chrome.tabs.onAttached.addListener((id,info)=>scheduleWindow(info.newWindowId));
-chrome.tabs.onDetached.addListener((id,info)=>scheduleWindow(info.oldWindowId));
-chrome.tabs.onRemoved.addListener((id,info)=>{if(!info.isWindowClosing)scheduleWindow(info.windowId);});
+chrome.tabs.onMoved.addListener((id,info)=>trackWindow(info.windowId));
+chrome.tabs.onAttached.addListener((id,info)=>trackWindow(info.newWindowId));
+chrome.tabs.onDetached.addListener((id,info)=>trackWindow(info.oldWindowId));
+chrome.tabs.onRemoved.addListener((id,info)=>{if(!info.isWindowClosing)trackWindow(info.windowId);});
 chrome.windows.onRemoved.addListener(id=>{
-  for(const [groupId,boundWindow] of liveBindings)if(boundWindow===id)setLive(groupId,null).catch(()=>{});
   clearTimeout(windowTimers.get(id));windowTimers.delete(id);
-  const tabs=windowCache.get(id);windowCache.delete(id);
-  if(closingForSave.delete(id)||!tabs?.length)return;
-  call({op:'save_snapshot',windows:[{tabs:tabs}]}).catch(()=>chrome.action.setBadgeText({text:'!'}));
+  exclusive(async()=>{
+    if((await policy.read()).permitted){
+      for(const [groupId,boundWindow] of liveBindings)if(boundWindow===id)await setLive(groupId,null);
+    }
+    const tabs=windowCache.get(id);windowCache.delete(id);
+    if(closingForSave.delete(id)||!tabs?.length||!(await policy.read()).snapshots)return;
+    await call({op:'save_snapshot',windows:[{tabs}]});
+  }).catch(()=>chrome.action.setBadgeText({text:'!'}));
 });
-chrome.tabs.onCreated.addListener(tab=>scheduleLive(tab.windowId));
-chrome.tabs.onUpdated.addListener((id,changes,tab)=>{
-  if('url' in changes || 'title' in changes)scheduleLive(tab.windowId);
-});
-chrome.tabs.onMoved.addListener((id,info)=>scheduleLive(info.windowId));
-chrome.tabs.onRemoved.addListener((id,info)=>{if(!info.isWindowClosing)scheduleLive(info.windowId);});
-chrome.tabs.onAttached.addListener((id,info)=>scheduleLive(info.newWindowId));
-chrome.tabs.onDetached.addListener((id,info)=>scheduleLive(info.oldWindowId));
-async function showLibrary() {
-  return ensureLibrary(chrome,libraryUrl);
+async function showLibrary(onboarding = false) {
+  const settings=await policy.read();
+  if(onboarding || !settings.permitted){
+    const url=onboarding&&settings.revoked ? libraryUrl+'?onboarding=1' : libraryUrl;
+    if(libraryTab){
+      try {
+        await chrome.windows.update(libraryTab.windowId,{focused:true});
+        return await chrome.tabs.update(libraryTab.id,{active:true,...(onboarding&&settings.revoked?{url}:{})});
+      }catch{libraryTab=undefined;}
+    }
+    try {
+      return libraryTab=await chrome.tabs.create({url,active:true});
+    } catch {
+      const window=await chrome.windows.create({url});
+      return libraryTab=window.tabs?.[0];
+    }
+  }
+  return libraryTab=await ensureLibrary(chrome,libraryUrl);
+}
+async function maySave(tab) {
+  if(tab?.incognito)return false;
+  if((await policy.read()).permitted)return true;
+  await showLibrary(true);
+  return false;
 }
 
 async function tabMeta(tab) {
@@ -155,14 +216,14 @@ async function saveOptions() {
     rollback: group => call({op: 'move_to_trash', id: group.id, expected_summary: group.summary})};
 }
 async function scheduleAutosave() {
-  const settings=await call({op:'read_settings'});
-  autosaveMinutes=Number(settings.autosave_minutes);
   await chrome.alarms.clear('autosave');
-  if(autosaveMinutes>0)await chrome.alarms.create('autosave',{periodInMinutes:Math.max(1,autosaveMinutes)});
+  if(!(await policy.read()).snapshots)return;
+  const minutes=Number((await call({op:'read_settings'})).autosave_minutes);
+  if(minutes>0)await chrome.alarms.create('autosave',{periodInMinutes:Math.max(1,minutes)});
 }
 
 function undoSave() {
-  if(!undoPending)undoPending=resumeUndoSave().finally(()=>{undoPending=null;});
+  if(!undoPending)undoPending=exclusive(resumeUndoSave).finally(()=>{undoPending=null;});
   return undoPending;
 }
 async function resumeUndoSave() {
@@ -178,7 +239,11 @@ async function resumeUndoSave() {
   }
   lastSave=saved;
   await undoGroups(saved, group => call({op:'move_to_trash',id:group.id,expected_summary:group.summary}),
-    tab => chrome.tabs.create({url:tab.url,active:false}),
+    tab => {
+      const url=savedUrl(tab.url,true);
+      if(!url)throw Error(t('errUnopenable'));
+      return chrome.tabs.create({url,active:false});
+    },
     progress => call({op:'write_last_save',
       groups:progress.groups.map(({id,summary,trash_file})=>({id,summary,trash_file})),
       tabs:progress.tabs.map(({url,opened})=>({url,opened}))}));
@@ -212,11 +277,8 @@ function nativeConnection(){
     const entry=pendingNative.get(response?._raf_id);
     if(!entry)return;
     pendingNative.delete(response._raf_id);
-    if(response.ok){
-      entry.resolve(response.result);
-      if(mutating.has(entry.request.op) &&
-          (entry.request.op!=='prune_trash'||response.result?.deleted))announceChanged();
-    }else entry.reject(Error(response.error||t('errHelperNoResponse')));
+    if(response.ok)entry.resolve(response.result);
+    else entry.reject(Error(response.error||t('errHelperNoResponse')));
     scheduleNativeIdle();
   });
   port.onDisconnect.addListener(()=>{
@@ -244,7 +306,26 @@ function sendNative(entry){
     port.postMessage({_locale:bcp47(),...entry.request,_raf_id:id});
   }catch(error){if(id)pendingNative.delete(id);entry.reject(error);}
 }
-const call=request=>new Promise((resolve,reject)=>sendNative({request,resolve,reject,retried:false}));
+const nativeCall=request=>new Promise((resolve,reject)=>sendNative({request,resolve,reject,retried:false}));
+async function call(request) {
+  await i18nReady;
+  const {storageMode} = await policy.read();
+  let result;
+  if (storageMode === 'browser') {
+    localStore ??= createLocalStore({adapter: idbAdapter(), t});
+    result = await localStore.run(request);
+  } else {
+    if (!await hasHelperPermission()) throw Error(t('errHelperPermission'));
+    if (request.op === 'delete_all_data') throw Error(t('browserDataOnly'));
+    const run = payload => nativeCall({...payload, _locale: request._locale ?? bcp47()});
+    if (request.op === 'export_library') result = await exportHelper(run);
+    else if (request.op === 'import_library') result = await importHelper(run, request.files);
+    else result = await nativeCall(request);
+  }
+  if (mutating.has(request.op) && !request.dry_run &&
+      (request.op !== 'prune_trash' || result?.deleted)) announceChanged();
+  return result;
+}
 
 async function notify(message, undo = false) {
   await i18nReady;
@@ -255,8 +336,8 @@ async function notify(message, undo = false) {
 async function saveTabs(tabs, name) {
   await i18nReady;
   const result = await saveWindows([{tabs}], call, async ids => {
-    const all=await chrome.tabs.query({windowId:tabs[0].windowId});
-    if(all.length===ids.length)closingForSave.add(tabs[0].windowId);
+    const all=await normalTabs(tabs[0].windowId);
+    if(all?.length===ids.length)closingForSave.add(tabs[0].windowId);
     await chrome.tabs.remove(ids);
   },
     {...await saveOptions(), name: name || t('autoNameTabs',new Date().toLocaleString(bcp47())), autoNamed: !name});
@@ -265,12 +346,13 @@ async function saveTabs(tabs, name) {
   return result;
 }
 
-async function saveAll() {
+async function saveAll(tab) {
   await i18nReady;
-  const windows = await chrome.windows.getAll({populate: true});
+  if(!await maySave(tab))return skipSave();
+  const windows = await normalWindows();
   const result = await saveWindows(windows, call, async ids => {
     const win=windows.find(w=>w.tabs?.some(t=>ids.includes(t.id)));
-    if(win && (await chrome.tabs.query({windowId:win.id})).length===ids.length)closingForSave.add(win.id);
+    if(win && (await normalTabs(win.id))?.length===ids.length)closingForSave.add(win.id);
     await chrome.tabs.remove(ids);
   }, await saveOptions());
   if (result.groups.length) lastSave = {groups: result.groups, tabs: result.savedTabs};
@@ -281,8 +363,12 @@ async function saveAll() {
 }
 
 async function saveSelection(mode, info, tab) {
-  const current = tab || (await chrome.tabs.query({active: true, currentWindow: true}))[0];
-  const all = await chrome.tabs.query({windowId: current.windowId});
+  if(!await maySave(tab))return skipSave();
+  const window = tab ? {id:tab.windowId} : await chrome.windows.getCurrent();
+  if(window.incognito)return skipSave();
+  const all = await normalTabs(window.id);
+  const current = tab?.id!=null ? all?.find(candidate=>candidate.id===tab.id) : all?.find(tab=>tab.active);
+  if(!all || !current)return skipSave();
   let selected = all;
   if (mode === 'tab') selected = [current];
   if (mode === 'other') selected = all.filter(t => t.id !== current.id);
@@ -291,6 +377,7 @@ async function saveSelection(mode, info, tab) {
   if (mode === 'selected') selected = all.filter(t => t.highlighted);
   if (mode === 'group') selected = all.filter(t => t.groupId >= 0 && t.groupId === current.groupId);
   if (mode === 'link') {
+    if(!savedUrl(info.linkUrl,true))throw Error(t('errUnopenable'));
     const settings = await call({op: 'read_settings'});
     const system=(await call({op:'status'})).platform;
     const saved = await call({op: 'create', name: info.linkUrl, system:system,
@@ -301,8 +388,8 @@ async function saveSelection(mode, info, tab) {
   return saveTabs(selected);
 }
 
-chrome.action.onClicked.addListener(() => saveAll().catch(showSaveError));
-chrome.notifications.onButtonClicked.addListener((id, index) => {if(id === 'raf-status' && index === 0) undoSave().catch(e => notify(e.message));});
+chrome.action.onClicked.addListener(tab => exclusive(()=>saveAll(tab)).catch(showSaveError));
+chrome.notifications.onButtonClicked?.addListener((id, index) => {if(id === 'raf-status' && index === 0) undoSave().catch(e => notify(e.message));});
 const MENU_IDS=['window','tab','other','left','right','selected','group','link','exclude','library','panel'];
 async function createMenus(){
   await i18nReady;
@@ -311,26 +398,49 @@ async function createMenus(){
     contexts:['library','panel'].includes(id)?['action']:id === 'link' ? ['link'] : ['page']});
   if(supports.tabDiscard)chrome.contextMenus.create({id:'sleep-other',title:t('menu_sleepOther'),contexts:['action']});
 }
-chrome.runtime.onInstalled.addListener(async details => {
-  await createMenus();
-  chrome.alarms.clear('refresh').catch(()=>{});
-  chrome.alarms.create('daily-cleanup',{periodInMinutes:1440});
-  scheduleAutosave().catch(()=>chrome.alarms.create('autosave',{periodInMinutes:15}));
-  if(details.reason==='install')chrome.tabs.create({url:libraryUrl+'?welcome=1'});
+async function startTracking(reschedule = true) {
+  const settings=await policy.read();
+  cacheSnapshots=settings.snapshots;
+  if(settings.permitted)await loadLiveBindings(settings.storageMode).catch(()=>{});
+  if(reschedule)await scheduleAutosave().catch(()=>{});
+  if(settings.snapshots)
+    for(const window of await normalWindows())windowCache.set(window.id,snapshotTabs(window.tabs));
+}
+async function resetTracking() {
+  cacheSnapshots=false;
+  for(const timer of [...liveTimers.values(),...windowTimers.values()])clearTimeout(timer);
+  liveTimers.clear();windowTimers.clear();windowCache.clear();liveBindings.clear();
+  lastAutosaveSignature=undefined;
+  await chrome.alarms.clear('autosave');
+}
+chrome.runtime.onInstalled.addListener(details => {
+  const ready=policy.install(details.reason);
+  return exclusive(async()=>{
+    await ready;
+    if(details.reason==='install')await showLibrary(true);
+    await createMenus();
+    await chrome.alarms.clear('refresh');
+    await chrome.alarms.create('daily-cleanup',{periodInMinutes:1440});
+    await startTracking();
+  }).catch(showSaveError);
 });
 chrome.runtime.onStartup.addListener(()=>{
-  chrome.alarms.clear('refresh').catch(()=>{});
-  chrome.alarms.create('daily-cleanup',{periodInMinutes:1440});
-  scheduleAutosave().catch(()=>{});
+  chrome.alarms.create('daily-cleanup',{periodInMinutes:1440}).catch(()=>{});
+  exclusive(scheduleAutosave).catch(()=>{});
 });
 chrome.alarms.clear('refresh').catch(()=>{});
+exclusive(()=>startTracking(false)).catch(()=>{});
 chrome.contextMenus.onClicked.addListener((info, tab) => {
+  if(tab?.incognito)return;
   if(info.menuItemId==='sleep-other'){
-    (async()=>{const current=tab|| (await chrome.tabs.query({active:true,currentWindow:true}))[0];
-      if(!current)return;
-      const candidates=tabsToDiscard(await chrome.tabs.query({windowId:current.windowId}),current.windowId);
+    exclusive(async()=>{
+      if(!await maySave(tab))return;
+      const window=tab ? {id:tab.windowId} : await chrome.windows.getCurrent();
+      const tabs=await normalTabs(window.id);
+      if(!tabs)return;
+      const candidates=tabsToDiscard(tabs,window.id);
       const discarded=await Promise.all(candidates.map(item=>chrome.tabs.discard(item.id).then(()=>true,()=>false)));
-      await notify(t('sleepResult',discarded.filter(Boolean).length));})().catch(e=>notify(e.message));return;
+      await notify(t('sleepResult',discarded.filter(Boolean).length));}).catch(e=>notify(e.message));return;
   }
   if(info.menuItemId==='library'){showLibrary().catch(showSaveError);return;}
   if(info.menuItemId==='panel'){
@@ -339,63 +449,127 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
     (async()=>{const windowId=tab?.windowId||(await chrome.windows.getCurrent()).id;
       await openSidePanel(windowId);})().catch(showSaveError);return;
   }
-  if (info.menuItemId === 'exclude') {
+  exclusive(async()=>{
+    if(info.menuItemId!=='exclude')return saveSelection(info.menuItemId,info,tab);
+    if(!await maySave(tab))return;
     let domain;
-    try { domain = new URL(tab.url).hostname; } catch { notify(t('errNoDomain')); return; }
-    if(!domain){notify(t('errNoDomain'));return;}
-    call({op:'read_settings'}).then(settings => call({op:'write_settings', settings:{...settings, excluded_domains:[...new Set([...(settings.excluded_domains || []), domain])]}}))
-      .then(() => notify(t('domainExcluded',domain))).catch(e => notify(e.message));
-  } else saveSelection(info.menuItemId, info, tab).catch(e => notify(e.message));
+    try { domain=new URL(tab.url).hostname; } catch { throw Error(t('errNoDomain')); }
+    if(!domain)throw Error(t('errNoDomain'));
+    const settings=await call({op:'read_settings'});
+    await call({op:'write_settings',settings:{excluded_domains:[...new Set([...(settings.excluded_domains || []),domain])]}});
+    await notify(t('domainExcluded',domain));
+  }).catch(showSaveError);
 });
 chrome.commands.onCommand.addListener(command => {
-  if (command === 'open-library') chrome.tabs.create({url: chrome.runtime.getURL('library.html')});
-  if (command === 'save-window') saveSelection('window').catch(e => notify(e.message));
+  if (command === 'open-library') showLibrary().catch(showSaveError);
+  if (command === 'save-window') exclusive(()=>saveSelection('window')).catch(showSaveError);
 });
+
+async function control(request, sender) {
+  await i18nReady;
+  if(request.modeAtRequest!==undefined && request.modeAtRequest!==(await policy.read()).storageMode)
+    throw Error(t('errStorageChanged'));
+  switch(request.type) {
+    case 'storage-state': {
+      const status=await policy.read();
+      return {...status, helperPermission:status.storageMode==='helper' && await hasHelperPermission()};
+    }
+    case 'set-storage-mode': {
+      if(!['browser','helper'].includes(request.mode))throw Error(t('errInvalidRequest'));
+      if((await policy.read()).storageMode===request.mode)return;
+      await chrome.storage.local.set({storageMode:request.mode});
+      lastSave=undefined;
+      await resetTracking();
+      await startTracking();
+      return;
+    }
+    case 'set-consent': {
+      if(request.snapshots!==null && typeof request.snapshots!=='boolean')throw Error(t('errInvalidRequest'));
+      const before=await policy.read();
+      const consent=request.snapshots===null ? null :
+        {version:1,at:before.consent?.at ?? new Date().toISOString(),snapshots:request.snapshots};
+      await chrome.storage.local.set({consent,consentNotice:false});
+      await resetTracking();
+      await startTracking();
+      return;
+    }
+    case 'dismiss-consent-notice':
+      return chrome.storage.local.set({consentNotice:false});
+    case 'export-complete':
+      return chrome.storage.local.set({lastExport:new Date().toISOString()});
+    case 'save-all':
+      if(!(await policy.read()).permitted && sender.tab?.id!=null && sender.url.startsWith(libraryUrl)){
+        libraryTab=sender.tab;
+      }
+      return saveAll(sender.tab);
+    case 'save-window':
+      if(!(await policy.read()).permitted && sender.tab?.id!=null && sender.url.startsWith(libraryUrl)){
+        libraryTab=sender.tab;
+      }
+      return saveSelection('window',null,request.windowId===undefined ? undefined :
+        {windowId:request.windowId});
+    case 'settings-changed':
+      i18nReady=initI18n(chrome);
+      await Promise.all([scheduleAutosave(),createMenus()]);
+      return;
+    case 'schedule-reminder':
+      return chrome.alarms.create(`reminder:${request.groupId}:${request.tabId || 'all'}`,{when:request.when});
+    case 'bind-live':
+      return setLive(request.groupId,request.windowId);
+    case 'native': {
+      const payload=request.payload;
+      if(!payload || typeof payload.op!=='string' || !localOperations.has(payload.op) ||
+        !validLocale(payload._locale,LOCALES))throw Error(t('errInvalidRequest'));
+      if(payload.op==='save_snapshot')throw Error(t('errInvalidRequest'));
+      if(payload.op==='delete_all_data'){
+        if(payload.confirmation!=='DELETE')throw Error(t('errInvalidRequest'));
+        const result=await call(payload);
+        lastSave=undefined;
+        await chrome.storage.session?.remove(liveKey('browser'));
+        await resetTracking();
+        await scheduleAutosave();
+        return result;
+      }
+      const result=await call(payload);
+      if(['import_library','restore_backup'].includes(payload.op))await scheduleAutosave().catch(()=>{});
+      return result;
+    }
+    default:
+      throw Error(t('errInvalidRequest'));
+  }
+}
 chrome.runtime.onMessage.addListener((request, sender, reply) => {
-  if(request.type==='changed'||request.type==='show-error')return false;
-  if (request.type === 'native') call(request.payload).then(result => reply({ok: true, result}), e => reply({ok: false, error: e.message}));
-  if (request.type === 'save-all') saveAll().then(result => reply({ok: true, result}), e => reply({ok: false, error: e.message}));
-  if (request.type === 'undo-save') undoSave().then(() => reply({ok:true}), e => reply({ok:false,error:e.message}));
-  if (request.type === 'settings-changed') {
-    // Reload the catalog and menu titles after language changes.
-    i18nReady = initI18n(chrome);
-    Promise.all([scheduleAutosave(), createMenus()]).then(() => reply({ok:true}), e => reply({ok:false,error:e.message}));
-  }
-  if (request.type === 'schedule-reminder') {
-    chrome.alarms.create(`reminder:${request.groupId}:${request.tabId || 'all'}`,{when:request.when})
-      .then(() => reply({ok:true}), e => reply({ok:false,error:e.message}));
-  }
-  if(request.type==='bind-live')setLive(request.groupId,request.windowId).then(()=>reply({ok:true}),e=>reply({ok:false,error:e.message}));
+  if(!trustedSender(chrome.runtime,sender)||!request||['changed','show-error'].includes(request.type))return false;
+  const result=request.type==='undo-save' ? undoSave() : exclusive(()=>control(request,sender));
+  result.then(result=>reply(result===undefined?{ok:true}:{ok:true,result}), e=>reply({ok:false,error:e.message}));
   return true;
 });
 chrome.alarms.onAlarm.addListener(async alarm => {
   if(alarm.name.startsWith('reminder:')){
     const [,groupId,tabId]=alarm.name.split(':');
-    try{
+    try{await exclusive(async()=>{
       const doc=await call({op:'read',id:groupId});
       const tab=tabId==='all'?null:doc.tabs.find(t=>t.id===tabId);
       await notify(t('reminderDue',tab?tab.title:doc.fields.name));
       const tabs=tab?doc.tabs.map(t=>t.id===tabId?{...t,snooze_until:null}:t):undefined;
       await call({op:'edit',id:groupId,expected_revision:doc.fields.revision,
         expected_summary:doc.summary,fields:tab?{}:{snooze_until:null},...(tabs?{tabs:tabs}:{})});
-    }catch(e){await notify(t('errReminder',e.message));}
+    });}catch(e){await notify(t('errReminder',e.message));}
     return;
   }
   if (alarm.name === 'autosave') {
-    try {
-      if(autosaveMinutes===0)return;
-      const windows = await chrome.windows.getAll({populate:true});
-      const snapshots=windows.map(w=>({tabs:(w.tabs||[]).filter(eligible)
-        .map(t=>({title:t.title||t.url,url:t.url}))}));
+    await exclusive(async()=>{
+      if(!(await policy.read()).snapshots)return;
+      const windows=await normalWindows();
+      const snapshots=windows.map(win=>({tabs:snapshotTabs(win.tabs)}));
       const signature=JSON.stringify(snapshots);
       if(signature===lastAutosaveSignature)return;
       const saved=await call({op:'save_snapshot',windows:snapshots});
       if(saved.saved)lastAutosaveSignature=signature;
-    } catch (e) { await chrome.action.setBadgeText({text:'!'}); }
+    }).catch(()=>chrome.action.setBadgeText({text:'!'}));
   }
   if (alarm.name === 'daily-cleanup') {
-    try { await call({op:'prune_trash'}); }
-    catch { await chrome.action.setBadgeText({text:'!'}); }
+    await exclusive(()=>call({op:'prune_trash'})).catch(()=>chrome.action.setBadgeText({text:'!'}));
   }
 });
 chrome.omnibox.onInputChanged.addListener(async (text, suggest) => {

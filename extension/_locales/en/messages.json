@@ -635,7 +635,7 @@
   "message": "Import"
  },
  "importHelp": {
-  "message": "Paste the exported text or choose the TXT file. Nothing is imported before the preview."
+  "message": "Choose a Raf JSON export or a OneTab text file. You can also paste OneTab text."
  },
  "importOneTab": {
   "message": "Import OneTab"
@@ -647,7 +647,7 @@
   "message": "Import"
  },
  "importTitle": {
-  "message": "Import OneTab TXT"
+  "message": "Import Raf or OneTab"
  },
  "importance": {
   "message": "Importance"
@@ -1941,5 +1941,146 @@
  },
  "sleepResult": {
   "message": "$1 tab(s) put to sleep."
+ },
+ "errHelperPermission": {
+  "message": "Raf needs permission to connect to the local helper."
+ },
+ "errInvalidRequest": {
+  "message": "Invalid Raf request."
+ },
+ "browserDataOnly": {
+  "message": "This action is available for browser storage."
+ },
+ "settingsGeneral": {
+  "message": "General"
+ },
+ "settingsOpening": {
+  "message": "Opening tabs"
+ },
+ "settingsStorage": {
+  "message": "Storage & sync"
+ },
+ "settingsAi": {
+  "message": "AI"
+ },
+ "settingsPrivacy": {
+  "message": "Privacy"
+ },
+ "settingsAdvanced": {
+  "message": "Advanced"
+ },
+ "storageMode": {
+  "message": "Store data in"
+ },
+ "browserStorage": {
+  "message": "This browser"
+ },
+ "helperStorage": {
+  "message": "Local helper"
+ },
+ "storageModeHelp": {
+  "message": "Switching storage keeps each library in place. To move your library, export it, switch storage, then import the file."
+ },
+ "persistenceGranted": {
+  "message": "The browser has granted persistent storage."
+ },
+ "persistenceUnavailable": {
+  "message": "The browser has not granted persistent storage."
+ },
+ "browserUninstall": {
+  "message": "Removing Raf erases its browser data. Export your library before removing Raf or deleting your data."
+ },
+ "exportReminder": {
+  "message": "It has been at least two weeks since your last export, or you haven’t exported yet."
+ },
+ "exportData": {
+  "message": "Export library (JSON)"
+ },
+ "importData": {
+  "message": "Import a file"
+ },
+ "deleteAllData": {
+  "message": "Delete all data"
+ },
+ "typeDelete": {
+  "message": "This permanently deletes the browser library, its snapshots, trash and backups. Export the library first if you want to keep a copy. Type DELETE to confirm."
+ },
+ "reconnectHelper": {
+  "message": "Reconnect helper"
+ },
+ "testConnection": {
+  "message": "Test connection"
+ },
+ "helperConnected": {
+  "message": "The local helper is connected."
+ },
+ "helperInstallWhere": {
+  "message": "Run this command from the Raf project folder."
+ },
+ "operatingSystem": {
+  "message": "Operating system"
+ },
+ "copyCommand": {
+  "message": "Copy command"
+ },
+ "consentTitle": {
+  "message": "How Raf saves your tabs"
+ },
+ "consentSavedTabs": {
+  "message": "When you save tabs, Raf records their addresses, titles and tab groups."
+ },
+ "consentSnapshots": {
+  "message": "Automatic window snapshots are optional. When enabled, Raf also records the addresses and titles of open tabs in regular windows."
+ },
+ "consentBrowserLocation": {
+  "message": "Your library stays in this browser. Removing Raf deletes it. Export the library to keep a copy."
+ },
+ "consentHelperLocation": {
+  "message": "The local helper saves your library in a folder on this device. You can export the library to keep a copy."
+ },
+ "consentLocalOnly": {
+  "message": "Raf never sends this data over the internet."
+ },
+ "automaticSnapshots": {
+  "message": "Automatic window snapshots"
+ },
+ "agreeAndStart": {
+  "message": "Agree and start"
+ },
+ "withdrawConsent": {
+  "message": "Withdraw consent"
+ },
+ "reviewConsent": {
+  "message": "Review and give consent"
+ },
+ "existingConsentNotice": {
+  "message": "Raf keeps your existing library and snapshot settings. You can manage tab access in Settings → Privacy."
+ },
+ "backToLibrary": {
+  "message": "Back to library"
+ },
+ "emptyLibrary": {
+  "message": "Your library is empty."
+ },
+ "saveThisWindow": {
+  "message": "Save this window"
+ },
+ "importFromOneTab": {
+  "message": "Import from OneTab"
+ },
+ "invalidRafExport": {
+  "message": "This file is not a valid Raf export."
+ },
+ "rafExportReady": {
+  "message": "Raf export file selected."
+ },
+ "errStorageChanged": {
+  "message": "The storage location changed. Reopen the library and try again."
+ },
+ "helperBrowser": {
+  "message": "Browser"
+ },
+ "exportScope": {
+  "message": "The JSON file contains the library’s groups, folders and settings. Snapshots, trash and backup history stay in their original storage."
  }
 }
