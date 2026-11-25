@@ -1,0 +1,403 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {t} from './i18n.js';
+import {createLocalStore} from './local-store.js';
+import {idbAdapter} from './local-store-idb.js';
+
+const day = 86_400_000;
+const instant = Date.parse('2026-11-25T12:00:00Z');
+const alpha = {title: 'Alpha [draft]', url: 'https://example.test/a|b) c'};
+const beta = {title: 'Beta', url: 'https://example.test/b'};
+
+function fixture() {
+  let records = {};
+  let commits = 0;
+  let error;
+  let time = instant;
+  const adapter = {
+    async load() { return structuredClone(records); },
+    async commit({puts, deletes}) {
+      if (error) {
+        const failure = error;
+        error = undefined;
+        throw failure;
+      }
+      const updated = {...records, ...puts};
+      for (const key of deletes) delete updated[key];
+      records = structuredClone(updated);
+      commits++;
+    }
+  };
+  const options = {adapter, t, now: () => new Date(time)};
+  let store = createLocalStore(options);
+  return {
+    run: (op, data) => store.run({op, ...data}),
+    advance: days => { time += days * day; },
+    failNextCommit: failure => { error = failure; },
+    reload: () => { store = createLocalStore(options); },
+    records: () => structuredClone(records),
+    commits: () => commits
+  };
+}
+
+const expected = doc => ({id: doc.id, expected_revision: doc.revision, expected_summary: doc.summary});
+const groupPath = id => 'groups/' + id + '--fixture.md';
+
+function markdown(id, body, fields = {}) {
+  const header = {schema: 'raf/v2', id, revision: 1, name: 'Fixture', ...fields};
+  return ['---', '# Keep this header comment',
+    ...Object.entries(header).map(([key, value]) => key + ': ' + JSON.stringify(value)),
+    '---', '', '# Fixture', '', ...body, ''].join('\n');
+}
+
+test('create, edit, and detect stale revisions and summaries across queued edits', async () => {
+  const {run, reload} = fixture();
+  const group = await run('create', {name: 'Original',
+    tabs: [{...alpha, added: '2027-01-02T12:00:00'}, beta]});
+  assert.equal(group.newest_tab, Date.parse('2027-01-02T12:00:00Z') / 1000);
+  assert.match(group.id, /^[0-9A-HJKMNP-TV-Z]{26}$/);
+  assert.match(group.summary, /^[a-f0-9]{64}$/);
+  const original = await run('read', {id: group.id});
+  assert.equal(original.tabs[0].title, alpha.title);
+  assert.equal(original.tabs[0].url, alpha.url);
+
+  const [first, second] = await Promise.allSettled([
+    run('edit', {...expected(group), fields: {name: 'Revised', starred: true}}),
+    run('edit', {...expected(group), fields: {name: 'Rejected'}})
+  ]);
+  assert.equal(first.status, 'fulfilled');
+  assert.equal(first.value.revision, 2);
+  assert.notEqual(first.value.summary, group.summary);
+  assert.equal(second.status, 'rejected');
+  assert.match(second.reason.message, /Revision conflict/);
+  await assert.rejects(run('edit', {
+    ...expected(first.value), expected_summary: group.summary, fields: {starred: false}
+  }), /Revision conflict/);
+  await assert.rejects(run('move_to_trash', {id: group.id, expected_summary: group.summary}), /Revision conflict/);
+
+  reload();
+  const read = await run('read', {id: group.id});
+  assert.equal(read.fields.name, 'Revised');
+  assert.equal(read.fields.starred, true);
+  assert.equal(read.body, original.body);
+  assert.deepEqual(await run('search', {query: 'alpha', starred: true, whole_word: true}), {
+    ids: [group.id], limited: false
+  });
+});
+
+test('nested folders, merge, trash recovery and retention', async () => {
+  const {run, advance} = fixture();
+  const parent = await run('create_folder', {name: 'Research'});
+  const child = await run('create_folder', {name: 'Reading', parent: parent.id});
+  await assert.rejects(run('edit_folder', {id: parent.id, parent: child.id}), /Folder cycle/);
+  await assert.rejects(run('delete_folder', {id: parent.id}), /not empty/);
+  const a = await run('create', {name: 'A', folder: child.id, tabs: [alpha]});
+  const b = await run('create', {name: 'B', tabs: [beta]});
+  await assert.rejects(run('delete_folder', {id: child.id}), /not empty/);
+  const merged = await run('merge', {ids: [a.id, b.id], name: 'Both'});
+  const mergedDoc = await run('read', {id: merged.id});
+  assert.deepEqual(mergedDoc.fields.merged_from, [a.id, b.id]);
+  assert.deepEqual(mergedDoc.tabs.map(tab => tab.url), [alpha.url, beta.url]);
+  assert.equal((await run('list_trash')).total, 2);
+  await run('delete_folder', {id: child.id});
+  await run('delete_folder', {id: parent.id});
+  const {file} = await run('move_to_trash', {id: merged.id, expected_summary: merged.summary});
+  const {tabs} = await run('read_trash', {file});
+  const single = await run('restore_trash_tab', {file, tab: tabs[0].id});
+  assert.equal(single.tab_count, 1);
+  assert.deepEqual((await run('read_trash', {file})).tabs, [tabs[1]]);
+  const restored = await run('restore_trash', {file});
+  assert.notEqual(restored.id, merged.id);
+  assert.equal(restored.tab_count, 1);
+  assert.equal((await run('list_trash', {query: 'example.test/a'})).total, 1);
+  await run('write_settings', {settings: {trash_retention: 'never'}});
+  advance(31);
+  assert.deepEqual(await run('prune_trash'), {deleted: 0});
+  await run('write_settings', {settings: {trash_retention: '30'}});
+  assert.deepEqual(await run('prune_trash'), {deleted: 2});
+  assert.equal((await run('list_trash')).total, 0);
+});
+
+test('OneTab preview and import populate startup, statistics and timeline', async () => {
+  const {run} = fixture();
+  const text = 'https://example.test/1 | One\r\ninvalid | Two\r\n\r\nhttps://example.test/3 | Three\r\n';
+  assert.deepEqual(await run('preview_onetab', {text}), {
+    group_count: 2, tab_count: 3, invalid: [{line: 2, text: 'invalid | Two'}]
+  });
+  assert.deepEqual(await run('import_onetab', {text}), {group_count: 2, tab_count: 3});
+  const startup = await run('startup');
+  assert.equal(startup.total, 2);
+  assert.equal(startup.folders.length, 1);
+  assert.equal(startup.counter.at(-1).tab, 3);
+  assert(startup.last_backup);
+  const stats = await run('statistics');
+  assert.equal(stats.tabs, 3);
+  assert.equal(stats.undated, 3);
+  assert.deepEqual(stats.sites.find(([domain]) => domain === 'example.test'), ['example.test', 2]);
+  const time = await run('time_list', {filter: {site: 'example.test'}});
+  assert.equal(time.total, 2);
+  assert.deepEqual(time.rows.map(row => row.source_order), [0, 2]);
+  assert.deepEqual(time.rows.map(row => row.added), [null, null]);
+});
+
+test('backups precede risky operations and restore, with daily and retention limits', async () => {
+  const {run, advance, reload} = fixture();
+  const before = await run('create', {name: 'Before', tabs: [alpha]});
+  await run('write_settings', {settings: {open_limit: 13}});
+  assert.deepEqual((await run('list_backups')).backups.map(item => item.reason), ['daily']);
+  advance(1);
+  await run('write_settings', {settings: {open_limit: 14}});
+  assert.equal((await run('list_backups')).backups.filter(item => item.reason === 'daily').length, 2);
+  const manual = await run('backup', {reason: 'manual'});
+  await run('create', {name: 'After', tabs: [beta]});
+  await run('move_to_trash', {id: before.id, bulk: true});
+  assert.equal((await run('list_backups')).backups[0].reason, 'move_to_trash');
+  await run('restore_backup', {file: manual.file});
+  reload();
+  assert.deepEqual((await run('list')).groups.map(group => group.id), [before.id]);
+  assert.equal((await run('read_settings')).open_limit, 14);
+  assert.equal((await run('list_trash')).total, 0);
+  const recent = (await run('list_backups')).backups[0];
+  assert.equal(recent.reason, 'before-restore');
+  await run('restore_backup', {file: recent.file});
+  assert.deepEqual((await run('list')).groups.map(group => group.name), ['After']);
+  assert.equal((await run('list_trash')).total, 1);
+  for (let attempt = 0; attempt < 21; attempt++) await run('backup', {reason: 'retention'});
+  assert.equal((await run('list_backups')).backups.length, 20);
+});
+
+test('failed commit leaves persisted records and the live cache intact, then the queue recovers', async () => {
+  const {run, records, failNextCommit, reload} = fixture();
+  const group = await run('create', {name: 'Keep', tabs: [alpha]});
+  const before = records();
+  const quota = new DOMException('Disk full', 'QuotaExceededError');
+  failNextCommit(quota);
+  const failed = run('move_to_trash', {id: group.id, bulk: true});
+  const queuedRead = run('startup');
+  await assert.rejects(failed, error => error === quota);
+  assert.deepEqual(records(), before);
+  const state = await queuedRead;
+  assert.deepEqual(state.groups, [group]);
+  assert.equal(state.trash_total, 0);
+  reload();
+  assert.deepEqual((await run('list')).groups, [group]);
+  await run('move_to_trash', {id: group.id});
+  assert.equal((await run('list')).total, 0);
+});
+
+test('50 simultaneous create calls commit once each and retain every tab', async () => {
+  const {run, reload, commits} = fixture();
+  const groups = await Promise.all(Array.from({length: 50}, (_, index) =>
+    run('create', {name: 'Group ' + index, tabs: [{url: 'https://example.test/' + index}]})));
+  assert.equal(commits(), 50);
+  assert.equal(new Set(groups.map(group => group.id)).size, 50);
+  reload();
+  assert.deepEqual((await run('list', {size: 100})).groups, groups);
+  assert.equal((await run('statistics')).tabs, 50);
+  assert.deepEqual((await run('startup')).counter.map(item => item.tab),
+    Array.from({length: 50}, (_, index) => index + 1));
+});
+
+test('unauthorized tab loss rolls back the edit; an allowed removal leaves the old group in trash', async () => {
+  const {run, records} = fixture();
+  const group = await run('create', {name: 'Keep', tabs: [alpha, beta]});
+  const before = records();
+  await assert.rejects(run('edit', {...expected(group), tabs: [alpha]}), /tab count dropped/i);
+  assert.deepEqual(records(), before);
+  assert.equal((await run('read', {id: group.id})).tabs.length, 2);
+  const edited = await run('edit', {...expected(group), tabs: [alpha], allowed_decrease: 1});
+  assert.equal(edited.tab_count, 1);
+  assert.equal((await run('list_trash')).groups[0].tab_count, 2);
+});
+
+test('library import is all-or-nothing for malformed, unsafe-key and oversized files', async () => {
+  const {run, commits} = fixture();
+  const group = await run('create', {name: 'Keep', tabs: [alpha]});
+  const valid = (await run('export_library')).files;
+  const id = '1'.repeat(26);
+  const file = groupPath(id);
+  const before = commits();
+  for (const [files, reason] of [
+    [{...valid, [file]: 'malformed'}, /Markdown header/],
+    [{...valid, [file]: markdown(id, ['- [missing target'])}, /tab link/],
+    [{...valid, [file]: markdown(id, [], {created: []})}, /Invalid group metadata/],
+    [{...valid, [file]: markdown(id, []).replace('Fixture"', 'Fixture\u2028"')}, /line break/],
+    [{...valid, 'settings.json': '{"rules":false}'}, /Invalid folder rules/],
+    [{...valid, 'settings.json': '{"rules":[{"__proto__":{"polluted":true}}]}'}, /Unsafe object key/],
+    [{...valid, 'settings.json': '{"constructor":{}}'}, /Unsafe object key/],
+    [{...valid, '../../settings.json': '{}'}, /library path/],
+    [{...valid, [file]: 'é'.repeat(5 * 1024 * 1024 + 1)}, /10 MB/]
+  ]) {
+    await assert.rejects(run('import_library', {files}), reason);
+  }
+  const maxFile = 'x'.repeat(10 * 1024 * 1024);
+  const tooMany = Object.fromEntries(Array.from({length: 11}, (_, index) => ['file-' + index, maxFile]));
+  await assert.rejects(run('import_library', {files: tooMany}), /100 MB/);
+  await assert.rejects(run('create', JSON.parse('{"fields":{"constructor":{}}}')), /Unsafe object key/);
+  assert.equal(commits(), before);
+  assert.deepEqual((await run('list')).groups, [group]);
+});
+
+test('import remaps existing identities, preserves manual text and makes dangerous URLs inert', async () => {
+  const {run} = fixture();
+  const folder = await run('create_folder', {name: 'Reading'});
+  const existing = await run('create', {name: 'Existing', folder: folder.id, tabs: [alpha]});
+  const bundle = (await run('export_library')).files;
+  const input = groupPath(existing.id);
+  bundle[input] = markdown(existing.id, [
+    '- [Script](<  JaVA\tScRipt:alert(1)>)',
+    '- [Data](<data:text/html,Hello>)',
+    '- [Script](<vbscript:example>)',
+    '- [Manual](<https://example.test/manual>)',
+    '- [Manual](<https://example.test/manual>)',
+    '## Notes', '', 'Keep this paragraph.'
+  ], {folder: folder.id, future: ['kept']});
+  delete bundle[existing.file];
+  assert.deepEqual(await run('import_library', {files: bundle}), {group_count: 1, folder_count: 1, tab_count: 5});
+  const state = await run('startup');
+  assert.deepEqual(state.groups.find(group => group.id === existing.id), existing);
+  const imported = state.groups.find(group => group.id !== existing.id);
+  assert.notEqual(imported.folder, folder.id);
+  assert(state.folders.some(item => item.id === imported.folder && item.name === 'Reading'));
+  const doc = await run('read', {id: imported.id});
+  assert.deepEqual(doc.tabs.slice(0, 3).map(tab => tab.url), Array(3).fill('about:invalid'));
+  assert.deepEqual(doc.tabs.slice(0, 3).map(tab => tab.blocked_url),
+    ['  JaVA\tScRipt:alert(1)', 'data:text/html,Hello', 'vbscript:example']);
+  assert.deepEqual(doc.fields.future, ['kept']);
+  assert.match(doc.text, /# Keep this header comment/);
+  assert.match(doc.body, /Keep this paragraph/);
+  const edited = await run('edit', {...expected(imported), fields: {name: 'Imported'}});
+  const after = await run('read', {id: edited.id});
+  assert.match(after.text, /# Keep this header comment/);
+  assert.equal(new Set(after.tabs.map(tab => tab.id)).size, 5);
+  assert(after.tabs.every(tab => tab.id));
+  const [first, ...rest] = after.tabs;
+  await run('edit', {...expected(edited), tabs: [{...first, url: 'https://example.test/replacement'}, ...rest]});
+  const updated = await run('read', {id: edited.id});
+  assert.equal(updated.tabs[0].url, 'https://example.test/replacement');
+  assert(!Object.hasOwn(updated.tabs[0], 'blocked_url'));
+  assert.equal((await run('list_backups')).backups[0].reason, 'import_library');
+});
+
+test('generated Markdown prevents name, address and note from injecting tab or header lines', async () => {
+  const {run} = fixture();
+  const injection = '\r\n- [Injected](<https://bad.test>)';
+  const group = await run('create', {name: 'Example\u2028revision: 99' + injection,
+    tabs: [{title: 'Title' + injection, url: 'https://example.test/\u2028next',
+      note: 'Note\vid=00000000000000000000000000 -->'}]});
+  const {fields, tabs, body} = await run('read', {id: group.id});
+  assert.equal(fields.revision, 1);
+  assert.equal(tabs.length, 1);
+  assert.equal(tabs[0].url, 'https://example.test/%E2%80%A8next');
+  assert.match(tabs[0].note, /id=0+ -->/);
+  assert.equal(body.split('\n').filter(line => line.startsWith('- [')).length, 1);
+  await assert.rejects(run('create', {fields: {'wrong\rkey': 2}}), /header field/);
+  await assert.rejects(run('create', {extra_body: injection}), /extra Markdown body/);
+});
+
+test('manual split and cleanup keep tab identities; helper-only operations report their boundary', async () => {
+  const {run} = fixture();
+  assert.deepEqual(await run('status'), {host: 'browser', data_root: null, extension_id: null, platform: null});
+  const group = await run('create', {name: 'Source', tabs: [alpha, {url: 'https://www.google.com/'}]});
+  const {tabs} = await run('read', {id: group.id});
+  const plan = {ops: [{op: 'split_group', group: group.id, expected_revision: group.revision,
+    clusters: [{existing: true, part: 1}, {name: 'Split', tabs: [tabs[1].id], part: 2}]}]};
+  const preview = await run('organize', {author: 'user', plan, dry_run: true});
+  assert.equal(preview.changed_groups.length, 2);
+  assert.equal((await run('list')).total, 1);
+  assert.equal((await run('organize', {author: 'user', plan})).changed, 2);
+  assert.equal((await run('preview_cleanup')).blank_page, 1);
+  assert.equal((await run('cleanup_by_rules')).changed, 2);
+  const clean = (await run('list')).groups.find(item => item.special === 'cleanup');
+  assert.deepEqual(await run('keep_cleanup', {group: clean.id, tab: tabs[1].id}), {kept: tabs[1].id});
+  assert.equal((await run('preview_cleanup')).candidates.length, 0);
+  assert.equal((await run('statistics')).tabs, 2);
+
+  for (const [op, result] of Object.entries({
+    list_suggestions: {suggestions: []}, organize_journals: {journals: []},
+    conflicts: {files: []}, read_conflict: {}
+  })) assert.deepEqual(await run(op), result);
+  for (const [op, request] of [
+    ['accept_suggestion'], ['reject_suggestion'], ['resolve_conflict'], ['undo_organize'], ['ai_mode'],
+    ['write_settings', {settings: {ai_mode: 'approval'}}], ['organize', {author: 'ai', plan}]
+  ]) await assert.rejects(run(op, request), error => error.message === t('errHelperOnly'));
+});
+
+test('IndexedDB uses one strict write transaction, resolves on completion and forwards abort causes', async () => {
+  const opens = [];
+  const requests = [];
+  const calls = [];
+  const store = {
+    put: (value, key) => calls.push(['put', key, value]),
+    delete: key => calls.push(['delete', key]),
+    openCursor: () => {
+      const request = {};
+      requests.push(request);
+      return request;
+    }
+  };
+  const transactions = [];
+  let closes = 0;
+  const db = {
+    createObjectStore: name => calls.push(['createObjectStore', name]),
+    close: () => { closes++; },
+    transaction(...args) {
+      const transaction = {args, objectStore: () => store, abort() { this.onabort(); }};
+      transactions.push(transaction);
+      return transaction;
+    }
+  };
+  const factory = {
+    open(name, version) {
+      const request = {name, version, result: db};
+      opens.push(request);
+      return request;
+    }
+  };
+  const flush = () => new Promise(resolve => setImmediate(resolve));
+  const adapter = idbAdapter('test-raf', factory);
+  const loaded = adapter.load();
+  assert.equal(opens[0].name, 'test-raf');
+  assert.equal(opens[0].version, 1);
+  opens[0].onupgradeneeded();
+  opens[0].onsuccess();
+  await flush();
+  assert.deepEqual(transactions[0].args, ['records', 'readonly']);
+  requests[0].result = {key: 'settings', value: {open_limit: 5}, continue() {}};
+  requests[0].onsuccess();
+  requests[0].result = null;
+  requests[0].onsuccess();
+  transactions[0].oncomplete();
+  assert.deepEqual({...await loaded}, {settings: {open_limit: 5}});
+
+  let committed = false;
+  const write = adapter.commit({puts: {counter: [2]}, deletes: ['last-save']})
+    .then(() => { committed = true; });
+  await flush();
+  assert.equal(committed, false);
+  assert.equal(transactions.length, 2);
+  assert.deepEqual(transactions[1].args, ['records', 'readwrite', {durability: 'strict'}]);
+  assert.deepEqual(calls, [
+    ['createObjectStore', 'records'], ['put', 'counter', [2]], ['delete', 'last-save']
+  ]);
+  transactions[1].oncomplete();
+  await write;
+  assert.equal(committed, true);
+
+  const failure = adapter.commit({puts: {}, deletes: []});
+  const quota = new DOMException('Quota exceeded', 'QuotaExceededError');
+  const rejected = assert.rejects(failure, error => error === quota);
+  await flush();
+  transactions[2].onerror({target: {error: quota}});
+  transactions[2].onabort();
+  await rejected;
+
+  db.onversionchange();
+  assert.equal(closes, 1);
+  const reopened = adapter.commit({puts: {}, deletes: []});
+  assert.equal(opens.length, 2);
+  opens[1].onsuccess();
+  await flush();
+  transactions[3].oncomplete();
+  await reopened;
+});
