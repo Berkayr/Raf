@@ -1345,6 +1345,9 @@
    }
   }
  },
+ "noTabsSaved": {
+  "message": "未保存任何标签页。"
+ },
  "savedSummary": {
   "message": "已保存 $P1$。已跳过 $P2$（固定的或无法重新打开的）。",
   "placeholders": {
@@ -1676,9 +1679,6 @@
  },
  "targetGroup": {
   "message": "标签页分组"
- },
- "targetIncognito": {
-  "message": "隐私窗口"
  },
  "targetNew": {
   "message": "新窗口"
@@ -2031,6 +2031,9 @@
  "consentTitle": {
   "message": "Raf 如何保存你的标签页"
  },
+ "consentClosesTabs": {
+  "message": "保存打开的标签页时，Raf 会关闭这些标签页，你可以撤销最近一次保存。"
+ },
  "consentSavedTabs": {
   "message": "保存标签页时，Raf 会记录其网址、标题和标签页分组。"
  },
@@ -2108,6 +2111,9 @@
  },
  "youtubeRevoke": {
   "message": "移除 YouTube 权限"
+ },
+ "searchLimited": {
+  "message": "仅显示前 500 个匹配的分组。"
  },
  "emptySearch": {
   "message": "没有符合搜索或筛选的内容。"

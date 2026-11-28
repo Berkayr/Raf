@@ -6,6 +6,7 @@ import {idbAdapter} from './local-store-idb.js';
 import {exportHelper, importHelper} from './helper-transfer.js';
 import {storagePolicy, trustedSender, validLocale} from './storage-policy.js';
 import {savedUrl} from './saved-url.js';
+import {migrateOpeningSettings} from './settings-migration.js';
 
 // Handlers displaying text wait for the locale catalog.
 let i18nReady = initI18n(chrome);
@@ -13,6 +14,8 @@ let i18nReady = initI18n(chrome);
 let lastSave;
 let undoPending;
 const windowCache = new Map();
+const windowCacheKey = 'rafWindowCache';
+let windowCacheLoaded = false;
 const closingForSave = new Set();
 const liveBindings = new Map();
 const liveTimers = new Map();
@@ -129,12 +132,25 @@ async function normalWindows() {
   return results.filter(Boolean);
 }
 const snapshotTabs = tabs => tabs.filter(eligible).map(tab => ({title: tab.title || tab.url, url: tab.url}));
+async function loadWindowCache(){
+  if(windowCacheLoaded||!chrome.storage.session)return;
+  const stored=await chrome.storage.session.get(windowCacheKey);
+  for(const [id,tabs] of Object.entries(stored[windowCacheKey]||{})){
+    if(!windowCache.has(Number(id)))windowCache.set(Number(id),tabs);
+  }
+  windowCacheLoaded=true;
+}
+async function persistWindowCache(){
+  await chrome.storage.session?.set({[windowCacheKey]:Object.fromEntries(windowCache)})
+    .catch(error=>console.warn('Raf window cache:',error));
+}
 async function cacheWindow(windowId){
   if(!(await policy.read()).snapshots)return;
-  try{
-    const tabs=await normalTabs(windowId);
-    if(tabs)windowCache.set(windowId,snapshotTabs(tabs));
-  }catch{windowCache.delete(windowId);}
+  const tabs=await normalTabs(windowId);
+  if(!tabs?.length)return;
+  await loadWindowCache().catch(error=>console.warn('Raf window cache:',error));
+  windowCache.set(windowId,snapshotTabs(tabs));
+  if(windowCacheLoaded)await persistWindowCache();
 }
 function scheduleWindow(windowId){
   if(windowId==null)return;
@@ -150,7 +166,7 @@ function trackWindow(windowId){
 }
 chrome.tabs.onCreated.addListener(tab=>{if(!tab.incognito)trackWindow(tab.windowId);});
 chrome.tabs.onUpdated.addListener((id,changes,tab)=>{
-  if(!tab.incognito && ('url' in changes || 'title' in changes))trackWindow(tab.windowId);
+  if(!tab.incognito && ('url' in changes || 'title' in changes || 'pinned' in changes))trackWindow(tab.windowId);
 });
 chrome.tabs.onMoved.addListener((id,info)=>trackWindow(info.windowId));
 chrome.tabs.onAttached.addListener((id,info)=>trackWindow(info.newWindowId));
@@ -158,13 +174,21 @@ chrome.tabs.onDetached.addListener((id,info)=>trackWindow(info.oldWindowId));
 chrome.tabs.onRemoved.addListener((id,info)=>{if(!info.isWindowClosing)trackWindow(info.windowId);});
 chrome.windows.onRemoved.addListener(id=>{
   clearTimeout(windowTimers.get(id));windowTimers.delete(id);
-  exclusive(async()=>{
-    if((await policy.read()).permitted){
-      for(const [groupId,boundWindow] of liveBindings)if(boundWindow===id)await setLive(groupId,null);
+  return exclusive(async()=>{
+    const settings=await policy.read();
+    const saved=closingForSave.delete(id);
+    try{
+      if(settings.snapshots){
+        await loadWindowCache().catch(error=>console.warn('Raf window cache:',error));
+        const tabs=windowCache.get(id);
+        if(windowCache.delete(id)&&windowCacheLoaded)await persistWindowCache();
+        if(!saved&&tabs?.length)await call({op:'save_snapshot',windows:[{tabs}]});
+      }
+    }finally{
+      if(settings.permitted){
+        for(const [groupId,boundWindow] of liveBindings)if(boundWindow===id)await setLive(groupId,null);
+      }
     }
-    const tabs=windowCache.get(id);windowCache.delete(id);
-    if(closingForSave.delete(id)||!tabs?.length||!(await policy.read()).snapshots)return;
-    await call({op:'save_snapshot',windows:[{tabs}]});
   }).catch(()=>chrome.action.setBadgeText({text:'!'}));
 });
 async function showLibrary(onboarding = false) {
@@ -309,10 +333,10 @@ function sendNative(entry){
 const nativeCall=request=>new Promise((resolve,reject)=>sendNative({request,resolve,reject,retried:false}));
 async function call(request) {
   await i18nReady;
-  const {storageMode} = await policy.read();
+  const {storageMode,openLibraryAfterSaveDefault} = await policy.read();
   let result;
   if (storageMode === 'browser') {
-    localStore ??= createLocalStore({adapter: idbAdapter(), t});
+    localStore ??= createLocalStore({adapter: idbAdapter(), t, openLibraryAfterSaveDefault});
     result = await localStore.run(request);
   } else {
     if (!await hasHelperPermission()) throw Error(t('errHelperPermission'));
@@ -324,6 +348,8 @@ async function call(request) {
   }
   if (mutating.has(request.op) && !request.dry_run &&
       (request.op !== 'prune_trash' || result?.deleted)) announceChanged();
+  if(request.op==='startup'&&result?.settings)return {...result,settings:migrateOpeningSettings(result.settings)};
+  if(request.op==='read_settings')return migrateOpeningSettings(result);
   return result;
 }
 
@@ -341,8 +367,10 @@ async function saveTabs(tabs, name) {
     await chrome.tabs.remove(ids);
   },
     {...await saveOptions(), name: name || t('autoNameTabs',new Date().toLocaleString(bcp47())), autoNamed: !name});
-  if (result.groups.length) lastSave = {groups: result.groups, tabs: result.savedTabs};
-  if(result.groups.length)await showSaveSuccess(result.groups.reduce((n,g)=>n+g.tab_count,0));
+  if(result.groups.length){
+    lastSave = {groups: result.groups, tabs: result.savedTabs};
+    await showSaveSuccess(result.groups.reduce((n,g)=>n+g.tab_count,0));
+  }else await notify(t('noTabsSaved')).catch(()=>{});
   return result;
 }
 
@@ -357,8 +385,9 @@ async function saveAll(tab) {
   }, await saveOptions());
   if (result.groups.length) lastSave = {groups: result.groups, tabs: result.savedTabs};
   const count = result.groups.reduce((n, g) => n + g.tab_count, 0);
-  await showSaveSuccess(count);
-  await notify(t('savedSummary',tp('nTabs',count),tp('nTabs',result.skipped)), !!count).catch(()=>{});
+  if(count)await showSaveSuccess(count);
+  await notify(count?t('savedSummary',tp('nTabs',count),tp('nTabs',result.skipped)):t('noTabsSaved'),!!count)
+    .catch(()=>{});
   return result;
 }
 
@@ -419,13 +448,20 @@ async function startTracking(reschedule = true) {
   cacheSnapshots=settings.snapshots;
   if(settings.permitted)await loadLiveBindings(settings.storageMode).catch(()=>{});
   if(reschedule)await scheduleAutosave().catch(()=>{});
-  if(settings.snapshots)
-    for(const window of await normalWindows())windowCache.set(window.id,snapshotTabs(window.tabs));
+  if(settings.snapshots){
+    await loadWindowCache().catch(error=>console.warn('Raf window cache:',error));
+    for(const window of await normalWindows()){
+      if(window.tabs.length)windowCache.set(window.id,snapshotTabs(window.tabs));
+    }
+    if(windowCacheLoaded)await persistWindowCache();
+  }
 }
 async function resetTracking() {
   cacheSnapshots=false;
   for(const timer of [...liveTimers.values(),...windowTimers.values()])clearTimeout(timer);
   liveTimers.clear();windowTimers.clear();windowCache.clear();liveBindings.clear();
+  windowCacheLoaded=false;
+  await chrome.storage.session?.remove(windowCacheKey).catch(error=>console.warn('Raf window cache:',error));
   lastAutosaveSignature=undefined;
   await chrome.alarms.clear('autosave');
 }
@@ -589,11 +625,12 @@ chrome.alarms.onAlarm.addListener(async alarm => {
     await exclusive(()=>call({op:'prune_trash'})).catch(()=>chrome.action.setBadgeText({text:'!'}));
   }
 });
+const xmlEntities={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'};
 chrome.omnibox.onInputChanged.addListener(async (text, suggest) => {
   try {
     const result = await call({op: 'list', size: 100});
     suggest(result.groups.filter(g => g.name.toLocaleLowerCase(bcp47()).includes(text.toLocaleLowerCase(bcp47())))
-      .slice(0, 5).map(g => ({content: g.id, description: g.name})));
+      .slice(0, 5).map(g => ({content: g.id, description: g.name.replace(/[&<>"']/g,c=>xmlEntities[c])})));
   } catch {}
 });
 chrome.omnibox.onInputEntered.addListener(async text => {

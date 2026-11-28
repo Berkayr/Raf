@@ -80,9 +80,9 @@ Press **Ctrl+K** or **Cmd+K** to open **Commands** and search commands or groups
 
 ## 5. Opening tabs again
 
-Click a tab title to open one tab, **Open all** to open a group's tabs, or select groups/tabs and choose **Open selected**. In Settings, Raf opens tabs in the background by default, keeping focus on the library. **Open as sleeping tabs** is enabled by default.
+Click a tab title to open one tab, **Open all** to open a group's tabs, or select groups/tabs and choose **Open selected**. Raf opens new tabs in the background by default. In **This window** mode, clicking a saved tab that's already open brings it into focus. **Open as sleeping tabs** is enabled by default.
 
-When opening multiple tabs above the **Confirmation threshold** (default 8), Raf asks for confirmation and offers **Open many tabs** options: **This window**, **New window**, **Private window**, **Tab group**, **Collapsed tab group**, or **Pinned**. You can choose **Open as sleeping tabs (load when clicked)**, set **Batch size** (default 5), and set **Pause between batches (ms)** (default 300). The maximum tabs opened at once is configurable in Settings (default 100).
+When opening multiple tabs above the **Confirmation threshold** (default 8), Raf asks for confirmation and offers **Open many tabs** options: **This window**, **New window**, **Tab group**, **Collapsed tab group**, or **Pinned**. You can choose **Open as sleeping tabs (load when clicked)**, set **Batch size** (default 5), and set **Pause between batches (ms)** (default 300). The maximum tabs opened at once is configurable in Settings (default 100).
 
 You can attach a group to a browser window with **Link live to a window**. Changes to that window's tabs are reflected in the linked group. Choose **Stop live link** to unlink it. A link ends when its browser window closes.
 

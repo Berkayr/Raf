@@ -1345,6 +1345,9 @@
    }
   }
  },
+ "noTabsSaved": {
+  "message": "कोई टैब सहेजा नहीं गया।"
+ },
  "savedSummary": {
   "message": "सहेजे गए: $P1$। छोड़े गए: $P2$ (पिन किए गए या दोबारा न खुलने वाले)।",
   "placeholders": {
@@ -1676,9 +1679,6 @@
  },
  "targetGroup": {
   "message": "टैब समूह"
- },
- "targetIncognito": {
-  "message": "निजी विंडो"
  },
  "targetNew": {
   "message": "नई विंडो"
@@ -2031,6 +2031,9 @@
  "consentTitle": {
   "message": "Raf आपके टैब कैसे सहेजता है"
  },
+ "consentClosesTabs": {
+  "message": "खुले टैब सहेजने पर वे बंद हो जाते हैं और आप पिछली बार सहेजे गए टैब वापस ला सकते हैं।"
+ },
  "consentSavedTabs": {
   "message": "जब आप टैब सहेजते हैं, Raf उनके पते, शीर्षक और टैब समूह दर्ज करता है।"
  },
@@ -2108,6 +2111,9 @@
  },
  "youtubeRevoke": {
   "message": "YouTube अनुमति हटाएँ"
+ },
+ "searchLimited": {
+  "message": "केवल पहले 500 मेल खाने वाले समूह दिखाए जा रहे हैं।"
  },
  "emptySearch": {
   "message": "खोज या फ़िल्टर से कुछ मेल नहीं खाता।"

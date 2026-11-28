@@ -38,6 +38,15 @@ test('failed settings write retains original keys and can be retried',async()=>{
   assert.equal(stored.duplicates,'refuse');assert.equal(stored.settingsSchema,'raf/v2');
 });
 
+test('the removed private target migrates to New window in both settings schemas',async()=>{
+  assert.deepEqual(migrateSettings({open_target:'incognito',open_library_after_save:false}),
+    {open_target:'new',open_library_after_save:false});
+  const stored={settingsSchema:'raf/v2',open_target:'incognito',open_library_after_save:false};
+  const api={storage:{local:{get:async()=>({...stored}),set:async patch=>Object.assign(stored,patch)}}};
+  await migrateStoredSettings(api);
+  assert.deepEqual(stored,{settingsSchema:'raf/v2',open_target:'new',open_library_after_save:false});
+});
+
 test('UI preferences migrate compact density and preserve explicit density',()=>{
   assert.equal(migrateUiPrefs({compact:true}).density,'compact');
   assert.equal(migrateUiPrefs({compact:false}).density,'comfortable');

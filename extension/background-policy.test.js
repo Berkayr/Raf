@@ -1,13 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 
 const event=()=>({listener:null,addListener(listener){this.listener=listener;}});
 
 function backgroundApi(){
-  const opened=[], queries=[], posts=[], notices=[];
+  const opened=[], queries=[], posts=[], notices=[], notifications=[];
   const data={settingsSchema:'raf/v2'};
   const events={installed:event(),message:event(),alarm:event(),action:event(),created:event(),updated:event()};
   let granted=false;
+  let windowOpen=true;
+  let windowClosed;
   const storage={async get(){return {...data};},async set(patch){Object.assign(data,patch);}};
   const runtime={id:'raf',getURL:path=>'chrome-extension://raf/'+path,onInstalled:events.installed,
     onMessage:events.message,onStartup:event(),sendMessage:async value=>{notices.push(value);},
@@ -15,8 +18,9 @@ function backgroundApi(){
       const port={onMessage:event(),onDisconnect:event(),disconnect(){}};
       port.postMessage=request=>{
         posts.push(request);
-        const result={status:{host:'helper'},read_settings:{autosave_minutes:15},
-          save_snapshot:{saved:true}}[request.op];
+        const result={status:{host:'helper'},read_settings:{autosave_minutes:15,open_target:'incognito'},
+          create:{id:'saved',summary:'verified',tab_count:1},save_snapshot:{saved:true},
+          list:{groups:[{id:'g',name:`Q&A <"docs">'new'`}]}}[request.op];
         queueMicrotask(()=>port.onMessage.listener({ok:true,result,_raf_id:request._raf_id}));
       };
       return port;
@@ -26,23 +30,37 @@ function backgroundApi(){
   const tab={id:1,windowId:1,url:'https://fixture.test',title:'Fixture'};
   const api={runtime,storage:{local:storage},i18n:{getUILanguage:()=> 'en'},
     permissions:{contains:async()=>granted},
-    windows:{getAll:async options=>{assert.ok(!options?.populate);queries.push('windows');return [normal,privateWindow];},
-      get:async id=>id===1?normal:privateWindow,getCurrent:async()=>normal,update:async()=>{},onRemoved:event()},
+    windows:{getAll:async options=>{
+      assert.ok(!options?.populate);queries.push('windows');return windowOpen?[normal,privateWindow]:[privateWindow];
+    },get:async id=>{
+      if(id===1&&!windowOpen)throw Error('Window closed');
+      return id===1?normal:privateWindow;
+    },getCurrent:async()=>normal,update:async()=>{},onRemoved:event()},
     tabs:{onCreated:events.created,onUpdated:events.updated,onMoved:event(),onAttached:event(),onDetached:event(),
-      onRemoved:event(),query:async({windowId})=>{assert.equal(windowId,1);queries.push('tabs');return [privateTab,tab];},
+      onRemoved:event(),query:async({windowId})=>{
+        assert.equal(windowId,1);queries.push('tabs');return windowOpen?[privateTab,tab]:[];
+      },get:async()=>tab,remove:async()=>{windowOpen=false;windowClosed=api.windows.onRemoved.listener(1);},
       create:async options=>{opened.push(options);return {id:10,windowId:1};},update:async()=>({id:10,windowId:1})},
     action:{onClicked:events.action,setBadgeText:async()=>{},setBadgeBackgroundColor:async()=>{},setTitle:async()=>{}},
     commands:{onCommand:event()},contextMenus:{onClicked:event(),removeAll:async()=>{},create:()=>{}},
     alarms:{onAlarm:events.alarm,clear:async()=>{},create:async()=>{}},
-    omnibox:{onInputChanged:event(),onInputEntered:event()},notifications:{onButtonClicked:event(),create:async()=>{}}
+    omnibox:{onInputChanged:event(),onInputEntered:event()},
+    notifications:{onButtonClicked:event(),create:async(id,notification)=>notifications.push(notification.message)}
   };
   const sender={id:runtime.id,url:runtime.getURL('library.html')};
   const send=request=>new Promise(resolve=>events.message.listener(request,sender,resolve));
-  return {api,data,events,opened,queries,posts,notices,sender,send,grant(){granted=true;}};
+  return {api,data,events,opened,queries,posts,notices,notifications,sender,send,grant(){granted=true;},
+    setWindowOpen(open){windowOpen=open;},waitForClose:()=>windowClosed};
 }
 
 test('dispatcher blocks tab reads before consent, protects sender, and tracks only normal windows after consent', async()=>{
   const mock=backgroundApi();
+  const fetch=globalThis.fetch;
+  const english=readFileSync(new URL('./_locales/en/messages.json',import.meta.url),'utf8');
+  globalThis.fetch=async url=>{
+    assert.equal(url,mock.api.runtime.getURL('_locales/en/messages.json'));
+    return new Response(english);
+  };
   globalThis.chrome=mock.api;
   try{
     await import('./background.js');
@@ -86,11 +104,48 @@ test('dispatcher blocks tab reads before consent, protects sender, and tracks on
     assert.deepEqual(posts.find(request=>request.op==='save_snapshot').windows,
       [{tabs:[{url:'https://fixture.test',title:'Fixture'}]}]);
     assert.deepEqual(mock.notices,[{type:'changed'}]);
+    await mock.api.windows.onRemoved.listener(1);
+    assert.equal(posts.filter(request=>request.op==='save_snapshot').length,2);
     await send({type:'set-consent',snapshots:null});
     await events.alarm.listener({name:'autosave'});
     assert.equal(queries.length,4);
-    assert.equal(posts.filter(request=>request.op==='save_snapshot').length,1);
+    assert.equal(posts.filter(request=>request.op==='save_snapshot').length,2);
+
+    const session={};
+    mock.api.storage.session={
+      get:async()=>structuredClone(session),
+      set:async patch=>Object.assign(session,structuredClone(patch)),
+      remove:async key=>{delete session[key];}
+    };
+    await send({type:'set-consent',snapshots:true});
+    assert.deepEqual(session.rafWindowCache,{1:[{url:'https://fixture.test',title:'Fixture'}]});
+    mock.setWindowOpen(false);
+    await import('./background.js?restarted');
+    await mock.api.windows.onRemoved.listener(1);
+    assert.equal(posts.filter(request=>request.op==='save_snapshot').length,3);
+    assert.deepEqual(posts.filter(request=>request.op==='save_snapshot').at(-1).windows,
+      [{tabs:[{url:'https://fixture.test',title:'Fixture'}]}]);
+    assert.deepEqual(session.rafWindowCache,{});
+
+    const empty=await send({type:'save-all'});
+    assert.deepEqual(empty.result.groups,[]);
+    assert.equal(mock.notifications.at(-1),'No tabs were saved.');
+    assert.equal((await send({type:'native',payload:{op:'read_settings'}})).result.open_target,'new');
+    let suggestions;
+    await mock.api.omnibox.onInputChanged.listener('q&a',items=>{suggestions=items;});
+    assert.deepEqual(suggestions,[{content:'g',description:'Q&amp;A &lt;&quot;docs&quot;&gt;&apos;new&apos;'}]);
+
+    mock.setWindowOpen(true);
+    await send({type:'set-consent',snapshots:true});
+    const saved=await send({type:'save-all'});
+    await mock.waitForClose();
+    assert.equal(saved.result.groups.length,1);
+    assert.equal(posts.filter(request=>request.op==='save_snapshot').length,3);
+    assert.deepEqual(session.rafWindowCache,{});
+    await send({type:'set-consent',snapshots:false});
+    assert.equal(session.rafWindowCache,undefined);
   } finally {
+    globalThis.fetch=fetch;
     delete globalThis.chrome;
   }
 });

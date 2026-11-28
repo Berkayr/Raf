@@ -1345,6 +1345,9 @@
    }
   }
  },
+ "noTabsSaved": {
+  "message": "No tabs were saved."
+ },
  "savedSummary": {
   "message": "$P1$ saved. $P2$ skipped (pinned or cannot be reopened).",
   "placeholders": {
@@ -1676,9 +1679,6 @@
  },
  "targetGroup": {
   "message": "Tab group"
- },
- "targetIncognito": {
-  "message": "Private window"
  },
  "targetNew": {
   "message": "New window"
@@ -2031,6 +2031,9 @@
  "consentTitle": {
   "message": "How Raf saves your tabs"
  },
+ "consentClosesTabs": {
+  "message": "Saving open tabs closes them, and you can undo the last save."
+ },
  "consentSavedTabs": {
   "message": "When you save tabs, Raf records their addresses, titles and tab groups."
  },
@@ -2108,6 +2111,9 @@
  },
  "youtubeRevoke": {
   "message": "Remove YouTube permission"
+ },
+ "searchLimited": {
+  "message": "Showing only the first 500 matching groups."
  },
  "emptySearch": {
   "message": "Nothing matches your search or filters."

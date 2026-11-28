@@ -31,6 +31,10 @@ const VALUES = {izin_ver:'allow',reddet:'refuse',koru:'keep',guncelle:'update',
   serbest:'free',onayli:'approval',klasor:'folder',zaman:'time',sistem:'system',acik:'light',koyu:'dark'};
 const ENUMS = new Set(['duplicates','duplicate_title','ai_mode','layout','theme']);
 
+export function migrateOpeningSettings(settings) {
+  return settings?.open_target==='incognito' ? {...settings,open_target:'new'} : settings;
+}
+
 export function migrateSettings(value) {
   if(Array.isArray(value))return value.map(migrateSettings);
   if(!value || typeof value!=='object')return value;
@@ -40,7 +44,7 @@ export function migrateSettings(value) {
     const converted=ENUMS.has(name)&&typeof item==='string'?(VALUES[item]||item):migrateSettings(item);
     if(!(name in result)||name===key)result[name]=converted;
   }
-  return result;
+  return migrateOpeningSettings(result);
 }
 
 export function migrateUiPrefs(value={}) {
@@ -73,7 +77,12 @@ export function migrateStoredSettings(api) {
   if(pending.has(api))return pending.get(api);
   const promise=(async()=>{
     const stored=await api.storage.local.get(null);
-    if(!stored||stored.settingsSchema==='raf/v2')return;
+    if(!stored)return;
+    if(stored.settingsSchema==='raf/v2'){
+      const converted=migrateOpeningSettings(stored);
+      if(converted!==stored)await api.storage.local.set({open_target:converted.open_target});
+      return;
+    }
     const converted=migrateSettings(stored);
     const changes=Object.fromEntries(Object.entries(converted).filter(([key,value])=>
       JSON.stringify(stored[key])!==JSON.stringify(value)));

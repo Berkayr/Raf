@@ -1345,6 +1345,9 @@
    }
   }
  },
+ "noTabsSaved": {
+  "message": "Hiç sekme kaydedilmedi."
+ },
  "savedSummary": {
   "message": "$P1$ kaydedildi. $P2$ atlandı (sabit veya açılamayan).",
   "placeholders": {
@@ -1676,9 +1679,6 @@
  },
  "targetGroup": {
   "message": "Sekme grubu"
- },
- "targetIncognito": {
-  "message": "Gizli pencere"
  },
  "targetNew": {
   "message": "Yeni pencere"
@@ -2031,6 +2031,9 @@
  "consentTitle": {
   "message": "Raf sekmelerini nasıl kaydeder"
  },
+ "consentClosesTabs": {
+  "message": "Açık sekmeleri kaydettiğinizde sekmeler kapanır ve son kaydı geri alabilirsiniz."
+ },
  "consentSavedTabs": {
   "message": "Sekmeleri kaydettiğinde Raf adreslerini, başlıklarını ve sekme gruplarını kaydeder."
  },
@@ -2108,6 +2111,9 @@
  },
  "youtubeRevoke": {
   "message": "YouTube iznini kaldır"
+ },
+ "searchLimited": {
+  "message": "Eşleşen ilk 500 grup gösteriliyor."
  },
  "emptySearch": {
   "message": "Arama ya da filtrelerle eşleşen yok."

@@ -1252,6 +1252,9 @@
    }
   }
  },
+ "noTabsSaved": {
+  "message": "لم تُحفظ أي علامات تبويب."
+ },
  "savedSummary": {
   "message": "المحفوظ: $P1$. المتخطّى: $P2$ (مثبتة أو لا يمكن إعادة فتحها).",
   "placeholders": {
@@ -1568,9 +1571,6 @@
  },
  "targetGroup": {
   "message": "مجموعة علامات تبويب"
- },
- "targetIncognito": {
-  "message": "نافذة خاصة"
  },
  "targetNew": {
   "message": "نافذة جديدة"
@@ -1918,6 +1918,9 @@
  "consentTitle": {
   "message": "كيف يحفظ Raf علامات تبويبك"
  },
+ "consentClosesTabs": {
+  "message": "عند حفظ علامات التبويب المفتوحة، يغلقها Raf ويمكنك التراجع عن آخر عملية حفظ."
+ },
  "consentSavedTabs": {
   "message": "عند حفظ علامات التبويب، يسجّل Raf عناوين صفحاتها وأسماءها ومجموعاتها."
  },
@@ -1995,6 +1998,9 @@
  },
  "youtubeRevoke": {
   "message": "إزالة إذن YouTube"
+ },
+ "searchLimited": {
+  "message": "تظهر أول 500 مجموعة مطابقة فقط."
  },
  "emptySearch": {
   "message": "لا شيء يطابق البحث أو عوامل التصفية."

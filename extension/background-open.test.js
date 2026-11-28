@@ -27,12 +27,12 @@ test('single left click keeps focus on Raf and does not discard the tab',async()
   assert.equal(mock.calls.some(([action])=>action==='discard'||action==='update'||action==='window'),false);
 });
 
-test('existing tabs are focused only in foreground mode',async()=>{
+test('a single left click focuses an existing match even when new tabs open in the background',async()=>{
   const open=[{id:3,windowId:2,url:'https://a.test'}];
   const background=chromeMock(open);
   const result=await createLibraryTab(background.chrome,{url:'https://a.test'},{},null,{single:true},{});
   assert.equal(result.id,3);
-  assert.deepEqual(background.calls,[]);
+  assert.deepEqual(background.calls,[['window',2,{focused:true}],['update',3,{active:true}]]);
   const foreground=chromeMock(open);
   await createLibraryTab(foreground.chrome,{url:'https://a.test'},{},null,{single:true},{open_in_background:false});
   assert.deepEqual(foreground.calls,[['window',2,{focused:true}],['update',3,{active:true}]]);
@@ -53,16 +53,15 @@ test('bulk opening never focuses a tab',async()=>{
 test('background windows open unfocused with an API fallback',async()=>{
   const calls=[];
   const ok={windows:{create:async input=>{calls.push(input);return {id:5};}}};
-  assert.equal((await openTargetWindow(ok,{incognito:false},true)).id,5);
-  assert.equal(calls[0].focused,false);
+  assert.equal((await openTargetWindow(ok,true)).id,5);
+  assert.deepEqual(calls,[{focused:false}]);
   const fallback=[];
   const legacy={windows:{create:async input=>{fallback.push(input);
     if('focused' in input)throw Error('focused unsupported');return {id:6};}}};
-  assert.equal((await openTargetWindow(legacy,{incognito:true},true)).id,6);
-  assert.deepEqual(fallback.map(input=>'focused' in input),[true,false]);
-  assert.equal(fallback[1].incognito,true);
+  assert.equal((await openTargetWindow(legacy,true)).id,6);
+  assert.deepEqual(fallback,[{focused:false},{}]);
   const foreground=[];
-  await openTargetWindow({windows:{create:async input=>{foreground.push(input);return {id:1};}}},{},false);
+  await openTargetWindow({windows:{create:async input=>{foreground.push(input);return {id:1};}}},false);
   assert.equal('focused' in foreground[0],false);
 });
 

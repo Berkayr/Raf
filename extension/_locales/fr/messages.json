@@ -1345,6 +1345,9 @@
    }
   }
  },
+ "noTabsSaved": {
+  "message": "Aucun onglet n’a été enregistré."
+ },
  "savedSummary": {
   "message": "Enregistrés : $P1$. Ignorés : $P2$ (épinglés ou impossibles à rouvrir).",
   "placeholders": {
@@ -1676,9 +1679,6 @@
  },
  "targetGroup": {
   "message": "Groupe d’onglets"
- },
- "targetIncognito": {
-  "message": "Fenêtre privée"
  },
  "targetNew": {
   "message": "Nouvelle fenêtre"
@@ -2031,6 +2031,9 @@
  "consentTitle": {
   "message": "Comment Raf enregistre vos onglets"
  },
+ "consentClosesTabs": {
+  "message": "Lorsque vous enregistrez les onglets ouverts, Raf les ferme et vous pouvez annuler le dernier enregistrement."
+ },
  "consentSavedTabs": {
   "message": "Quand vous enregistrez des onglets, Raf conserve leurs adresses, leurs titres et leurs groupes."
  },
@@ -2108,6 +2111,9 @@
  },
  "youtubeRevoke": {
   "message": "Retirer l’autorisation YouTube"
+ },
+ "searchLimited": {
+  "message": "Seuls les 500 premiers groupes correspondants sont affichés."
  },
  "emptySearch": {
   "message": "Aucun résultat pour la recherche ou les filtres."

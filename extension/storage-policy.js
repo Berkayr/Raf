@@ -2,7 +2,7 @@
 export function storagePolicy(storage) {
   let installation;
   let generation = 0;
-  const keys = ['storageMode', 'consent', 'legacyConsent', 'consentNotice', 'lastExport'];
+  const keys = ['storageMode', 'consent', 'legacyConsent', 'consentNotice', 'lastExport', 'openLibraryAfterSaveDefault'];
   async function read() {
     const started = generation;
     await installation;
@@ -21,7 +21,10 @@ export function storagePolicy(storage) {
     installation = (async () => {
       const saved = await storage.get(keys);
       const patch = {};
-      if (!Object.hasOwn(saved, 'storageMode')) patch.storageMode = reason === 'install' ? 'browser' : 'helper';
+      if (!Object.hasOwn(saved, 'storageMode')) {
+        patch.storageMode = reason === 'install' ? 'browser' : 'helper';
+        if (reason === 'install') patch.openLibraryAfterSaveDefault = true;
+      }
       if (reason === 'update' && !Object.hasOwn(saved, 'consent') &&
           !Object.hasOwn(saved, 'legacyConsent') && saved.storageMode !== 'browser') {
         Object.assign(patch, {legacyConsent: true, consentNotice: true});

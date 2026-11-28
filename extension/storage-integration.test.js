@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {storagePolicy, trustedSender, validLocale} from './storage-policy.js';
 import {savedUrl, errorQuery,consumeErrorQuery} from './saved-url.js';
-import {createLibraryTab, openTargetWindow} from './tab-opening.js';
+import {createLibraryTab} from './tab-opening.js';
 import {buildLiveTabs, eligible, saveWindows} from './core.js';
 import {LOCALES} from './i18n.js';
 import {exportHelper, importHelper} from './helper-transfer.js';
@@ -25,6 +25,7 @@ test('mode defaults to helper until install is classified, and pending calls see
   assert.equal((await reading).storageMode,'browser');
   await installing;
   assert.equal((await policy.read()).snapshots,false);
+  assert.equal((await policy.read()).openLibraryAfterSaveDefault,true);
   await policy.install('update');
   assert.equal((await policy.read()).permitted,false);
 
@@ -40,6 +41,7 @@ test('mode defaults to helper until install is classified, and pending calls see
   assert.equal(after.storageMode,'browser');
   assert.equal(after.permitted,false);
   assert.equal(after.snapshots,false);
+  assert.equal(after.openLibraryAfterSaveDefault,undefined);
   assert.equal(after.revoked,true);
 });
 
@@ -158,13 +160,4 @@ test('helper transfer uses existing native operations and remaps parent and grou
   const importedFolder=current.folders.find(item=>item.name==='Child');
   assert.equal(importedFolder.parent,current.folders.find(item=>item.name==='Parent').id);
   assert.equal(current.groups[0].folder,importedFolder.id);
-});
-
-test('private restore passes only validated saved URLs to the window API', async () => {
-  const calls=[];
-  const api={windows:{create:async options=>{calls.push(options);return null;}}};
-  await assert.rejects(openTargetWindow(api,{incognito:true,tabs:[{url:'about:config'}]}));
-  assert.deepEqual(calls,[]);
-  await openTargetWindow(api,{incognito:true,tabs:[{url:'https://example.test'}]});
-  assert.deepEqual(calls,[{incognito:true,url:['https://example.test'],focused:false}]);
 });

@@ -1,3 +1,6 @@
+import {migrateOpeningSettings} from './settings-migration.js';
+import {casefold,searchMatcher,tabSearchValues} from './search-matching.js';
+
 const SCHEMA = 'raf/v2';
 const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 const ID = /^[0-9A-HJKMNP-TV-Z]{26}$/;
@@ -55,8 +58,6 @@ function epoch(value) {
   return (dateValue(naive ? value.replace(',', '.') + 'Z' : value) || 0) / 1000;
 }
 const tabTime = (tab, group) => epoch(tab.added || tab.imported || group.imported);
-const casefold = value => String(value ?? '').replace(/[^ı]+/gu,
-  part => part.toUpperCase().toLowerCase().replaceAll('ς', 'σ').replaceAll('ß', 'ss'));
 const secureKey = key => key !== '__proto__' && key !== 'constructor';
 const headerKey = key => secureKey(key) && /^[^\s:#][^:\r\n\v\f\x1c-\x1e\x85\u2028\u2029]*$/u.test(key) &&
   key === key.trim();
@@ -253,15 +254,7 @@ function summarize(record) {
     description: fields.summary ?? null, ...(trashed_at === undefined ? {} : {trashed_at})};
 }
 
-function matches(values, query, options) {
-  const transform = options.case_sensitive ? value => String(value ?? '') : casefold;
-  const needle = transform(query);
-  const word = options.whole_word && new RegExp(
-    '(?<![\\p{L}\\p{N}_])' + needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\p{L}\\p{N}_])', 'u');
-  return values.some(value => word ? word.test(transform(value)) : transform(value).includes(needle));
-}
-
-function timeList(groups, request, error) {
+function timeList(groups, folderNames, request, error) {
   const {sort = 'newest', page = 0} = request;
   const filter = request.filter ?? {};
   if (!['newest', 'oldest'].includes(sort)) error('sort_invalid');
@@ -272,13 +265,15 @@ function timeList(groups, request, error) {
   const allowed = filter.groups && new Set(filter.groups);
   const site = String(filter.site || '').toLowerCase().replace(/^[. ]+|[. ]+$/g, '');
   const rows = [], batch = new Map();
+  const matches = searchMatcher(filter.query, filter);
   for (const {fields: f, tabs} of groups) {
     if (allowed && !allowed.has(f.id)) continue;
+    const groupMatch = matches([f.name, f.note, f.folder, folderNames.get(f.folder)]);
     for (const [position, tab] of tabs.entries()) {
       const domain = host(tab.url);
       if (site && domain !== site && !(filter.subdomains && domain.endsWith('.' + site))) continue;
       if (filter.with_notes && !f.note && !tab.note) continue;
-      if (filter.query && !matches([f.name, f.note, f.folder, tab.title, tab.url, tab.note], filter.query, filter)) continue;
+      if (!groupMatch && !matches(tabSearchValues(tab))) continue;
       const stamp = tabTime(tab, f);
       const key = tab.source_order_source || null;
       const ordered = Number.isInteger(tab.source_order);
@@ -370,7 +365,6 @@ const entries = (data, prefix) => Object.entries(data).filter(([key]) => key.sta
 const values = (data, prefix) => entries(data, prefix).map(([, value]) => value);
 const countTabs = data => values(data, 'group').reduce((count, item) => count + item.tabs.length, 0);
 const backupEntry = ({records, ...item}) => item;
-const settings = data => ({...defaults, ...data.settings});
 const fileCount = data => Object.keys(data).length + entries(data, 'trash').length;
 const snapshots = data => values(data, 'backup').sort((a, b) => cmp(b.file, a.file));
 const document = ({fields, tabs, body, text, summary}) => ({fields, tabs, body, text, summary});
@@ -507,11 +501,12 @@ export function helperGroup(doc) {
 }
 
 class Operation {
-  constructor(data, date, uid, t) {
+  constructor(data, date, uid, t, settingsDefaults) {
     this.data = data;
     this.date = date;
     this.uid = uid;
     this.t = t;
+    this.settingsDefaults = settingsDefaults;
     this.label = labeler(t);
     this.error = (key, fallback = ENGLISH[key] || key) => fail(this.label(key, fallback));
   }
@@ -519,7 +514,8 @@ class Operation {
   time() { return localDate(this.date); }
   groups() { return values(this.data, 'group').sort(lex); }
   folders() { return values(this.data, 'folder').sort((a, b) => cmp(a.id, b.id)); }
-  settings() { return settings(this.data); }
+  folderNames() { return new Map(this.folders().map(folder => [folder.id, folder.name])); }
+  settings() { return migrateOpeningSettings({...this.settingsDefaults, ...this.data.settings}); }
 
   byKey(prefix, key) {
     const item = this.data[prefix + ':' + key];
@@ -1041,6 +1037,8 @@ function groupList(operation, {page = 0, size = 30}) {
 
 function search(operation, request) {
   const ids = [];
+  const folderNames = operation.folderNames();
+  const matches = searchMatcher(request.query, request);
   for (const {fields: f, tabs} of operation.groups()) {
     if (['starred', 'task', 'archived'].some(key => request[key] && !f[key])) continue;
     if (request.with_notes && !f.note && !tabs.some(tab => tab.note)) continue;
@@ -1048,8 +1046,8 @@ function search(operation, request) {
     if (request.folder && request.folder !== f.folder) continue;
     const created = (f.created || '').slice(0, 10);
     if ((request.startup && created < request.startup) || (request.end && created > request.end)) continue;
-    const terms = [f.name, f.note, f.folder, ...tabs.flatMap(tab => [tab.title, tab.blocked_url ?? tab.url, tab.note])];
-    if (matches(terms, request.query ?? '', request)) ids.push(f.id);
+    if (matches([f.name, f.note, f.folder, folderNames.get(f.folder)]) ||
+        tabs.some(tab => matches(tabSearchValues(tab)))) ids.push(f.id);
   }
   return {ids: ids.slice(0, 500), limited: ids.length > 500};
 }
@@ -1077,7 +1075,7 @@ const reads = {
     return {documents: limit(docs, o, 'batch_too_large')};
   },
   search,
-  time_list: (o, a) => limit(timeList(o.groups(), a, o.error), o, 'time_page_too_large'),
+  time_list: (o, a) => limit(timeList(o.groups(), o.folderNames(), a, o.error), o, 'time_page_too_large'),
   statistics: o => statistics(o.groups().filter(doc => doc.tabs.length), o.folders(), o.date.getTime(), o.label),
   read_settings: o => o.settings(),
   read_last_save: o => o.data['last-save'] ?? {groups: []},
@@ -1106,7 +1104,7 @@ function writeSettings(operation, {settings: patch}) {
   if (Object.hasOwn(patch, 'ai_mode') && patch.ai_mode !== operation.settings().ai_mode)
     fail(operation.t('errHelperOnly'));
   const before = operation.settings();
-  const after = {...before, ...patch};
+  const after = migrateOpeningSettings({...before, ...patch});
   if (json(before) !== json(after)) operation.data.settings = after;
   return after;
 }
@@ -1173,7 +1171,10 @@ function recordCount(operation, count) {
 export const localWrites = new Set([...Object.keys(writes), 'delete_all_data']);
 export const localOperations = new Set([...Object.keys(reads), ...localWrites, ...HOST_WRITES, 'changes']);
 
-export function createLocalStore({adapter, t = key => key, now = () => new Date(), uid = idGenerator(now)}) {
+export function createLocalStore({adapter, t = key => key, now = () => new Date(), uid = idGenerator(now),
+  openLibraryAfterSaveDefault = defaults.open_library_after_save}) {
+  const settingsDefaults = {...defaults, open_library_after_save: openLibraryAfterSaveDefault};
+  const operationFor = (data, date) => new Operation(data, date, uid, t, settingsDefaults);
   let current;
   let queue = Promise.resolve();
   let signature = {};
@@ -1198,8 +1199,8 @@ export function createLocalStore({adapter, t = key => key, now = () => new Date(
       return {deleted: true};
     }
     const date = now();
-    if (Object.hasOwn(reads, op)) return reads[op](new Operation(current, date, uid, t), request);
-    const operation = new Operation(Object.assign(Object.create(null), current), date, uid, t);
+    if (Object.hasOwn(reads, op)) return reads[op](operationFor(current, date), request);
+    const operation = operationFor(Object.assign(Object.create(null), current), date);
     if (!Object.hasOwn(writes, op)) operation.error('unknown_operation');
     const before = countTabs(current);
     const result = await writes[op](operation, request);
@@ -1214,7 +1215,7 @@ export function createLocalStore({adapter, t = key => key, now = () => new Date(
       const today = operation.time().slice(0, 10);
       const critical = CRITICAL.has(op) || (op === 'move_to_trash' && request.bulk);
       if (critical || !snapshots(current).some(item => item.date.startsWith(today))) {
-        const previous = new Operation({...current}, date, uid, t);
+        const previous = operationFor({...current}, date);
         previous.backup(critical ? op : 'daily');
         for (const [key] of entries(operation.data, 'backup')) delete operation.data[key];
         Object.assign(operation.data, Object.fromEntries(entries(previous.data, 'backup')));

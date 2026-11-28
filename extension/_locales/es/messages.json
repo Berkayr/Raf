@@ -1345,6 +1345,9 @@
    }
   }
  },
+ "noTabsSaved": {
+  "message": "No se guardó ninguna pestaña."
+ },
  "savedSummary": {
   "message": "Guardadas: $P1$. Omitidas: $P2$ (fijadas o que no se pueden reabrir).",
   "placeholders": {
@@ -1676,9 +1679,6 @@
  },
  "targetGroup": {
   "message": "Grupo de pestañas"
- },
- "targetIncognito": {
-  "message": "Ventana privada"
  },
  "targetNew": {
   "message": "Ventana nueva"
@@ -2031,6 +2031,9 @@
  "consentTitle": {
   "message": "Cómo guarda Raf tus pestañas"
  },
+ "consentClosesTabs": {
+  "message": "Al guardar las pestañas abiertas, Raf las cierra y puedes deshacer el último guardado."
+ },
  "consentSavedTabs": {
   "message": "Cuando guardas pestañas, Raf registra sus direcciones, títulos y grupos."
  },
@@ -2108,6 +2111,9 @@
  },
  "youtubeRevoke": {
   "message": "Quitar el permiso de YouTube"
+ },
+ "searchLimited": {
+  "message": "Solo se muestran los primeros 500 grupos coincidentes."
  },
  "emptySearch": {
   "message": "Nada coincide con la búsqueda o los filtros."

@@ -9,8 +9,8 @@ const instant = Date.parse('2026-11-25T12:00:00Z');
 const alpha = {title: 'Alpha [draft]', url: 'https://example.test/a|b) c'};
 const beta = {title: 'Beta', url: 'https://example.test/b'};
 
-function fixture() {
-  let records = {};
+function fixture(initial = {}, settings = {}) {
+  let records = initial;
   let commits = 0;
   let error;
   let time = instant;
@@ -28,7 +28,7 @@ function fixture() {
       commits++;
     }
   };
-  const options = {adapter, t, now: () => new Date(time)};
+  const options = {adapter, t, now: () => new Date(time), ...settings};
   let store = createLocalStore(options);
   return {
     run: (op, data) => store.run({op, ...data}),
@@ -116,6 +116,32 @@ test('nested folders, merge, trash recovery and retention', async () => {
   await run('write_settings', {settings: {trash_retention: '30'}});
   assert.deepEqual(await run('prune_trash'), {deleted: 2});
   assert.equal((await run('list_trash')).total, 0);
+});
+
+test('folder names match browser group searches and timeline rows',async()=>{
+  const {run}=fixture();
+  const folder=await run('create_folder',{name:'C++ Research'});
+  const group=await run('create',{name:'Project',folder:folder.id,tabs:[alpha,beta]});
+  await run('create',{name:'Other',tabs:[alpha]});
+  const filter={query:'c++ research',whole_word:true};
+  assert.deepEqual(await run('search',filter),{ids:[group.id],limited:false});
+  assert.deepEqual((await run('time_list',{filter})).rows.map(row=>row.group),[group.id,group.id]);
+  assert.deepEqual(await run('search',{...filter,case_sensitive:true}),{ids:[],limited:false});
+});
+
+test('old browser opening settings resolve to New window and explicit preferences win',async()=>{
+  const fresh={openLibraryAfterSaveDefault:true};
+  assert.equal((await fixture().run('read_settings')).open_library_after_save,false);
+  assert.equal((await fixture({},fresh).run('read_settings')).open_library_after_save,true);
+  const {run,reload}=fixture({settings:{open_target:'incognito',open_library_after_save:false}},fresh);
+  const {settings}=await run('startup');
+  assert.equal(settings.open_target,'new');
+  assert.equal(settings.open_library_after_save,false);
+  await run('write_settings',{settings:{open_target:'pinned',open_library_after_save:true}});
+  reload();
+  const saved=await run('read_settings');
+  assert.equal(saved.open_target,'pinned');
+  assert.equal(saved.open_library_after_save,true);
 });
 
 test('OneTab preview and import populate startup, statistics and timeline', async () => {

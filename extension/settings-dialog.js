@@ -1,3 +1,13 @@
+export function showDialog(dialog) {
+  if (dialog.open) return;
+  const invoker = document.activeElement;
+  dialog.showModal();
+  dialog.addEventListener('close', () => {
+    if (!dialog.open && (document.activeElement === document.body || dialog.contains(document.activeElement)))
+      invoker?.focus();
+  }, {once: true});
+}
+
 export function settingsTabs(dialog, heading, categories, label) {
   const nav = document.createElement('div');
   nav.className = 'settings-tabs';
@@ -8,7 +18,6 @@ export function settingsTabs(dialog, heading, categories, label) {
   const panels = {}, tabs = {};
   const keys = Object.keys(categories);
   const visibleKeys = () => keys.filter(name => !tabs[name].hidden);
-  let invoker;
   let active = keys[0];
 
   function select(key, focus = true) {
@@ -66,7 +75,6 @@ export function settingsTabs(dialog, heading, categories, label) {
       first.focus();
     }
   });
-  dialog.addEventListener('close', () => invoker?.focus());
   const body = document.createElement('div');
   body.className = 'settings-body';
   body.append(nav, content);
@@ -77,8 +85,7 @@ export function settingsTabs(dialog, heading, categories, label) {
     tabs,
     select,
     open(key) {
-      invoker = document.activeElement;
-      dialog.showModal();
+      showDialog(dialog);
       select(key ?? visibleKeys()[0] ?? keys[0]);
     }
   };

@@ -1,6 +1,6 @@
 // Rules for opening tabs from the library.
 // Tabs open in the background by default, keeping focus on Raf.
-// With that setting disabled, a single left click focuses the tab.
+// A single left click focuses an existing match even when new tabs open in the background.
 
 import {t} from './i18n.js';
 import {savedUrl} from './saved-url.js';
@@ -41,9 +41,8 @@ export async function createLibraryTab(chrome, tab, mode, windowId, options={}, 
   const {existing,created}=await serial(async()=>{
     const existing=options.matchExisting === false || target !== 'current' || mode.background ? null :
       (await chrome.tabs.query({})).find(t=>!t.incognito && t.url===url);
-    if(existing&&target==='current'&&!mode.background){
-      // Focus an existing tab only when foreground opening was requested.
-      if(foreground){
+    if(existing){
+      if(single){
         await chrome.windows.update(existing.windowId,{focused:true});
         await chrome.tabs.update(existing.id,{active:true});
       }
@@ -53,21 +52,17 @@ export async function createLibraryTab(chrome, tab, mode, windowId, options={}, 
       ...(windowId?{windowId}:{})})};
   });
   if(existing)return existing;
-  if(discard&&!single&&!foreground&&options.matchExisting!==false&&target!=='incognito')await discardWhenCommitted(chrome,created.id);
+  if(discard&&!single&&!foreground&&options.matchExisting!==false)await discardWhenCommitted(chrome,created.id);
   return created;
 }
 
 // Create target windows without focus when opening in the background.
 // If focused:false is unsupported, the caller restores focus with keepFocus.
-export async function openTargetWindow(chrome, {incognito=false,tabs=[]}={}, background=true){
-  const bad=tabs.find(tab=>!savedUrl(tab.url,true));
-  if(bad)throw Error(t('errUnopenable',shownAddress(bad)));
-  const urls=tabs.map(tab=>savedUrl(tab.url,true));
-  const options={incognito,...(urls.length?{url:urls}:{})};
+export async function openTargetWindow(chrome, background=true){
   if(background){
-    try{return await chrome.windows.create({...options,focused:false});}catch{}
+    try{return await chrome.windows.create({focused:false});}catch{}
   }
-  return chrome.windows.create(options);
+  return chrome.windows.create({});
 }
 
 // Restore focus to the Raf tab when running outside the sidebar.
