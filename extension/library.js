@@ -10,6 +10,8 @@ import {savedUrl,consumeErrorQuery} from './saved-url.js';
 import {settingsTabs,showDialog} from './settings-dialog.js';
 import {helperTimeMatches,prioritizeMatchingTabs,searchHelperFolders,searchMatcher} from './search-matching.js';
 import {syncMirror,mirrorHandle} from './folder-mirror.js';
+import {prepareImport} from './import-export.js';
+import {libraryShortcut} from './library-shortcuts.js';
 
 await initI18n(chrome);
 applyI18n(document);
@@ -466,6 +468,8 @@ function searchPayload(){
     case_sensitive:$('filterCase').checked,whole_word:$('filterWord').checked,
     startup:$('filterFrom').value,end:$('filterTo').value};
 }
+const hasSearchCriteria=payload=>Object.entries(payload).some(([key,value])=>
+  key!=='op'&&key!=='folder'&&!!value);
 let searchSequence=0;
 async function searchNow(redraw=true){
   const sequence=++searchSequence;
@@ -476,12 +480,17 @@ async function searchNow(redraw=true){
     return;
   }
   const payload=searchPayload();
-  const result=(state.query || Object.entries(payload).some(([k,v])=>!['op','query','folder'].includes(k)&&!!v))?
+  const result=hasSearchCriteria(payload)?
     await (storageState.storageMode==='helper'?searchHelperFolders(ask,payload,state.folders):ask(payload)):null;
   if(sequence!==searchSequence||state.layout!=='folder')return;
   state.searchIds=result?new Set(result.ids):null;
   state.searchLimited=!!result?.limited;
-  if(redraw)render();
+  if(redraw){
+    const heading=document.activeElement.closest('#groups .toggle-title');
+    const focusedGroup=heading?.closest('.group').id;
+    render();
+    if(focusedGroup)$(focusedGroup)?.querySelector('.toggle-title')?.focus({preventScroll:true});
+  }
 }
 
 function syncSearchLimit(){
@@ -1018,8 +1027,10 @@ function render(incremental = false, changed = new Set()) {
     const side=text('div','', 'groupside');
     side.append(dateLabel(group.created));
     const actions=text('div','', 'actions');
+    const openAll=button('↗ '+t('openAll'),e=>open(group,null,e));
+    openAll.classList.add('group-open');
     actions.append(
-      button('↗ '+t('openAll'),e=>open(group,null,e)),
+      openAll,
       iconButton(group.starred?'★':'☆',group.starred?t('unstar'):t('star'),()=>change(group,{starred:!group.starred}),group.starred),
       iconButton(group.locked?'🔒':'🔓',group.locked?t('unlock'):t('lock'),()=>change(group,{locked:!group.locked}),group.locked),
       aiTool(iconButton('AI🔒',t('aiLockHint'),()=>change(group,{ai_locked:!group.ai_locked}),group.ai_locked)),
@@ -2099,15 +2110,6 @@ function openImport(){
   clearDialogError($('importDialog'));
   showDialog($('importDialog'));
 }
-function isJsonImport(value){
-  return value.trimStart().startsWith('{');
-}
-function parseExport(value){
-  let data;
-  try{data=JSON.parse(value);}catch{throw Error(t('invalidRafExport'));}
-  if(data?.format!=='raf-export'||data.version!==1||!data.files)throw Error(t('invalidRafExport'));
-  return data.files;
-}
 async function deleteBrowserData(){
   const result=await editFields(t('deleteAllData'),[{label:t('typeDelete'),pattern:'DELETE'}],t('deleteAllData'));
   if(result?.[0]!=='DELETE')return;
@@ -2142,6 +2144,7 @@ function setupStorageSettings(){
   const panels=settingsNav.panels;
   moveSettings(panels.general,['settingLanguage','settingLegacy','settingOpenAfterSave','settingTabDate',
     'settingAddress','settingDuplicate','settingTitle','settingColorMeanings']);
+  panels.general.append(text('p',t('libraryKeyboardShortcuts'),'meta'));
   moveSettings(panels.opening,['settingConfirmOpen','settingOpenThreshold','settingOpenTarget',
     'settingBackground','settingDiscard','settingBatch','settingLimit']);
   moveSettings(panels.ai,['settingAiMode']);
@@ -2383,7 +2386,10 @@ $('search').addEventListener('input',e=>{
   searchSequence++;state.searchLimited=false;
   clearTimeout(searchTimer);
   if(state.layout==='time')searchTimer=setTimeout(()=>render(),250);
-  else {render();searchTimer=setTimeout(()=>searchNow().catch(report),250);}
+  else {
+    render();
+    if(hasSearchCriteria(searchPayload()))searchTimer=setTimeout(()=>searchNow().catch(report),250);
+  }
 });
 for(const input of document.querySelectorAll('.advanced input'))input.addEventListener('change',()=>searchNow().catch(report));
 $('selectAll').addEventListener('click',()=>{for(const g of state.groups.filter(visible))state.selected.add(g.id);render();});
@@ -2546,7 +2552,6 @@ $('dismissExportReminder').addEventListener('click',()=>{
   $('moreButton').focus();
 });
 $('cancelImport').addEventListener('click',()=>$('importDialog').close());
-$('importFile').accept='.txt,.json,text/plain,application/json';
 $('importFile').addEventListener('change',guarded(async event=>{
   const file=event.target.files[0];
   if(!file)return;
@@ -2554,26 +2559,44 @@ $('importFile').addEventListener('change',guarded(async event=>{
   $('importText').value=await file.text();
   $('importText').dispatchEvent(new Event('input'));
 }));
+let importPreview=null;
 $('importText').addEventListener('input',()=>{
+  importPreview=null;
   $('confirmImport').disabled=true;
   $('preview').textContent='';
   $('importError').textContent='';
 });
 $('previewButton').addEventListener('click',guarded(async()=>{
   const value=$('importText').value;
-  if(isJsonImport(value)){
-    parseExport(value);
-    $('preview').textContent=t('rafExportReady');
+  const prepared=prepareImport(value);
+  const {group_count,tab_count,...request}=prepared;
+  let summary;
+  if(request.op==='import_library'){
+    summary=t('rafExportReady');
+  }else if(request.op==='import_external'){
+    summary=[tp('nGroups',group_count),tp('nTabs',tab_count)].join(', ');
   }else{
     const result=await ask({op:'preview_onetab',text:value});
-    $('preview').textContent=[tp('nGroups',result.group_count),tp('nTabs',result.tab_count),
+    if($('importText').value!==value)return;
+    if(result.tab_count<=result.invalid.length)throw Error(t('errNothingToImport'));
+    summary=[tp('nGroups',result.group_count),tp('nTabs',result.tab_count),
       tp('nInvalid',result.invalid.length)].join(', ');
   }
+  $('importError').textContent='';
+  $('preview').textContent=summary;
+  importPreview={value,request};
   $('confirmImport').disabled=false;
 }));
 $('confirmImport').addEventListener('click',guarded(async()=>{
-  const value=$('importText').value;
-  await ask(isJsonImport(value)?{op:'import_library',files:parseExport(value)}:{op:'import_onetab',text:value});
+  const preview=importPreview;
+  if(!preview||preview.value!==$('importText').value)return;
+  $('confirmImport').disabled=true;
+  $('previewButton').disabled=true;
+  try{await ask(preview.request);}
+  catch(error){
+    if(importPreview===preview)$('confirmImport').disabled=false;
+    throw error;
+  }finally{$('previewButton').disabled=false;}
   $('importText').value='';$('importFile').value='';$('importText').dispatchEvent(new Event('input'));
   $('importDialog').close();await refresh();
 }));
@@ -2641,20 +2664,11 @@ document.addEventListener('keydown',e=>{
         return;
       }
     }
+    return;
   }
   if(e.key==='Escape'&&$('palette').open){$('palette').close();return;}
   if(document.querySelector('dialog[open]')||$('onboarding').hidden===false)return;
-  if(e.key==='/'&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)){
-    e.preventDefault();$('search').focus();return;
-  }
-  const focusables=[...document.querySelectorAll('#groups h2[tabindex],#groups a')];
-  if(['ArrowDown','ArrowUp'].includes(e.key)&&focusables.includes(document.activeElement)){
-    e.preventDefault();const i=focusables.indexOf(document.activeElement);
-    focusables[Math.max(0,Math.min(focusables.length-1,i+(e.key==='ArrowDown'?1:-1)))].focus();
-  }
-  if((e.key==='Enter'||e.key===' ')&&document.activeElement.matches('#groups h2[tabindex]')){
-    e.preventDefault();document.activeElement.click();
-  }
+  libraryShortcut(e,$('groups'),$('search'));
   // Delete only trashes a group when its group heading is focused, never from a tab link.
   if(e.key==='Delete'&&document.activeElement.matches('#groups .group h2[tabindex]')){
     const card=document.activeElement.closest('.group');

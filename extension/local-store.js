@@ -491,6 +491,21 @@ export function importFiles(files) {
   return {groups, folders, preferences};
 }
 
+export function externalImportFiles(groups, source, fallbackName, sizeError) {
+  const date = new Date();
+  const uid = idGenerator(() => date);
+  const imported = localDate(date);
+  let size = 0;
+  return Object.fromEntries(groups.map(({name = fallbackName, tabs, created = imported, updated = created}) => {
+    const fields = {schema: SCHEMA, id: uid(), revision: 1, name, source, created, updated, imported};
+    const content = header(fields) + renderBody(fields, tabs.map(safeTab), '', uid);
+    const length = bytes(content);
+    size += length;
+    if (length > FILE_LIMIT || size > LIBRARY_LIMIT) fail(sizeError);
+    return [`groups/${fields.id}--${slug(name)}.md`, content];
+  }));
+}
+
 // Normalize legacy helper headers while preserving current Markdown exports.
 export function portableGroup(doc) {
   try {
@@ -1246,6 +1261,7 @@ const writes = {
   save_snapshot: (o, a) => o.saveSnapshot(a),
   import_onetab: (o, a) => o.oneTab(a),
   import_library: (o, a) => o.importLibrary(a.files),
+  import_external: (o, a) => o.importLibrary(a.files),
   apply_folder_changes: (o, a) => o.applyFolderChanges(a),
   organize: runLocalPlan,
   cleanup_by_rules: runLocalPlan,
@@ -1339,7 +1355,7 @@ export function createLocalStore({adapter, t = key => key, now = () => new Date(
       operation.error('tab_count_dropped');
     const changed = Object.keys(operation.data).some(key => operation.data[key] !== current[key]) ||
       Object.keys(current).some(key => !Object.hasOwn(operation.data, key));
-    if (changed && !['backup', 'restore_backup', 'import_library', 'apply_folder_changes',
+    if (changed && !['backup', 'restore_backup', 'import_library', 'import_external', 'apply_folder_changes',
         'organize', 'cleanup_by_rules'].includes(op)) {
       const today = operation.time().slice(0, 10);
       const critical = CRITICAL.has(op) || (op === 'move_to_trash' && request.bulk);

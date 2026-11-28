@@ -640,7 +640,16 @@
   "message": "İçe aktar"
  },
  "importHelp": {
-  "message": "Bir Raf JSON dışa aktarımı veya OneTab metin dosyası seç. OneTab metnini yapıştırabilirsin."
+  "message": "Raf, Session Buddy veya Toby JSON dışa aktarımını ya da bir OneTab metin dosyasını seçin. Dışa aktarımı yapıştırabilir, yer imlerini veya okuma listenizi de içe aktarabilirsiniz."
+ },
+ "errImportFileLimit": {
+  "message": "İçe aktarma dosyaları dosya başına 10 MB ve toplamda 100 MB ile sınırlıdır."
+ },
+ "errImportHelperLimit": {
+  "message": "Bu içe aktarma, yardımcının ileti boyutu sınırını aşıyor."
+ },
+ "libraryKeyboardShortcuts": {
+  "message": "Kütüphane klavye kısayolları. / aramaya odaklanır, Esc aramayı temizler, j/k veya ↓/↑ gruplar arasında gezinir, Enter odaklı grubu genişletir veya daraltır, o grubun sekmelerini açar."
  },
  "importOneTab": {
   "message": "OneTab içe aktar"
@@ -652,7 +661,7 @@
   "message": "İçe aktarma"
  },
  "importTitle": {
-  "message": "Raf veya OneTab’den içe aktar"
+  "message": "Verileri içe aktar"
  },
  "importance": {
   "message": "Önem"

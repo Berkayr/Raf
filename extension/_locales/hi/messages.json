@@ -640,7 +640,16 @@
   "message": "आयात करें"
  },
  "importHelp": {
-  "message": "Raf की JSON निर्यात फ़ाइल या OneTab की टेक्स्ट फ़ाइल चुनें। OneTab का टेक्स्ट पेस्ट भी कर सकते हैं।"
+  "message": "Raf, Session Buddy या Toby का JSON निर्यात या OneTab की टेक्स्ट फ़ाइल चुनें। आप निर्यात का डेटा पेस्ट कर सकते हैं या बुकमार्क और पढ़ने की सूची आयात कर सकते हैं।"
+ },
+ "errImportFileLimit": {
+  "message": "आयात की सीमा प्रति फ़ाइल 10 MB और कुल 100 MB है।"
+ },
+ "errImportHelperLimit": {
+  "message": "यह आयात सहायक की संदेश आकार सीमा से अधिक है।"
+ },
+ "libraryKeyboardShortcuts": {
+  "message": "लाइब्रेरी के कीबोर्ड शॉर्टकट। / खोज पर फ़ोकस करता है, Esc खोज साफ़ करता है, j/k या ↓/↑ से समूहों के बीच जाएँ, Enter से फ़ोकस वाला समूह फैलाएँ या समेटें और o से उसके टैब खोलें।"
  },
  "importOneTab": {
   "message": "OneTab आयात करें"
@@ -652,7 +661,7 @@
   "message": "आयात"
  },
  "importTitle": {
-  "message": "Raf या OneTab से आयात करें"
+  "message": "डेटा आयात करें"
  },
  "importance": {
   "message": "महत्व"

@@ -94,6 +94,43 @@ class RafTests(unittest.TestCase):
         self.assertEqual(preview['groups'][1][2]['title'],'https://example.org/b')
         self.assertEqual(self.raf.run({'op':'import_onetab','text':sample})['group_count'],2)
 
+    def test_external_import_from_extension_rolls_back_as_a_batch(self):
+        export = {'lists': [
+            {'title': 'First', 'createdAt': '2024-06-01T09:15:00Z', 'cards': [
+                {'url': 'https://example.test', 'title': 'Original', 'customTitle': 'Custom [title]'}]},
+            {'title': 'Second', 'cards': [{'url': 'javascript:alert(1)'}]},
+        ]}
+        converted = subprocess.run(
+            ['node', '--import', './extension/locale-setup.mjs', '--input-type=module', '-e',
+             "import {readFileSync} from 'node:fs'; import {prepareImport} from './extension/import-export.js';"
+             "process.stdout.write(JSON.stringify(prepareImport(readFileSync(0, 'utf8'))));"],
+            cwd=Path(__file__).resolve().parent.parent, input=json.dumps(export),
+            encoding='utf-8', capture_output=True, check=True, timeout=10,
+        )
+        request = json.loads(converted.stdout)
+        existing = self.create()
+        atomic = self.raf.atomic
+
+        def fail_second_import(path, data):
+            if path.name.endswith('--second.md'):
+                raise OSError('simulated write failure')
+            return atomic(path, data)
+
+        with patch.object(self.raf, 'atomic', side_effect=fail_second_import):
+            with self.assertRaisesRegex(OSError, 'simulated write failure'):
+                self.raf.run(request)
+        self.assertEqual([group['id'] for group in self.raf.run({'op': 'list'})['groups']], [existing['id']])
+        self.assertFalse(list(self.raf.root.glob('trash/*.md')))
+
+        self.assertEqual(self.raf.run(request), {'group_count': 2, 'tab_count': 2})
+        groups = self.raf.run({'op': 'list'})['groups']
+        first, second = (self.raf.run({'op': 'read', 'id': next(g['id'] for g in groups if g['name'] == name)})
+                         for name in ('First', 'Second'))
+        self.assertEqual(first['fields']['created'], '2024-06-01T09:15:00.000Z')
+        self.assertEqual(first['tabs'][0]['title'], 'Custom [title]')
+        self.assertEqual(second['tabs'][0]['url'], 'about:invalid')
+        self.assertEqual(second['tabs'][0]['blocked_url'], 'javascript:alert(1)')
+
     def test_paging_and_conflict_detection(self):
         for i in range(35): self.raf.run({'op':'create','name':str(i)})
         page=self.raf.run({'op':'list','size':10})

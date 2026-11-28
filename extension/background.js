@@ -27,6 +27,8 @@ let localStore;
 const libraryUrl = chrome.runtime.getURL('library.html');
 const policy = storagePolicy(chrome.storage.local);
 const mutating = new Set([...localWrites, 'resolve_conflict', 'undo_organize', 'accept_suggestion', 'reject_suggestion']);
+// Leave space for the locale and frame correlation fields added by sendNative.
+const NATIVE_IMPORT_LIMIT = 16_000_000 - 100;
 let work = Promise.resolve();
 function exclusive(run) {
   const result = work.then(run);
@@ -344,6 +346,11 @@ async function call(request) {
     const run = payload => nativeCall({...payload, _locale: request._locale ?? bcp47()});
     if (request.op === 'export_library') result = await exportHelper(run);
     else if (request.op === 'import_library') result = await importHelper(run, request.files);
+    else if (request.op === 'import_external') {
+      if (new TextEncoder().encode(JSON.stringify(request)).length > NATIVE_IMPORT_LIMIT)
+        throw Error(t('errImportHelperLimit'));
+      result = await run(request);
+    }
     else result = await nativeCall(request);
   }
   const changed = request.op === 'prune_trash' ? Boolean(result?.deleted) :
@@ -591,7 +598,7 @@ async function control(request, sender) {
         return result;
       }
       const result=await call(payload);
-      if(['import_library','restore_backup'].includes(payload.op))await scheduleAutosave().catch(()=>{});
+      if(['import_library','import_external','restore_backup'].includes(payload.op))await scheduleAutosave().catch(()=>{});
       return result;
     }
     default:

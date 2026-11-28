@@ -76,6 +76,14 @@ Folders appear in the sidebar. Use **New folder** to create one; folders can be 
 
 Search the library with **Search titles, addresses, notes or folders…**. Sort by **Newest**, **Oldest**, **A–Z**, or **Recently changed**. Switch layout between **By folder** and **By time**. The fold control uses **Collapse all** and **Expand all**. Expand **Search filters** to filter **Starred**, **With notes**, **Task**, **Archive**, or **Named only**, and to enable **Match case**, **Whole word**, or a **From** / **To** date range.
 
+Press **/** to focus search and **Esc** to clear it and leave the search box. In the group view, **j** or **↓** moves focus to the next group and **k** or **↑** moves to the previous one. Press **Enter** to expand or collapse the focused group, or **o** to open its tabs with the usual bulk-opening confirmation.
+
+### Import saved tabs
+
+Choose **Import** from the library menu, select a file or paste the export, and choose **Preview** and then **Import**. Raf recognizes Raf JSON, OneTab text, Session Buddy v3 and v4 JSON, and Toby JSON by their contents. The dialog also offers **Bookmarks** and **Reading list**.
+
+Session Buddy sessions and collections become Raf groups. Tabs from multiple windows stay in source order in the same group. Each Toby list becomes a group, with custom card titles taking precedence when present. Both browser storage and the local helper support these imports.
+
 Press **Ctrl+K** or **Cmd+K** to open **Commands** and search commands or groups. Press **/** outside a text field to focus the search box.
 
 ## 5. Opening tabs again

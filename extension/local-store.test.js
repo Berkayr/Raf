@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {t} from './i18n.js';
-import {createLocalStore} from './local-store.js';
+import {createLocalStore, FILE_LIMIT, importFiles} from './local-store.js';
+import {prepareImport} from './import-export.js';
 import {idbAdapter} from './local-store-idb.js';
 
 const day = 86_400_000;
@@ -42,6 +43,61 @@ function fixture(initial = {}, settings = {}) {
 
 const expected = doc => ({id: doc.id, expected_revision: doc.revision, expected_summary: doc.summary});
 const groupPath = id => 'groups/' + id + '--fixture.md';
+
+test('Session Buddy v3 and v4 preserve names, dates and window order', () => {
+  const v3 = prepareImport(JSON.stringify({sessions: [{name: 'Research', date: '2024-02-03 11:12:13',
+    windows: [{tabs: [alpha, {}, null]}, {tabs: [beta]}]}]}));
+  const v4 = prepareImport(JSON.stringify({collections: [{title: 'Reading', createdAt: 1706958733000,
+    updatedAt: '2024-02-04T00:00:00Z', folders: [
+      {links: [{...beta, createdAt: '2024-02-03T12:05:00+01:00'}]}, {items: [alpha]}
+    ]}]}));
+  for (const [prepared, name, ordered] of [[v3, 'Research', [alpha, beta]], [v4, 'Reading', [beta, alpha]]]) {
+    assert.equal(prepared.op, 'import_external');
+    assert.equal(prepared.group_count, 1);
+    assert.equal(prepared.tab_count, 2);
+    const [doc] = importFiles(prepared.files).groups.values();
+    assert.equal(doc.fields.name, name);
+    assert.equal(doc.fields.created, '2024-02-03T11:12:13.000Z');
+    assert.deepEqual(doc.tabs.map(tab => [tab.url, tab.title, tab.source_order]),
+      ordered.map((tab, index) => [tab.url, tab.title, index]));
+    if (prepared === v4) {
+      assert.equal(doc.fields.updated, '2024-02-04T00:00:00.000Z');
+      assert.equal(doc.tabs[0].added, '2024-02-03T11:05:00.000Z');
+    }
+  }
+});
+
+test('Toby uses custom titles, drops missing URLs and neutralizes dangerous URLs', async () => {
+  const blocked = ['jav\tascript:alert(1)', 'data:text/html,test', 'vbscript:alert(1)'];
+  const request = prepareImport(JSON.stringify({lists: [
+    {title: 'Work', cards: [{...alpha, customTitle: 'Custom [title]'}, {title: 'No URL'}]},
+    {name: 'Blocked', cards: blocked.map(url => ({url}))}, {cards: []}
+  ]}));
+  const {run, commits, failNextCommit} = fixture();
+  const {op, files} = request;
+  failNextCommit(Error('write failed'));
+  await assert.rejects(run(op, {files}), /write failed/);
+  assert.equal(commits(), 0);
+  assert.equal((await run('list')).total, 0);
+  assert.equal((await run(op, {files})).tab_count, 4);
+  assert.equal(commits(), 1);
+  const {groups} = await run('list');
+  const read = name => run('read', {id: groups.find(group => group.name === name).id});
+  assert.equal((await read('Work')).tabs[0].title, 'Custom [title]');
+  assert.deepEqual((await read('Blocked')).tabs.map(tab => [tab.url, tab.blocked_url]),
+    blocked.map(url => ['about:invalid', url]));
+});
+
+test('external import rejects unknown, empty and oversized JSON', () => {
+  for (const value of ['{broken', '[]', '{"tabs":[]}', '{"sessions":[]}', '{"collections":[{}]}',
+    '{"lists":[{"cards":[]}]}', '{"lists":"wrong"}']) {
+    assert.throws(() => prepareImport(value), {message: t('errNothingToImport')});
+  }
+  const oversized = JSON.stringify({lists: [{cards: [alpha]}], padding: 'ç'.repeat(FILE_LIMIT / 2)});
+  assert.throws(() => prepareImport(oversized), {message: t('errImportFileLimit')});
+  assert.deepEqual(prepareImport('https://example.test | One'), {op: 'import_onetab', text: 'https://example.test | One'});
+  assert.deepEqual(prepareImport('{"format":"raf-export","version":1,"files":{}}'), {op: 'import_library', files: {}});
+});
 
 function markdown(id, body, fields = {}) {
   const header = {schema: 'raf/v2', id, revision: 1, name: 'Fixture', ...fields};
@@ -454,4 +510,12 @@ test('folder sync backs up before its single commit and rolls back invalid or fa
   const backup = Object.values(records()).find(record => record.reason === 'apply_folder_changes');
   assert.deepEqual(backup.records['group:' + first.id], original['group:' + first.id]);
   assert.deepEqual(backup.records['group:' + second.id], original['group:' + second.id]);
+});
+
+test('external import files make dangerous addresses inert before reaching the helper', async () => {
+  const {externalImportFiles} = await import('./local-store.js');
+  const files = externalImportFiles([{name: 'x', tabs: [{url: 'javascript:alert(1)', title: 'bad'}, {url: 'https://example.com', title: 'ok'}]}], 'toby', 'x', 'too big');
+  const text = Object.values(files)[0];
+  assert.doesNotMatch(text, /\]\(javascript:/i);
+  assert.match(text, /https:\/\/example\.com/);
 });

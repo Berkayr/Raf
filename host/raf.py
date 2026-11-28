@@ -770,6 +770,40 @@ class Raf:
         self.atomic(p, data)
         return self.summary(p)
 
+    def import_external(self, files):
+        if not isinstance(files, dict) or not files:
+            raise ValueError(t('path_invalid'))
+        occupied = {p.name[:26] for p in self.files()}
+        pending = []
+        for file, data in files.items():
+            match = GROUP.fullmatch(file.removeprefix('groups/')) if file.startswith('groups/') else None
+            if not match or not isinstance(data, str):
+                raise ValueError(t('path_invalid'))
+            if len(data.encode('utf-8')) > 10 * 1024 * 1024:
+                raise ValueError(t('message_too_large'))
+            doc = parse(data)
+            fields, tabs = doc['fields'], doc['tabs']
+            if fields.get('id') != match[1] or not isinstance(fields.get('name'), str) or not tabs:
+                raise ValueError(t('group_id_invalid'))
+            ident = uid()
+            while ident in occupied:
+                ident = uid()
+            occupied.add(ident)
+            path = self.path(f'groups/{ident}{match[0][26:]}')
+            pending.append((path, update_header(data, {'id': ident}) + doc['body'], len(tabs)))
+
+        created = []
+        try:
+            for path, data, _ in pending:
+                self.atomic(path, data)
+                created.append(path)
+        except Exception:
+            for path in created:
+                path.unlink(missing_ok=True)
+            self._file_list_cache = None
+            raise
+        return {'group_count': len(created), 'tab_count': sum(count for _, _, count in pending)}
+
     def migrate_order(self, a):
         """Legacy, one-off migration: write original source positions (source_order) onto tabs.
 
@@ -1056,7 +1090,7 @@ class Raf:
             with self.lock():
                 return self._run(a)
         if op in {'create','edit','move_to_trash','empty_trash','restore_trash','prune_trash',
-                              'import_onetab','save_snapshot','resolve_conflict','write_settings',
+                              'import_onetab','import_external','save_snapshot','resolve_conflict','write_settings',
                               'create_folder','edit_folder','delete_folder','merge',
                               'write_last_save','delete_last_save','organize','undo_organize',
                               'backup','restore_backup','keep_cleanup','cleanup_by_rules',
@@ -1080,7 +1114,7 @@ class Raf:
                     if op == 'cleanup_by_rules': return {'ops': [], 'changed': 0}
                     if op == 'write_settings': return self.settings()
                     if op == 'delete_empty_groups': return {'deleted': 0}
-                critical = op in {'import_onetab', 'merge', 'empty_trash', 'resolve_conflict',
+                critical = op in {'import_onetab', 'import_external', 'merge', 'empty_trash', 'resolve_conflict',
                                   'organize', 'undo_organize', 'cleanup_by_rules', 'accept_suggestion',
                                   'delete_empty_groups', 'restore_trash_tab'}
                 if op == 'move_to_trash' and a.get('bulk'):
@@ -1122,7 +1156,7 @@ class Raf:
                 if self._count_cache_dirty:
                     self.write_json(self.path('backups/count-cache.json'), self._count_cache)
                     self._count_cache_dirty = False
-                if op in {'create', 'edit', 'move_to_trash', 'restore_trash', 'import_onetab',
+                if op in {'create', 'edit', 'move_to_trash', 'restore_trash', 'import_onetab', 'import_external',
                           'merge', 'organize', 'undo_organize', 'resolve_conflict',
                           'cleanup_by_rules', 'keep_cleanup', 'accept_suggestion',
                           'delete_empty_groups', 'restore_trash_tab',
@@ -1517,6 +1551,8 @@ class Raf:
             p.unlink()
             p.with_suffix('.trash.json').unlink(missing_ok=True)
             return created
+        if op == 'import_external':
+            return self.import_external(a['files'])
         if op == 'preview_onetab' or op == 'import_onetab':
             parsed = import_onetab(a['text'])
             if op == 'preview_onetab':

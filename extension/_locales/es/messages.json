@@ -640,7 +640,16 @@
   "message": "Importar"
  },
  "importHelp": {
-  "message": "Elige una exportación JSON de Raf o un archivo de texto de OneTab. También puedes pegar el texto de OneTab."
+  "message": "Elige una exportación JSON de Raf, Session Buddy o Toby, o un archivo de texto de OneTab. También puedes pegar la exportación o importar tus marcadores o tu lista de lectura."
+ },
+ "errImportFileLimit": {
+  "message": "Los archivos de importación tienen un límite de 10 MB por archivo y 100 MB en total."
+ },
+ "errImportHelperLimit": {
+  "message": "La importación supera el límite de tamaño de mensaje del asistente."
+ },
+ "libraryKeyboardShortcuts": {
+  "message": "Atajos de teclado de la biblioteca. / enfoca la búsqueda, Esc la borra, j/k o ↓/↑ desplaza el foco entre grupos, Intro expande o contrae el grupo enfocado y o abre sus pestañas."
  },
  "importOneTab": {
   "message": "Importar OneTab"
@@ -652,7 +661,7 @@
   "message": "Importación"
  },
  "importTitle": {
-  "message": "Importar de Raf o OneTab"
+  "message": "Importar datos"
  },
  "importance": {
   "message": "Importancia"
