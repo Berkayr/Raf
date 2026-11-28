@@ -335,6 +335,24 @@ export async function closableTabs(tabs, get) {
   });
 }
 
+// Names a saved window after its most common sites; the date is already shown on the card.
+export function siteName(tabs) {
+  const counts = new Map();
+  for (const tab of tabs) {
+    let host;
+    try {
+      const url = new URL(tab.url);
+      if (!/^https?:$/.test(url.protocol)) continue;
+      host = url.hostname.replace(/^www\./, '');
+    } catch { continue; }
+    if (host) counts.set(host, (counts.get(host) || 0) + 1);
+  }
+  const hosts = [...counts.keys()].sort((a, b) => counts.get(b) - counts.get(a));
+  if (!hosts.length) return '';
+  const rest = hosts.length - 2;
+  return hosts.slice(0, 2).join(', ') + (rest > 0 ? ` +${rest}` : '');
+}
+
 export async function saveWindows(windows, write, close, options = {}) {
   const groups = [];
   const closings = [];
@@ -354,7 +372,7 @@ export async function saveWindows(windows, write, close, options = {}) {
     });
     if (!tabs.length) continue;
     const payload = {
-      op: 'create', name: options.name || t('autoNameWindow',new Date().toLocaleString(bcp47())),
+      op: 'create', name: options.name || siteName(tabs) || t('autoNameWindow',new Date().toLocaleString(bcp47())),
       tabs: await Promise.all(tabs.map(async tab => {
         const address=cleanUrl(tab.url, options.cleanTracking);
         const {youtubeSeconds,...meta}=options.tabMeta ? await options.tabMeta(tab) : {};

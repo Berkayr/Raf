@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {saveWindows, openMode, restoreTabs, cleanUrl, ensureLibrary, restoreGroups, undoGroups, reminderTime, tabGroupMeta, buildLiveTabs, reconcileGroupCards, computeStatistics, timeBuckets, openingPlan, tabsToDiscard} from './core.js';
+import {saveWindows, siteName, openMode, restoreTabs, cleanUrl, ensureLibrary, restoreGroups, undoGroups, reminderTime, tabGroupMeta, buildLiveTabs, reconcileGroupCards, computeStatistics, timeBuckets, openingPlan, tabsToDiscard} from './core.js';
 
 test('bulk opening confirmation uses the configurable threshold',()=>{
   assert.equal(openingPlan(8,false).confirm,false);
@@ -219,4 +219,12 @@ test('a tab that navigates during saving stays open and is left out of undo', as
     {getTab: async id => now[id]});
   assert.deepEqual(closed, [1]);
   assert.deepEqual(result.savedTabs.map(tab => tab.id), [1]);
+});
+
+test('saved windows are named after their most common sites', () => {
+  const tabs = ['https://www.youtube.com/a','https://youtube.com/b','https://github.com/x','https://a.test','https://b.test','brave://settings']
+    .map(url => ({url}));
+  assert.equal(siteName(tabs), 'youtube.com, github.com +2');
+  assert.equal(siteName([{url:'https://only.test/a'}]), 'only.test');
+  assert.equal(siteName([{url:'not a url'}]), '');
 });
