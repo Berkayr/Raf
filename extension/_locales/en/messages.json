@@ -2128,22 +2128,22 @@
   "message": "Nothing here yet."
  },
  "mirrorTitle": {
-  "message": "Markdown folder copy"
+  "message": "Markdown folder sync"
  },
  "mirrorHelp": {
-  "message": "Raf writes a copy of your library to a folder you choose. Changes made in that folder are not read back; Raf skips files it did not write or that were edited."
+  "message": "Raf synchronizes groups and folders in both directions with the folder you choose. You can share that folder across devices."
  },
  "mirrorChoose": {
   "message": "Choose folder"
  },
  "mirrorSync": {
-  "message": "Copy now"
+  "message": "Sync now"
  },
  "mirrorReconnect": {
   "message": "Reconnect folder"
  },
  "mirrorStop": {
-  "message": "Stop copying"
+  "message": "Stop syncing"
  },
  "mirrorUnsupported": {
   "message": "This browser does not support writing to a folder. Use Export instead."
@@ -2165,7 +2165,7 @@
   }
  },
  "mirrorSynced": {
-  "message": "Copied to “$P1$” at $P2$.",
+  "message": "Synced with “$P1$” at $P2$.",
   "placeholders": {
    "p1": {
     "content": "$1"
@@ -2176,7 +2176,7 @@
   }
  },
  "mirrorConflicts": {
-  "message": "Skipped files: $P1$ ($P2$)",
+  "message": "Conflicts: $P1$ ($P2$).",
   "placeholders": {
    "p1": {
     "content": "$1"
@@ -2187,12 +2187,61 @@
   }
  },
  "mirrorCorrupt": {
-  "message": "The .raf-mirror.json file in the folder is damaged. Nothing was changed."
+  "message": "The sync state file in this folder is damaged. Nothing was changed."
  },
  "mirrorEmpty": {
-  "message": "The library has no groups, so the folder was left unchanged."
+  "message": "No groups were found in the library or folder. Sync stopped to protect your data."
  },
- "mirrorOther": {
-  "message": "This folder holds the copy of another Raf library. Nothing was changed; choose another folder."
+ "mirrorIncomingTrashed": {
+  "message": "Imported or updated: $P1$. Moved to Trash: $P2$.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "mirrorConflictCount": {
+  "message": "Conflicts: $P1$.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorSkipped": {
+  "message": "Skipped files: $P1$ ($P2$).",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "mirrorMassDelete": {
+  "message": "$P1$ groups were deleted from the folder. Confirm to move them to Trash in Raf.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorAllowDeletes": {
+  "message": "Confirm deletions"
+ },
+ "conflictCopyName": {
+  "message": "$P1$ (conflict copy)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorChanged": {
+  "message": "The library or folder changed during sync. Run sync again."
  }
 }

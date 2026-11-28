@@ -13,9 +13,10 @@ const CRITICAL = new Set(['import_onetab', 'import_library', 'merge', 'empty_tra
 const HOST_WRITES = new Set(['accept_suggestion', 'reject_suggestion', 'resolve_conflict',
   'undo_organize', 'ai_mode']);
 const DAY = 86_400_000;
-const FILE_LIMIT = 10 * 1024 * 1024;
+export const FILE_LIMIT = 10 * 1024 * 1024;
 const LIBRARY_LIMIT = 100 * 1024 * 1024;
 const RESPONSE_LIMIT = 900_000;
+const FOLDER_SYNC_SOURCES = 'folder-sync-sources';
 const encoder = new TextEncoder();
 const defaults = {
   clean_tracking: false, excluded_domains: [], duplicates: 'allow', duplicate_title: 'keep',
@@ -229,14 +230,16 @@ function renderBody(fields, tabs, extra, uid) {
   return lines.join('\n') + '\n';
 }
 
+export async function sha256(text) {
+  const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', encoder.encode(text)));
+  return Array.from(hash, byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
 async function makeRecord(file, text, expectedCount) {
   const doc = parseMarkdown(text);
   if (expectedCount !== undefined && doc.tabs.length !== expectedCount) fail('Tab count dropped unexpectedly');
-  const data = encoder.encode(text);
-  if (data.length > FILE_LIMIT) fail('File exceeds 10 MB');
-  const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', data));
-  const summary = Array.from(hash, byte => byte.toString(16).padStart(2, '0')).join('');
-  return {file, ...doc, text, summary};
+  if (bytes(text) > FILE_LIMIT) fail('File exceeds 10 MB');
+  return {file, ...doc, text, summary: await sha256(text)};
 }
 
 function summarize(record) {
@@ -362,7 +365,8 @@ function statistics(groups, folders, current, label) {
     tasks: groups.filter(g => g.fields.task).length, archived: groups.filter(g => g.fields.archived).length};
 }
 
-const GROUP_FILE = /^groups\/([0-9A-HJKMNP-TV-Z]{26})--[\p{L}\p{N}_-]+\.md$/u;
+export const GROUP_FILE = /^groups\/([0-9A-HJKMNP-TV-Z]{26})--[\p{L}\p{N}_-]+\.md$/u;
+export const FOLDER_JSON_FILE = /^folders\/([0-9A-HJKMNP-TV-Z]{26})\.json$/u;
 const FOLDER_FILE = /^folders\/([0-9A-HJKMNP-TV-Z]{26})\.(?:json|md)$/u;
 const validId = value => typeof value === 'string' && ID.test(value);
 const groupFile = (id, name) => `groups/${id}--${slug(name)}.md`;
@@ -371,7 +375,8 @@ const values = (data, prefix) => entries(data, prefix).map(([, value]) => value)
 const countTabs = data => values(data, 'group').reduce((count, item) => count + item.tabs.length, 0);
 const backupEntry = ({records, ...item}) => item;
 const settings = data => ({...defaults, ...data.settings});
-const fileCount = data => Object.keys(data).length + entries(data, 'trash').length;
+const fileCount = data => Object.keys(data).filter(key => key !== FOLDER_SYNC_SOURCES).length +
+  entries(data, 'trash').length;
 const snapshots = data => values(data, 'backup').sort((a, b) => cmp(b.file, a.file));
 const document = ({fields, tabs, body, text, summary}) => ({fields, tabs, body, text, summary});
 const minutePrefix = date => date.slice(0, 19).replaceAll(':', '-');
@@ -816,16 +821,7 @@ class Operation {
     const {groups, folders, preferences} = importFiles(files);
     const occupied = new Set([...groups.keys(), ...folders.keys(), ...this.groups().map(g => g.fields.id),
       ...values(this.data, 'trash').map(g => g.fields.id), ...this.folders().map(f => f.id)]);
-    const freshId = () => {
-      for (let attempt = 0; attempt < 100; attempt++) {
-        const id = this.uid();
-        if (!validId(id)) fail('Invalid generated id');
-        if (occupied.has(id)) continue;
-        occupied.add(id);
-        return id;
-      }
-      fail('Unable to allocate an import id');
-    };
+    const freshId = () => this.freshImportId(occupied);
     const groupIds = new Map([...groups.keys()].map(id => [id,
       this.data['group:' + id] || values(this.data, 'trash').some(doc => doc.fields.id === id) ? freshId() : id]));
     const folderIds = new Map([...folders.keys()].map(id => [id, this.data['folder:' + id] ? freshId() : id]));
@@ -867,6 +863,114 @@ class Operation {
     this.backup('import_library');
     Object.assign(this.data, changed);
     return {group_count: groups.size, folder_count: folders.size, tab_count: countTabs(changed)};
+  }
+
+  freshImportId(occupied) {
+    for (let attempt = 0; attempt < 100; attempt++) {
+      const id = this.uid();
+      if (!validId(id)) fail('Invalid generated id');
+      if (occupied.has(id)) continue;
+      occupied.add(id);
+      return id;
+    }
+    fail('Unable to allocate an import id');
+  }
+
+  async applyFolderChanges({upserts = {}, removes = [], copies = {}, expected}) {
+    if (!object(upserts) || !object(copies) || !Array.isArray(removes) || removes.some(id => !validId(id)))
+      this.error('errInvalidRequest', 'Invalid request');
+    const {files} = this.exportLibrary();
+    if (expected !== undefined && expected !== await sha256(JSON.stringify(files))) {
+      this.error('mirrorChanged');
+    }
+
+    const requests = [];
+    let totalSize = 0;
+    for (const [inputs, copy] of [[upserts, false], [copies, true]]) {
+      for (const [path, content] of Object.entries(inputs)) {
+        if (!GROUP_FILE.test(path) && !FOLDER_JSON_FILE.test(path))
+          fail('Invalid library path');
+        const {groups, folders} = importFiles({[path]: content});
+        totalSize += bytes(content);
+        if (totalSize > LIBRARY_LIMIT) fail('Library exceeds its 10 MB file or 100 MB total limit');
+        if (copy && Object.hasOwn(upserts, path)) this.error('errInvalidRequest', 'Invalid request');
+        requests.push({path, content, copy, doc: groups.values().next().value, folder: folders.values().next().value});
+      }
+    }
+    const removeIds = new Set(removes);
+    for (const id of removeIds) this.group(id);
+    const groups = new Map(this.groups().map(doc => [doc.fields.id, doc]));
+    const trashedIds = new Set([...values(this.data, 'trash').map(doc => doc.fields.id), ...removeIds]);
+    const folders = new Map(this.folders().map(folder => [folder.id, folder]));
+    const occupied = new Set([...groups.keys(), ...trashedIds, ...folders.keys(),
+      ...requests.map(({doc, folder}) => doc?.fields.id ?? folder.id)]);
+    const staged = {};
+    const paths = Object.create(null);
+    const sources = {...this.data[FOLDER_SYNC_SOURCES]};
+    let imported = 0, updated = 0, copied = 0;
+
+    for (const {path, content, copy, doc, folder} of requests) {
+      const id = doc?.fields.id ?? folder.id;
+      const source = await sha256(content);
+      const prior = sources[path];
+      // A commit may have succeeded before the corresponding file could be written.
+      if (prior?.source === source && (!prior.copy || copy) && Object.hasOwn(files, prior.target) &&
+          (prior.copy || prior.target === path || !Object.hasOwn(files, path)) &&
+          await sha256(files[prior.target]) === prior.output &&
+          !removeIds.has(GROUP_FILE.exec(prior.target)?.[1])) {
+        if (!prior.copy) paths[path] = prior.target;
+        continue;
+      }
+
+      const existing = doc ? groups.get(id) : folders.get(id);
+      const inPlace = !copy && (doc ? existing?.file === path && !removeIds.has(id) : Boolean(existing));
+      const collides = doc ? groups.has(id) || trashedIds.has(id) : false;
+      const targetId = copy || (!inPlace && collides) ? this.freshImportId(occupied) : id;
+      const name = doc?.fields.name ?? folder.name;
+      const targetName = copy ? plainLine(this.label('conflictCopyName', name + ' (conflict copy)', name)) : name;
+      let target, output;
+      if (doc) {
+        target = copy ? groupFile(targetId, targetName) : 'groups/' + targetId + path.slice(33);
+        const body = rewriteImportedBody(doc, candidate => candidate === id ? targetId : candidate, this.uid);
+        const edits = {...(targetId !== id && {id: targetId}), ...(copy && {name: targetName})};
+        const front = Object.keys(edits).length ? updateHeader(doc.text, edits) : doc.text.slice(0, doc.text.length - doc.body.length);
+        const record = await makeRecord(target, front + body, doc.tabs.length);
+        staged['group:' + targetId] = record;
+        groups.set(targetId, record);
+        output = record.summary;
+      } else {
+        target = 'folders/' + targetId + '.json';
+        const item = {...folder, id: targetId, name: targetName};
+        staged['folder:' + targetId] = item;
+        folders.set(targetId, item);
+        output = await sha256(json(item));
+      }
+
+      if (copy) copied++;
+      else {
+        paths[path] = target;
+        if (inPlace) updated++; else imported++;
+      }
+      if (source !== output) sources[path] = {source, target, output, copy};
+      else delete sources[path];
+    }
+
+    for (const {id, parent} of folders.values()) {
+      folderParent(id, parent, key => folders.get(key), this.error);
+    }
+    if (removeIds.size || Object.keys(staged).length) {
+      for (const [path, {target}] of Object.entries(sources)) {
+        const groupId = GROUP_FILE.exec(target)?.[1];
+        if (groupId ? !groups.has(groupId) || removeIds.has(groupId) :
+          !folders.has(FOLDER_FILE.exec(target)?.[1])) delete sources[path];
+      }
+      this.backup('apply_folder_changes');
+      for (const id of removeIds) this.moveToTrash({id});
+      Object.assign(this.data, staged);
+      if (Object.keys(sources).length) this.data[FOLDER_SYNC_SOURCES] = sources;
+      else delete this.data[FOLDER_SYNC_SOURCES];
+    }
+    return {imported, updated, trashed: removeIds.size, copied, paths};
   }
 }
 
@@ -1137,6 +1241,7 @@ const writes = {
   save_snapshot: (o, a) => o.saveSnapshot(a),
   import_onetab: (o, a) => o.oneTab(a),
   import_library: (o, a) => o.importLibrary(a.files),
+  apply_folder_changes: (o, a) => o.applyFolderChanges(a),
   organize: runLocalPlan,
   cleanup_by_rules: runLocalPlan,
   keep_cleanup: keepCleanup,
@@ -1168,6 +1273,21 @@ function recordCount(operation, count) {
   if (counter.at(-1)?.tab !== count) {
     operation.data.counter = [...counter, {date: operation.time(), tab: count}].slice(-100);
   }
+}
+
+function folderDecrease(current, next, {removes = [], upserts = {}}) {
+  const removed = new Set(removes);
+  let total = 0;
+  for (const id of removed) total += current['group:' + id]?.tabs.length ?? 0;
+  for (const file of Object.keys(upserts)) {
+    const match = GROUP_FILE.exec(file);
+    const id = match?.[1];
+    const old = id && !removed.has(id) ? current['group:' + id] : null;
+    if (old && old.file === file && next['group:' + id]) {
+      total += Math.max(0, old.tabs.length - next['group:' + id].tabs.length);
+    }
+  }
+  return total;
 }
 
 export const localWrites = new Set([...Object.keys(writes), 'delete_all_data']);
@@ -1205,12 +1325,14 @@ export function createLocalStore({adapter, t = key => key, now = () => new Date(
     const result = await writes[op](operation, request);
     const after = countTabs(operation.data);
     const allowed = op === 'edit' ? Math.trunc(Number(request.allowed_decrease ?? 0)) :
-      op === 'move_to_trash' ? current['group:' + request.id].tabs.length : 0;
+      op === 'move_to_trash' ? current['group:' + request.id].tabs.length :
+      op === 'apply_folder_changes' ? folderDecrease(current, operation.data, request) : 0;
     if (op !== 'restore_backup' && (!Number.isFinite(allowed) || before - after > allowed))
       operation.error('tab_count_dropped');
     const changed = Object.keys(operation.data).some(key => operation.data[key] !== current[key]) ||
       Object.keys(current).some(key => !Object.hasOwn(operation.data, key));
-    if (changed && !['backup', 'restore_backup', 'import_library', 'organize', 'cleanup_by_rules'].includes(op)) {
+    if (changed && !['backup', 'restore_backup', 'import_library', 'apply_folder_changes',
+        'organize', 'cleanup_by_rules'].includes(op)) {
       const today = operation.time().slice(0, 10);
       const critical = CRITICAL.has(op) || (op === 'move_to_trash' && request.bulk);
       if (critical || !snapshots(current).some(item => item.date.startsWith(today))) {

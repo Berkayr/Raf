@@ -2128,22 +2128,22 @@
   "message": "यहाँ अभी कुछ नहीं है।"
  },
  "mirrorTitle": {
-  "message": "Markdown फ़ोल्डर प्रति"
+  "message": "Markdown फ़ोल्डर सिंक"
  },
  "mirrorHelp": {
-  "message": "Raf आपकी लाइब्रेरी की प्रति चुने हुए फ़ोल्डर में लिखता है। उस फ़ोल्डर के बदलाव वापस नहीं पढ़े जाते; Raf उन फ़ाइलों को छोड़ देता है जो उसने नहीं लिखीं या जो संपादित हुईं।"
+  "message": "Raf आपके चुने हुए फ़ोल्डर के साथ समूहों और फ़ोल्डरों को दोनों दिशाओं में सिंक करता है। आप यह फ़ोल्डर कई डिवाइस पर साझा कर सकते हैं।"
  },
  "mirrorChoose": {
   "message": "फ़ोल्डर चुनें"
  },
  "mirrorSync": {
-  "message": "अभी कॉपी करें"
+  "message": "अभी सिंक करें"
  },
  "mirrorReconnect": {
   "message": "फ़ोल्डर फिर से जोड़ें"
  },
  "mirrorStop": {
-  "message": "कॉपी करना रोकें"
+  "message": "सिंक रोकें"
  },
  "mirrorUnsupported": {
   "message": "यह ब्राउज़र फ़ोल्डर में लिखने का समर्थन नहीं करता। इसके बजाय निर्यात करें।"
@@ -2165,7 +2165,7 @@
   }
  },
  "mirrorSynced": {
-  "message": "$P2$ पर “$P1$” में कॉपी किया गया।",
+  "message": "“$P1$” के साथ $P2$ पर सिंक हुआ।",
   "placeholders": {
    "p1": {
     "content": "$1"
@@ -2176,7 +2176,7 @@
   }
  },
  "mirrorConflicts": {
-  "message": "छोड़ी गई फ़ाइलें: $P1$ ($P2$)",
+  "message": "टकराव: $P1$ ($P2$)।",
   "placeholders": {
    "p1": {
     "content": "$1"
@@ -2187,12 +2187,61 @@
   }
  },
  "mirrorCorrupt": {
-  "message": "फ़ोल्डर की .raf-mirror.json फ़ाइल खराब है। कुछ नहीं बदला गया।"
+  "message": "इस फ़ोल्डर की सिंक स्थिति फ़ाइल खराब है। कोई बदलाव नहीं हुआ।"
  },
  "mirrorEmpty": {
-  "message": "लाइब्रेरी में कोई समूह नहीं है; फ़ोल्डर नहीं बदला गया।"
+  "message": "लाइब्रेरी या फ़ोल्डर में कोई समूह नहीं मिला। आपका डेटा सुरक्षित रखने के लिए सिंक रोक दिया गया।"
  },
- "mirrorOther": {
-  "message": "इस फ़ोल्डर में किसी दूसरी Raf लाइब्रेरी की प्रति है। कुछ नहीं बदला गया; दूसरा फ़ोल्डर चुनें।"
+ "mirrorIncomingTrashed": {
+  "message": "इंपोर्ट या अपडेट किए गए: $P1$। ट्रैश में भेजे गए: $P2$।",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "mirrorConflictCount": {
+  "message": "टकराव: $P1$।",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorSkipped": {
+  "message": "छोड़ी गई फ़ाइलें: $P1$ ($P2$)।",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "mirrorMassDelete": {
+  "message": "फ़ोल्डर से $P1$ समूह मिटाए गए। उन्हें Raf के ट्रैश में भेजने की पुष्टि करें।",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorAllowDeletes": {
+  "message": "हटाने की पुष्टि करें"
+ },
+ "conflictCopyName": {
+  "message": "$P1$ (टकराव की कॉपी)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorChanged": {
+  "message": "सिंक के दौरान लाइब्रेरी या फ़ोल्डर बदल गया। फिर से सिंक करें।"
  }
 }

@@ -2015,22 +2015,22 @@
   "message": "لا يوجد شيء هنا بعد."
  },
  "mirrorTitle": {
-  "message": "نسخة في مجلد Markdown"
+  "message": "مزامنة مجلد Markdown"
  },
  "mirrorHelp": {
-  "message": "يكتب Raf نسخة من مكتبتك في مجلد تختاره. لا تُقرأ التغييرات من ذلك المجلد، ويتخطى Raf الملفات التي لم يكتبها أو التي عُدّلت."
+  "message": "يزامن Raf المجموعات والمجلدات في الاتجاهين مع المجلد الذي تختاره. يمكنك مشاركة المجلد بين أجهزتك."
  },
  "mirrorChoose": {
   "message": "اختيار مجلد"
  },
  "mirrorSync": {
-  "message": "نسخ الآن"
+  "message": "مزامنة الآن"
  },
  "mirrorReconnect": {
   "message": "إعادة ربط المجلد"
  },
  "mirrorStop": {
-  "message": "إيقاف النسخ"
+  "message": "إيقاف المزامنة"
  },
  "mirrorUnsupported": {
   "message": "لا يدعم هذا المتصفح الكتابة في مجلد. استخدم التصدير بدلًا من ذلك."
@@ -2052,7 +2052,7 @@
   }
  },
  "mirrorSynced": {
-  "message": "نُسخ إلى “$P1$” في $P2$.",
+  "message": "تمت المزامنة مع «$P1$» في $P2$.",
   "placeholders": {
    "p1": {
     "content": "$1"
@@ -2063,7 +2063,7 @@
   }
  },
  "mirrorConflicts": {
-  "message": "الملفات المتخطاة: $P1$ ($P2$)",
+  "message": "التعارضات: $P1$ ($P2$).",
   "placeholders": {
    "p1": {
     "content": "$1"
@@ -2074,12 +2074,61 @@
   }
  },
  "mirrorCorrupt": {
-  "message": "ملف .raf-mirror.json في المجلد تالف. لم يتغير شيء."
+  "message": "ملف حالة المزامنة في هذا المجلد تالف. لم يتغير شيء."
  },
  "mirrorEmpty": {
-  "message": "لا توجد مجموعات في المكتبة، لذا تُرك المجلد دون تغيير."
+  "message": "لم يُعثر على مجموعات في المكتبة أو المجلد. توقفت المزامنة لحماية بياناتك."
  },
- "mirrorOther": {
-  "message": "يحتوي هذا المجلد على نسخة من مكتبة Raf أخرى. لم يتغير شيء؛ اختر مجلدًا آخر."
+ "mirrorIncomingTrashed": {
+  "message": "المستوردة أو المحدّثة: $P1$. المنقولة إلى سلة المهملات: $P2$.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "mirrorConflictCount": {
+  "message": "التعارضات: $P1$.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorSkipped": {
+  "message": "الملفات المتخطّاة: $P1$ ($P2$).",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "mirrorMassDelete": {
+  "message": "حُذفت $P1$ من المجموعات من المجلد. أكّد نقلها إلى سلة مهملات Raf.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorAllowDeletes": {
+  "message": "تأكيد الحذف"
+ },
+ "conflictCopyName": {
+  "message": "$P1$ (نسخة التعارض)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorChanged": {
+  "message": "تغيّرت المكتبة أو المجلد أثناء المزامنة. أعد المزامنة."
  }
 }
