@@ -2134,25 +2134,25 @@
   "message": "Aún no hay nada aquí."
  },
  "mirrorTitle": {
-  "message": "Copia en carpeta Markdown"
+  "message": "Sincronización de carpeta Markdown"
  },
  "mirrorHelp": {
-  "message": "Raf escribe una copia de tu biblioteca en la carpeta que elijas. Los cambios de esa carpeta no se leen; Raf omite los archivos que no escribió o que se editaron."
+  "message": "Raf sincroniza los grupos y las carpetas en ambos sentidos con la carpeta que elijas. Puedes compartirla entre dispositivos."
  },
  "mirrorChoose": {
   "message": "Elegir carpeta"
  },
  "mirrorSync": {
-  "message": "Copiar ahora"
+  "message": "Sincronizar ahora"
  },
  "mirrorReconnect": {
   "message": "Reconectar carpeta"
  },
  "mirrorStop": {
-  "message": "Dejar de copiar"
+  "message": "Detener la sincronización"
  },
  "mirrorUnsupported": {
-  "message": "Este navegador no permite escribir en una carpeta. Usa Exportar."
+  "message": "Este navegador no permite escribir en una carpeta. Usa Exportar. En Brave, activa brave://flags/#file-system-access-api y reinicia."
  },
  "mirrorNeedsPermission": {
   "message": "El navegador necesita de nuevo tu permiso para «$P1$».",
@@ -2171,7 +2171,7 @@
   }
  },
  "mirrorSynced": {
-  "message": "Copiado en «$P1$» a las $P2$.",
+  "message": "Sincronización con «$P1$» a las $P2$.",
   "placeholders": {
    "p1": {
     "content": "$1"
@@ -2182,7 +2182,7 @@
   }
  },
  "mirrorConflicts": {
-  "message": "Archivos omitidos: $P1$ ($P2$)",
+  "message": "Conflictos: $P1$ ($P2$).",
   "placeholders": {
    "p1": {
     "content": "$1"
@@ -2193,12 +2193,61 @@
   }
  },
  "mirrorCorrupt": {
-  "message": "El archivo .raf-mirror.json de la carpeta está dañado. No se cambió nada."
+  "message": "El archivo de estado de sincronización está dañado. No se ha cambiado nada."
  },
  "mirrorEmpty": {
-  "message": "La biblioteca no tiene grupos; la carpeta no se modificó."
+  "message": "No se encontraron grupos en la biblioteca o en la carpeta. La sincronización se detuvo para proteger tus datos."
  },
- "mirrorOther": {
-  "message": "Esta carpeta contiene la copia de otra biblioteca de Raf. No se cambió nada; elige otra carpeta."
+ "mirrorIncomingTrashed": {
+  "message": "Importados o actualizados: $P1$. Enviados a la papelera: $P2$.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "mirrorConflictCount": {
+  "message": "Conflictos: $P1$.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorSkipped": {
+  "message": "Archivos omitidos: $P1$ ($P2$).",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "mirrorMassDelete": {
+  "message": "Se eliminaron $P1$ grupos de la carpeta. Confirma para moverlos a la papelera de Raf.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorAllowDeletes": {
+  "message": "Confirmar eliminaciones"
+ },
+ "conflictCopyName": {
+  "message": "$P1$ (copia en conflicto)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorChanged": {
+  "message": "La biblioteca o la carpeta cambió durante la sincronización. Vuelve a sincronizar."
  }
 }

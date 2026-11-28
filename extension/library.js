@@ -1992,6 +1992,7 @@ async function initializeLibrary(){
   if(/^[0-9A-HJKMNP-TV-Z]{26}$/.test(targetId)){
     document.querySelector(`[data-group-id="${targetId}"]`)?.scrollIntoView();
   }
+  if(mirrorAllowed())runMirror(false).catch(report);
 }
 
 async function exportData(){
@@ -2002,8 +2003,9 @@ async function exportData(){
   storageState.lastExport=new Date().toISOString();
   syncStorageSettings();
 }
+let pendingMassDelete, mirrorRunning=false;
 const mirrorAllowed=()=>storageState.permitted&&storageState.storageMode==='browser';
-const mirrorError=error=>({manifestCorrupt:t('mirrorCorrupt'),otherLibrary:t('mirrorOther'),stopped:'',emptyGuard:t('mirrorEmpty')})[error?.code]??(error?.message||String(error));
+const mirrorError=error=>({manifestCorrupt:t('mirrorCorrupt'),invalidPath:t('errInvalidRequest'),emptyGuard:t('mirrorEmpty'),mirrorChanged:t('mirrorChanged')})[error?.code]??(error?.message||String(error));
 async function syncMirrorSettings(){
   const box=$('folderMirror');
   if(!box)return;
@@ -2014,6 +2016,7 @@ async function syncMirrorSettings(){
   const granted=dir&&await dir.queryPermission({mode:'readwrite'})==='granted';
   $('mirrorChoose').hidden=!supported||!!dir;
   $('mirrorSync').hidden=!granted;
+  $('mirrorAllowDeletes').hidden=!granted||!pendingMassDelete;
   $('mirrorReconnect').hidden=!dir||granted;
   $('mirrorStop').hidden=!dir;
   if(!supported)$('mirrorStatus').textContent=t('mirrorUnsupported');
@@ -2021,28 +2024,48 @@ async function syncMirrorSettings(){
   else if(!granted)$('mirrorStatus').textContent=t('mirrorNeedsPermission',dir.name);
   else if(!$('mirrorStatus').textContent)$('mirrorStatus').textContent=t('mirrorFolder',dir.name);
 }
-async function runMirror(){
-  const dir=await mirrorHandle.get();
-  if(!dir||!mirrorAllowed()||await dir.queryPermission({mode:'readwrite'})!=='granted')return;
+async function runMirror(allowDeletes=false){
+  if(mirrorRunning||!mirrorAllowed()||allowDeletes&&!pendingMassDelete||
+    typeof window.showDirectoryPicker!=='function')return;
+  mirrorRunning=true;
   try{
-    const result=await syncMirror({dir,library:await mirrorHandle.library(),active:()=>mirrorActive(dir),files:async()=>(await ask({op:'export_library'})).files});
-    const lines=[t('mirrorSynced',dir.name,new Date().toLocaleTimeString(LOCALE))];
-    if(result.conflicts.length)lines.push(t('mirrorConflicts',result.conflicts.length,result.conflicts.slice(0,10).join(', ')));
+    const dir=await mirrorHandle.get();
+    if(!dir||await dir.queryPermission({mode:'readwrite'})!=='granted')return;
+    const approvedDeletes=allowDeletes?pendingMassDelete:undefined;
+    pendingMassDelete=undefined;
+    $('mirrorAllowDeletes').hidden=true;
+    const result=await syncMirror({dir,library:await mirrorHandle.library(),allowDeletes,approvedDeletes,
+      active:()=>mirrorActive(dir),files:async()=>(await ask({op:'export_library'})).files,
+      apply:changes=>ask({op:'apply_folder_changes',...changes})});
+    const lines=[t('mirrorSynced',dir.name,new Date().toLocaleTimeString(LOCALE)),
+      t('mirrorIncomingTrashed',result.imported+result.updated,result.trashed),
+      result.conflicts.length?t('mirrorConflicts',result.conflicts.length,result.conflicts.slice(0,10).join(', ')):
+        t('mirrorConflictCount',0)];
+    if(result.skipped.length)lines.push(t('mirrorSkipped',result.skipped.length,result.skipped.slice(0,10).join(', ')));
     $('mirrorStatus').textContent=lines.join(' ');
-  }catch(error){$('mirrorStatus').textContent=mirrorError(error);}
+    if(result.imported||result.updated||result.trashed||result.conflicts.length)await refresh();
+  }catch(error){
+    if(error?.code==='massDelete'){
+      pendingMassDelete=error.deletePaths;
+      $('mirrorStatus').textContent=t('mirrorMassDelete',error.count);
+      $('mirrorAllowDeletes').hidden=false;
+    }else if(error?.code!=='stopped')$('mirrorStatus').textContent=mirrorError(error);
+  }finally{mirrorRunning=false;}
 }
 async function mirrorActive(dir){
   const now=await message('storage-state'),stored=await mirrorHandle.get();
-  return now.permitted&&now.storageMode==='browser'&&!!stored&&stored.isSameEntry(dir);
+  return now.permitted&&now.storageMode==='browser'&&!!stored&&
+    await stored.isSameEntry(dir)&&await dir.queryPermission({mode:'readwrite'})==='granted';
 }
 let mirrorTimer;
 function scheduleMirror(){
   if(!mirrorAllowed())return;
   clearTimeout(mirrorTimer);
-  mirrorTimer=setTimeout(()=>runMirror().catch(report),5000);
+  mirrorTimer=setTimeout(()=>runMirror(false).catch(report),5000);
 }
 async function stopMirror(){
   clearTimeout(mirrorTimer);
+  pendingMassDelete=undefined;
   await mirrorHandle.clear();
   $('mirrorStatus').textContent='';
   await syncMirrorSettings();
@@ -2056,7 +2079,7 @@ function createMirrorSettings(){
     await mirrorHandle.set(dir);
     $('mirrorStatus').textContent='';
     await syncMirrorSettings();
-    await runMirror();
+    await runMirror(false);
   };
   add('mirrorChoose','mirrorChoose',async()=>{
     let dir;
@@ -2064,7 +2087,8 @@ function createMirrorSettings(){
     catch(error){if(error?.name==='AbortError')return;throw error;}
     await connected(dir);
   });
-  add('mirrorSync','mirrorSync',runMirror);
+  add('mirrorSync','mirrorSync',()=>runMirror(false));
+  add('mirrorAllowDeletes','mirrorAllowDeletes',()=>runMirror(true));
   add('mirrorReconnect','mirrorReconnect',async()=>{const dir=await mirrorHandle.get();if(dir)await connected(dir);});
   add('mirrorStop','mirrorStop',stopMirror);
   const status=text('p');status.id='mirrorStatus';status.setAttribute('role','status');
@@ -2657,8 +2681,12 @@ chrome.storage.onChanged?.addListener((changes,area)=>{
 chrome.permissions.onAdded?.addListener(()=>{refreshFailed=false;initializeLibrary().catch(report);});
 chrome.permissions.onRemoved?.addListener(()=>{refreshFailed=false;initializeLibrary().catch(report);});
 setInterval(()=>{if(document.visibilityState==='visible'&&!refreshFailed)refresh().catch(report);}, 30000);
+setInterval(()=>{if(document.visibilityState==='visible'&&mirrorAllowed())runMirror(false).catch(report);}, 60000);
 chrome.runtime.onMessage.addListener(msg=>{
-  if(msg.type==='changed'){refreshFailed=false;refresh().catch(report);scheduleMirror();}
+  if(msg.type==='changed'){
+    refreshFailed=false;refresh().catch(report);
+    if(msg.op!=='apply_folder_changes')scheduleMirror();
+  }
 });
 
 let activeConflict;

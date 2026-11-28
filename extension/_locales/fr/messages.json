@@ -2134,25 +2134,25 @@
   "message": "Rien ici pour l’instant."
  },
  "mirrorTitle": {
-  "message": "Copie dans un dossier Markdown"
+  "message": "Synchronisation du dossier Markdown"
  },
  "mirrorHelp": {
-  "message": "Raf écrit une copie de votre bibliothèque dans le dossier choisi. Les changements de ce dossier ne sont pas relus ; Raf ignore les fichiers qu’il n’a pas écrits ou qui ont été modifiés."
+  "message": "Raf synchronise les groupes et les dossiers dans les deux sens avec le dossier de ton choix. Tu peux partager ce dossier entre tes appareils."
  },
  "mirrorChoose": {
   "message": "Choisir un dossier"
  },
  "mirrorSync": {
-  "message": "Copier maintenant"
+  "message": "Synchroniser maintenant"
  },
  "mirrorReconnect": {
   "message": "Reconnecter le dossier"
  },
  "mirrorStop": {
-  "message": "Arrêter la copie"
+  "message": "Arrêter la synchronisation"
  },
  "mirrorUnsupported": {
-  "message": "Ce navigateur ne permet pas d’écrire dans un dossier. Utilisez Exporter."
+  "message": "Ce navigateur ne permet pas d’écrire dans un dossier. Utilisez Exporter. Dans Brave, activez brave://flags/#file-system-access-api et redémarrez."
  },
  "mirrorNeedsPermission": {
   "message": "Le navigateur a de nouveau besoin de votre autorisation pour « $P1$ ».",
@@ -2171,7 +2171,7 @@
   }
  },
  "mirrorSynced": {
-  "message": "Copié dans « $P1$ » à $P2$.",
+  "message": "Synchronisation avec « $P1$ » à $P2$.",
   "placeholders": {
    "p1": {
     "content": "$1"
@@ -2182,7 +2182,7 @@
   }
  },
  "mirrorConflicts": {
-  "message": "Fichiers ignorés : $P1$ ($P2$)",
+  "message": "Conflits : $P1$ ($P2$).",
   "placeholders": {
    "p1": {
     "content": "$1"
@@ -2193,12 +2193,61 @@
   }
  },
  "mirrorCorrupt": {
-  "message": "Le fichier .raf-mirror.json du dossier est endommagé. Rien n’a été modifié."
+  "message": "Le fichier d’état de synchronisation est endommagé. Rien n’a été modifié."
  },
  "mirrorEmpty": {
-  "message": "La bibliothèque ne contient aucun groupe ; le dossier est resté inchangé."
+  "message": "Aucun groupe trouvé dans la bibliothèque ou le dossier. La synchronisation a été interrompue pour protéger tes données."
  },
- "mirrorOther": {
-  "message": "Ce dossier contient la copie d’une autre bibliothèque Raf. Rien n’a été modifié ; choisissez un autre dossier."
+ "mirrorIncomingTrashed": {
+  "message": "Importés ou mis à jour : $P1$. Mis à la corbeille : $P2$.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "mirrorConflictCount": {
+  "message": "Conflits : $P1$.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorSkipped": {
+  "message": "Fichiers ignorés : $P1$ ($P2$).",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "mirrorMassDelete": {
+  "message": "$P1$ groupes ont été supprimés du dossier. Confirme pour les placer dans la corbeille de Raf.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorAllowDeletes": {
+  "message": "Confirmer les suppressions"
+ },
+ "conflictCopyName": {
+  "message": "$P1$ (copie en conflit)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorChanged": {
+  "message": "La bibliothèque ou le dossier a changé pendant la synchronisation. Relance la synchronisation."
  }
 }

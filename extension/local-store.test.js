@@ -427,3 +427,31 @@ test('IndexedDB uses one strict write transaction, resolves on completion and fo
   transactions[3].oncomplete();
   await reopened;
 });
+
+test('folder sync backs up before its single commit and rolls back invalid or failed changes', async () => {
+  const {run, records, commits, failNextCommit} = fixture();
+  const first = await run('create', {name: 'First', tabs: [alpha]});
+  const second = await run('create', {name: 'Second', tabs: [beta]});
+  const path = first.file;
+  const original = records(), previous = commits();
+  const upserts = {[path]: markdown(first.id, [], {name: 'Updated'})};
+  const changes = {upserts, removes: [second.id]};
+  const bad = {...changes, copies: {[second.file]: 'broken'}};
+  await assert.rejects(run('apply_folder_changes', bad), /Invalid Markdown/);
+  await assert.rejects(run('apply_folder_changes', {...changes, expected: 'stale'}), /changed during sync/);
+  await assert.rejects(run('apply_folder_changes', {upserts: {'settings.json': '{}'}}), /Invalid library path/);
+  assert.deepEqual(records(), original);
+  assert.equal(commits(), previous);
+
+  failNextCommit(Error('disk full'));
+  await assert.rejects(run('apply_folder_changes', changes), /disk full/);
+  assert.deepEqual(records(), original);
+  const result = await run('apply_folder_changes', changes);
+  assert.equal(commits(), previous + 1);
+  assert.equal(result.updated, 1);
+  assert.equal(result.trashed, 1);
+  assert.equal((await run('read', {id: first.id})).fields.name, 'Updated');
+  const backup = Object.values(records()).find(record => record.reason === 'apply_folder_changes');
+  assert.deepEqual(backup.records['group:' + first.id], original['group:' + first.id]);
+  assert.deepEqual(backup.records['group:' + second.id], original['group:' + second.id]);
+});

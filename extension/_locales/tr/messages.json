@@ -2134,25 +2134,25 @@
   "message": "Burada henüz bir şey yok."
  },
  "mirrorTitle": {
-  "message": "Markdown klasör kopyası"
+  "message": "Markdown klasör eşitleme"
  },
  "mirrorHelp": {
-  "message": "Raf, kitaplığının bir kopyasını seçtiğin klasöre yazar. Klasördeki değişiklikler geri okunmaz; Raf kendisinin yazmadığı ya da düzenlenmiş dosyalara dokunmaz."
+  "message": "Raf, grup ve klasörleri seçtiğin klasörle iki yönlü eşitler. Bu klasörü cihazların arasında paylaşabilirsin."
  },
  "mirrorChoose": {
   "message": "Klasör seç"
  },
  "mirrorSync": {
-  "message": "Şimdi kopyala"
+  "message": "Şimdi eşitle"
  },
  "mirrorReconnect": {
   "message": "Klasöre yeniden bağlan"
  },
  "mirrorStop": {
-  "message": "Kopyalamayı durdur"
+  "message": "Eşitlemeyi durdur"
  },
  "mirrorUnsupported": {
-  "message": "Bu tarayıcı klasöre yazmayı desteklemiyor. Bunun yerine Dışa aktar’ı kullan."
+  "message": "Bu tarayıcı klasöre yazmayı desteklemiyor. Bunun yerine Dışa aktar’ı kullan. Brave’de brave://flags/#file-system-access-api ayarını açıp tarayıcıyı yeniden başlat."
  },
  "mirrorNeedsPermission": {
   "message": "Tarayıcı “$P1$” için yeniden izin istiyor.",
@@ -2171,7 +2171,7 @@
   }
  },
  "mirrorSynced": {
-  "message": "“$P1$” klasörüne kopyalandı, saat $P2$.",
+  "message": "“$P1$” klasörüyle saat $P2$ itibarıyla eşitlendi.",
   "placeholders": {
    "p1": {
     "content": "$1"
@@ -2182,7 +2182,7 @@
   }
  },
  "mirrorConflicts": {
-  "message": "Atlanan dosya: $P1$ ($P2$)",
+  "message": "Çakışma: $P1$ ($P2$).",
   "placeholders": {
    "p1": {
     "content": "$1"
@@ -2193,12 +2193,61 @@
   }
  },
  "mirrorCorrupt": {
-  "message": "Klasördeki .raf-mirror.json dosyası bozuk. Hiçbir şey değiştirilmedi."
+  "message": "Klasördeki eşitleme durum dosyası bozuk. Hiçbir şey değiştirilmedi."
  },
  "mirrorEmpty": {
-  "message": "Kitaplıkta grup yok; klasör olduğu gibi bırakıldı."
+  "message": "Kitaplıkta ya da klasörde hiç grup bulunamadı. Verilerini korumak için eşitleme durdu."
  },
- "mirrorOther": {
-  "message": "Bu klasörde başka bir Raf kitaplığının kopyası var. Hiçbir şey değiştirilmedi; başka klasör seç."
+ "mirrorIncomingTrashed": {
+  "message": "İçe alınan veya güncellenen: $P1$. Çöpe taşınan: $P2$.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "mirrorConflictCount": {
+  "message": "Çakışma: $P1$.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorSkipped": {
+  "message": "Atlanan dosya: $P1$ ($P2$).",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "mirrorMassDelete": {
+  "message": "Klasörden $P1$ grup silindi. Bunları Raf’ta çöpe taşımak için onayla.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorAllowDeletes": {
+  "message": "Silmeleri onayla"
+ },
+ "conflictCopyName": {
+  "message": "$P1$ (çakışma kopyası)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorChanged": {
+  "message": "Eşitleme sırasında kitaplık veya klasör değişti. Yeniden eşitle."
  }
 }

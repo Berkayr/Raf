@@ -37,7 +37,7 @@ const nativePermission = {permissions: ['nativeMessaging']};
 const hasHelperPermission = () => chrome.permissions.contains(nativePermission);
 const skipSave = () => ({groups: [], skipped: 0});
 const liveKey = mode => mode === 'browser' ? 'rafBrowserLiveBindings' : 'rafLiveBindings';
-function announceChanged(){chrome.runtime.sendMessage({type:'changed'}).catch(()=>{});}
+function announceChanged(details){chrome.runtime.sendMessage({type:'changed',...details}).catch(()=>{});}
 async function showSaveError(error){
   await i18nReady;
   const message=(error?.message||String(error)).slice(0,500);
@@ -340,14 +340,18 @@ async function call(request) {
     result = await localStore.run(request);
   } else {
     if (!await hasHelperPermission()) throw Error(t('errHelperPermission'));
-    if (request.op === 'delete_all_data') throw Error(t('browserDataOnly'));
+    if (['delete_all_data', 'apply_folder_changes'].includes(request.op)) throw Error(t('browserDataOnly'));
     const run = payload => nativeCall({...payload, _locale: request._locale ?? bcp47()});
     if (request.op === 'export_library') result = await exportHelper(run);
     else if (request.op === 'import_library') result = await importHelper(run, request.files);
     else result = await nativeCall(request);
   }
-  if (mutating.has(request.op) && !request.dry_run &&
-      (request.op !== 'prune_trash' || result?.deleted)) announceChanged();
+  const changed = request.op === 'prune_trash' ? Boolean(result?.deleted) :
+    request.op === 'apply_folder_changes' ? Boolean(result?.imported || result?.updated || result?.trashed || result?.copied) :
+    true;
+  if (mutating.has(request.op) && !request.dry_run && changed) {
+    announceChanged(request.op === 'apply_folder_changes' ? {op: request.op} : {});
+  }
   if(request.op==='startup'&&result?.settings)return {...result,settings:migrateOpeningSettings(result.settings)};
   if(request.op==='read_settings')return migrateOpeningSettings(result);
   return result;
@@ -573,6 +577,10 @@ async function control(request, sender) {
       if(!payload || typeof payload.op!=='string' || !localOperations.has(payload.op) ||
         !validLocale(payload._locale,LOCALES))throw Error(t('errInvalidRequest'));
       if(payload.op==='save_snapshot')throw Error(t('errInvalidRequest'));
+      if(payload.op==='apply_folder_changes'){
+        const status=await policy.read();
+        if(!sender.url.startsWith(libraryUrl)||!status.permitted)throw Error(t('errInvalidRequest'));
+      }
       if(payload.op==='delete_all_data'){
         if(payload.confirmation!=='DELETE')throw Error(t('errInvalidRequest'));
         const result=await call(payload);
