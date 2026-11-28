@@ -55,6 +55,8 @@ function fakeDir(store = new Map(), hooks = {}) {
 const id = number => String(number).padStart(26, '0');
 const group = number => `groups/${id(number)}--group.md`;
 const folder = number => `folders/${id(number)}.json`;
+const groupKey = number => 'group:' + id(number);
+const folderKey = number => 'folder:' + id(number);
 const markdown = (number, name = 'Original') => [
   '---', 'schema: "raf/v2"', `id: "${id(number)}"`, 'revision: 1', `name: "${name}"`,
   '---', '', `# ${name}`, '', '- [Example](https://example.test)', ''
@@ -84,7 +86,7 @@ function libraryAt(dir, library = 'A') {
   };
 }
 
-test('writes new files and a version 2 base, then leaves identical files alone', async () => {
+test('writes new files and an identity-keyed base, then leaves identical files alone', async () => {
   const {store, dir} = fakeDir();
   const a = libraryAt(dir);
   await a.upsert({[group(1)]: markdown(1), [folder(2)]: folderJson(2)});
@@ -94,13 +96,96 @@ test('writes new files and a version 2 base, then leaves identical files alone',
   });
   assert.equal(store.get(group(1)), markdown(1));
   assert.deepEqual(baseOf(store), {
-    version: 2, library: 'A', files: {
-      [group(1)]: await sha256(markdown(1)), [folder(2)]: await sha256(folderJson(2)),
-      'settings.json': await sha256(store.get('settings.json'))
+    version: 3, library: 'A', files: {
+      [groupKey(1)]: {path: group(1), hash: await sha256(markdown(1))},
+      [folderKey(2)]: {path: folder(2), hash: await sha256(JSON.stringify({
+        id: id(2), name: 'Folder', parent: null, schema: 'raf/v2'
+      }))},
+      'settings.json': {path: 'settings.json', hash: await sha256(store.get('settings.json'))}
     }
   });
   assert.equal((await a.sync()).unchanged, 3);
   assert.equal(store.has(MANIFEST), false);
+});
+
+test('imports helper folders and writes local edits to the same Markdown paths', async () => {
+  const helperPath = folder(2).replace('.json', '.md');
+  const {store, dir} = fakeDir(new Map([[helperPath, folderJson(2)]]));
+  const a = libraryAt(dir);
+  assert.equal((await a.sync()).imported, 1);
+  assert.equal((await a.files())[folder(2)], folderJson(2));
+  await a.run('edit_folder', {id: id(2), name: 'Local edit'});
+  assert.equal((await a.sync()).written, 1);
+  assert.equal(JSON.parse(store.get(helperPath)).name, 'Local edit');
+  assert.equal(store.has(folder(2)), false);
+  assert.equal(baseOf(store).files[folderKey(2)].path, helperPath);
+});
+
+test('uses the existing disk slug for equal groups, incoming edits and local renames', async () => {
+  const diskPath = group(1).replace('--group', '--baska-slug');
+  const {store, dir} = fakeDir(new Map([[diskPath, markdown(1)]]));
+  const a = libraryAt(dir);
+  await a.upsert({[group(1)]: markdown(1)});
+  const equal = await a.sync();
+  assert.equal(equal.unchanged, 1);
+  assert.deepEqual(equal.conflicts, []);
+
+  store.set(diskPath, markdown(1, 'Disk edit').replace('- [Example](https://example.test)\n', ''));
+  const update = await a.sync();
+  assert.equal(update.updated, 1);
+  assert.equal(update.imported, 0);
+  assert.deepEqual(update.conflicts, []);
+  assert.equal((await a.files())[group(1)], store.get(diskPath));
+
+  const current = await a.run('read', {id: id(1)});
+  await a.run('edit', {id: id(1), fields: {name: 'Local rename'},
+    expected_revision: current.fields.revision, expected_summary: current.summary});
+  assert.equal((await a.sync()).written, 1);
+  assert.match(store.get(diskPath), /name: "Local rename"/);
+  assert.deepEqual([...store.keys()].filter(path => path.startsWith('groups/')), [diskPath]);
+  assert.equal(baseOf(store).files[groupKey(1)].path, diskPath);
+});
+
+test('skips all disk paths for duplicate identities, including invalid duplicate content', async () => {
+  const writes = [];
+  const {store, dir} = fakeDir(new Map(), {beforeWrite: path => writes.push(path)});
+  const a = libraryAt(dir);
+  await a.upsert({[group(1)]: markdown(1), [folder(2)]: folderJson(2)});
+  await a.sync();
+  const groupAlias = group(1).replace('--group', '--other');
+  const folderAlias = folder(2).replace('.json', '.md');
+  store.set(groupAlias, 'invalid Markdown');
+  store.set(folderAlias, folderJson(2, 'Disk folder'));
+  await a.upsert({[group(1)]: markdown(1, 'Local group'), [folder(2)]: folderJson(2, 'Local folder')});
+  const before = new Map(store), local = await a.files();
+  writes.length = 0;
+  const result = await a.sync();
+  assert.deepEqual(result.skipped, [group(1), groupAlias, folder(2), folderAlias].sort());
+  assert.equal(result.imported + result.updated + result.written + result.deleted, 0);
+  assert.deepEqual(writes, []);
+  assert.deepEqual(store, before);
+  assert.deepEqual(await a.files(), local);
+});
+
+test('leaves CRLF groups and equivalent folder JSON byte-for-byte on disk', async () => {
+  const {store, dir} = fakeDir();
+  const a = libraryAt(dir);
+  const fields = {...JSON.parse(folderJson(2)), metadata: {a: 1, z: [{a: false, b: true}]}};
+  await a.upsert({[group(1)]: markdown(1), [folder(2)]: JSON.stringify(fields)});
+  await a.sync();
+  const helperPath = folder(2).replace('.json', '.md');
+  store.delete(folder(2));
+  store.set(helperPath, JSON.stringify({
+    metadata: {z: [{b: true, a: false}], a: 1}, parent: null, name: fields.name, id: fields.id, schema: fields.schema
+  }, null, 2) + '\n');
+  store.set(group(1), markdown(1).replaceAll('\n', '\r\n'));
+  const before = new Map(store);
+  const result = await a.sync();
+  assert.equal(result.unchanged, 3);
+  assert.equal(result.imported + result.updated + result.written + result.deleted, 0);
+  assert.deepEqual(result.conflicts, []);
+  for (const path of [helperPath, group(1)]) assert.equal(store.get(path), before.get(path));
+  assert.equal(store.has(folder(2)), false);
 });
 
 test('applies disk and local edits in the same run, including new and changed folders', async () => {
@@ -230,6 +315,23 @@ test('mass deletion confirmation cannot approve a different set of missing group
   assert.equal((await a.run('list_trash')).total, 0);
 });
 
+test('does not trash a group that reappears under a different slug before applying', async () => {
+  const {store, dir} = fakeDir();
+  const a = libraryAt(dir);
+  await a.upsert({[group(1)]: markdown(1), [group(2)]: markdown(2)});
+  await a.sync();
+  store.delete(group(1));
+  const diskPath = group(1).replace('--group', '--helper');
+  let checks = 0;
+  await assert.rejects(a.sync({active: () => {
+    if (++checks === 2) store.set(diskPath, markdown(1));
+    return true;
+  }}), {code: 'mirrorChanged'});
+  assert.equal((await a.run('list_trash')).total, 0);
+  assert.equal((await a.sync()).trashed, 0);
+  assert.equal(baseOf(store).files[groupKey(1)].path, diskPath);
+});
+
 test('empty groups directory stops sync even with deletion confirmation', async () => {
   const {store, dir} = fakeDir();
   const a = libraryAt(dir);
@@ -308,8 +410,32 @@ test('migrates only the same library’s legacy base and preserves its file', as
   assert.equal(store.has(basePath('A')), false);
   await a.upsert({[group(1)]: markdown(1)});
   assert.equal((await a.sync()).updated, 1);
-  assert.equal(baseOf(store).files[group(1)], await sha256(store.get(group(1))));
+  assert.deepEqual(baseOf(store).files[groupKey(1)], {path: group(1), hash: await sha256(store.get(group(1)))});
   assert.equal(store.get(MANIFEST), old);
+});
+
+test('migrates a version 2 path-keyed base with raw hashes and disk aliases', async () => {
+  const diskPath = group(1).replace('--group', '--helper');
+  const helperPath = folder(2).replace('.json', '.md');
+  const oldFolder = folderJson(2);
+  const {store, dir} = fakeDir(new Map([
+    [basePath('A'), JSON.stringify({version: 2, library: 'A', files: {
+      [group(1)]: await sha256(markdown(1)), [folder(2)]: await sha256(oldFolder)
+    }})],
+    [diskPath, markdown(1, 'Disk edit')], [helperPath, folderJson(2, 'Disk folder')]
+  ]));
+  const a = libraryAt(dir);
+  await a.upsert({[group(1)]: markdown(1), [folder(2)]: oldFolder});
+  const result = await a.sync();
+  assert.equal(result.updated, 2);
+  assert.deepEqual(result.conflicts, []);
+  assert.equal((await a.files())[folder(2)], folderJson(2, 'Disk folder'));
+  const base = baseOf(store);
+  assert.equal(base.version, 3);
+  assert.equal(base.files[groupKey(1)].path, diskPath);
+  assert.equal(base.files[folderKey(2)].path, helperPath);
+  assert.equal(base.files[group(1)], undefined);
+  assert.equal((await a.sync()).unchanged, 3);
 });
 
 test('a corrupt manifest throws and changes nothing', async () => {
@@ -387,7 +513,7 @@ test('normalizing an incoming file can be retried without creating a conflict co
   const a = libraryAt(dir);
   await a.upsert({[group(1)]: markdown(1)});
   await a.sync();
-  store.set(group(1), markdown(1, 'CRLF').replaceAll('\n', '\r\n'));
+  store.set(group(1), markdown(1, 'Needs repair').replace('https://example.test', '<javascript:void(0)>'));
   fail = true;
   await assert.rejects(a.sync(), /disk full/);
   const after = await a.files();
@@ -395,7 +521,7 @@ test('normalizing an incoming file can be retried without creating a conflict co
   fail = false;
   await a.sync();
   assert.deepEqual(await a.files(), after);
-  assert.equal(store.get(group(1)), markdown(1, 'CRLF'));
+  assert.match(store.get(group(1)), /\[Example\]\(<about:invalid>\)/);
 });
 
 test('a disk edit made during reconciliation is preserved and picked up on retry', async () => {
@@ -450,6 +576,6 @@ test('stopping mid-run commits only the base entries already written', async () 
   let calls = 0;
   await assert.rejects(a.sync({active: () => ++calls <= 2}), {code: 'stopped'});
   assert.deepEqual([...store.keys()], [group(1), basePath('A')]);
-  assert.deepEqual(Object.keys(baseOf(store).files), [group(1)]);
+  assert.deepEqual(Object.keys(baseOf(store).files), [groupKey(1)]);
   assert.equal((await a.sync()).conflicts.length, 0);
 });

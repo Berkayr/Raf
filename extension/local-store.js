@@ -367,7 +367,7 @@ function statistics(groups, folders, current, label) {
 
 export const GROUP_FILE = /^groups\/([0-9A-HJKMNP-TV-Z]{26})--[\p{L}\p{N}_-]+\.md$/u;
 export const FOLDER_JSON_FILE = /^folders\/([0-9A-HJKMNP-TV-Z]{26})\.json$/u;
-const FOLDER_FILE = /^folders\/([0-9A-HJKMNP-TV-Z]{26})\.(?:json|md)$/u;
+export const FOLDER_FILE = /^folders\/([0-9A-HJKMNP-TV-Z]{26})\.(?:json|md)$/u;
 const validId = value => typeof value === 'string' && ID.test(value);
 const groupFile = (id, name) => `groups/${id}--${slug(name)}.md`;
 const entries = (data, prefix) => Object.entries(data).filter(([key]) => key.startsWith(prefix + ':'));
@@ -884,17 +884,21 @@ class Operation {
       this.error('mirrorChanged');
     }
 
-    const requests = [];
+    const requests = [], identities = new Set();
     let totalSize = 0;
     for (const [inputs, copy] of [[upserts, false], [copies, true]]) {
       for (const [path, content] of Object.entries(inputs)) {
-        if (!GROUP_FILE.test(path) && !FOLDER_JSON_FILE.test(path))
+        if (!GROUP_FILE.test(path) && !FOLDER_FILE.test(path))
           fail('Invalid library path');
         const {groups, folders} = importFiles({[path]: content});
+        const doc = groups.values().next().value;
+        const folder = folders.values().next().value;
+        const key = doc ? 'group:' + doc.fields.id : 'folder:' + folder.id;
         totalSize += bytes(content);
         if (totalSize > LIBRARY_LIMIT) fail('Library exceeds its 10 MB file or 100 MB total limit');
-        if (copy && Object.hasOwn(upserts, path)) this.error('errInvalidRequest', 'Invalid request');
-        requests.push({path, content, copy, doc: groups.values().next().value, folder: folders.values().next().value});
+        if (identities.has(key)) this.error('errInvalidRequest', 'Invalid request');
+        identities.add(key);
+        requests.push({path, content, copy, doc, folder});
       }
     }
     const removeIds = new Set(removes);
@@ -913,24 +917,27 @@ class Operation {
       const id = doc?.fields.id ?? folder.id;
       const source = await sha256(content);
       const prior = sources[path];
+      const priorGroup = GROUP_FILE.exec(prior?.target)?.[1];
       // A commit may have succeeded before the corresponding file could be written.
       if (prior?.source === source && (!prior.copy || copy) && Object.hasOwn(files, prior.target) &&
-          (prior.copy || prior.target === path || !Object.hasOwn(files, path)) &&
+          (prior.copy || !doc || priorGroup === id || !groups.has(id)) &&
           await sha256(files[prior.target]) === prior.output &&
-          !removeIds.has(GROUP_FILE.exec(prior.target)?.[1])) {
+          !removeIds.has(priorGroup)) {
         if (!prior.copy) paths[path] = prior.target;
         continue;
       }
 
       const existing = doc ? groups.get(id) : folders.get(id);
-      const inPlace = !copy && (doc ? existing?.file === path && !removeIds.has(id) : Boolean(existing));
-      const collides = doc ? groups.has(id) || trashedIds.has(id) : false;
-      const targetId = copy || (!inPlace && collides) ? this.freshImportId(occupied) : id;
+      const inPlace = !copy && Boolean(existing) && !(doc && removeIds.has(id));
+      // An edited incoming group can conflict with a local deletion.
+      const deleteConflict = doc && !inPlace && trashedIds.has(id);
+      const targetId = copy || deleteConflict ? this.freshImportId(occupied) : id;
       const name = doc?.fields.name ?? folder.name;
       const targetName = copy ? plainLine(this.label('conflictCopyName', name + ' (conflict copy)', name)) : name;
       let target, output;
       if (doc) {
-        target = copy ? groupFile(targetId, targetName) : 'groups/' + targetId + path.slice(33);
+        target = inPlace ? existing.file :
+          copy ? groupFile(targetId, targetName) : 'groups/' + targetId + path.slice(33);
         const body = rewriteImportedBody(doc, candidate => candidate === id ? targetId : candidate, this.uid);
         const edits = {...(targetId !== id && {id: targetId}), ...(copy && {name: targetName})};
         const front = Object.keys(edits).length ? updateHeader(doc.text, edits) : doc.text.slice(0, doc.text.length - doc.body.length);
@@ -1283,7 +1290,7 @@ function folderDecrease(current, next, {removes = [], upserts = {}}) {
     const match = GROUP_FILE.exec(file);
     const id = match?.[1];
     const old = id && !removed.has(id) ? current['group:' + id] : null;
-    if (old && old.file === file && next['group:' + id]) {
+    if (old && next['group:' + id]) {
       total += Math.max(0, old.tabs.length - next['group:' + id].tabs.length);
     }
   }
