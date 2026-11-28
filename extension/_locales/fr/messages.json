@@ -2258,5 +2258,66 @@
  },
  "mirrorChanged": {
   "message": "La bibliothèque ou le dossier a changé pendant la synchronisation. Relance la synchronisation."
+ },
+ "viewOpenTabs": {
+  "message": "Onglets ouverts"
+ },
+ "searchOpenTabs": {
+  "message": "Rechercher dans les onglets ouverts…"
+ },
+ "emptyOpenTabs": {
+  "message": "Aucun onglet ouvert."
+ },
+ "openWindowNumber": {
+  "message": "Fenêtre $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "saveWindow": {
+  "message": "Enregistrer la fenêtre"
+ },
+ "duplicateOpenTab": {
+  "message": "Doublon"
+ },
+ "closeOpenTab": {
+  "message": "Fermer l’onglet $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "untitledOpenTab": {
+  "message": "Onglet sans titre"
+ },
+ "copyAs": {
+  "message": "Copier au format…"
+ },
+ "downloadAs": {
+  "message": "Télécharger au format…"
+ },
+ "copyExport": {
+  "message": "Copier"
+ },
+ "downloadExport": {
+  "message": "Télécharger"
+ },
+ "formatMarkdown": {
+  "message": "Markdown"
+ },
+ "formatCsv": {
+  "message": "CSV"
+ },
+ "formatPlainText": {
+  "message": "Texte brut"
+ },
+ "donationMessage": {
+  "message": "Raf est gratuit et open source. S’il vous est utile, vous pouvez soutenir son développement."
+ },
+ "supportRaf": {
+  "message": "Soutenir Raf"
  }
 }

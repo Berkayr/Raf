@@ -2258,5 +2258,66 @@
  },
  "mirrorChanged": {
   "message": "सिंक के दौरान लाइब्रेरी या फ़ोल्डर बदल गया। फिर से सिंक करें।"
+ },
+ "viewOpenTabs": {
+  "message": "खुले टैब"
+ },
+ "searchOpenTabs": {
+  "message": "खुले टैब में खोजें…"
+ },
+ "emptyOpenTabs": {
+  "message": "कोई टैब खुला नहीं है।"
+ },
+ "openWindowNumber": {
+  "message": "विंडो $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "saveWindow": {
+  "message": "विंडो सहेजें"
+ },
+ "duplicateOpenTab": {
+  "message": "डुप्लिकेट"
+ },
+ "closeOpenTab": {
+  "message": "टैब बंद करें: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "untitledOpenTab": {
+  "message": "बिना शीर्षक वाला टैब"
+ },
+ "copyAs": {
+  "message": "इस फ़ॉर्मैट में कॉपी करें…"
+ },
+ "downloadAs": {
+  "message": "इस फ़ॉर्मैट में डाउनलोड करें…"
+ },
+ "copyExport": {
+  "message": "कॉपी करें"
+ },
+ "downloadExport": {
+  "message": "डाउनलोड करें"
+ },
+ "formatMarkdown": {
+  "message": "Markdown"
+ },
+ "formatCsv": {
+  "message": "CSV"
+ },
+ "formatPlainText": {
+  "message": "सादा टेक्स्ट"
+ },
+ "donationMessage": {
+  "message": "Raf मुफ़्त और ओपन सोर्स है। अगर यह आपके काम आता है, तो आप इसके विकास में सहयोग कर सकते हैं।"
+ },
+ "supportRaf": {
+  "message": "Raf का समर्थन करें"
  }
 }

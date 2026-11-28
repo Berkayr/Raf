@@ -62,6 +62,7 @@ The library is the place to find and manage saved groups and tabs.
 ### Sidebar views
 
 - **All** shows active groups; **Starred** shows starred groups; **Sites** groups saved tabs by site; **Archive** shows archived groups.
+- **Open tabs** lists current tabs by browser window after you give Raf access. Search by title or address, click a tab to switch to it, or use its close button. **Save window** runs the usual save and close action for that window. Tabs with the same address in different windows are marked **Duplicate**. Private windows are excluded.
 - **Ready to delete** lists cleanup candidates, and **Empty groups** lists groups without tabs.
 - **Statistics** summarizes groups, tabs, sites, duplicates, unopened or stale tabs, imports without dates, and activity.
 - **Snapshots** shows saved snapshots of open browser windows. **Trash** contains deleted groups and tabs that can be restored or permanently removed.
@@ -85,6 +86,10 @@ Choose **Import** from the library menu, select a file or paste the export, and 
 Session Buddy sessions and collections become Raf groups. Tabs from multiple windows stay in source order in the same group. Each Toby list becomes a group, with custom card titles taking precedence when present. Both browser storage and the local helper support these imports.
 
 Press **Ctrl+K** or **Cmd+K** to open **Commands** and search commands or groups. Press **/** outside a text field to focus the search box.
+
+### Export a group
+
+Open a group’s **More options** menu and choose **Copy as…** or **Download as…**. Markdown creates a list of titled links, CSV contains `title` and `url` columns, and plain text contains one address per line. **Copy links** and **Download as HTML** are also available in the group menu.
 
 ## 5. Opening tabs again
 

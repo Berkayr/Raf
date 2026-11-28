@@ -10,6 +10,11 @@ export const opensInBackground = (settings = {}, mode = {}) =>
 
 const shownAddress = tab => String(tab?.blocked_url || tab?.url || '').slice(0, 200);
 
+export async function focusBrowserTab(chrome, tab){
+  await chrome.windows.update(tab.windowId,{focused:true});
+  await chrome.tabs.update(tab.id,{active:true});
+}
+
 export function discardWhenCommitted(chrome, tabId, timeout=8000){
   return new Promise(resolve=>{
     let finished=false;
@@ -42,10 +47,7 @@ export async function createLibraryTab(chrome, tab, mode, windowId, options={}, 
     const existing=options.matchExisting === false || target !== 'current' || mode.background ? null :
       (await chrome.tabs.query({})).find(t=>!t.incognito && t.url===url);
     if(existing){
-      if(single){
-        await chrome.windows.update(existing.windowId,{focused:true});
-        await chrome.tabs.update(existing.id,{active:true});
-      }
+      if(single)await focusBrowserTab(chrome,existing);
       return {existing};
     }
     return {created:await chrome.tabs.create({url,active:foreground,pinned:target==='pinned',
@@ -69,8 +71,7 @@ export async function openTargetWindow(chrome, background=true){
 export async function keepFocus(chrome, self){
   if(!self?.id)return false;
   try{
-    await chrome.windows.update(self.windowId,{focused:true});
-    await chrome.tabs.update(self.id,{active:true});
+    await focusBrowserTab(chrome,self);
     return true;
   }catch{return false;}
 }

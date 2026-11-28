@@ -2145,5 +2145,66 @@
  },
  "mirrorChanged": {
   "message": "تغيّرت المكتبة أو المجلد أثناء المزامنة. أعد المزامنة."
+ },
+ "viewOpenTabs": {
+  "message": "علامات التبويب المفتوحة"
+ },
+ "searchOpenTabs": {
+  "message": "ابحث في علامات التبويب المفتوحة…"
+ },
+ "emptyOpenTabs": {
+  "message": "لا توجد علامات تبويب مفتوحة."
+ },
+ "openWindowNumber": {
+  "message": "النافذة $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "saveWindow": {
+  "message": "حفظ النافذة"
+ },
+ "duplicateOpenTab": {
+  "message": "مكرر"
+ },
+ "closeOpenTab": {
+  "message": "إغلاق علامة التبويب: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "untitledOpenTab": {
+  "message": "علامة تبويب بلا عنوان"
+ },
+ "copyAs": {
+  "message": "نسخ بتنسيق…"
+ },
+ "downloadAs": {
+  "message": "تنزيل بتنسيق…"
+ },
+ "copyExport": {
+  "message": "نسخ"
+ },
+ "downloadExport": {
+  "message": "تنزيل"
+ },
+ "formatMarkdown": {
+  "message": "Markdown"
+ },
+ "formatCsv": {
+  "message": "CSV"
+ },
+ "formatPlainText": {
+  "message": "نص عادي"
+ },
+ "donationMessage": {
+  "message": "Raf مجاني ومفتوح المصدر. إذا كان مفيدًا لك، يمكنك دعم تطويره."
+ },
+ "supportRaf": {
+  "message": "ادعم Raf"
  }
 }

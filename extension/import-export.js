@@ -60,3 +60,25 @@ export function prepareImport(value) {
   return {op: 'import_external', files: externalImportFiles(normalized, source, fallbackName, t('errImportFileLimit')),
     group_count: normalized.length, tab_count: sourceOrder};
 }
+
+const markdownText = value => value.replace(/\r\n?|\n/g, ' ').replace(/[\\`*_\[\]<>!&~]/g, '\\$&');
+const markdownAddress = value => value
+  .replace(/[\u0000-\u0020\u007f]/g, char => encodeURIComponent(char))
+  .replace(/[\\()<>]/g, '\\$&').replace(/&(?=#?\w+;)/g, '\\&');
+
+export function markdownLinks(tabs) {
+  return tabs.map(({title, url}) => `- [${markdownText(title || url)}](${markdownAddress(url)})`).join('\n');
+}
+
+function csvCell(value) {
+  const safe = /^[=+\-@]/.test(value) ? "'" + value : value;
+  return /[",\r\n]/.test(safe) ? '"' + safe.replace(/"/g, '""') + '"' : safe;
+}
+
+export const groupExportFormats = {
+  markdown: {extension: 'md', type: 'text/markdown', content: markdownLinks},
+  csv: {extension: 'csv', type: 'text/csv', content: tabs => [
+    'title,url', ...tabs.map(({title, url}) => [title || url, url].map(csvCell).join(','))
+  ].join('\r\n')},
+  text: {extension: 'txt', type: 'text/plain', content: tabs => tabs.map(({url}) => url).join('\n')}
+};

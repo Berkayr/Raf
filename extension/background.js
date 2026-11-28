@@ -7,6 +7,7 @@ import {exportHelper, importHelper} from './helper-transfer.js';
 import {storagePolicy, trustedSender, validLocale} from './storage-policy.js';
 import {savedUrl} from './saved-url.js';
 import {migrateOpeningSettings} from './settings-migration.js';
+import {focusBrowserTab} from './tab-opening.js';
 
 // Handlers displaying text wait for the locale catalog.
 let i18nReady = initI18n(chrome);
@@ -125,8 +126,9 @@ async function normalTabs(windowId) {
   if (!await normalWindow(windowId)) return null;
   return (await chrome.tabs.query({windowId})).filter(tab => !tab.incognito);
 }
-async function normalWindows() {
-  const windows = (await chrome.windows.getAll()).filter(window => !window.incognito);
+async function normalWindows(windowType) {
+  const windows = (await chrome.windows.getAll(windowType ? {windowTypes:[windowType]} : {}))
+    .filter(window => !window.incognito && (!windowType || !window.type || window.type === windowType));
   const results = await Promise.all(windows.map(async window => {
     const tabs=await normalTabs(window.id);
     return tabs && {...window,tabs};
@@ -560,6 +562,25 @@ async function control(request, sender) {
       return chrome.storage.local.set({consentNotice:false});
     case 'export-complete':
       return chrome.storage.local.set({lastExport:new Date().toISOString()});
+    case 'list-open-tabs': {
+      if(!(await policy.read()).permitted)return null;
+      const windows=await normalWindows('normal');
+      return windows.map(({id,tabs})=>({id,tabs:tabs.map(tab=>({
+        id:tab.id,title:tab.title||'',url:tab.url||'',
+        ...(!supports.favicon && tab.favIconUrl?.startsWith('data:image/') ? {favicon:tab.favIconUrl} : {})
+      }))}));
+    }
+    case 'focus-open-tab':
+    case 'close-open-tab': {
+      if(!Number.isInteger(request.tabId))throw Error(t('errInvalidRequest'));
+      if(!(await policy.read()).permitted)throw Error(t('reviewConsent'));
+      const tab=await chrome.tabs.get(request.tabId).catch(()=>null);
+      const window=tab && !tab.incognito && await normalWindow(tab.windowId);
+      if(!window || (window.type && window.type!=='normal'))throw Error(t('errTabNotFound'));
+      if(request.type==='focus-open-tab')return focusBrowserTab(chrome,tab);
+      await chrome.tabs.remove(tab.id);
+      return;
+    }
     case 'save-all':
       if(!(await policy.read()).permitted && sender.tab?.id!=null && sender.url.startsWith(libraryUrl)){
         libraryTab=sender.tab;

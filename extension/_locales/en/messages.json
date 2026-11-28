@@ -2258,5 +2258,66 @@
  },
  "mirrorChanged": {
   "message": "The library or folder changed during sync. Run sync again."
+ },
+ "viewOpenTabs": {
+  "message": "Open tabs"
+ },
+ "searchOpenTabs": {
+  "message": "Search open tabs…"
+ },
+ "emptyOpenTabs": {
+  "message": "There are no open tabs."
+ },
+ "openWindowNumber": {
+  "message": "Window $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "saveWindow": {
+  "message": "Save window"
+ },
+ "duplicateOpenTab": {
+  "message": "Duplicate"
+ },
+ "closeOpenTab": {
+  "message": "Close tab: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "untitledOpenTab": {
+  "message": "Untitled tab"
+ },
+ "copyAs": {
+  "message": "Copy as…"
+ },
+ "downloadAs": {
+  "message": "Download as…"
+ },
+ "copyExport": {
+  "message": "Copy"
+ },
+ "downloadExport": {
+  "message": "Download"
+ },
+ "formatMarkdown": {
+  "message": "Markdown"
+ },
+ "formatCsv": {
+  "message": "CSV"
+ },
+ "formatPlainText": {
+  "message": "Plain text"
+ },
+ "donationMessage": {
+  "message": "Raf is free and open source. If it helps you, you can support its development."
+ },
+ "supportRaf": {
+  "message": "Support Raf"
  }
 }

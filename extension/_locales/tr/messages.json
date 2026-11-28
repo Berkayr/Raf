@@ -2258,5 +2258,66 @@
  },
  "mirrorChanged": {
   "message": "Eşitleme sırasında kitaplık veya klasör değişti. Yeniden eşitle."
+ },
+ "viewOpenTabs": {
+  "message": "Açık sekmeler"
+ },
+ "searchOpenTabs": {
+  "message": "Açık sekmelerde ara…"
+ },
+ "emptyOpenTabs": {
+  "message": "Açık sekme yok."
+ },
+ "openWindowNumber": {
+  "message": "$P1$. pencere",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "saveWindow": {
+  "message": "Pencereyi kaydet"
+ },
+ "duplicateOpenTab": {
+  "message": "Yinelenen"
+ },
+ "closeOpenTab": {
+  "message": "Sekmeyi kapat: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "untitledOpenTab": {
+  "message": "Başlıksız sekme"
+ },
+ "copyAs": {
+  "message": "Biçim seçerek kopyala…"
+ },
+ "downloadAs": {
+  "message": "Biçim seçerek indir…"
+ },
+ "copyExport": {
+  "message": "Kopyala"
+ },
+ "downloadExport": {
+  "message": "İndir"
+ },
+ "formatMarkdown": {
+  "message": "Markdown"
+ },
+ "formatCsv": {
+  "message": "CSV"
+ },
+ "formatPlainText": {
+  "message": "Düz metin"
+ },
+ "donationMessage": {
+  "message": "Raf ücretsiz ve açık kaynaklıdır. İşinize yarıyorsa geliştirilmesine destek olabilirsiniz."
+ },
+ "supportRaf": {
+  "message": "Raf’ı destekle"
  }
 }

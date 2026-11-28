@@ -7,11 +7,12 @@ import {initI18n,applyI18n,t,tp,has,bcp47,direction,LOCALES,NATIVE_NAMES,storedL
 import {api as chrome,supports} from './platform.js';
 import {ACCENTS,applyAppearance,loadAppearance,saveAppearance,imageToDataUrl} from './appearance.js';
 import {savedUrl,consumeErrorQuery} from './saved-url.js';
-import {settingsTabs,showDialog} from './settings-dialog.js';
+import {appendDonation,settingsTabs,showDialog} from './settings-dialog.js';
 import {helperTimeMatches,prioritizeMatchingTabs,searchHelperFolders,searchMatcher} from './search-matching.js';
 import {syncMirror,mirrorHandle} from './folder-mirror.js';
-import {prepareImport} from './import-export.js';
+import {groupExportFormats,markdownLinks,prepareImport} from './import-export.js';
 import {libraryShortcut} from './library-shortcuts.js';
+import {filterOpenTabs} from './open-tabs.js';
 
 await initI18n(chrome);
 applyI18n(document);
@@ -716,14 +717,25 @@ async function copyGroup(group){
     value:'markdown',options:[['markdown','Markdown'],['plain',t('plainList')],['rich',t('richText')]]}]);
   if(!answer)return;
   const format=answer[0];
-  const markdown=`# ${group.name}\n\n${d.tabs.map(t=>`- [${t.title||t.url}](<${t.url}>)`).join('\n')}`;
   const plain=d.tabs.map(t=>`${t.url} | ${t.title||t.url}`).join('\n');
-  if(format==='markdown')await navigator.clipboard.writeText(markdown);
+  if(format==='markdown')await navigator.clipboard.writeText(`# ${group.name}\n\n${markdownLinks(d.tabs)}`);
   else if(format==='plain')await navigator.clipboard.writeText(plain);
   else if(format==='rich')await navigator.clipboard.write([new ClipboardItem({
     'text/html':new Blob([groupHtml(group,d)],{type:'text/html'}),
     'text/plain':new Blob([plain],{type:'text/plain'})})]);
   else throw Error(t('errFormat'));
+}
+
+async function exportGroup(group, action){
+  const {tabs}=await doc(group);
+  const copying=action==='copy';
+  const answer=await editFields(t(copying?'copyAs':'downloadAs'),[{label:t('format'),value:'markdown',
+    options:[['markdown',t('formatMarkdown')],['csv',t('formatCsv')],['text',t('formatPlainText')]]}],
+    t(copying?'copyExport':'downloadExport'));
+  if(!answer)return;
+  const {extension,type,content}=groupExportFormats[answer[0]];
+  if(copying)await navigator.clipboard.writeText(content(tabs));
+  else download(`raf-${group.id}.${extension}`,content(tabs),type);
 }
 
 function renderFolders() {
@@ -867,6 +879,90 @@ function emptyViewMessage(){
   return t('emptyView');
 }
 
+let openWindows;
+let loadingOpenTabs=false;
+const openTabsActive=()=>state.view==='open-tabs'&&!$('libraryShell').hidden;
+const activeSearch=()=>$(state.view==='open-tabs'?'openTabsSearch':'search');
+
+function drawOpenTabs(){
+  const root=$('openTabsList');
+  const focused=root.contains(document.activeElement)?document.activeElement:undefined;
+  root.replaceChildren();
+  if(openWindows===null || !storageState.permitted){
+    root.append(button(t('reviewConsent'),showOnboarding));
+    return;
+  }
+  if(!openWindows){root.append(text('p',t('loading'),'meta'));return;}
+  const query=$('openTabsSearch').value;
+  const windows=filterOpenTabs(openWindows,query,LOCALE);
+  if(!windows.length)root.append(text('p',t(query.trim()?'emptySearch':'emptyOpenTabs'),'meta'));
+  for(const {id,number,tabs} of windows){
+    const card=text('article','','group open-window');
+    const head=text('div','','grouphead');
+    const save=button(t('saveWindow'),()=>saveFromLibrary('save-window',id));
+    save.id='save-open-window-'+id;
+    head.append(text('h2',t('openWindowNumber',number)),save);
+    const list=text('ul','','tabs');
+    for(const tab of tabs)list.append(openTabRow(tab));
+    card.append(head,list);
+    root.append(card);
+  }
+  if(focused)($(focused.id)||activeSearch()).focus({preventScroll:true});
+}
+
+function openTabRow(tab){
+  const row=text('li');
+  const icon=document.createElement('img');icon.className='favicon';icon.alt='';
+  if(tab.favicon)icon.src=tab.favicon;
+  else setFavicon(icon,tab.url);
+  const title=tab.title||tab.url||t('untitledOpenTab');
+  const activate=button('',()=>message('focus-open-tab',{tabId:tab.id}));
+  activate.id='focus-open-tab-'+tab.id;
+  activate.className='tabinfo open-tab-link';
+  activate.append(text('span',title),text('span',tab.url,'address'));
+  const close=iconButton('✕',t('closeOpenTab',title),async()=>{
+    await message('close-open-tab',{tabId:tab.id});
+    await loadOpenTabs();
+  });
+  close.id='close-open-tab-'+tab.id;
+  row.append(icon,activate);
+  if(tab.duplicate)row.append(text('span',t('duplicateOpenTab'),'group-badge'));
+  row.append(close);
+  return row;
+}
+
+async function loadOpenTabs(){
+  if(!openTabsActive()||!storageState.permitted||loadingOpenTabs)return;
+  loadingOpenTabs=true;
+  try{
+    const windows=await message('list-open-tabs');
+    if(openTabsActive()&&storageState.permitted&&JSON.stringify(windows)!==JSON.stringify(openWindows)){
+      openWindows=windows;
+      drawOpenTabs();
+    }
+  }finally{loadingOpenTabs=false;}
+}
+
+function syncOpenTabsView(){
+  const active=state.view==='open-tabs';
+  const panel=$('openTabs');
+  const changed=panel.hidden===active;
+  panel.hidden=!active;
+  panel.parentElement.classList.toggle('open-tabs-view',active);
+  if(active){
+    if(changed || !storageState.permitted){
+      openWindows=undefined;
+      drawOpenTabs();
+    }
+    $('exportHtml').disabled=true;
+    loadOpenTabs().catch(report);
+  }else if(changed){
+    openWindows=undefined;
+    $('openTabsList').replaceChildren();
+  }
+  return active;
+}
+
 function render(incremental = false, changed = new Set()) {
   timeGeneration++;
   syncSearchLimit();
@@ -890,6 +986,7 @@ function render(incremental = false, changed = new Set()) {
   if(['timeline','trash','stats','backups','journals','suggestions','topics','cleanup','empty','sites'].includes(state.view))incremental=false;
   if (!incremental) renderFolders();
   else syncSidebarState();
+  if(syncOpenTabsView())return;
   const tagBox=$('tagFilters');
   if(tagBox){
     tagBox.replaceChildren();
@@ -1077,7 +1174,9 @@ function render(incremental = false, changed = new Set()) {
         [t('snooze')+'…',()=>snooze(group)],
         [group.live_window==null?t('liveBind'):t('liveUnbind'),()=>toggleLive(group)],
         [t('copyLinks'),()=>copyGroup(group)],
+        [t('copyAs'),()=>exportGroup(group,'copy')],
         [t('downloadHtml'),async()=>download('raf-'+group.id+'.html',standaloneHtml(groupHtml(group,await doc(group))),'text/html')],
+        [t('downloadAs'),()=>exportGroup(group,'download')],
       ]));
     if(group.special==='cleanup')actions.append(button(t('trashAll'),async()=>{
       if(confirm(tp('confirmTrashTabs',group.tab_count))){
@@ -1949,13 +2048,14 @@ function showOnboarding(){
   $('libraryShell').hidden=true;root.hidden=false;title.focus();
 }
 
-async function saveFromLibrary(type){
+async function saveFromLibrary(type,windowId){
   refreshFailed=false;
   storageState=await message('storage-state');
   if(!storageState.permitted)return showOnboarding();
-  const windowId=type==='save-window'?(await chrome.windows.getCurrent()).id:undefined;
+  if(type==='save-window'&&windowId===undefined)windowId=(await chrome.windows.getCurrent()).id;
   const result=await message(type,{windowId,modeAtRequest:storageState.storageMode});
   await refresh();
+  if(type==='save-window')await loadOpenTabs();
   if(!result.groups.length)$('alert').append(text('div',t('noTabsSaved')));
 }
 
@@ -2145,6 +2245,7 @@ function setupStorageSettings(){
   moveSettings(panels.general,['settingLanguage','settingLegacy','settingOpenAfterSave','settingTabDate',
     'settingAddress','settingDuplicate','settingTitle','settingColorMeanings']);
   panels.general.append(text('p',t('libraryKeyboardShortcuts'),'meta'));
+  appendDonation(panels.general,t);
   moveSettings(panels.opening,['settingConfirmOpen','settingOpenThreshold','settingOpenTarget',
     'settingBackground','settingDiscard','settingBatch','settingLimit']);
   moveSettings(panels.ai,['settingAiMode']);
@@ -2376,6 +2477,7 @@ siteScope.id='siteScope';siteScope.hidden=true;
 document.querySelector('.filters').append(siteBadge,siteScope);
 
 $('search').value=state.query;
+$('openTabsSearch').addEventListener('input',drawOpenTabs);
 let searchTimer;
 $('search').addEventListener('input',e=>{
   const match=e.target.value.match(/(?:^|\s)site:([^\s]+)/i);
@@ -2636,7 +2738,7 @@ $('importReading').hidden=!supports.readingList;
 function paletteResults(){
   const q=$('paletteQuery').value.toLocaleLowerCase(LOCALE);
   const box=$('paletteResults');box.replaceChildren();
-  const actions=[[t('search'),()=>{$('palette').close();$('search').focus();}],
+  const actions=[[t('search'),()=>{$('palette').close();activeSearch().focus();}],
     [t('settings'),()=>{$('palette').close();$('settingsButton').focus();$('settingsButton').click();}],
     [t('statistics'),()=>{$('palette').close();state.view='stats';render();}],
     [t('viewSites'),()=>{$('palette').close();document.querySelector('aside [data-view="sites"]').click();}],
@@ -2668,7 +2770,7 @@ document.addEventListener('keydown',e=>{
   }
   if(e.key==='Escape'&&$('palette').open){$('palette').close();return;}
   if(document.querySelector('dialog[open]')||$('onboarding').hidden===false)return;
-  libraryShortcut(e,$('groups'),$('search'));
+  libraryShortcut(e,$(state.view==='open-tabs'?'openTabsList':'groups'),activeSearch());
   // Delete only trashes a group when its group heading is focused, never from a tab link.
   if(e.key==='Delete'&&document.activeElement.matches('#groups .group h2[tabindex]')){
     const card=document.activeElement.closest('.group');
@@ -2686,15 +2788,23 @@ chrome.storage.onChanged?.addListener((changes,area)=>{
     storageState.lastExport=changes.lastExport.newValue;
     syncExportReminder();
   }
-  if(changes.consent)message('storage-state').then(next=>{
-    storageState=next;
-    syncStorageSettings();
-    if(next.permitted && !$('onboarding').hidden)return initializeLibrary();
-  }).catch(report);
+  if(changes.consent){
+    if(changes.consent.newValue===null){
+      storageState.permitted=false;
+      if(openTabsActive())syncOpenTabsView();
+    }
+    message('storage-state').then(next=>{
+      storageState=next;
+      syncStorageSettings();
+      if(openTabsActive())syncOpenTabsView();
+      if(next.permitted && !$('onboarding').hidden)return initializeLibrary();
+    }).catch(report);
+  }
 });
 chrome.permissions.onAdded?.addListener(()=>{refreshFailed=false;initializeLibrary().catch(report);});
 chrome.permissions.onRemoved?.addListener(()=>{refreshFailed=false;initializeLibrary().catch(report);});
 setInterval(()=>{if(document.visibilityState==='visible'&&!refreshFailed)refresh().catch(report);}, 30000);
+setInterval(()=>{if(document.visibilityState==='visible')loadOpenTabs().catch(report);}, 2000);
 setInterval(()=>{if(document.visibilityState==='visible'&&mirrorAllowed())runMirror(false).catch(report);}, 60000);
 chrome.runtime.onMessage.addListener(msg=>{
   if(msg.type==='changed'){

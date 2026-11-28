@@ -2258,5 +2258,66 @@
  },
  "mirrorChanged": {
   "message": "同步时资料库或文件夹发生了变化。请重新同步。"
+ },
+ "viewOpenTabs": {
+  "message": "打开的标签页"
+ },
+ "searchOpenTabs": {
+  "message": "搜索打开的标签页…"
+ },
+ "emptyOpenTabs": {
+  "message": "没有打开的标签页。"
+ },
+ "openWindowNumber": {
+  "message": "窗口 $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "saveWindow": {
+  "message": "保存窗口"
+ },
+ "duplicateOpenTab": {
+  "message": "重复"
+ },
+ "closeOpenTab": {
+  "message": "关闭标签页：$P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "untitledOpenTab": {
+  "message": "无标题标签页"
+ },
+ "copyAs": {
+  "message": "复制为…"
+ },
+ "downloadAs": {
+  "message": "下载为…"
+ },
+ "copyExport": {
+  "message": "复制"
+ },
+ "downloadExport": {
+  "message": "下载"
+ },
+ "formatMarkdown": {
+  "message": "Markdown"
+ },
+ "formatCsv": {
+  "message": "CSV"
+ },
+ "formatPlainText": {
+  "message": "纯文本"
+ },
+ "donationMessage": {
+  "message": "Raf 免费且开源。如果它对你有帮助，你可以支持它的开发。"
+ },
+ "supportRaf": {
+  "message": "支持 Raf"
  }
 }

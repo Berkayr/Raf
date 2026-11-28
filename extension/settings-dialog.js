@@ -8,6 +8,21 @@ export function showDialog(dialog) {
   }, {once: true});
 }
 
+export const DONATE_URL = '';
+
+export function appendDonation(panel, label, url = DONATE_URL) {
+  if (!url) return;
+  const row = document.createElement('p');
+  row.className = 'meta';
+  const link = document.createElement('a');
+  link.href = url;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  link.textContent = label('supportRaf');
+  row.append(label('donationMessage'), ' ', link);
+  panel.append(row);
+}
+
 export function settingsTabs(dialog, heading, categories, label) {
   const nav = document.createElement('div');
   nav.className = 'settings-tabs';

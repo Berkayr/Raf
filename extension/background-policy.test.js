@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {filterOpenTabs} from './open-tabs.js';
 
 const event=()=>({listener:null,addListener(listener){this.listener=listener;}});
 
@@ -75,6 +76,9 @@ test('dispatcher blocks tab reads before consent, protects sender, and tracks on
     await events.alarm.listener({name:'autosave'});
     await send({type:'save-all'});
     await send({type:'save-window',windowId:1});
+    assert.equal((await send({type:'list-open-tabs'})).result,null);
+    assert.equal((await send({type:'focus-open-tab',tabId:1})).ok,false);
+    assert.equal((await send({type:'close-open-tab',tabId:1})).ok,false);
     assert.deepEqual(queries,[]);
     assert.deepEqual(posts,[]);
 
@@ -96,6 +100,7 @@ test('dispatcher blocks tab reads before consent, protects sender, and tracks on
 
     await send({type:'set-consent',snapshots:false});
     assert.equal((await send({type:'storage-state'})).result.permitted,true);
+    await checkOpenTabs(mock);
     await events.alarm.listener({name:'autosave'});
     assert.deepEqual(queries,[]);
     await send({type:'set-consent',snapshots:true});
@@ -149,3 +154,55 @@ test('dispatcher blocks tab reads before consent, protects sender, and tracks on
     delete globalThis.chrome;
   }
 });
+
+async function checkOpenTabs({api,send}) {
+  const windows = [
+    {id:1,type:'normal'}, {id:3,type:'normal'}, {id:4,type:'normal',incognito:true}, {id:5,type:'popup'}
+  ];
+  const fixture = (id, windowId, title, url) => ({id,windowId,title,url});
+  const duplicate='https://fixture.test/shared';
+  const tabs = [
+    fixture(10,1,'Ortak Sekme',duplicate),
+    fixture(11,1,'Case one','https://fixture.test/same-window'),
+    fixture(12,1,'Case two','https://fixture.test/same-window'),
+    fixture(30,3,'Another title',duplicate),
+    {...fixture(40,4,'Private',duplicate),incognito:true},
+    fixture(50,5,'Popup',duplicate)
+  ];
+  const calls=[];
+  const originalWindows={...api.windows}, originalTabs={...api.tabs};
+  Object.assign(api.windows,{
+    getAll:async options=>{assert.deepEqual(options,{windowTypes:['normal']});return windows;},
+    get:async id=>windows.find(window=>window.id===id),
+    update:async (...args)=>calls.push(['window',...args])
+  });
+  Object.assign(api.tabs,{
+    query:async ({windowId})=>{
+      assert.ok([1,3].includes(windowId));
+      return tabs.filter(tab=>tab.windowId===windowId);
+    },
+    get:async id=>tabs.find(tab=>tab.id===id),
+    update:async (...args)=>calls.push(['tab',...args]),
+    remove:async id=>calls.push(['remove',id])
+  });
+  try {
+    const {result}=await send({type:'list-open-tabs'});
+    assert.deepEqual(result.map(window=>window.id),[1,3]);
+    const titleMatch=filterOpenTabs(result,'  ORTAK  ','tr');
+    assert.deepEqual(titleMatch.map(window=>window.tabs.map(tab=>[tab.id,tab.duplicate])),[[[10,true]]]);
+    const addressMatch=filterOpenTabs(result,'FIXTURE.TEST/SHARED','en');
+    assert.deepEqual(addressMatch.map(window=>window.tabs.map(tab=>[tab.id,tab.duplicate])),
+      [[[10,true]],[[30,true]]]);
+    const sameWindow=filterOpenTabs(result,'same-window','en');
+    assert.deepEqual(sameWindow.flatMap(window=>window.tabs.map(tab=>tab.duplicate)),[false,false]);
+    assert.deepEqual(filterOpenTabs(result,'absent','en'),[]);
+    assert.equal((await send({type:'focus-open-tab',tabId:30})).ok,true);
+    assert.equal((await send({type:'close-open-tab',tabId:10})).ok,true);
+    assert.equal((await send({type:'focus-open-tab',tabId:40})).ok,false);
+    assert.equal((await send({type:'close-open-tab',tabId:50})).ok,false);
+    assert.deepEqual(calls,[['window',3,{focused:true}],['tab',30,{active:true}],['remove',10]]);
+  } finally {
+    Object.assign(api.windows,originalWindows);
+    Object.assign(api.tabs,originalTabs);
+  }
+}
