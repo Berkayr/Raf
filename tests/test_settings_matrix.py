@@ -18,6 +18,71 @@ PAYLOADS = {
 
 
 class SettingsMatrixTests(unittest.TestCase):
+    def test_settings_save_requires_approval_if_published_free_settings_are_corrupted(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp, 'data')
+            (root / 'groups').mkdir(parents=True)
+            config = Path(tmp, 'config.json')
+            config.write_text(json.dumps({'data_root': str(root), 'language': 'en'}), encoding='utf-8')
+            current = root / 'settings.md'
+            current.write_bytes(b'{"ai_mode":"free"}')
+            raf = Raf(config, auto_migrate=False)
+            self.assertEqual(raf.run({'op': 'read_settings'})['ai_mode'], 'free')
+            publish = raf.publish_settings_file
+
+            def corrupt_after_publish(source, target):
+                publish(source, target)
+                if target == current:
+                    saved = json.loads(current.read_bytes())
+                    self.assertEqual(saved['autosave_count'], 25)
+                    self.assertEqual(saved['ai_mode'], 'free')
+                    current.write_bytes(b'{')
+
+            with patch.object(raf, 'publish_settings_file', side_effect=corrupt_after_publish):
+                result = raf.run({'op': 'write_settings', 'settings': {'autosave_count': 25}})
+
+            self.assertEqual(result['ai_mode'], 'approval')
+            self.assertEqual(raf.run({'op': 'read_settings'})['ai_mode'], 'approval')
+
+    def test_settings_save_reads_after_tab_counting(self):
+        for old, new, edit_during_count in itertools.product((False, True), repeat=3):
+            with self.subTest(legacy=old, current=new, edit_during_count=edit_during_count):
+                self.check_settings_save_at_return(old, new, edit_during_count)
+
+    def check_settings_save_at_return(self, old, new, edit_during_count):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp, 'data')
+            (root / 'groups').mkdir(parents=True)
+            config = Path(tmp, 'config.json')
+            config.write_text(json.dumps({'data_root': str(root), 'language': 'en'}), encoding='utf-8')
+            current = root / 'settings.md'
+            for present, path in ((old, root / 'ayarlar.md'), (new, current)):
+                if present:
+                    path.write_bytes(b'{"ai_mode":"approval","open_limit":32}')
+            raf = Raf(config, auto_migrate=False)
+            count_tabs = raf.operation_tab_counts
+
+            def edit_settings():
+                data = json.loads(current.read_bytes())
+                self.assertEqual(data['autosave_count'], 25)
+                data['open_limit'] = 73
+                current.write_text(json.dumps(data), encoding='utf-8')
+
+            def count_and_edit(writes):
+                counts = count_tabs(writes)
+                if edit_during_count:
+                    edit_settings()
+                return counts
+
+            with patch.object(raf, 'operation_tab_counts', side_effect=count_and_edit):
+                result = raf.run({'op': 'write_settings', 'settings': {'autosave_count': 25}})
+            self.assertEqual(result, json.loads(current.read_bytes()))
+            expected_limit = 73 if edit_during_count else (32 if old or new else 100)
+            self.assertEqual(result['open_limit'], expected_limit)
+            if not edit_during_count:
+                edit_settings()
+            self.assertEqual(raf.run({'op': 'read_settings'}), {**result, 'open_limit': 73})
+
     def test_settings_save_converges_with_active_file(self):
         phases = ('none', 'before_read', 'before_publish', 'after_publish')
         for old, new, phase, kind in itertools.product((False, True), (False, True), phases, PAYLOADS):

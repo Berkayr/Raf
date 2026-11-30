@@ -13,10 +13,11 @@ from datetime import datetime
 from pathlib import Path
 
 try:
-    from . import legacy
+    from . import legacy, request_validation
     from .messages import t
 except ImportError:
     import legacy
+    import request_validation
     from messages import t
 
 
@@ -40,6 +41,37 @@ def read_json_object(path, read_text):
         logger.warning('Skipping %s: expected a JSON object', path)
         return None
     return obj
+
+
+def known_settings(obj):
+    return {key: value for key, value in obj.items()
+            if legacy.KEYS.get(key, key) in request_validation.SETTING_KEYS or key == 'schema'}
+
+
+def migration_json(text, is_settings):
+    obj = json.loads(text)
+    if not is_settings or not isinstance(obj, dict):
+        return legacy.normalize(obj)
+    known = known_settings(obj)
+    members = {key: f'{json.dumps(key)}: {json.dumps(value, ensure_ascii=False)}'
+               for key, value in legacy.normalize(known).items()}
+    # Scan the validated object to retain each unknown member's original spelling.
+    skip = re.compile(r'[ \t\r\n,:]*').match
+    decode = json.JSONDecoder().raw_decode
+    start = skip(text, text.index('{') + 1).end()
+    while text[start] != '}':
+        key, colon = decode(text, start)
+        _, end = decode(text, skip(text, colon).end())
+        if key not in known:
+            members[key] = text[start:end]
+        start = skip(text, end).end()
+    return members
+
+
+def render_json(obj, is_settings):
+    if is_settings and isinstance(obj, dict):
+        return ('{\n  ' + ',\n  '.join(obj.values()) + '\n}\n').encode('utf-8')
+    return (json.dumps(obj, ensure_ascii=False, indent=2) + '\n').encode('utf-8')
 
 
 def needs_migration(root, *, automatic=False):
@@ -74,7 +106,8 @@ def needs_migration(root, *, automatic=False):
         if obj is None:
             unreadable = True
             continue
-        legacy_json = legacy.normalize(obj) != obj
+        recognized = known_settings(obj) if kind == 'settings.md' else obj
+        legacy_json = legacy.normalize(recognized) != recognized
         schema = obj.get('schema')
         if automatic and path == root / 'settings.md' and schema is None and not legacy_json:
             return False
@@ -358,9 +391,10 @@ def _migrate(root, dry_run=False, *, automatic=False):
             content = path.read_bytes()
             converted = content
             directory = legacy.PATHS.get(rel.split('/')[0], rel.split('/')[0])
+            is_settings = target == stage / 'settings.md'
             known_json = ((directory == 'folders' and re.fullmatch(r'[0-9A-HJKMNP-TV-Z]{26}\.(md|json)', path.name))
                           or (directory in ('suggestions','organize-log') and path.suffix == '.json')
-                          or target.relative_to(stage).as_posix() == 'settings.md'
+                          or is_settings
                           or path.name.endswith('.trash.json'))
             if '.sync-conflict-' not in path.name:
                 try:
@@ -368,24 +402,24 @@ def _migrate(root, dry_run=False, *, automatic=False):
                     if text.startswith(('---\n', '---\r\n')) and legacy.PATHS.get(rel.split('/')[0], rel.split('/')[0]) in ('trash', 'autosave'):
                         converted = legacy.markdown(text).encode('utf-8')
                     elif known_json:
-                        obj = legacy.normalize(json.loads(text))
+                        obj = migration_json(text, is_settings)
                         if legacy.PATHS.get(rel.split('/')[0], rel.split('/')[0]) == 'folders':
                             obj['schema'] = 'raf/v2'
-                        converted = (json.dumps(obj, ensure_ascii=False, indent=2) + '\n').encode('utf-8')
+                        converted = render_json(obj, is_settings)
                 except UnicodeDecodeError:
                     pass
             if copied != target:
                 if target.exists() and target.read_bytes() != converted:
-                    if known_json and (directory == 'folders' or target.relative_to(stage).as_posix() == 'settings.md'):
-                        existing = legacy.normalize(json.loads(target.read_text(encoding='utf-8')))
-                        incoming = legacy.normalize(json.loads(converted.decode('utf-8')))
+                    if known_json and (directory == 'folders' or is_settings):
+                        existing = migration_json(target.read_bytes().decode('utf-8'), is_settings)
+                        incoming = migration_json(converted.decode('utf-8'), is_settings)
                         target_rel = target.relative_to(stage).as_posix()
                         newer_incoming = (path.stat().st_mtime_ns,rel) >= (target.stat().st_mtime_ns,target_rel)
                         merged = {**existing, **incoming} if newer_incoming else {**incoming, **existing}
-                        if (target_rel == 'settings.md'
-                                and 'approval' in (existing.get('ai_mode'), incoming.get('ai_mode'))):
-                            merged['ai_mode'] = 'approval'
-                        converted = (json.dumps(merged,ensure_ascii=False,indent=2)+'\n').encode('utf-8')
+                        approval_member = '"ai_mode": "approval"'
+                        if is_settings and approval_member in (existing.get('ai_mode'), incoming.get('ai_mode')):
+                            merged['ai_mode'] = approval_member
+                        converted = render_json(merged, is_settings)
                         for label, original in (('existing',root/target_rel),('incoming',path)):
                             conflict = target.with_name(target.stem+'.sync-conflict-v1-'+stamp+'-'+label+target.suffix)
                             shutil.copy2(original,conflict)

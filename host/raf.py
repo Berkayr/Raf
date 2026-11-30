@@ -618,7 +618,6 @@ class Raf:
                     self.recover_settings()
         else:
             self.fail_settings_write(path, ValueError(t('conflict_changed')))
-        return self.settings()
 
     def fail_settings_write(self, path, error, data=None):
         if data is None:
@@ -1799,7 +1798,7 @@ class Raf:
                     self._operation_writes = writes
                 try:
                     if op == 'write_settings':
-                        result = self.write_settings(base, ours, snapshot)
+                        self.write_settings(base, ours, snapshot)
                     elif op == 'import_external':
                         result = self.import_external(imported_documents)
                     else:
@@ -1845,6 +1844,8 @@ class Raf:
                 if op == 'resolve_conflict':
                     result['quarantine'] = self.quarantine_conflict(a)
                     rollback.pop_all()
+                if op == 'write_settings':
+                    return self.settings()
                 return result
         return self._run(a)
 

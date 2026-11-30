@@ -199,6 +199,40 @@ class MigrationTests(unittest.TestCase):
         self.assertEqual(raf.settings()['autosave_minutes'], 9)
         self.assertEqual(raf.run({'op': 'read', 'id': self.gid})['fields']['id'], self.gid)
 
+    def test_manual_migration_preserves_unknown_settings_bytes(self):
+        old = self.root / 'ayarlar.md'
+        field = b'"future\\u005ffield" : {"ad":"one",\r\n  "name":"t\\u0077o"}'
+        original = b'{"anlik_dakika":9,' + field + b',"ad":"unknown setting"}'
+        old.write_bytes(original)
+        raf = Raf(self.config, auto_migrate=False)
+        self.assertEqual(raf.settings()['future_field'], {'ad': 'one', 'name': 'two'})
+
+        self.assertTrue(migration.migrate(self.root)['migrated'])
+
+        current = (self.root / 'settings.md').read_bytes()
+        self.assertEqual(raf.settings()['future_field'], {'ad': 'one', 'name': 'two'})
+        self.assertEqual(raf.settings()['ad'], 'unknown setting')
+        self.assertEqual(json.loads(current)['autosave_minutes'], 9)
+        self.assertIn(field, current)
+        archive, = self.root.glob('backups/v1-*/ayarlar.md')
+        self.assertEqual(archive.read_bytes(), original)
+        self.assertFalse(migration.migrate(self.root)['migrated'])
+
+    def test_manual_migration_preserves_unknown_settings_when_merging_files(self):
+        old = self.root / 'ayarlar.md'
+        current = self.root / 'settings.md'
+        old_field = b'"future_old": {"ad": "one", "name":"two"}'
+        current_field = b'"future_current" : [\r\n {"ad":"three", "name": "four"} ]'
+        old.write_bytes(b'{"ai_modu":"onayli",' + old_field + b'}')
+        current.write_bytes(b'{"ai_mode":"free",' + current_field + b'}')
+
+        self.assertTrue(migration.migrate(self.root)['migrated'])
+
+        merged = current.read_bytes()
+        self.assertIn(old_field, merged)
+        self.assertIn(current_field, merged)
+        self.assertEqual(json.loads(merged)['ai_mode'], 'approval')
+
     def test_legacy_only_settings_are_read_and_carried_into_the_first_save(self):
         raf = Raf(self.config, auto_migrate=False)
         old = self.root / 'ayarlar.md'
@@ -239,7 +273,8 @@ class MigrationTests(unittest.TestCase):
     def test_v2_settings_alone_prevent_automatic_migration(self):
         settings = self.root / 'settings.md'
         inode = self.root.stat().st_ino
-        for values in ({'schema': 'raf/v2', 'anlik_dakika': 13}, {'autosave_minutes': 13}):
+        for values in ({'schema': 'raf/v2', 'anlik_dakika': 13},
+                       {'autosave_minutes': 13, 'future_field': {'ad': 'one', 'name': 'two'}}):
             with self.subTest(values=values):
                 settings.write_text(json.dumps(values), encoding='utf-8')
                 raf = Raf(self.config)

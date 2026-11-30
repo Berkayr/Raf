@@ -103,6 +103,8 @@ When the local helper saves `settings.md`, it merges concurrent file edits with 
 
 **Known Linux limit.** Raf checks the displaced settings file again after publishing. An editor holding the old file descriptor can still complete a write after the final read. If Raf has already removed the old filename, that write can be lost when the editor closes the file.
 
+- **Known settings-save limit.** If an external writer writes malformed content to the active `settings.md` after Raf publishes it and before the save returns, there may be no recovery copy of what Raf just saved. Syncthing writes complete files using an atomic rename, so its writes do not create this partial-write scenario.
+
 Raf rereads the active settings file before returning a save result, and edits to the active path after the save returns take effect in write order, with the last write winning.
 
 ## Gallery
