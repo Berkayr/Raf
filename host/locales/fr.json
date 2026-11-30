@@ -71,6 +71,8 @@
  "plan_tab_loss": "Des onglets seraient perdus ou dupliqués ; tout le plan a été annulé",
  "read_max_30": "Au plus 30 groupes peuvent être lus à la fois",
  "response_too_large": "La réponse dépasse la limite de 1 Mo",
+ "restore_config_inside_library": "Le dossier de configuration de Raf doit se trouver en dehors de la bibliothèque pour restaurer une sauvegarde",
+ "restore_root_mismatch": "La restauration en attente concerne une autre bibliothèque. Raf a conservé le fichier de récupération.",
  "restore_verify_failed": "La restauration n’a pas pu être vérifiée",
  "revision_conflict": "Conflit de révision",
  "schema_unsupported": "Schéma non pris en charge : {schema}",

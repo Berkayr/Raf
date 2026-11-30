@@ -76,9 +76,13 @@ class LibraryBoundaryTests(unittest.TestCase):
         with patch.object(self.raf, 'backup_destination', return_value=target):
             with self.assertRaises(ValueError):
                 self.raf.run({'op': 'backup'})
-        self.link(self.raf.restore_pending, outside)
+        pending = self.raf.config_path.with_name('restore-pending.zip')
+        self.link(pending, outside)
+        with self.assertRaises(ValueError):
+            self.raf.write_backup_archive(pending)
         with self.assertRaises(ValueError):
             self.raf.run({'op': 'restore_backup', 'file': backup['file']})
+        self.assertTrue(pending.is_symlink())
         self.assertEqual(outside.read_bytes(), b'Unrelated fixture')
         self.assertEqual(outside.stat().st_mtime_ns, mtime)
 

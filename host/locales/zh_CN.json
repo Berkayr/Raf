@@ -71,6 +71,8 @@
  "plan_tab_loss": "标签页会丢失或重复；整个计划已回滚",
  "read_max_30": "一次最多读取 30 个分组",
  "response_too_large": "响应超过 1 MB 限制",
+ "restore_config_inside_library": "要恢复备份，Raf 的配置文件夹必须位于库之外",
+ "restore_root_mismatch": "待完成的恢复属于另一个库。Raf 保留了恢复文件。",
  "restore_verify_failed": "无法验证恢复结果",
  "revision_conflict": "修订冲突",
  "schema_unsupported": "不支持的架构：{schema}",

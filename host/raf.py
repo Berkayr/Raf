@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Raf native messaging host. Only standard-library modules are used."""
 import argparse
+import errno
 import hashlib
 import json
 import math
@@ -322,7 +323,7 @@ class Raf:
         self.root = Path(cfg['data_root']).expanduser().resolve()
         self.language = messages.normalize(cfg.get('language')) or messages.default_language()
         self.undo_path = self.config_path.with_name('last-save.json')
-        self.restore_pending = self.root / 'backups' / '.raf-restore.zip'
+        self.restore_pending = self.config_path.with_name('restore-pending.zip')
         self._index_dirty = False
         with messages.language(self.language):
             if os.path.lexists(self.restore_pending):
@@ -450,9 +451,9 @@ class Raf:
             raise ValueError(t('path_escape'))
         return self.checked_path(self.root.joinpath(*parts))
 
-    def checked_path(self, path):
-        relative = path.relative_to(self.root)
-        current = self.root
+    def checked_path(self, path, *, root=None):
+        current = self.root if root is None else root
+        relative = path.relative_to(current)
         for part in ('', *relative.parts):
             current /= part
             try:
@@ -477,15 +478,18 @@ class Raf:
                 continue
 
     def open_library_file(self, path, mode, **options):
-        self.checked_path(path)
+        return self.open_bounded_file(self.root, path, mode, **options)
+
+    def open_bounded_file(self, root, path, mode, **options):
+        self.checked_path(path, root=root)
         if os.open not in os.supports_dir_fd or not hasattr(os, 'O_NOFOLLOW'):
             return path.open(mode, **options)
-        parts = path.relative_to(self.root).parts
+        parts = path.relative_to(root).parts
         directory_flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
 
         def open_at_root(_name, flags):
             with ExitStack() as directories:
-                parent = os.open(self.root, directory_flags)
+                parent = os.open(root, directory_flags)
                 directories.callback(os.close, parent)
                 for part in parts[:-1]:
                     parent = os.open(part, directory_flags, dir_fd=parent)
@@ -625,8 +629,16 @@ class Raf:
         stamp = datetime.now().strftime('%Y-%m/%Y-%m-%dT%H-%M-%S-%f')
         return self.path(f'backups/{stamp}--{reason}.zip')
 
+    def restore_marker_comment(self):
+        # Keep the local path out of the backup published to the shared library.
+        return hashlib.sha256(os.fsencode(os.path.normcase(self.root))).hexdigest().encode('ascii')
+
     def write_backup_archive(self, dest):
-        self.checked_path(dest)
+        pending = dest == self.restore_pending
+        root = self.config_path.parent if pending else self.root
+        if pending and (root == self.root or self.root in root.parents):
+            raise ValueError(t('restore_config_inside_library'))
+        self.checked_path(dest, root=root)
         paths = self.backup_files()
         self.check_backup_budget(len(paths), 0, 0)
         fingerprints = {}
@@ -637,6 +649,8 @@ class Raf:
             with tempfile.NamedTemporaryFile(dir=dest.parent, prefix='.raf-', delete=False) as stream:
                 temp = Path(stream.name)
                 with zipfile.ZipFile(stream, 'w', compression=zipfile.ZIP_DEFLATED) as archive:
+                    if pending:
+                        archive.comment = self.restore_marker_comment()
                     for path in paths:
                         with self.open_library_file(path, 'rb') as source:
                             size = os.fstat(source.fileno()).st_size
@@ -649,7 +663,7 @@ class Raf:
                 stream.flush()
                 os.fsync(stream.fileno())
             groups = tabs = verified = 0
-            for path, data, count in self.backup_entries(temp, restore=True):
+            for path, data, count in self.backup_entries(temp, restore=True, pending=pending):
                 if hashlib.sha256(data).digest() != fingerprints.get(path):
                     raise IOError(t('backup_digest_mismatch', name=path.name))
                 verified += 1
@@ -658,8 +672,8 @@ class Raf:
                     tabs += count
             if verified != len(fingerprints):
                 raise IOError(t('backup_count_mismatch'))
-            os.replace(temp, self.checked_path(dest))
-            self.sync_directories({dest.parent})
+            os.replace(temp, self.checked_path(dest, root=root))
+            self.sync_directories({dest.parent}, root=root)
         finally:
             if temp is not None:
                 temp.unlink(missing_ok=True)
@@ -680,8 +694,11 @@ class Raf:
             else:
                 months.add(month)
 
-    def backup_entries(self, archive_path, *, restore=False):
-        with self.open_library_file(archive_path, 'rb') as source, zipfile.ZipFile(source) as archive:
+    def backup_entries(self, archive_path, *, restore=False, pending=False):
+        root = self.config_path.parent if pending else self.root
+        with self.open_bounded_file(root, archive_path, 'rb') as source, zipfile.ZipFile(source) as archive:
+            if pending and archive.comment != self.restore_marker_comment():
+                raise ValueError(t('restore_root_mismatch'))
             entries = archive.infolist()
             self.check_backup_budget(len(entries), max((entry.file_size for entry in entries), default=0),
                                      sum(entry.file_size for entry in entries))
@@ -760,6 +777,8 @@ class Raf:
         if not isinstance(relative, str) or not relative.startswith('backups/') or not relative.endswith('.zip'):
             raise ValueError(t('backup_path_invalid'))
         archive_path = self.path(relative)
+        if archive_path.name.startswith('.raf-'):
+            raise ValueError(t('backup_path_invalid'))
         data = {path: content for path, content, _ in self.backup_entries(archive_path, restore=True)}
         # The pending ZIP is both the rollback copy and the transaction marker.
         self.write_backup_archive(self.restore_pending)
@@ -774,7 +793,8 @@ class Raf:
 
     def recover_restore(self):
         if os.path.lexists(self.restore_pending):
-            before = {path: content for path, content, _ in self.backup_entries(self.restore_pending, restore=True)}
+            before = {path: content for path, content, _ in
+                      self.backup_entries(self.restore_pending, restore=True, pending=True)}
             self.apply_backup(before)
             self.finish_restore()
 
@@ -798,16 +818,52 @@ class Raf:
     def finish_restore(self):
         dest = self.backup_destination('before-restore')
         dest.parent.mkdir(parents=True, exist_ok=True)
-        os.replace(self.checked_path(self.restore_pending), self.checked_path(dest))
-        self.sync_directories({dest.parent, self.restore_pending.parent})
+        config_dir = self.config_path.parent
+        pending = self.checked_path(self.restore_pending, root=config_dir)
+        copied = False
+        try:
+            os.replace(pending, self.checked_path(dest))
+        except OSError as error:
+            if error.errno != errno.EXDEV:
+                raise
+            self.copy_restore_backup(pending, dest)
+            copied = True
+        self.sync_directories({dest.parent})
+        if copied:
+            self.checked_path(pending, root=config_dir).unlink()
+        self.sync_directories({config_dir}, root=config_dir)
 
-    def sync_directories(self, paths):
+    def copy_restore_backup(self, pending, dest):
+        temp = None
+        try:
+            expected = hashlib.sha256()
+            with self.open_bounded_file(self.config_path.parent, pending, 'rb') as source, \
+                    tempfile.NamedTemporaryFile(dir=dest.parent, prefix='.raf-', delete=False) as stream:
+                temp = Path(stream.name)
+                for chunk in iter(lambda: source.read(64 * 1024), b''):
+                    expected.update(chunk)
+                    stream.write(chunk)
+                stream.flush()
+                os.fsync(stream.fileno())
+                stream.seek(0)
+                actual = hashlib.sha256()
+                for chunk in iter(lambda: stream.read(64 * 1024), b''):
+                    actual.update(chunk)
+                if actual.digest() != expected.digest():
+                    raise IOError(t('backup_digest_mismatch', name=dest.name))
+            os.replace(temp, self.checked_path(dest))
+        finally:
+            if temp is not None:
+                temp.unlink(missing_ok=True)
+
+    def sync_directories(self, paths, *, root=None):
         if os.name != 'posix':
             return
+        root = self.root if root is None else root
         directories = {parent for path in paths for parent in (path, *path.parents)
-                       if parent == self.root or self.root in parent.parents}
+                       if parent == root or root in parent.parents}
         for path in sorted(directories, key=lambda p: len(p.parts), reverse=True):
-            fd = os.open(self.checked_path(path), os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+            fd = os.open(self.checked_path(path, root=root), os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
             try:
                 os.fsync(fd)
             finally:

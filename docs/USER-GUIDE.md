@@ -137,6 +137,8 @@ The helper writes to a temporary file, flushes it, reads it back for verificatio
 
 Raf creates daily backups and backups before risky operations. Open **Backups** from Settings to click **Back up now**, or use **Restore this backup**. Before restoring, Raf backs up the current state. Backups older than 30 days are thinned to one per month.
 
+The native helper keeps its pending recovery ZIP (`restore-pending.zip`) next to its configuration file. Keep this configuration folder local to each device and outside the synced library. After an interrupted restore, the helper uses this file to recover the library it was created for. If the configured library has changed, Raf reports an error and keeps the recovery file in place. Once recovery or restoration completes, the ZIP appears in **Backups** as a **before-restore** backup.
+
 ### Trash
 
 Deleted groups and tabs go to **Trash**. Restore a group with **Restore**, or an individual tab with **Restore tab**. **Empty trash** asks for confirmation. **Keep items in the trash** can be set to **Delete permanently after 30 days** or **Never delete**.

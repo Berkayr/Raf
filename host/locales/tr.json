@@ -71,6 +71,8 @@
  "plan_tab_loss": "Sekme kaybı veya çoğalması; tüm plan geri alındı",
  "read_max_30": "En çok 30 grup okunabilir",
  "response_too_large": "Yanıt 1 MB sınırını aşıyor",
+ "restore_config_inside_library": "Yedek geri yüklemek için Raf’ın yapılandırma klasörü kütüphanenin dışında olmalı",
+ "restore_root_mismatch": "Bekleyen geri yükleme başka bir kütüphaneye ait. Raf kurtarma dosyasını yerinde bıraktı.",
  "restore_verify_failed": "Geri yükleme doğrulanamadı",
  "revision_conflict": "Revizyon çakışması",
  "schema_unsupported": "Desteklenmeyen şema: {schema}",
