@@ -101,9 +101,10 @@ The helper preserves unknown keys and their JSON values. Concurrent losing entri
 in `conflicts/settings-*.json`.
 
 For AI mode, a device can release an `approval` only by writing `free` with a greater counter
-and a `seen` vector that covers that approval. Unseen approvals, invalid input and Syncthing
-conflict copies force `approval`. External files can request `approval`. Select **Free** in the
-updated helper-connected extension to relax the mode.
+and a `seen` vector that covers that approval. Unseen approvals, unprocessed invalid input and
+Syncthing conflicts in device replicas force `approval`. A valid compatibility mirror in a
+Syncthing conflict copy contributes no AI setting. External files can request `approval`. Select
+**Free** in the updated helper-connected extension to relax the mode.
 
 `settings.md` is a JSON mirror for older helpers and also accepts edits from those helpers and
 text editors. Its `_raf_mirror` member contains `device`, `sha256_body`, `vector` and the original
@@ -120,7 +121,7 @@ the helper backs up the original settings files and combines their keys in modif
 order, subject to the AI approval rule. Raf claims a previous mirror before publishing the
 replacement and retains the claimed file under `conflicts/settings-replaced/`. The next
 locked operation checks for edits through an open file handle. Processed claims expire after
-30 days. If an external writer recreates the mirror path during publication, its file becomes
+31 days. If an external writer recreates the mirror path during publication, its file becomes
 input for the next read.
 
 Backup ZIPs retain the settings files, including device replicas and the compatibility mirror.

@@ -250,6 +250,127 @@ class SettingsStoreTests(unittest.TestCase):
         result = self.raf.run({'op': 'write_settings', 'settings': stale, 'change_ai_mode': True})
         self.assertEqual(result['ai_mode'], 'free')
 
+    def test_corrupt_settings_recover_and_allow_explicit_free(self):
+        for raw in (b'{', b'{"open_limit":"invalid","autosave_count":25}'):
+            with self.subTest(raw=raw), patch.object(store.LOGGER, 'warning'):
+                self.setUp()
+                path = self.root / 'settings.md'
+                path.write_bytes(raw)
+                self.assertEqual(self.effective()['ai_mode'], 'approval')
+                self.assertEqual(self.effective()['open_limit'], store.DEFAULTS['open_limit'])
+                result = save(self.raf, autosave_minutes=23)
+                self.assertEqual(result['ai_mode'], 'approval')
+                self.assertEqual(result['autosave_count'], 25 if raw != b'{' else store.DEFAULTS['autosave_count'])
+                retained, = (self.root / store.REPLACED).glob(store.CLAIMED + '*')
+                self.assertEqual(retained.read_bytes(), raw)
+                backup, = self.root.glob('backups/*/*--settings-migration.zip')
+                with zipfile.ZipFile(backup) as archive:
+                    self.assertEqual(archive.read('settings.md'), raw)
+                self.assertEqual(save(self.raf, ai_mode='free')['ai_mode'], 'free')
+                self.assertEqual(self.effective()['ai_mode'], 'free')
+                self.assertTrue(self.raf.run({'op': 'startup'})['invalid_settings'])
+
+                stamp = int(retained.name.removeprefix(store.CLAIMED).split('-')[0])
+                day = 86400 * 10**9
+                with patch.object(store.time, 'time_ns', return_value=stamp + 30 * day), self.raf.lock():
+                    self.assertTrue(retained.exists())
+                with patch.object(store.time, 'time_ns', return_value=stamp + 31 * day), self.raf.lock():
+                    self.assertFalse(retained.exists())
+                self.assertFalse(self.raf.run({'op': 'startup'}).get('invalid_settings'))
+
+    def test_same_save_can_replace_observed_corruption_and_release_approval(self):
+        save(self.raf, open_limit=42)
+        original = self.root / 'settings.md'
+        original.write_bytes(b'{')
+        with patch.object(store.LOGGER, 'warning'):
+            self.assertTrue(self.raf.run({'op': 'startup'})['invalid_settings'])
+            result = self.raf.run({'op': 'write_settings', 'settings': {'ai_mode': 'free', 'autosave_count': 25},
+                                   'change_ai_mode': True})
+        self.assertEqual((result['ai_mode'], result['open_limit'], result['autosave_count']), ('free', 42, 25))
+        self.assertEqual(json.loads(original.read_bytes())['ai_mode'], 'free')
+
+    def test_new_corruption_during_free_save_requires_approval(self):
+        save(self.raf, ai_mode='approval')
+        primary = self.root / 'settings.md'
+        primary.write_bytes(b'{')
+        move = os.replace
+
+        def corrupt_on_claim(source, destination):
+            if source == primary and Path(destination).name.startswith(store.CLAIMED):
+                primary.write_bytes(b'{"open_limit":"invalid"}')
+            return move(source, destination)
+
+        with patch.object(store.LOGGER, 'warning'), patch.object(os, 'replace', side_effect=corrupt_on_claim):
+            self.assertEqual(save(self.raf, ai_mode='free')['ai_mode'], 'approval')
+        self.assertEqual(json.loads(primary.read_bytes())['ai_mode'], 'approval')
+
+    def test_late_replica_prunes_processed_legacy_claim_without_registering_a_device(self):
+        primary = self.root / 'settings.md'
+        primary.write_bytes(b'{')
+        with patch.object(store.LOGGER, 'warning'):
+            save(self.raf, open_limit=42)
+            retained, = (self.root / store.REPLACED).glob(store.CLAIMED + '*')
+            replica, = (self.root / 'settings.d').glob('*.json')
+            doc = json.loads(replica.read_bytes())
+            doc['absorbed'].pop(retained.name)
+            put(replica, doc)
+            peer_config = config(self.base / 'peer' / 'config.json', self.root)
+            peer = Raf(peer_config, auto_migrate=False)
+            self.assertTrue(self.raf.run({'op': 'startup'})['invalid_settings'])
+            stamp = int(retained.name.removeprefix(store.CLAIMED).split('-')[0])
+            day = 86400 * 10**9
+            with patch.object(store.time, 'time_ns', return_value=stamp + 31 * day), peer.lock():
+                self.assertFalse(retained.exists())
+            self.assertNotIn('device_id', json.loads(peer_config.read_bytes()))
+
+    def test_synced_settings_mirror_conflict_can_be_read_and_does_not_block_free(self):
+        save(self.raf, ai_mode='approval', open_limit=42)
+        original = self.root / 'settings.md'
+        conflict = self.root / 'settings.sync-conflict-test.md'
+        shutil.copyfile(original, conflict)
+        result = save(self.raf, ai_mode='free')
+        self.assertEqual(result['ai_mode'], 'free')
+        self.assertEqual(self.raf.run({'op': 'startup'})['conflicts'], [conflict.name])
+        preview = self.raf.run({'op': 'read_conflict', 'file': conflict.name})
+        self.assertTrue(preview['read_only'])
+        self.assertEqual(json.loads(preview['left'])['ai_mode'], 'free')
+        self.assertEqual(json.loads(preview['right'])['ai_mode'], 'approval')
+        with self.assertRaises(ValueError):
+            self.raf.run({'op': 'resolve_conflict', 'file': conflict.name, 'choice': 'right',
+                          'left_summary': '', 'right_summary': ''})
+
+    def test_settings_conflict_preview_handles_missing_original_and_rejects_traversal(self):
+        conflict = self.root / 'ayarlar.md.sync-conflict-example.md'
+        conflict.write_bytes(b'broken \xff')
+        result = self.raf.run({'op': 'read_conflict', 'file': conflict.name})
+        self.assertEqual(result, {'left': '', 'right': 'broken \ufffd', 'read_only': True})
+        with self.assertRaises(ValueError):
+            self.raf.run({'op': 'read_conflict', 'file': f'../{conflict.name}'})
+        outside = self.base / 'outside.md'
+        conflict.rename(outside)
+        try:
+            conflict.symlink_to(outside)
+        except (OSError, NotImplementedError):
+            self.skipTest('Symlinks unavailable')
+        with self.assertRaises(ValueError):
+            self.raf.run({'op': 'read_conflict', 'file': conflict.name})
+
+    def test_explicit_free_acknowledges_a_readable_corrupt_settings_conflict(self):
+        conflict = self.root / 'settings.sync-conflict-example.md'
+        conflict.write_bytes(b'{')
+        with patch.object(store.LOGGER, 'warning'):
+            self.assertEqual(self.effective()['ai_mode'], 'approval')
+            self.assertEqual(save(self.raf, ai_mode='free')['ai_mode'], 'free')
+        self.assertEqual(conflict.read_bytes(), b'{')
+
+    def test_migration_settings_conflict_keeps_an_external_approval_until_observed(self):
+        save(self.raf, ai_mode='free')
+        conflict = self.root / 'settings.sync-conflict-migration-test.md'
+        put(conflict, {'ai_mode': 'approval'})
+        self.assertEqual(self.effective()['ai_mode'], 'approval')
+        self.assertEqual(save(self.raf, ai_mode='free')['ai_mode'], 'free')
+        self.assertTrue(conflict.is_file())
+
     def test_crash_left_claim_is_archived_and_mirror_is_republished(self):
         save(self.raf, open_limit=73)
         current = self.root / 'settings.md'
@@ -263,7 +384,7 @@ class SettingsStoreTests(unittest.TestCase):
         self.assertTrue((self.root / store.REPLACED / claim.name).exists())
         self.assertEqual(json.loads(current.read_bytes())['open_limit'], 73)
 
-    def test_claim_expires_only_after_30_days(self):
+    def test_claim_expires_at_31_days(self):
         current = self.root / 'settings.md'
         save(self.raf, open_limit=73)
         start = store.time.time_ns()
@@ -271,7 +392,7 @@ class SettingsStoreTests(unittest.TestCase):
         with patch.object(store.time, 'time_ns', return_value=start):
             save(self.raf, autosave_count=25)
         claim, = (self.root / store.REPLACED).glob(store.CLAIMED + '*')
-        with patch.object(store.time, 'time_ns', return_value=start + 29 * day), self.raf.lock():
+        with patch.object(store.time, 'time_ns', return_value=start + 30 * day), self.raf.lock():
             self.assertTrue(claim.exists())
         with patch.object(store.time, 'time_ns', return_value=start + 31 * day), self.raf.lock():
             self.assertFalse(claim.exists())

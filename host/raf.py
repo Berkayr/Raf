@@ -1477,6 +1477,21 @@ class Raf:
             raise ValueError(t('conflict_original_missing'))
         return conflict, original
 
+    def settings_conflict_preview(self, relative):
+        stem = relative.split('.sync-conflict-', 1)[0].removesuffix('.md')
+
+        def preview(name):
+            limit = LIMIT // 16
+            with self.open_library_file(self.path(name), 'rb') as stream:
+                raw = stream.read(limit + 1)
+            return raw[:limit].decode('utf-8', errors='replace') + ('\n…' if len(raw) > limit else '')
+
+        try:
+            left = preview(stem + '.md')
+        except FileNotFoundError:
+            left = ''
+        return {'left': left, 'right': preview(relative), 'read_only': True}
+
     def quarantine_conflict(self, request):
         conflict = self.path(request['file'])
         if digest(self.read_library_text(conflict)) != request['right_summary']:
@@ -1618,7 +1633,8 @@ class Raf:
             backup_dir = self.path('backups')
             backups = sorted(self.library_files(backup_dir, '*/*.zip'), reverse=True)
             counter = self.path('backups/counter.json')
-            result = {'settings': self.settings(),
+            settings_inputs = settings_store.load_inputs(self.root)
+            result = {'settings': settings_store.effective(settings_inputs),
                       'folders': self._run({'op': 'list_folders'})['folders'],
                       'groups': groups,
                       'conflicts': self._run({'op': 'conflicts'})['files'],
@@ -1626,6 +1642,9 @@ class Raf:
                       'trash_total': sum(1 for _ in self.library_files(trash, '*.md', recursive=True)) if trash.exists() else 0,
                       'last_backup': datetime.fromtimestamp(backups[0].stat().st_mtime).astimezone().isoformat() if backups else None,
                       'counter': legacy.normalize(json.loads(self.read_library_text(counter))) if counter.exists() else []}
+            if any(record.invalid and (record.name == 'settings.md' or record.name.startswith(settings_store.CLAIMED))
+                   for record in settings_inputs.external):
+                result['invalid_settings'] = True
             if len(json.dumps(result, ensure_ascii=False).encode('utf-8')) > LIMIT:
                 raise ValueError(t('startup_too_large'))
             return result
@@ -2052,6 +2071,8 @@ class Raf:
                                  if '.sync-conflict-' in p.name
                                  and p.relative_to(self.root).parts[0] != 'conflicts'] if self.root.exists() else []}
         if op == 'read_conflict' or op == 'resolve_conflict':
+            if op == 'read_conflict' and request_validation.settings_conflict_name(a['file']):
+                return self.settings_conflict_preview(a['file'])
             conflict, original = self.conflict_paths(a['file'])
             left = self.read_library_text(original)
             right = self.read_library_text(conflict)

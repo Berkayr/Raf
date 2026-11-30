@@ -526,6 +526,9 @@
    }
   }
  },
+ "errSettingsFreeBlocked": {
+  "message": "Free could not be enabled. AI plans still require approval. Check the library’s settings files and try again."
+ },
  "errRuleFormat": {
   "message": "Rule format: domain | folder id"
  },
@@ -1637,6 +1640,9 @@
  },
  "syncConflict": {
   "message": "Syncthing conflict"
+ },
+ "invalidSettingsNotice": {
+  "message": "Raf found invalid settings and ignored the affected values. Saving replaces a damaged settings.md and keeps a copy in conflicts/settings-replaced/."
  },
  "syncConflicts_one": {
   "message": "$P1$ Syncthing conflict. ",

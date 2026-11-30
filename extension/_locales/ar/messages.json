@@ -501,6 +501,9 @@
    }
   }
  },
+ "errSettingsFreeBlocked": {
+  "message": "تعذّر تفعيل الوضع الحر. لا تزال خطط الذكاء الاصطناعي تتطلب الموافقة. تحقّق من ملفات إعدادات المكتبة وحاول مجددًا."
+ },
  "errRuleFormat": {
   "message": "صيغة القاعدة: النطاق | معرّف المجلد"
  },
@@ -1539,6 +1542,9 @@
  },
  "syncConflict": {
   "message": "تعارض Syncthing"
+ },
+ "invalidSettingsNotice": {
+  "message": "عثر Raf على إعدادات غير صالحة وتجاهل القيم المتأثرة. يؤدي الحفظ إلى استبدال ملف settings.md التالف والاحتفاظ بنسخة في conflicts/settings-replaced/."
  },
  "syncConflicts_one": {
   "message": "تعارض واحد في Syncthing. "

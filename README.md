@@ -104,7 +104,7 @@ Full details: **[PRIVACY.md](PRIVACY.md)**. Found a security problem? See **[SEC
 - If devices edit the same setting concurrently, Raf uses one value and keeps the other in the library's `conflicts/` folder. Restoring a losing value takes a new edit.
 - External files can require AI approval. To switch to **Free**, use **Settings > AI** in the updated extension while connected to the local helper.
 - v1 helpers read `ayarlar.md` and cannot see changes from newer helpers. A newer helper imports changed keys from external files. Older helpers that read the mirror can still apply an entire legacy file according to its modification time.
-- Raf retains displaced mirrors for 30 days. An editor saving via an older open file handle can lose the edit after that period. On Linux, publishing the compatibility mirror requires hard link support in the library filesystem. Raf reports a publication error and retains the saved device settings if the link fails.
+- Raf retains displaced mirrors for 31 days. An editor saving via an older open file handle can lose the edit after that period. On Linux, publishing the compatibility mirror requires hard link support in the library filesystem. Raf reports a publication error and retains the saved device settings if the link fails.
 
 ## Gallery
 

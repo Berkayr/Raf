@@ -25,8 +25,6 @@
  "filter_invalid": "Invalid filter",
  "fixed_field": "Fixed fields cannot be changed",
  "file_error": "{file}: {error}",
- "file_error_copy_failed": "{file}: {error} ({copy_error})",
- "file_error_with_copy": "{file} ({copy}): {error}",
  "folder_cycle": "Folder cycle",
  "folder_invalid": "Invalid folder",
  "folder_not_empty": "The folder is not empty",

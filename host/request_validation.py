@@ -10,6 +10,7 @@ except ImportError:
 
 
 IDENTIFIER = re.compile(r'[0-9A-HJKMNP-TV-Z]{26}')
+SETTINGS_CONFLICT = re.compile(r'(?:settings|ayarlar)(?:\.md)?\.sync-conflict-[^/\\:\x00]+\.md')
 NUMERIC_SETTINGS = {
     'open_confirmation_threshold': (1, 1000), 'open_batch_size': (1, 100),
     'autosave_minutes': (0, 10080), 'autosave_count': (1, 500),
@@ -39,6 +40,10 @@ NO_REQUIRED_FIELDS = {
 
 def identifier(value):
     return isinstance(value, str) and bool(IDENTIFIER.fullmatch(value))
+
+
+def settings_conflict_name(value):
+    return isinstance(value, str) and bool(SETTINGS_CONFLICT.fullmatch(value))
 
 
 def integer(value, minimum=0, maximum=2**53 - 1):
@@ -165,6 +170,8 @@ def validate(request):
         if op == 'restore_trash_tab':
             text_argument(request, 'tab')
     elif op in ('read_conflict', 'resolve_conflict'):
+        if op == 'read_conflict' and settings_conflict_name(request.get('file')):
+            return
         path_argument(request, 'groups/', '.md', 'conflict_path_invalid')
         require('.sync-conflict-' in request['file'], 'conflict_path_invalid')
         if op == 'resolve_conflict':

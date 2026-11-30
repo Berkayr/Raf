@@ -187,11 +187,11 @@ Check that Python 3.9+ is installed and that the browser package can start nativ
 
 Run the doctor command shown in [INSTALL.md](INSTALL.md). Check that `writable`, `manifest_matches` (Chromium), and `firefox_manifest_matches` (Firefox) report true, that `host_locations` lists expected registrations, and that unreadable groups and conflicts are resolved.
 
-### Settings could not be saved
+### Invalid settings in the local helper library
 
-If the helper finds invalid or unreadable settings, it rejects the save and names the affected file. If it can read the file and create a copy, it saves the original bytes alongside it as `settings.md.corrupt-YYYYMMDD-HHMMSS` and includes that name in the error. The original file stays in place and AI plans require approval. To recover, repair the original settings file or replace it with a known-good copy.
+If `settings.md` contains invalid settings, Raf shows a warning at the top of the library. It ignores invalid values, keeps valid settings and requires approval for AI plans. Saving in **Settings** replaces a damaged file the helper can read and keeps the original bytes under `conflicts/settings-replaced/` for 31 days. To allow eligible AI plans to run automatically again, select **Settings → AI → Free** and click **Save**. If the helper cannot read the file, check its permissions or replace it with a known-good copy.
 
-If a synced settings file arrives during a save, Raf can preserve the displaced version in `settings.sync-conflict-*.md` beside `settings.md`. On Linux, saving settings requires a filesystem that supports hard links.
+If Syncthing creates a `settings.sync-conflict-*.md` copy, click its filename in the library’s **Syncthing conflict** warning to compare it with the current file. This preview is read-only. A copy of a valid settings mirror is informational and you can leave it in place when choosing **Free**. On Linux, saving settings requires a filesystem that supports hard links.
 
 If a library migration is interrupted or rolled back, the staged copy may remain in a hidden `.<library>-v2-*` folder beside the library. It can contain Markdown files synced while the new library was active.
 

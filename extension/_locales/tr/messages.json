@@ -526,6 +526,9 @@
    }
   }
  },
+ "errSettingsFreeBlocked": {
+  "message": "Serbest mod açılamadı. Yapay zekâ planları hâlâ onay gerektiriyor. Kütüphanedeki ayar dosyalarını kontrol edip tekrar deneyin."
+ },
  "errRuleFormat": {
   "message": "Kural biçimi: alan adı | klasör kimliği"
  },
@@ -1637,6 +1640,9 @@
  },
  "syncConflict": {
   "message": "Syncthing çakışması"
+ },
+ "invalidSettingsNotice": {
+  "message": "Raf geçersiz ayarlar buldu ve bu değerleri kullanmadı. Kaydettiğinizde bozuk settings.md yenilenir ve bir kopyası conflicts/settings-replaced/ klasöründe saklanır."
  },
  "syncConflicts_one": {
   "message": "$P1$ Syncthing çakışması var. ",

@@ -412,12 +412,12 @@ async function refresh() {
   const {groups:groups,settings:settings,folders:folders}=initial;
   const conflicts={files:storageState.storageMode==='helper'?initial.conflicts:[]};
   if(sequence!==refreshSequence)return;
-  const notice = takePendingNotice();
-  $('alert').textContent = notice;
-  if (conflicts.files.length) {
-    $('alert').textContent = (notice ? notice + ' ' : '') + tp('syncConflicts',conflicts.files.length);
-    for(const path of conflicts.files) $('alert').append(button(path,()=>showConflict(path)));
-  }
+  $('alert').textContent = [
+    takePendingNotice(),
+    initial.invalid_settings ? t('invalidSettingsNotice') : '',
+    conflicts.files.length ? tp('syncConflicts',conflicts.files.length) : ''
+  ].filter(Boolean).join(' ');
+  for(const path of conflicts.files) $('alert').append(button(path,()=>showConflict(path)));
   const changed = new Set(groups.filter(group => {
     const old = previous.get(group.id);
     return !old || old.summary !== group.summary || old.updated !== group.updated;
@@ -2667,6 +2667,7 @@ async function saveSettings(){
   state.settings=await ask({op:'write_settings',settings, ...(modeChange.ai_mode ? {change_ai_mode:true} : {})});
   if(!settings.show_legacy_marks&&['quick','tasks'].includes(state.view))state.view='all';
   chrome.runtime.sendMessage({type:'settings-changed'}).catch(()=>{});
+  if(modeChange.ai_mode==='free'&&state.settings.ai_mode==='approval')throw Error(t('errSettingsFreeBlocked'));
   $('settingsDialog').close();
   render();
 }
@@ -2864,10 +2865,13 @@ async function showConflict(path) {
   $('conflictName').textContent=path;
   $('conflictLeft').value=data.left;
   $('conflictRight').value=data.right;
+  for(const action of $('conflictDialog').querySelectorAll('[data-choice]')) {
+    action.hidden=data.read_only===true;
+  }
   showDialog($('conflictDialog'));
 }
 for(const b of document.querySelectorAll('[data-choice]')) b.addEventListener('click',guarded(async()=>{
-  if(!activeConflict)return;
+  if(!activeConflict||activeConflict.read_only)return;
   if(!confirm(t('confirmConflict',b.textContent)))return;
   await ask({op:'resolve_conflict',file:activeConflict.path,choice:b.dataset.choice,
     left_summary:activeConflict.left_summary,right_summary:activeConflict.right_summary});

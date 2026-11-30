@@ -526,6 +526,9 @@
    }
   }
  },
+ "errSettingsFreeBlocked": {
+  "message": "Impossible d’activer le mode libre. Les plans de l’IA nécessitent toujours une approbation. Vérifiez les fichiers de paramètres de la bibliothèque et réessayez."
+ },
  "errRuleFormat": {
   "message": "Format de règle : domaine | id du dossier"
  },
@@ -1637,6 +1640,9 @@
  },
  "syncConflict": {
   "message": "Conflit Syncthing"
+ },
+ "invalidSettingsNotice": {
+  "message": "Raf a détecté des paramètres invalides et a ignoré les valeurs concernées. L’enregistrement remplace le fichier settings.md endommagé et en conserve une copie dans conflicts/settings-replaced/."
  },
  "syncConflicts_one": {
   "message": "$P1$ conflit Syncthing. ",

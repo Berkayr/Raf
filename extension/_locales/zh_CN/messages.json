@@ -526,6 +526,9 @@
    }
   }
  },
+ "errSettingsFreeBlocked": {
+  "message": "无法启用自由模式。AI 计划仍需批准。请检查资料库的设置文件后重试。"
+ },
  "errRuleFormat": {
   "message": "规则格式：域名 | 文件夹 ID"
  },
@@ -1637,6 +1640,9 @@
  },
  "syncConflict": {
   "message": "Syncthing 冲突"
+ },
+ "invalidSettingsNotice": {
+  "message": "Raf 发现了无效设置，已忽略受影响的值。保存时会替换损坏的 settings.md，并在 conflicts/settings-replaced/ 中保留副本。"
  },
  "syncConflicts_one": {
   "message": "$P1$ 个 Syncthing 冲突。",

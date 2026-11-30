@@ -25,8 +25,6 @@
  "filter_invalid": "Filtre non valide",
  "fixed_field": "Les champs fixes ne peuvent pas être modifiés",
  "file_error": "{file}: {error}",
- "file_error_copy_failed": "{file}: {error} ({copy_error})",
- "file_error_with_copy": "{file} ({copy}): {error}",
  "folder_cycle": "Boucle de dossiers",
  "folder_invalid": "Dossier non valide",
  "folder_not_empty": "Le dossier n’est pas vide",

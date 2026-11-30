@@ -25,8 +25,6 @@
  "filter_invalid": "Geçersiz süzgeç",
  "fixed_field": "Sabit alan değiştirilemez",
  "file_error": "{file}: {error}",
- "file_error_copy_failed": "{file}: {error} ({copy_error})",
- "file_error_with_copy": "{file} ({copy}): {error}",
  "folder_cycle": "Klasör döngüsü",
  "folder_invalid": "Geçersiz klasör",
  "folder_not_empty": "Klasör boş değil",

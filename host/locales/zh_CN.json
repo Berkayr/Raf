@@ -25,8 +25,6 @@
  "filter_invalid": "无效的筛选条件",
  "fixed_field": "固定字段不可更改",
  "file_error": "{file}: {error}",
- "file_error_copy_failed": "{file}: {error} ({copy_error})",
- "file_error_with_copy": "{file} ({copy}): {error}",
  "folder_cycle": "文件夹循环",
  "folder_invalid": "无效的文件夹",
  "folder_not_empty": "文件夹不为空",

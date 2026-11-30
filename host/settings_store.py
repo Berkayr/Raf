@@ -186,6 +186,8 @@ def parse_external(name, raw, mtime=0):
     except (ValueError, RecursionError, OverflowError) as error:
         LOGGER.warning('Skipping %s: %s', name, error)
         record.invalid = True
+    if record.invalid:
+        record.mirror = False
     return record
 
 
@@ -343,6 +345,7 @@ def pending_external(state, inputs):
         if record.name.startswith(CLAIMED) and previous is None:
             previous = state.get('settings.md')
             if previous and record.digest == previous['sha256']:
+                absorbed[record.name] = previous
                 continue
         baseline = (previous or {}).get('values', {})
         if record.marker:
@@ -390,14 +393,30 @@ def ai_mode(candidates, invalid, *, default='free'):
     return 'free' if releases else default
 
 
-def unsafe(inputs):
-    return inputs.invalid or any(record.invalid or '.sync-conflict-' in record.name for record in inputs.external)
+def processed_snapshot(record, snapshots):
+    if not record.digest:
+        return False
+    previous = snapshots.get(record.name)
+    if previous is None and record.name.startswith(CLAIMED):
+        previous = snapshots.get('settings.md')
+    return previous is not None and previous['sha256'] == record.digest
+
+
+def unsafe(inputs, snapshots, *, acknowledged=()):
+    return inputs.invalid or any(
+        record.invalid
+        and (record.name, record.digest) not in acknowledged
+        and not ((record.name.startswith(CLAIMED) or request_validation.settings_conflict_name(record.name))
+                 and processed_snapshot(record, snapshots))
+        for record in inputs.external
+    )
 
 
 def effective(inputs):
     """Return the effective settings, including defaults and the AI safety guard."""
     values = dict(DEFAULTS) if inputs.initialized else {**DEFAULTS, **initial_values(inputs)}
-    pending, _ = pending_external(absorbed_state(inputs), inputs)
+    snapshots = absorbed_state(inputs)
+    pending, _ = pending_external(snapshots, inputs)
     candidates = merge_versions(versions(inputs), pending)
     for key, entries in candidates.items():
         if key != 'ai_mode':
@@ -409,7 +428,8 @@ def effective(inputs):
                     values.pop(key, None)
             else:
                 values[key] = value
-    values['ai_mode'] = ai_mode(candidates.get('ai_mode', []), unsafe(inputs), default=values['ai_mode'])
+    values['ai_mode'] = ai_mode(candidates.get('ai_mode', []), unsafe(inputs, snapshots),
+                                default=values['ai_mode'])
     return values
 
 
@@ -493,16 +513,22 @@ class Store:
         except (OSError, ValueError, RecursionError):
             return {}
 
+    def own_document(self, inputs, device):
+        local = self.local_object(self.state)
+        if matching(device, DEVICE) and local.get('device') == device and counter(local.get('last_c')):
+            own = next((doc for name, doc in inputs.documents if name == device + '.json'), None)
+            if own is not None and local['last_c'] == max((e['c'] for e in own['entries'].values()), default=0):
+                return own
+        return None
+
     def owner(self, inputs):
         cfg = self.local_object(self.config)
         if 'data_root' not in legacy.normalize(cfg):
             raise ValueError(t('file_error', file=self.config.name, error=t('setting_invalid')))
         device = cfg.get('device_id')
-        local = self.local_object(self.state)
-        if matching(device, DEVICE) and local.get('device') == device and counter(local.get('last_c')):
-            own = next((doc for name, doc in inputs.documents if name == device + '.json'), None)
-            if own is not None and local['last_c'] == max((e['c'] for e in own['entries'].values()), default=0):
-                return device, own
+        own = self.own_document(inputs, device)
+        if own is not None:
+            return device, own
         device = new_device_id()
         self.library.write_json(checked_path(self.config.parent, self.config), {**cfg, 'device_id': device})
         return device, {'schema': SCHEMA, 'device': device, 'entries': {}, 'absorbed': {}}
@@ -541,7 +567,7 @@ class Store:
         vector = device_vector(inputs)
         c = next_counter(vector)
         values = initial_values(inputs)
-        if unsafe(inputs):
+        if unsafe(inputs, absorbed_state(inputs)):
             values['ai_mode'] = 'approval'
         doc['entries'].update({key: {'v': value, 'c': c, 'seen': vector} for key, value in values.items()})
         for record in inputs.external:
@@ -551,8 +577,9 @@ class Store:
                         inputs.external, inputs.invalid, initialized=True)
         return inputs
 
-    def commit(self, inputs, device, doc, changes, *, requested=(), force=False):
-        edits, snapshots = pending_external(absorbed_state(inputs), inputs)
+    def commit(self, inputs, device, doc, changes, *, requested=(), force=False, acknowledged=()):
+        history = absorbed_state(inputs)
+        edits, snapshots = pending_external(history, inputs)
         base = versions(inputs)
         vector = device_vector(inputs)
         c = next_counter(vector, (candidate for entries in edits.values() for candidate in entries))
@@ -570,14 +597,15 @@ class Store:
                     self.archive(key, loser, winner)
             if key in requested and winner in candidates:
                 self.archive(key, max(base[key], key=rank), winner)
-        if unsafe(inputs) and ai_mode(base.get('ai_mode', []), False) != 'approval':
+        if unsafe(inputs, history) and ai_mode(base.get('ai_mode', []), False) != 'approval':
             additions['ai_mode'] = {'v': 'approval', 'c': c, 'seen': vector}
         entries = {**doc['entries'], **additions}
         if additions:
             vector = {**vector, device: c}
         updated = c + 1 if additions else c
+        blocked_release = changes.get('ai_mode') == 'free' and unsafe(inputs, history, acknowledged=acknowledged)
         for key, value in changes.items():
-            if key == MIRROR or (key == 'ai_mode' and value == 'free' and unsafe(inputs)):
+            if key == MIRROR or (key == 'ai_mode' and blocked_release):
                 continue
             old = additions.get(key)
             entry = {'v': value, 'c': updated, 'seen': vector}
@@ -602,33 +630,33 @@ class Store:
     @staticmethod
     def expired_claim(name):
         stamp = name.removeprefix(CLAIMED).partition('-')[0]
-        cutoff = time.time_ns() - 30 * 86400 * 10**9
-        return name.startswith(CLAIMED) and stamp.isascii() and stamp.isdigit() and int(stamp) < cutoff
+        cutoff = time.time_ns() - 31 * 86400 * 10**9
+        return name.startswith(CLAIMED) and stamp.isascii() and stamp.isdigit() and int(stamp) <= cutoff
 
     def prune_if_due(self, inputs):
         if not any(self.expired_claim(record.name) for record in inputs.external):
-            return
-        device, doc = self.owner(inputs)
-        if any(name == device + '.json' for name, _ in inputs.documents):
-            self.prune_claims(doc)
+            return False
+        doc = self.own_document(inputs, self.local_object(self.config).get('device_id'))
+        return self.prune_claims(doc, absorbed_state(inputs))
 
-    def prune_claims(self, doc):
+    def prune_claims(self, doc, history):
         archived = self.library.path(REPLACED)
-        absorbed = doc['absorbed'].copy()
+        absorbed = doc['absorbed'].copy() if doc is not None else {}
+        removed = False
         for path in directory_files(self.root, archived, CLAIMED + '*'):
             if self.expired_claim(path.name):
                 try:
                     raw, _ = read_record(self.root, path)
                 except (OSError, ValueError):
                     continue
-                known = absorbed.get(path.name)
                 record = parse_external(path.name, raw)
-                if (record.mirror or (known and known['sha256'] == record.digest)):
+                if record.mirror or processed_snapshot(record, history):
                     path.unlink(missing_ok=True)
                     absorbed.pop(path.name, None)
-        next_doc = {**doc, 'absorbed': absorbed}
-        if next_doc != doc:
-            self.write_own(doc['device'], next_doc)
+                    removed = True
+        if doc is not None and absorbed != doc['absorbed']:
+            self.write_own(doc['device'], {**doc, 'absorbed': absorbed})
+        return removed
 
     def save(self, changes, *, initialize=False, inputs=None):
         if changes is not None:
@@ -637,13 +665,18 @@ class Store:
             except (ValueError, TypeError, RecursionError) as error:
                 raise ValueError(t('setting_invalid')) from error
         inputs = load_inputs(self.root) if inputs is None else inputs
+        if changes is None and not initialize and self.prune_if_due(inputs):
+            inputs = load_inputs(self.root)
         self.archive_concurrent(versions(inputs))
         if changes is None and not initialize and not self.maintenance_needed(inputs):
-            self.prune_if_due(inputs)
             return
         observed_approvals = approval_sources(inputs) if changes and changes.get('ai_mode') == 'free' else None
         prior_mode = effective(inputs)['ai_mode']
-        prior_invalid = unsafe(inputs)
+        # A release can cover readable corruption this save will replace or record.
+        acknowledged = {(record.name, record.digest) for record in inputs.external if record.invalid
+                        and record.digest and (record.name == 'settings.md'
+                                               or request_validation.settings_conflict_name(record.name))}
+        prior_invalid = unsafe(inputs, absorbed_state(inputs), acknowledged=acknowledged)
         if not inputs.initialized:
             paths = [self.root / record.name for record in inputs.external
                      if record.name in (*EXTERNAL, PENDING) and record.digest]
@@ -665,7 +698,7 @@ class Store:
         if first:
             inputs = self.bootstrap(inputs, doc)
         changes = changes or {}
-        doc = self.commit(inputs, device, doc, changes, force=first)
+        doc = self.commit(inputs, device, doc, changes, force=first, acknowledged=acknowledged)
 
         def refresh():
             nonlocal doc
@@ -700,7 +733,8 @@ class Store:
             archive = self.library.path(REPLACED + '/' + claim.name)
             archive.parent.mkdir(parents=True, exist_ok=True)
             os.replace(claim, archive)
-        self.prune_claims(doc)
+        if any(self.expired_claim(record.name) for record in current.external):
+            self.prune_if_due(load_inputs(self.root))
         self.library.sync_directories({self.root / REPLACED} if (self.root / REPLACED).is_dir() else {self.root})
 
     def restore(self, data):
