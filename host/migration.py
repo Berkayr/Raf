@@ -192,29 +192,23 @@ def recover(root):
     if not state.exists():
         return
     entry = json.loads(state.read_text(encoding='utf-8'))
-    # Recovery paths are restricted to migration-owned siblings of this root.
+    # The journal constrains paths, but a stage path may have been reused.
     old_name, stage_name, archive = entry['old'], entry['stage'], entry['archive']
     if (Path(old_name).name != old_name or not old_name.startswith('.' + root.name + '-v1-')
             or Path(stage_name).name != stage_name or not stage_name.startswith('.' + root.name + '-v2-')
             or Path(archive).name != archive or not archive.startswith('v1-')):
         raise ValueError(t('migration_verify_failed'))
-    old, stage = root.parent / old_name, root.parent / stage_name
-    if old.is_symlink() or stage.is_symlink() or root.is_symlink():
+    old = root.parent / old_name
+    if old.is_symlink() or root.is_symlink():
         raise ValueError(t('migration_verify_failed'))
-    abandoned = not root.exists() or (not old.exists() and stage.exists())
     if not root.exists():
         if not old.exists():
             raise ValueError(t('migration_verify_failed'))
         os.replace(old, root)
     elif old.exists():
-        (root / 'backups').mkdir(exist_ok=True)
-        os.replace(old, root / 'backups' / archive)
-    if abandoned and re.fullmatch(r'v1-\d{8}T\d{12}-[0-9a-f]{8}', archive):
-        # Older versions published this ZIP in the live tree before the swap.
-        backup = root / 'backups' / ('migration-' + archive[3:] + '.zip')
-        checked_stage_path(root, backup).unlink(missing_ok=True)
-    if stage.exists():
-        shutil.rmtree(stage)
+        destination = checked_stage_path(root, root / 'backups' / archive)
+        destination.parent.mkdir(exist_ok=True)
+        os.replace(old, destination)
     state.unlink()
 
 
@@ -319,7 +313,7 @@ def _migrate(root, dry_run=False, *, automatic=False):
     timestamps = {p.relative_to(root).as_posix(): (p.lstat().st_atime_ns, p.lstat().st_mtime_ns)
                   for p in original_files}
     backup = Path('backups') / ('migration-' + stamp + '.zip')
-    swapped = False
+    activated = False
     carried_hashes = {}
     collision_names = set()
     integrated_paths = set()
@@ -493,20 +487,20 @@ def _migrate(root, dry_run=False, *, automatic=False):
         os.replace(root, old)
         try:
             os.replace(stage, root)
-            swapped = True
+            activated = True
             # Preserve the entire original tree, including unknown files and old backups.
             os.replace(old, root / 'backups' / ('v1-' + stamp))
         except Exception:
-            if swapped:
+            if activated:
                 os.replace(root, stage)
             os.replace(old, root)
-            swapped = False
             raise
         return {'migrated': True, 'backup': backup.as_posix(), **counts}
     except Exception as error:
         raise ValueError(t('migration_failed', error=str(error))) from error
     finally:
-        if stage.exists():
+        # Once live, the tree may hold sync writes absent from the migration ZIP.
+        if not activated and stage.exists():
             shutil.rmtree(stage)
         if state_temp is not None:
             state_temp.unlink(missing_ok=True)

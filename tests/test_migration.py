@@ -362,6 +362,91 @@ class MigrationTests(unittest.TestCase):
                         self.assertEqual(raf.run({'op': 'read_settings'})['ai_mode'], 'approval')
                     copies[0].unlink()
 
+    def test_write_settings_preserves_sync_changes_at_target_rename(self):
+        raf = Raf(self.config, auto_migrate=False)
+        path = self.root / 'settings.md'
+        original = b'{"ai_mode":"free"}'
+        replace = os.replace
+        for incoming in (b'{"ai_mode":"approval"}', b'{"ai_mode":\r\n'):
+            with self.subTest(incoming=incoming):
+                path.write_bytes(original)
+                sync_pending = True
+
+                def sync_at_rename(source, target):
+                    nonlocal sync_pending
+                    if sync_pending and path in (source, target):
+                        sync_pending = False
+                        path.write_bytes(incoming)
+                    return replace(source, target)
+
+                with patch.object(raf, 'has_today_backup', return_value=True):
+                    with patch('host.raf.os.replace', side_effect=sync_at_rename):
+                        with self.assertRaisesRegex(ValueError, r'settings\.md'):
+                            raf.run({'op': 'write_settings', 'settings': {'open_limit': 42}})
+                self.assertFalse(sync_pending)
+                self.assertEqual(path.read_bytes(), incoming)
+                copies = list(self.root.glob('settings.md.corrupt-*'))
+                if incoming.endswith(b'}'):
+                    self.assertEqual(copies, [])
+                    self.assertEqual(raf.run({'op': 'read_settings'})['ai_mode'], 'approval')
+                else:
+                    self.assertEqual([copy.read_bytes() for copy in copies], [incoming])
+                    with self.assertLogs(level='WARNING'):
+                        self.assertEqual(raf.run({'op': 'read_settings'})['ai_mode'], 'approval')
+
+    def test_write_settings_preserves_sync_file_created_at_publication(self):
+        raf = Raf(self.config, auto_migrate=False)
+        path = self.root / 'settings.md'
+        original = b'{"ai_mode":"free"}'
+        path.write_bytes(original)
+        incoming = b'{"ai_mode":"approval"}'
+        publish = raf.publish_settings_file
+
+        def sync_at_publication(source, target):
+            if target == path and not path.exists():
+                path.write_bytes(incoming)
+            return publish(source, target)
+
+        with patch.object(raf, 'has_today_backup', return_value=True):
+            with patch.object(raf, 'publish_settings_file', side_effect=sync_at_publication):
+                with self.assertRaisesRegex(ValueError, r'settings\.md'):
+                    raf.run({'op': 'write_settings', 'settings': {'open_limit': 42}})
+        self.assertEqual(path.read_bytes(), incoming)
+        self.assertEqual(raf.run({'op': 'read_settings'})['ai_mode'], 'approval')
+        conflict, = self.root.glob('settings.sync-conflict-*.md')
+        self.assertEqual(conflict.read_bytes(), original)
+
+    def test_restart_recovers_interrupted_settings_save_without_replacing_sync_file(self):
+        path = self.root / 'settings.md'
+        saved = self.root / '.raf-settings-pending'
+        original = b'{"ai_mode":"approval"}'
+        incoming = b'{"ai_mode":"approval","open_limit":42}'
+        for current in (None, incoming):
+            with self.subTest(current=current):
+                path.unlink(missing_ok=True)
+                saved.write_bytes(original)
+                if current is not None:
+                    path.write_bytes(current)
+                raf = Raf(self.config, auto_migrate=False)
+                self.assertFalse(saved.exists())
+                self.assertEqual(path.read_bytes(), original if current is None else current)
+                self.assertEqual(raf.run({'op': 'read_settings'})['ai_mode'], 'approval')
+                copies = list(self.root.glob('settings.sync-conflict-*.md'))
+                self.assertEqual([copy.read_bytes() for copy in copies], [original] if current else [])
+
+    @unittest.skipIf(os.name == 'nt', 'Windows publishes settings with no-overwrite rename')
+    def test_write_settings_preserves_original_when_hard_links_are_unsupported(self):
+        raf = Raf(self.config, auto_migrate=False)
+        path = self.root / 'settings.md'
+        original = b'{"ai_mode":"approval"}'
+        path.write_bytes(original)
+        with patch.object(raf, 'has_today_backup', return_value=True):
+            with patch('host.raf.os.link', side_effect=OSError('hard links are unavailable')):
+                with self.assertRaisesRegex(ValueError, r'settings\.md.*hard links are unavailable'):
+                    raf.run({'op': 'write_settings', 'settings': {'open_limit': 42}})
+        self.assertEqual(path.read_bytes(), original)
+        self.assertEqual(list(self.root.glob('.raf-*')), [])
+
     def test_corrupt_folder_and_suggestion_writes_report_the_record(self):
         raf = Raf(self.config, auto_migrate=False)
         folder = self.root / 'folders' / (self.fid + '.md')
@@ -448,6 +533,25 @@ class MigrationTests(unittest.TestCase):
         self.assertEqual(writable.read_bytes(), b'user Markdown')
         self.assertEqual(active.read_bytes(), original)
 
+    def test_startup_preserves_reused_stage_from_stale_migration_journal(self):
+        migration.migrate(self.root)
+        stamp = '20260101T000000000000-1234abcd'
+        stage = self.base / '.data-v2-reused'
+        stage.mkdir()
+        notes = stage / 'notes.md'
+        notes.write_bytes(b'user Markdown')
+        backup = self.root / 'backups' / f'migration-{stamp}.zip'
+        backup.write_bytes(b'replacement archive')
+        journal = self.base / '.data-raf-migration.json'
+        journal.write_text(json.dumps({'old': f'.data-v1-{stamp}', 'stage': stage.name,
+                                       'archive': f'v1-{stamp}'}), encoding='utf-8')
+
+        raf = Raf(self.config)
+        self.assertEqual(raf.run({'op': 'read', 'id': self.gid})['fields']['id'], self.gid)
+        self.assertEqual(notes.read_bytes(), b'user Markdown')
+        self.assertEqual(backup.read_bytes(), b'replacement archive')
+        self.assertFalse(journal.exists())
+
     def test_migration_detection_skips_unreadable_markdown(self):
         root = self.base / 'scan'
         groups = root / 'groups'
@@ -520,6 +624,28 @@ class MigrationTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError,'rename failure'):
                     migration.migrate(self.root)
             self.assertEqual(self.snapshot(),self.original)
+
+    def test_failed_archive_rename_preserves_markdown_written_to_active_root(self):
+        replace = os.replace
+        incoming = b'Markdown synced after activation\r\n'
+
+        def deny_archive(source, target):
+            if Path(target).parent == self.root / 'backups' and Path(target).name.startswith('v1-'):
+                (self.root / 'late.md').write_bytes(incoming)
+                error = PermissionError('simulated Windows sharing violation')
+                error.winerror = 32
+                raise error
+            return replace(source, target)
+
+        with patch('host.migration.os.replace', side_effect=deny_archive):
+            with self.assertRaisesRegex(ValueError, 'sharing violation'):
+                migration.migrate(self.root)
+        self.assertEqual(self.snapshot(), self.original)
+        stage, = self.base.glob('.data-v2-*')
+        self.assertEqual((stage / 'late.md').read_bytes(), incoming)
+        raf = Raf(self.config)
+        self.assertEqual(raf.run({'op': 'read', 'id': self.gid})['fields']['id'], self.gid)
+        self.assertEqual((stage / 'late.md').read_bytes(), incoming)
 
     def test_v1_read_layer_and_new_arrival_after_migration(self):
         raf=Raf(self.config,auto_migrate=False)
@@ -599,9 +725,11 @@ class MigrationTests(unittest.TestCase):
                     migration.migrate(self.root)
         self.assertFalse(self.root.exists())
         staged, = self.base.glob('.data-v2-*')
+        staged_group = staged / 'groups' / self.path.name
+        staged_bytes = staged_group.read_bytes()
         migration.migrate(self.root)
         self.assertEqual(Raf(self.config).run({'op':'read','id':self.gid})['fields']['id'],self.gid)
-        self.assertFalse(staged.exists())
+        self.assertEqual(staged_group.read_bytes(), staged_bytes)
         self.assertFalse(self.root.with_name('.data-raf-migration.json').exists())
 
     def test_unknown_file_corruption_in_stage_aborts(self):

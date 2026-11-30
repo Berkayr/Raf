@@ -191,6 +191,10 @@ Run the doctor command shown in [INSTALL.md](INSTALL.md). Check that `writable`,
 
 If the helper finds invalid or unreadable settings, it rejects the save and names the affected file. If it can read the file and create a copy, it saves the original bytes alongside it as `settings.md.corrupt-YYYYMMDD-HHMMSS` and includes that name in the error. The original file stays in place and AI plans require approval. To recover, repair the original settings file or replace it with a known-good copy.
 
+If a synced settings file arrives during a save, Raf can preserve the displaced version in `settings.sync-conflict-*.md` beside `settings.md`. On Linux, saving settings requires a filesystem that supports hard links.
+
+If a library migration is interrupted or rolled back, the staged copy may remain in a hidden `.<library>-v2-*` folder beside the library. It can contain Markdown files synced while the new library was active.
+
 ## 12. FAQ
 
 **How is Raf different from OneTab?**  
