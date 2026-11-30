@@ -17,3 +17,19 @@ export function filterOpenTabs(windows, query, locale) {
       .map(tab => ({...tab, duplicate: duplicates.has(tab.url)}))
   })).filter(window => window.tabs.length);
 }
+
+export function agentTabs(windows, names = []) {
+  const groups = new Set(names.map(name => name.trim().toLowerCase()).filter(Boolean));
+  return windows.map(window => ({...window, tabs: window.tabs.filter(tab =>
+    !tab.pinned && !tab.audible && (tab.url === 'about:blank' || !tab.url ||
+      (tab.groupTitle && groups.has(tab.groupTitle.trim().toLowerCase()))))}));
+}
+
+export async function saveOrCloseAgentTabs(tabs, save, close) {
+  const byWindow = new Map();
+  for (const tab of tabs) {
+    if (!tab.url || tab.url === 'about:blank') await close(tab);
+    else byWindow.set(tab.windowId, [...(byWindow.get(tab.windowId) || []), tab]);
+  }
+  for (const windowTabs of byWindow.values()) await save(windowTabs);
+}

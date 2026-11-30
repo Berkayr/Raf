@@ -12,7 +12,7 @@ import {helperTimeMatches,prioritizeMatchingTabs,searchHelperFolders,searchMatch
 import {syncMirror,mirrorHandle} from './folder-mirror.js';
 import {groupExportFormats,markdownLinks,prepareImport} from './import-export.js';
 import {libraryShortcut} from './library-shortcuts.js';
-import {filterOpenTabs} from './open-tabs.js';
+import {filterOpenTabs,agentTabs} from './open-tabs.js';
 
 await initI18n(chrome);
 applyI18n(document);
@@ -714,7 +714,7 @@ function download(name,content,type){
 async function copyGroup(group){
   const d=await doc(group);
   const answer=await editFields(t('copyLinks'),[{label:t('format'),
-    value:'markdown',options:[['markdown','Markdown'],['plain',t('plainList')],['rich',t('richText')]]}]);
+    value:'markdown',options:[['markdown','Markdown'],['plain',t('plainList')],['rich',t('richText')],['ai',t('aiContext')]]}]);
   if(!answer)return;
   const format=answer[0];
   const plain=d.tabs.map(t=>`${t.url} | ${t.title||t.url}`).join('\n');
@@ -723,6 +723,7 @@ async function copyGroup(group){
   else if(format==='rich')await navigator.clipboard.write([new ClipboardItem({
     'text/html':new Blob([groupHtml(group,d)],{type:'text/html'}),
     'text/plain':new Blob([plain],{type:'text/plain'})})]);
+  else if(format==='ai')await navigator.clipboard.writeText(groupExportFormats.ai.content(d.tabs,group.name));
   else throw Error(t('errFormat'));
 }
 
@@ -730,11 +731,12 @@ async function exportGroup(group, action){
   const {tabs}=await doc(group);
   const copying=action==='copy';
   const answer=await editFields(t(copying?'copyAs':'downloadAs'),[{label:t('format'),value:'markdown',
-    options:[['markdown',t('formatMarkdown')],['csv',t('formatCsv')],['text',t('formatPlainText')]]}],
+    options:[['markdown',t('formatMarkdown')],['csv',t('formatCsv')],['text',t('formatPlainText')],
+      ...(copying?[['ai',t('aiContext')]]:[])]}],
     t(copying?'copyExport':'downloadExport'));
   if(!answer)return;
   const {extension,type,content}=groupExportFormats[answer[0]];
-  if(copying)await navigator.clipboard.writeText(content(tabs));
+  if(copying)await navigator.clipboard.writeText(content(tabs,group.name));
   else download(`raf-${group.id}.${extension}`,content(tabs),type);
 }
 
@@ -895,13 +897,25 @@ function drawOpenTabs(){
   if(!openWindows){root.append(text('p',t('loading'),'meta'));return;}
   const query=$('openTabsSearch').value;
   const windows=filterOpenTabs(openWindows,query,LOCALE);
+  const agents=agentTabs(openWindows,state.settings.agent_tab_groups?.split(',')||['Claude','Codex','Gemini','Agent'])
+    .flatMap(window=>window.tabs.map(tab=>({...tab,windowId:window.id})));
+  const agentIds=new Set(agents.map(tab=>tab.id));
+  for(const window of windows)for(const tab of window.tabs)tab.agent=agentIds.has(tab.id);
+  if(agents.length)root.append(button(t('closeAgentTabs',agents.length),async()=>{
+    const saved=agents.filter(tab=>tab.url&&tab.url!=='about:blank').length;
+    const blank=agents.length-saved;
+    if(!await editFields(t('agentCloseConfirm',saved,blank),[],t('closeAgentTabs',agents.length)))return;
+    await message('close-agent-tabs',{tabIds:agents.map(tab=>tab.id)});
+    await loadOpenTabs();
+  }));
   if(!windows.length)root.append(text('p',t(query.trim()?'emptySearch':'emptyOpenTabs'),'meta'));
   for(const {id,number,tabs} of windows){
     const card=text('article','','group open-window');
     const head=text('div','','grouphead');
     const save=button(t('saveWindow'),()=>saveFromLibrary('save-window',id));
     save.id='save-open-window-'+id;
-    head.append(text('h2',t('openWindowNumber',number)),save);
+    const copy=button(t('copyAiContext'),async()=>navigator.clipboard.writeText(groupExportFormats.ai.content(tabs)));
+    head.append(text('h2',t('openWindowNumber',number)),save,copy);
     const list=text('ul','','tabs');
     for(const tab of tabs)list.append(openTabRow(tab));
     card.append(head,list);
@@ -927,6 +941,7 @@ function openTabRow(tab){
   close.id='close-open-tab-'+tab.id;
   row.append(icon,activate);
   if(tab.duplicate)row.append(text('span',t('duplicateOpenTab'),'group-badge'));
+  if(tab.agent)row.append(text('span',t('agentBadge'),'group-badge'));
   row.append(close);
   return row;
 }
@@ -2244,6 +2259,9 @@ function setupStorageSettings(){
   const panels=settingsNav.panels;
   moveSettings(panels.general,['settingLanguage','settingLegacy','settingOpenAfterSave','settingTabDate',
     'settingAddress','settingDuplicate','settingTitle','settingColorMeanings']);
+  const agentNames=text('input');agentNames.id='agentTabGroups';agentNames.type='text';
+  panels.general.append(labeledControl('agentTabGroupsRow',t('agentTabGroups'),agentNames));
+  agentNames.value='Claude, Codex, Gemini, Agent';
   panels.general.append(text('p',t('libraryKeyboardShortcuts'),'meta'));
   appendDonation(panels.general,t);
   moveSettings(panels.opening,['settingConfirmOpen','settingOpenThreshold','settingOpenTarget',
@@ -2543,6 +2561,7 @@ $('undo').addEventListener('click',guarded(async()=>{
 function openSettings(category){
   const s=state.settings;
   $('settingTracking').checked=!!s.clean_tracking;
+  $('agentTabGroups').value=s.agent_tab_groups??'Claude, Codex, Gemini, Agent';
   $('settingLegacy').checked=!!s.show_legacy_marks;
   $('settingOpenAfterSave').checked=!!s.open_library_after_save;
   $('settingTabDate').checked=s.show_tab_date!==false;
@@ -2601,6 +2620,7 @@ async function saveSettings(){
     show_legacy_marks:$('settingLegacy').checked,
     open_library_after_save:$('settingOpenAfterSave').checked,
     show_tab_date:$('settingTabDate').checked,
+    agent_tab_groups:$('agentTabGroups').value,
     confirm_open:$('settingConfirmOpen').checked,
     open_confirmation_threshold:numeric.open_confirmation_threshold,
     open_target:$('settingOpenTarget').value,

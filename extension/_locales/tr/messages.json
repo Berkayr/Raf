@@ -1189,7 +1189,17 @@
  "openSelected": {
   "message": "Seçilileri aç"
  },
- "openingProgress_other": {"message":"Açılıyor: $P1$ / $P2$","placeholders":{"p1":{"content":"$1"},"p2":{"content":"$2"}}},
+ "openingProgress_other": {
+  "message": "Açılıyor: $P1$ / $P2$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
  "opsApplied_one": {
   "message": "$P1$ işlem uygulandı",
   "placeholders": {
@@ -2319,5 +2329,26 @@
  },
  "supportRaf": {
   "message": "Raf’ı destekle"
+ },
+ "agentTabGroups": {
+  "message": "Ajan sekme grupları"
+ },
+ "agentBadge": {
+  "message": "Ajan"
+ },
+ "agentTabs": {
+  "message": "Ajan sekmeleri"
+ },
+ "closeAgentTabs": {
+  "message": "Ajan sekmelerini kapat ($1)"
+ },
+ "agentCloseConfirm": {
+  "message": "$1 sekme Raf’a kaydedilip kapatılacak; $2 boş sekme yalnızca kapatılacak."
+ },
+ "copyAiContext": {
+  "message": "AI bağlamı olarak kopyala"
+ },
+ "aiContext": {
+  "message": "AI bağlamı"
  }
 }

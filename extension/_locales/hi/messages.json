@@ -1189,7 +1189,17 @@
  "openSelected": {
   "message": "चयनित खोलें"
  },
- "openingProgress_other": {"message":"खोला जा रहा है $P1$ / $P2$","placeholders":{"p1":{"content":"$1"},"p2":{"content":"$2"}}},
+ "openingProgress_other": {
+  "message": "खोला जा रहा है $P1$ / $P2$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
  "opsApplied_one": {
   "message": "$P1$ कार्रवाई लागू की गई",
   "placeholders": {
@@ -2319,5 +2329,26 @@
  },
  "supportRaf": {
   "message": "Raf का समर्थन करें"
+ },
+ "agentTabGroups": {
+  "message": "एजेंट टैब समूह"
+ },
+ "agentBadge": {
+  "message": "एजेंट"
+ },
+ "agentTabs": {
+  "message": "एजेंट टैब"
+ },
+ "closeAgentTabs": {
+  "message": "एजेंट टैब बंद करें ($1)"
+ },
+ "agentCloseConfirm": {
+  "message": "$1 टैब Raf में सहेजकर बंद होंगे; $2 खाली टैब सीधे बंद होंगे।"
+ },
+ "copyAiContext": {
+  "message": "AI संदर्भ के रूप में कॉपी करें"
+ },
+ "aiContext": {
+  "message": "AI संदर्भ"
  }
 }

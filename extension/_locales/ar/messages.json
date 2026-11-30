@@ -1101,7 +1101,17 @@
  "openSelected": {
   "message": "فتح المحدد"
  },
- "openingProgress_other": {"message":"جارٍ الفتح $P1$ / $P2$","placeholders":{"p1":{"content":"$1"},"p2":{"content":"$2"}}},
+ "openingProgress_other": {
+  "message": "جارٍ الفتح $P1$ / $P2$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
  "opsApplied_one": {
   "message": "طُبّقت عملية واحدة"
  },
@@ -2206,5 +2216,26 @@
  },
  "supportRaf": {
   "message": "ادعم Raf"
+ },
+ "agentTabGroups": {
+  "message": "مجموعات علامات تبويب الوكلاء"
+ },
+ "agentBadge": {
+  "message": "وكيل"
+ },
+ "agentTabs": {
+  "message": "علامة وكيل"
+ },
+ "closeAgentTabs": {
+  "message": "إغلاق علامات الوكلاء ($1)"
+ },
+ "agentCloseConfirm": {
+  "message": "سيتم حفظ $1 علامة في Raf وإغلاقها؛ وسيتم إغلاق $2 علامة فارغة فقط."
+ },
+ "copyAiContext": {
+  "message": "نسخ كسياق للذكاء الاصطناعي"
+ },
+ "aiContext": {
+  "message": "سياق الذكاء الاصطناعي"
  }
 }

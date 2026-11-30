@@ -1189,7 +1189,17 @@
  "openSelected": {
   "message": "Ouvrir la sélection"
  },
- "openingProgress_other": {"message":"Ouverture $P1$ / $P2$","placeholders":{"p1":{"content":"$1"},"p2":{"content":"$2"}}},
+ "openingProgress_other": {
+  "message": "Ouverture $P1$ / $P2$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
  "opsApplied_one": {
   "message": "$P1$ opération appliquée",
   "placeholders": {
@@ -2319,5 +2329,26 @@
  },
  "supportRaf": {
   "message": "Soutenir Raf"
+ },
+ "agentTabGroups": {
+  "message": "Groupes d’onglets des agents"
+ },
+ "agentBadge": {
+  "message": "Agent"
+ },
+ "agentTabs": {
+  "message": "Onglets d’agent"
+ },
+ "closeAgentTabs": {
+  "message": "Fermer les onglets d’agent ($1)"
+ },
+ "agentCloseConfirm": {
+  "message": "$1 onglets seront enregistrés dans Raf puis fermés ; $2 onglets vides seront simplement fermés."
+ },
+ "copyAiContext": {
+  "message": "Copier comme contexte IA"
+ },
+ "aiContext": {
+  "message": "Contexte IA"
  }
 }

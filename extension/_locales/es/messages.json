@@ -1189,7 +1189,17 @@
  "openSelected": {
   "message": "Abrir selección"
  },
- "openingProgress_other": {"message":"Abriendo $P1$ / $P2$","placeholders":{"p1":{"content":"$1"},"p2":{"content":"$2"}}},
+ "openingProgress_other": {
+  "message": "Abriendo $P1$ / $P2$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
  "opsApplied_one": {
   "message": "$P1$ operación aplicada",
   "placeholders": {
@@ -2319,5 +2329,26 @@
  },
  "supportRaf": {
   "message": "Apoyar a Raf"
+ },
+ "agentTabGroups": {
+  "message": "Grupos de pestañas de agentes"
+ },
+ "agentBadge": {
+  "message": "Agente"
+ },
+ "agentTabs": {
+  "message": "Pestaña de agente"
+ },
+ "closeAgentTabs": {
+  "message": "Cerrar pestañas de agente ($1)"
+ },
+ "agentCloseConfirm": {
+  "message": "$1 pestañas se guardarán en Raf y se cerrarán; $2 pestañas vacías solo se cerrarán."
+ },
+ "copyAiContext": {
+  "message": "Copiar como contexto de IA"
+ },
+ "aiContext": {
+  "message": "Contexto de IA"
  }
 }

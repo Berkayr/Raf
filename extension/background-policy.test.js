@@ -79,6 +79,7 @@ test('dispatcher blocks tab reads before consent, protects sender, and tracks on
     assert.equal((await send({type:'list-open-tabs'})).result,null);
     assert.equal((await send({type:'focus-open-tab',tabId:1})).ok,false);
     assert.equal((await send({type:'close-open-tab',tabId:1})).ok,false);
+    assert.equal((await send({type:'close-agent-tabs',tabIds:[1]})).ok,false);
     assert.deepEqual(queries,[]);
     assert.deepEqual(posts,[]);
 

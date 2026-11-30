@@ -1189,7 +1189,17 @@
  "openSelected": {
   "message": "打开所选"
  },
- "openingProgress_other": {"message":"正在打开 $P1$ / $P2$","placeholders":{"p1":{"content":"$1"},"p2":{"content":"$2"}}},
+ "openingProgress_other": {
+  "message": "正在打开 $P1$ / $P2$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
  "opsApplied_one": {
   "message": "已应用 $P1$ 项操作",
   "placeholders": {
@@ -2319,5 +2329,26 @@
  },
  "supportRaf": {
   "message": "支持 Raf"
+ },
+ "agentTabGroups": {
+  "message": "代理标签组"
+ },
+ "agentBadge": {
+  "message": "代理"
+ },
+ "agentTabs": {
+  "message": "代理标签页"
+ },
+ "closeAgentTabs": {
+  "message": "关闭代理标签页（$1）"
+ },
+ "agentCloseConfirm": {
+  "message": "$1 个标签页将保存到 Raf 并关闭；$2 个空白标签页将直接关闭。"
+ },
+ "copyAiContext": {
+  "message": "复制为 AI 上下文"
+ },
+ "aiContext": {
+  "message": "AI 上下文"
  }
 }

@@ -80,5 +80,20 @@ export const groupExportFormats = {
   csv: {extension: 'csv', type: 'text/csv', content: tabs => [
     'title,url', ...tabs.map(({title, url}) => [title || url, url].map(csvCell).join(','))
   ].join('\r\n')},
-  text: {extension: 'txt', type: 'text/plain', content: tabs => tabs.map(({url}) => url).join('\n')}
+  text: {extension: 'txt', type: 'text/plain', content: tabs => tabs.map(({url}) => url).join('\n')},
+  ai: {extension: 'txt', type: 'text/plain', content: (tabs, name) => {
+    const clean = value => String(value || '').replace(/[\u0000-\u001f\u007f-\u009f]/g, ' ').replace(/\s+/g, ' ').trim();
+    const lines = tabs.map(({title, url}) => {
+      const heading = clean(title || url).slice(0, 120) + (clean(title || url).length > 120 ? '…' : '');
+      let address = String(url || '');
+      try {
+        const parsed = new URL(address); parsed.hash = '';
+        for (const key of [...parsed.searchParams.keys()])
+          if (/^(utm_.*|fbclid|gclid)$/i.test(key)) parsed.searchParams.delete(key);
+        address = parsed.href;
+      } catch { address = address.split('#')[0]; }
+      return `- ${heading} — ${address}`;
+    });
+    return `${name ? `# ${clean(name)} (${tabs.length} tabs)\n` : `(${tabs.length} tabs)\n`}${lines.join('\n')}`;
+  }}
 };

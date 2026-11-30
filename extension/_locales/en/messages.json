@@ -1189,7 +1189,17 @@
  "openSelected": {
   "message": "Open selected"
  },
- "openingProgress_other": {"message":"Opening $P1$ / $P2$","placeholders":{"p1":{"content":"$1"},"p2":{"content":"$2"}}},
+ "openingProgress_other": {
+  "message": "Opening $P1$ / $P2$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
  "opsApplied_one": {
   "message": "$P1$ operation applied",
   "placeholders": {
@@ -2319,5 +2329,26 @@
  },
  "supportRaf": {
   "message": "Support Raf"
+ },
+ "agentTabGroups": {
+  "message": "Agent tab groups"
+ },
+ "agentBadge": {
+  "message": "Agent"
+ },
+ "agentTabs": {
+  "message": "Agent tabs"
+ },
+ "closeAgentTabs": {
+  "message": "Close agent tabs ($1)"
+ },
+ "agentCloseConfirm": {
+  "message": "$1 tabs will be saved to Raf and closed; $2 blank tabs will just close."
+ },
+ "copyAiContext": {
+  "message": "Copy as AI context"
+ },
+ "aiContext": {
+  "message": "AI context"
  }
 }

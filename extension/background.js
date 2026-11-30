@@ -8,6 +8,7 @@ import {storagePolicy, trustedSender, validLocale} from './storage-policy.js';
 import {savedUrl} from './saved-url.js';
 import {migrateOpeningSettings} from './settings-migration.js';
 import {focusBrowserTab} from './tab-opening.js';
+import {agentTabs,saveOrCloseAgentTabs} from './open-tabs.js';
 
 // Handlers displaying text wait for the locale catalog.
 let i18nReady = initI18n(chrome);
@@ -126,6 +127,13 @@ async function normalTabs(windowId) {
   if (!await normalWindow(windowId)) return null;
   return (await chrome.tabs.query({windowId})).filter(tab => !tab.incognito);
 }
+async function withGroupTitles(windows) {
+  const titles=new Map();
+  for(const {tabs} of windows)for(const tab of tabs)if(tab.groupId>=0&&chrome.tabGroups&&!titles.has(tab.groupId))
+    titles.set(tab.groupId,(await chrome.tabGroups.get(tab.groupId).catch(()=>({}))).title);
+  return windows.map(window=>({...window,tabs:window.tabs.map(tab=>titles.get(tab.groupId) ? {...tab,groupTitle:titles.get(tab.groupId)} : tab)}));
+}
+
 async function normalWindows(windowType) {
   const windows = (await chrome.windows.getAll(windowType ? {windowTypes:[windowType]} : {}))
     .filter(window => !window.incognito && (!windowType || !window.type || window.type === windowType));
@@ -576,8 +584,10 @@ async function control(request, sender) {
     case 'list-open-tabs': {
       if(!(await policy.read()).permitted)return null;
       const windows=await normalWindows('normal');
-      return windows.map(({id,tabs})=>({id,tabs:tabs.map(tab=>({
+      return (await withGroupTitles(windows)).map(({id,tabs})=>({id,tabs:tabs.map(tab=>({
         id:tab.id,title:tab.title||'',url:tab.url||'',
+        ...(tab.groupTitle ? {groupTitle:tab.groupTitle} : {}),
+        pinned:!!tab.pinned,audible:!!tab.audible,
         ...(!supports.favicon && tab.favIconUrl?.startsWith('data:image/') ? {favicon:tab.favIconUrl} : {})
       }))}));
     }
@@ -591,6 +601,16 @@ async function control(request, sender) {
       if(request.type==='focus-open-tab')return focusBrowserTab(chrome,tab);
       await chrome.tabs.remove(tab.id);
       return;
+    }
+    case 'close-agent-tabs': {
+      if(!(await policy.read()).permitted)throw Error(t('reviewConsent'));
+      const names=String((await call({op:'read_settings'})).agent_tab_groups||'Claude, Codex, Gemini, Agent').split(',');
+      const windows=await withGroupTitles(await normalWindows('normal'));
+      const selected=new Set(Array.isArray(request.tabIds)?request.tabIds.filter(Number.isInteger):[]);
+      const agents=agentTabs(windows,names).flatMap(window=>window.tabs.map(tab=>({...tab,windowId:window.id})))
+        .filter(tab=>selected.has(tab.id));
+      await saveOrCloseAgentTabs(agents,tabs=>saveTabs(tabs),tab=>chrome.tabs.remove(tab.id));
+      return agents.length;
     }
     case 'save-all':
       if(!(await policy.read()).permitted && sender.tab?.id!=null && sender.url.startsWith(libraryUrl)){

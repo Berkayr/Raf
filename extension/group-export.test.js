@@ -28,3 +28,12 @@ test('plain text exports only addresses in group order', () => {
     {title: 'Second', url: 'https://other.test'}
   ]), 'https://fixture.test\nhttps://other.test');
 });
+
+test('AI context cleans titles and tracking data and handles unnamed groups', () => {
+  const title = 'A'.repeat(120) + '\n\u0001Z';
+  const tabs = [{title, url:'https://fixture.test/p?x=1&utm_source=mail&fbclid=abc&gclid=z#part'}];
+  assert.equal(groupExportFormats.ai.content(tabs, 'Research'),
+    '# Research (1 tabs)\n- ' + 'A'.repeat(120) + '… — https://fixture.test/p?x=1');
+  assert.equal(groupExportFormats.ai.content([{title:'Name',url:'https://x.test/#frag'}]),
+    '(1 tabs)\n- Name — https://x.test/');
+});
