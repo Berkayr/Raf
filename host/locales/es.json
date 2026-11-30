@@ -74,6 +74,7 @@
  "restore_verify_failed": "No se pudo verificar la restauración",
  "revision_conflict": "Conflicto de revisión",
  "schema_unsupported": "Esquema no compatible: {schema}",
+ "request_invalid": "Solicitud no válida",
  "setting_invalid": "Ajuste no válido",
  "snapshot_path_invalid": "Ruta de instantánea no válida",
  "sort_invalid": "Orden no válido",

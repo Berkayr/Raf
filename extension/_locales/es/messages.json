@@ -645,6 +645,9 @@
  "importHelp": {
   "message": "Elige una exportación JSON de Raf, Session Buddy o Toby, o un archivo de texto de OneTab. También puedes pegar la exportación o importar tus marcadores o tu lista de lectura."
  },
+ "errReleaseImportPermission": {
+  "message": "Raf no pudo retirar el permiso del navegador para esta importación."
+ },
  "errImportFileLimit": {
   "message": "Los archivos de importación tienen un límite de 10 MB por archivo y 100 MB en total."
  },

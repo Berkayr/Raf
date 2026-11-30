@@ -74,6 +74,7 @@
  "restore_verify_failed": "无法验证恢复结果",
  "revision_conflict": "修订冲突",
  "schema_unsupported": "不支持的架构：{schema}",
+ "request_invalid": "请求无效",
  "setting_invalid": "无效的设置",
  "snapshot_path_invalid": "无效的快照路径",
  "sort_invalid": "无效的排序方式",

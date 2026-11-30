@@ -98,6 +98,26 @@ class LinuxInstallerTests(unittest.TestCase):
                              capture_output=True, check=True, timeout=60)
         return unframe(run.stdout)
 
+    def test_host_starts_after_the_source_is_moved(self):
+        source = self.home / 'source'
+        source.mkdir()
+        shutil.copy2(PROJECT / 'install-linux.sh', source)
+        shutil.copytree(PROJECT / 'host', source / 'host', ignore=shutil.ignore_patterns('__pycache__'))
+        subprocess.run(['bash', str(source / 'install-linux.sh'), '--python', sys.executable],
+                       env=self.env, capture_output=True, check=True)
+        source.rename(self.home / 'moved-source')
+        self.assertTrue((self.home / '.local/share/raf/host/raf.py').is_file())
+        self.assertTrue(self.start_host()['ok'])
+
+    def test_rejects_group_writable_manifest_directory(self):
+        manifest_dir = self.home / 'shared'
+        manifest_dir.mkdir()
+        manifest_dir.chmod(0o770)
+        result = self.install('--manifest-directory', str(manifest_dir), check=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('Unsafe Raf install directory', result.stderr)
+        self.assertFalse((manifest_dir / (HOST + '.json')).exists())
+
     def test_firefox_then_brave_share_one_config_and_keep_the_data_folder(self):
         data = self.home / 'Raf-data'
         self.install('--browser', 'firefox', '--data-root', str(data))

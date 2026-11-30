@@ -74,6 +74,7 @@
  "restore_verify_failed": "Geri yükleme doğrulanamadı",
  "revision_conflict": "Revizyon çakışması",
  "schema_unsupported": "Desteklenmeyen şema: {schema}",
+ "request_invalid": "Geçersiz istek",
  "setting_invalid": "Geçersiz ayar",
  "snapshot_path_invalid": "Geçersiz anlık kayıt yolu",
  "sort_invalid": "Geçersiz sıralama",

@@ -645,6 +645,9 @@
  "importHelp": {
   "message": "Raf, Session Buddy या Toby का JSON निर्यात या OneTab की टेक्स्ट फ़ाइल चुनें। आप निर्यात का डेटा पेस्ट कर सकते हैं या बुकमार्क और पढ़ने की सूची आयात कर सकते हैं।"
  },
+ "errReleaseImportPermission": {
+  "message": "Raf इस आयात के लिए ब्राउज़र की अनुमति नहीं हटा सका।"
+ },
  "errImportFileLimit": {
   "message": "आयात की सीमा प्रति फ़ाइल 10 MB और कुल 100 MB है।"
  },

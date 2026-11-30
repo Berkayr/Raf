@@ -74,6 +74,7 @@
  "restore_verify_failed": "تعذّر التحقق من الاستعادة",
  "revision_conflict": "تعارض في المراجعة",
  "schema_unsupported": "مخطط غير مدعوم: {schema}",
+ "request_invalid": "طلب غير صالح",
  "setting_invalid": "إعداد غير صالح",
  "snapshot_path_invalid": "مسار لقطة غير صالح",
  "sort_invalid": "ترتيب غير صالح",

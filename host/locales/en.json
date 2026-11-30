@@ -74,6 +74,7 @@
  "restore_verify_failed": "The restore could not be verified",
  "revision_conflict": "Revision conflict",
  "schema_unsupported": "Unsupported schema: {schema}",
+ "request_invalid": "Invalid request",
  "setting_invalid": "Invalid setting",
  "snapshot_path_invalid": "Invalid snapshot path",
  "sort_invalid": "Invalid sort order",

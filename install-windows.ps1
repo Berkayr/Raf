@@ -12,7 +12,62 @@ $hostName = 'raf_host'
 $legacyHost = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('dHIuYmVya2F5LnJhZg=='))
 $extensionId = 'cmaeobgbijmgkiplaoleppfheiggdkmn'
 $firefoxId = 'raf@raf.local'
-$installDir = Join-Path $env:LOCALAPPDATA 'Raf'
+$installDir = [IO.Path]::GetFullPath((Join-Path $env:LOCALAPPDATA 'Raf'))
+$helperDir = Join-Path $installDir 'host'
+$currentUser = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+$trustedOwners = @($currentUser, 'S-1-5-18', 'S-1-5-32-544',
+    'S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464')
+
+function Assert-TrustedAccess([string]$Path, [bool]$Final = $true) {
+    $acl = Get-Acl -LiteralPath $Path
+    if ($acl.GetOwner([Security.Principal.SecurityIdentifier]).Value -notin $trustedOwners) {
+        throw "Untrusted owner of Raf install path: $Path"
+    }
+    $write = [Security.AccessControl.FileSystemRights]'WriteData, Delete, DeleteSubdirectoriesAndFiles, ChangePermissions, TakeOwnership'
+    if ($Final) { $write = $write -bor [Security.AccessControl.FileSystemRights]::AppendData }
+    foreach ($rule in $acl.GetAccessRules($true, $true, [Security.Principal.SecurityIdentifier])) {
+        if ($rule.AccessControlType -eq 'Allow' -and $rule.IdentityReference.Value -notin $trustedOwners -and
+            -not ($rule.PropagationFlags -band [Security.AccessControl.PropagationFlags]::InheritOnly) -and
+            ($rule.FileSystemRights -band $write)) {
+            throw "Untrusted write access to Raf install path: $Path"
+        }
+    }
+}
+
+function Assert-PrivateDirectory([string]$Path, [bool]$Final = $true) {
+    $parent = [IO.Directory]::GetParent($Path)
+    if ($parent) { Assert-PrivateDirectory $parent.FullName $false }
+    if (-not (Test-Path -LiteralPath $Path)) {
+        New-Item -ItemType Directory -Path $Path | Out-Null
+    }
+    $item = Get-Item -Force -LiteralPath $Path
+    if (-not $item.PSIsContainer -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+        throw "Unsafe Raf install directory: $Path"
+    }
+    Assert-TrustedAccess $Path $Final
+}
+
+function Write-AtomicFile([string]$Path, [byte[]]$Bytes) {
+    $directory = [IO.Path]::GetDirectoryName($Path)
+    $temporary = Join-Path $directory ([IO.Path]::GetRandomFileName())
+    $stream = [IO.File]::Open($temporary, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write)
+    try {
+        try { $stream.Write($Bytes, 0, $Bytes.Length); $stream.Flush($true) }
+        finally { $stream.Dispose() }
+        if (Test-Path -LiteralPath $Path) {
+            $item = Get-Item -Force -LiteralPath $Path
+            if ($item.PSIsContainer -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+                throw "Unsafe Raf install file: $Path"
+            }
+            Assert-TrustedAccess $Path
+            [IO.File]::Replace($temporary, $Path, $null, $true)
+        } else {
+            [IO.File]::Move($temporary, $Path)
+        }
+    } finally {
+        [IO.File]::Delete($temporary)
+    }
+}
 $launcher = Join-Path $installDir 'raf-host.bat'
 $manifestPath = Join-Path $installDir 'raf_host.json'
 $firefoxManifestPath = Join-Path $installDir 'raf_host.firefox.json'
@@ -39,6 +94,13 @@ $legacyConfig = Join-Path $installDir 'ayar.json'
 $readConfig = if (Test-Path -LiteralPath $configPath) { $configPath } else { $legacyConfig }
 $legacyKeys = @{veri_koku='data_root'; eklenti_kimligi='extension_id'; firefox_kimligi='firefox_id'; manifest_yolu='manifest_path'; firefox_manifest_yolu='firefox_manifest_path'; dil='language'}
 if (Test-Path -LiteralPath $readConfig) {
+    if (-not $WhatIfPreference) {
+        Assert-PrivateDirectory $installDir
+        Assert-TrustedAccess $readConfig
+    }
+    if ((Get-Item -Force -LiteralPath $readConfig).Attributes -band [IO.FileAttributes]::ReparsePoint) {
+        throw "Unsafe Raf configuration: $readConfig"
+    }
     (Get-Content -Raw -Encoding UTF8 -LiteralPath $readConfig | ConvertFrom-Json).PSObject.Properties | ForEach-Object {
         $name = if ($legacyKeys.ContainsKey($_.Name)) { $legacyKeys[$_.Name] } else { $_.Name }
         $config[$name] = $_.Value
@@ -64,14 +126,28 @@ if (-not $Python) {
 }
 if ($WhatIfPreference -and -not $Python) { $Python = '<full path to python.exe>' }
 if (-not $WhatIfPreference -and (-not $Python -or -not (Test-Path -LiteralPath $Python))) { throw 'Python 3 not found. Supply the full python.exe path with -Python.' }
+if (-not $WhatIfPreference) { $Python = (Get-Item -LiteralPath $Python).FullName }
 $pythonArg = if ($usePyLauncher) { ' -3' } else { '' }
-$batch = "@echo off`r`n`"$Python`"$pythonArg `"$project\host\raf.py`" --config `"$configPath`" %*`r`n"
 if ($PSCmdlet.ShouldProcess($installDir, 'Write Raf configuration and host files')) {
-    New-Item -ItemType Directory -Path $installDir -Force | Out-Null
-    [IO.File]::WriteAllText($configPath, $configJson, [Text.UTF8Encoding]::new($false))
-    [IO.File]::WriteAllText($launcher, $batch, [Text.ASCIIEncoding]::new())
-    if ($chromium) { [IO.File]::WriteAllText($manifestPath, $manifest, [Text.UTF8Encoding]::new($false)) }
-    if ($gecko) { [IO.File]::WriteAllText($firefoxManifestPath, $firefoxManifest, [Text.UTF8Encoding]::new($false)) }
+    Assert-PrivateDirectory $installDir
+    Assert-PrivateDirectory $helperDir
+    $localeDir = Join-Path $helperDir 'locales'
+    Assert-PrivateDirectory $localeDir
+    foreach ($module in Get-ChildItem -LiteralPath (Join-Path $project 'host') -Filter '*.py' -File) {
+        Write-AtomicFile (Join-Path $helperDir $module.Name) ([IO.File]::ReadAllBytes($module.FullName))
+    }
+    foreach ($locale in Get-ChildItem -LiteralPath (Join-Path $project 'host\locales') -Filter '*.json' -File) {
+        Write-AtomicFile (Join-Path $localeDir $locale.Name) ([IO.File]::ReadAllBytes($locale.FullName))
+    }
+    $entryPoint = (Join-Path $helperDir 'raf.py').Replace('%', '%%')
+    $batchPython = $Python.Replace('%', '%%')
+    $batchConfig = $configPath.Replace('%', '%%')
+    $batch = "@echo off`r`n`"$batchPython`"$pythonArg -Es `"$entryPoint`" --config `"$batchConfig`" %*`r`n"
+    $utf8 = [Text.UTF8Encoding]::new($false)
+    Write-AtomicFile $configPath ($utf8.GetBytes($configJson))
+    Write-AtomicFile $launcher ([Console]::OutputEncoding.GetBytes($batch))
+    if ($chromium) { Write-AtomicFile $manifestPath ($utf8.GetBytes($manifest)) }
+    if ($gecko) { Write-AtomicFile $firefoxManifestPath ($utf8.GetBytes($firefoxManifest)) }
 }
 foreach ($entry in $registry) {
     if ($PSCmdlet.ShouldProcess($entry.Key, 'Write Native Messaging Host registry key')) {

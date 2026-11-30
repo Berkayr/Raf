@@ -11,9 +11,10 @@ import {DEFAULT_ALLOWLIST} from './cleanup.js';
 import {parseSiteList,appendDonation,settingsTabs,showDialog} from './settings-dialog.js';
 import {helperTimeMatches,prioritizeMatchingTabs,searchHelperFolders,searchMatcher} from './search-matching.js';
 import {syncMirror,mirrorHandle} from './folder-mirror.js';
-import {groupExportFormats,markdownLinks,prepareImport} from './import-export.js';
+import {groupExportFormats,prepareImport} from './import-export.js';
 import {libraryShortcut} from './library-shortcuts.js';
 import {filterOpenTabs,agentTabs} from './open-tabs.js';
+import {readBrowserImport,withBrowserImport} from './browser-import.js';
 import {openTabsReview} from './open-tabs-review.js';
 
 await initI18n(chrome);
@@ -722,7 +723,7 @@ async function copyGroup(group){
   if(!answer)return;
   const format=answer[0];
   const plain=d.tabs.map(t=>`${t.url} | ${t.title||t.url}`).join('\n');
-  if(format==='markdown')await navigator.clipboard.writeText(`# ${group.name}\n\n${markdownLinks(d.tabs)}`);
+  if(format==='markdown')await navigator.clipboard.writeText(groupExportFormats.markdown.content(d.tabs,group.name));
   else if(format==='plain')await navigator.clipboard.writeText(plain);
   else if(format==='rich')await navigator.clipboard.write([new ClipboardItem({
     'text/html':new Blob([groupHtml(group,d)],{type:'text/html'}),
@@ -2744,20 +2745,9 @@ $('confirmImport').addEventListener('click',guarded(async()=>{
   $('importText').value='';$('importFile').value='';$('importText').dispatchEvent(new Event('input'));
   $('importDialog').close();await refresh();
 }));
-async function importBrowser(kind){
-  const permission=kind==='bookmarks'?'bookmarks':'readingList';
-  if(!(await chrome.permissions.request({permissions:[permission]})))return;
-  let tabs=[];
-  if(kind==='bookmarks'){
-    const walk=nodes=>{
-      for(const node of nodes){
-        if(node.url&&/^(https?:|file:)/i.test(node.url))
-          tabs.push({url:node.url,title:node.title||node.url});
-        if(node.children)walk(node.children);
-      }
-    };
-    walk(await chrome.bookmarks.getTree());
-  }else tabs=(await chrome.readingList.query({})).map(item=>({url:item.url,title:item.title||item.url}));
+async function importBrowserLinks(kind){
+  const tabs=await readBrowserImport(chrome,kind);
+  if(!tabs)return;
   if(!tabs.length)throw Error(t('errNothingToImport'));
   const title=kind==='bookmarks'?t('bookmarks'):t('readingList');
   if(!confirm(t('confirmImportLinks',tabs.length,title)))return;
@@ -2774,8 +2764,15 @@ async function importBrowser(kind){
   }
   $('importDialog').close();await refresh();
 }
-$('importBookmarks').addEventListener('click',guarded(()=>importBrowser('bookmarks')));
-$('importReading').addEventListener('click',guarded(()=>importBrowser('readingList')));
+function importBrowser(kind){
+  return guarded(()=>withBrowserImport(chrome,window,async()=>{
+    $('importBookmarks').disabled=$('importReading').disabled=true;
+    try{await importBrowserLinks(kind);}
+    finally{$('importBookmarks').disabled=$('importReading').disabled=false;}
+  }));
+}
+$('importBookmarks').addEventListener('click',importBrowser('bookmarks'));
+$('importReading').addEventListener('click',importBrowser('readingList'));
 $('importReading').hidden=!supports.readingList;
 function paletteResults(){
   const q=$('paletteQuery').value.toLocaleLowerCase(LOCALE);

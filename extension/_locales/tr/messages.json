@@ -645,6 +645,9 @@
  "importHelp": {
   "message": "Raf, Session Buddy veya Toby JSON dışa aktarımını ya da bir OneTab metin dosyasını seçin. Dışa aktarımı yapıştırabilir, yer imlerini veya okuma listenizi de içe aktarabilirsiniz."
  },
+ "errReleaseImportPermission": {
+  "message": "Raf bu içe aktarma için aldığı tarayıcı iznini geri bırakamadı."
+ },
  "errImportFileLimit": {
   "message": "İçe aktarma dosyaları dosya başına 10 MB ve toplamda 100 MB ile sınırlıdır."
  },

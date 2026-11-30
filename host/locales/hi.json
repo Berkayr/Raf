@@ -74,6 +74,7 @@
  "restore_verify_failed": "पुनर्स्थापना सत्यापित नहीं हो सकी",
  "revision_conflict": "संशोधन विरोध",
  "schema_unsupported": "असमर्थित स्कीमा: {schema}",
+ "request_invalid": "अमान्य अनुरोध",
  "setting_invalid": "अमान्य सेटिंग",
  "snapshot_path_invalid": "अमान्य स्नैपशॉट पथ",
  "sort_invalid": "अमान्य क्रम",

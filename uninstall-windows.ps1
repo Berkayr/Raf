@@ -25,6 +25,14 @@ foreach ($name in @('signatures.json', 'last-save.json', 'imzalar.json', 'son-ka
         Remove-Item -LiteralPath $path -Force
     }
 }
+$helperDir = Join-Path $installDir 'host'
+if (Test-Path -LiteralPath $helperDir) {
+    $helper = Get-Item -Force -LiteralPath $helperDir
+    if (-not ($helper.Attributes -band [IO.FileAttributes]::ReparsePoint) -and
+        $PSCmdlet.ShouldProcess($helperDir, 'Remove Raf host code')) {
+        Remove-Item -LiteralPath $helperDir -Recurse -Force
+    }
+}
 Write-Host 'Raf host registrations removed. Tab data is kept.'
 
 Get-ChildItem -LiteralPath $installDir -Filter "$legacyHost*.json" -ErrorAction SilentlyContinue | ForEach-Object {

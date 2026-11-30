@@ -74,6 +74,7 @@
  "restore_verify_failed": "La restauration n’a pas pu être vérifiée",
  "revision_conflict": "Conflit de révision",
  "schema_unsupported": "Schéma non pris en charge : {schema}",
+ "request_invalid": "Requête non valide",
  "setting_invalid": "Paramètre non valide",
  "snapshot_path_invalid": "Chemin d’instantané non valide",
  "sort_invalid": "Tri non valide",

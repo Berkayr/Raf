@@ -20,9 +20,6 @@ export const TAB_GROUP_COLORS = Object.freeze([
 ]);
 
 const COLOR_SET = new Set(TAB_GROUP_COLORS);
-const SECRET_PARAM_RE =
-  /token|code|key|sig|signature|session|sid|auth|password|pass|secret|state|jwt/i;
-
 const PREVIEW_TEXT_KEYS = ['reason', 'note', 'why'];
 const TOP_KEYS = new Set(['schema', 'source', 'summary', 'actions', ...PREVIEW_TEXT_KEYS]);
 const SINGLE_TAB_ACTION_KEYS = new Set(['type', 'tabId', 'url', ...PREVIEW_TEXT_KEYS]);
@@ -45,33 +42,9 @@ function isValidTabId(val) {
   return typeof val === 'number' && Number.isInteger(val) && Number.isSafeInteger(val) && val >= 0;
 }
 
-function redactQuery(query) {
-  const params = new URLSearchParams(`?${query}`);
-  if (![...params.keys()].some((key) => SECRET_PARAM_RE.test(key))) return query;
-
-  return [...params].map(([key, value]) => {
-    const secret = SECRET_PARAM_RE.test(key);
-    const pair = new URLSearchParams([[key, secret ? '' : value]]).toString();
-    return secret ? `${pair}…` : pair;
-  }).join('&');
-}
-
-const OPAQUE_RE = /[a-z0-9_+-]{24,}/i;
-
-function redactPath(path) {
-  return path.split('/').map((segment) => {
-    let decoded = segment;
-    try {
-      decoded = decodeURIComponent(segment);
-    } catch {
-      // Check the original segment if its escapes are malformed.
-    }
-    return OPAQUE_RE.test(decoded) || decoded === '…' ? '…' : segment;
-  }).join('/');
-}
-
-function redactTitle(title) {
+export function redactTitle(title) {
   return title
+    .replace(/(?:blob:)?(?:https?:\/\/|file:\/\/)[^\s<>"']+/gi, redactUrl)
     .replace(/[\p{L}\p{N}_.!#$%&'*+/=?^`{|}~-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*/gu, '…')
     .replace(/[a-z0-9_+-]{24,}|\d{6,}/gi, '…');
 }
@@ -111,28 +84,13 @@ export function redactUrl(url) {
   if (parsed.protocol === 'blob:' && /^https?:\/\//i.test(parsed.pathname)) {
     return 'blob:' + redactUrl(url.trim().slice(5));
   }
-
-  parsed.username = '';
-  parsed.password = '';
-
-  const serialized = parsed.toString();
-  const hashIndex = serialized.indexOf('#');
-  const base = hashIndex < 0 ? serialized : serialized.slice(0, hashIndex);
-  let hash = parsed.hash;
-  if (hash.startsWith('#/') || hash.startsWith('#!')) {
-    const queryIndex = hash.indexOf('?');
-    const path = queryIndex < 0 ? hash : hash.slice(0, queryIndex);
-    hash = hash.slice(0, 2) + redactPath(path.slice(2));
-    if (queryIndex >= 0) hash += '?' + redactQuery(parsed.hash.slice(queryIndex + 1));
-  } else {
-    hash = '';
+  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+    return parsed.protocol === 'about:' && parsed.pathname === 'blank' ? 'about:blank' : parsed.protocol;
   }
 
-  const queryIndex = base.indexOf('?');
-  const pathEnd = queryIndex < 0 ? base.length : queryIndex;
-  const prefix = base.slice(0, pathEnd - parsed.pathname.length);
-  const path = prefix + redactPath(parsed.pathname);
-  return path + (queryIndex < 0 ? '' : '?' + redactQuery(base.slice(queryIndex + 1))) + hash;
+  const view = parsed.searchParams.get('view');
+  const query = view === 'full' || view === 'compact' ? '?view=' + view : '';
+  return parsed.origin + (parsed.pathname === '/' ? '/' : '/…') + query;
 }
 
 function canonicalizePlanUrl(url) {

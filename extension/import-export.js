@@ -1,6 +1,7 @@
 import {FILE_LIMIT, externalImportFiles} from './local-store.js';
 import {t} from './i18n.js';
-import {isHiddenTab} from './plan.js';
+import {isHiddenTab, redactTitle, redactUrl} from './plan.js';
+import {savedUrl} from './saved-url.js';
 
 const list = value => Array.isArray(value) ? value : [];
 const firstList = (...values) => values.find(value => list(value).length) ?? [];
@@ -62,13 +63,18 @@ export function prepareImport(value) {
     group_count: normalized.length, tab_count: sourceOrder};
 }
 
-const markdownText = value => value.replace(/\r\n?|\n/g, ' ').replace(/[\\`*_\[\]<>!&~]/g, '\\$&');
+const markdownText = value => value.replace(/\r\n?|\n/g, ' ').replace(/[\\`*_\[\]<>!&~#]/g, '\\$&');
 const markdownAddress = value => value
   .replace(/[\u0000-\u0020\u007f]/g, char => encodeURIComponent(char))
   .replace(/[\\()<>]/g, '\\$&').replace(/&(?=#?\w+;)/g, '\\&');
 
-export function markdownLinks(tabs) {
-  return tabs.map(({title, url}) => `- [${markdownText(title || url)}](${markdownAddress(url)})`).join('\n');
+function markdownLinks(tabs, name) {
+  const links = tabs.map(({title, url}) => {
+    const label = markdownText(title || url);
+    const address = savedUrl(url, true);
+    return address ? `- [${label}](${markdownAddress(address)})` : `- ${label}`;
+  }).join('\n');
+  return name === undefined ? links : `# ${markdownText(name)}\n\n${links}`;
 }
 
 function csvCell(value) {
@@ -91,17 +97,11 @@ export const groupExportFormats = {
     }
     const clean = value => String(value || '').replace(/[\u0000-\u001f\u007f-\u009f]/g, ' ').replace(/\s+/g, ' ').trim();
     const lines = tabs.map(({title, url}) => {
-      let address = String(url || '');
-      try {
-        const parsed = new URL(address); parsed.hash = '';
-        for (const key of [...parsed.searchParams.keys()])
-          if (/^(utm_.*|fbclid|gclid)$/i.test(key)) parsed.searchParams.delete(key);
-        address = parsed.href;
-      } catch { address = address.split('#')[0]; }
-      const label = clean(title);
-      const heading = label && label !== url ? label : clean(address);
+      const address = redactUrl(url);
+      const label = title && title !== url ? clean(redactTitle(title)) : '';
+      const heading = label || address;
       return `- ${heading.slice(0, 120)}${heading.length > 120 ? '…' : ''} — ${address}`;
     });
-    return `${name ? `# ${clean(name)} (${tabs.length} tabs)\n` : `(${tabs.length} tabs)\n`}${lines.join('\n')}`;
+    return `${name ? `# ${clean(redactTitle(name))} (${tabs.length} tabs)\n` : `(${tabs.length} tabs)\n`}${lines.join('\n')}`;
   }}
 };

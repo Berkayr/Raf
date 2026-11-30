@@ -251,20 +251,28 @@ export function openTabsReview({message,report,refresh}) {
     }
   }
 
-  async function copy(value) {
+  function previewCopy(value) {
     if (!available) return;
+    const manual = $('openTabsManualCopy');
+    manual.value = value;
+    showDialog($('openTabsCopyDialog'));
+    manual.focus();
+    manual.select();
+  }
+
+  $('openTabsCopyConfirm').addEventListener('click',async () => {
+    const manual = $('openTabsManualCopy');
     try {
-      await navigator.clipboard.writeText(value);
-      if (available) resultLine.textContent = t('aiTabListCopied');
+      await navigator.clipboard.writeText(manual.value);
+      if (available) {
+        $('openTabsCopyDialog').close();
+        resultLine.textContent = t('aiTabListCopied');
+      }
     } catch {
-      if (!available) return;
-      const manual = $('openTabsManualCopy');
-      manual.value = value;
-      showDialog($('openTabsCopyDialog'));
       manual.focus();
       manual.select();
     }
-  }
+  });
 
   toggle.addEventListener('change',setMode);
   $('openTabsSearch').addEventListener('input',drawCleanup);
@@ -277,7 +285,7 @@ export function openTabsReview({message,report,refresh}) {
   }));
   $('openTabsCopyAi').addEventListener('click',() => run(async () => {
     const tabList = await ask('ai-tab-snapshot');
-    await copy(t('aiTabListPrompt',TAB_GROUP_COLORS.join(', ')) + '\n\n' + JSON.stringify(tabList,null,2));
+    previewCopy(t('aiTabListPrompt',TAB_GROUP_COLORS.join(', ')) + '\n\n' + JSON.stringify(tabList,null,2));
   }));
   $('openTabsPasteAi').addEventListener('click',openPaste);
   inspect.addEventListener('click',() => run(async () => {
@@ -335,7 +343,7 @@ export function openTabsReview({message,report,refresh}) {
     async copyWindow(windowId, ids, format) {
       await run(async () => {
         const {tabs} = await ask('ai-tab-snapshot',{contextOnly:true});
-        await copy(format(tabs.filter(tab => tab.windowId === windowId && ids.has(tab.tabId))));
+        previewCopy(format(tabs.filter(tab => tab.windowId === windowId && ids.has(tab.tabId))));
       });
     }
   };

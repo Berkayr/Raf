@@ -18,4 +18,5 @@ done
 for file in raf-host.sh config.json signatures.json last-save.json ayar.json imzalar.json son-kayit.json; do
   rm -f -- "$HOME/.local/share/raf/$file"
 done
+rm -rf -- "$HOME/.local/share/raf/host"
 echo "Host registrations removed; your tab data is kept."
