@@ -459,12 +459,12 @@ class Raf:
 
     def fail_settings_write(self, path, error, data=None):
         if data is None:
-            raise ValueError(f'{path.name}: {error}') from error
+            raise ValueError(t('file_error', file=path.name, error=error)) from error
         stamp = datetime.now()
         flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, 'O_BINARY', 0)
         try:
             while True:
-                copy = path.with_name(path.name + stamp.strftime('.bozuk-%Y%m%d-%H%M%S'))
+                copy = path.with_name(path.name + stamp.strftime('.corrupt-%Y%m%d-%H%M%S'))
                 try:
                     fd = os.open(copy, flags, 0o600)
                     break
@@ -479,8 +479,10 @@ class Raf:
                 copy.unlink(missing_ok=True)
                 raise
         except OSError as copy_error:
-            raise ValueError(f'{path.name}: {error} ({copy_error})') from copy_error
-        raise ValueError(f'{path.name} ({copy.name}): {error}') from error
+            raise ValueError(t('file_error_copy_failed', file=path.name, error=error,
+                               copy_error=copy_error)) from copy_error
+        raise ValueError(t('file_error_with_copy', file=path.name, copy=copy.name,
+                           error=error)) from error
 
     @staticmethod
     def valid_folder(item):
@@ -502,7 +504,7 @@ class Raf:
                 raise ValueError(t('request_invalid'))
             return item
         except (OSError, ValueError, RecursionError) as error:
-            raise ValueError(f'{path.name}: {error}') from error
+            raise ValueError(t('file_error', file=path.name, error=error)) from error
 
     def read_library_records(self, paths, valid):
         for path in paths:
@@ -853,7 +855,7 @@ class Raf:
                     try:
                         json.loads(content.decode('utf-8'))
                     except (ValueError, RecursionError) as error:
-                        raise ValueError(f'{name}: {error}') from error
+                        raise ValueError(t('file_error', file=name, error=error)) from error
                 yield path, content, tabs
 
     def backup_list(self):

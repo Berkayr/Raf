@@ -187,6 +187,10 @@ Check that Python 3.9+ is installed and that the browser package can start nativ
 
 Run the doctor command shown in [INSTALL.md](INSTALL.md). Check that `writable`, `manifest_matches` (Chromium), and `firefox_manifest_matches` (Firefox) report true, that `host_locations` lists expected registrations, and that unreadable groups and conflicts are resolved.
 
+### Settings could not be saved
+
+If the helper finds invalid or unreadable settings, it rejects the save and names the affected file. If it can read the file and create a copy, it saves the original bytes alongside it as `settings.md.corrupt-YYYYMMDD-HHMMSS` and includes that name in the error. The original file stays in place and AI plans require approval. To recover, repair the original settings file or replace it with a known-good copy.
+
 ## 12. FAQ
 
 **How is Raf different from OneTab?**  

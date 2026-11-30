@@ -209,7 +209,13 @@ def recover(root):
         raise ValueError(t('symlink_escape'))
     if not state.exists():
         for stage in staging_directories(root):
-            shutil.rmtree(stage)
+            try:
+                shutil.rmtree(stage)
+            except FileNotFoundError:
+                continue
+            except PermissionError as error:
+                logging.getLogger(__name__).warning('Could not remove migration staging directory %s: %s',
+                                                    stage, error)
         return
     entry = json.loads(state.read_text(encoding='utf-8'))
     # Recovery paths are restricted to migration-owned siblings of this root.

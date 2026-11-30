@@ -7,6 +7,7 @@ import tempfile
 import unittest
 import zipfile
 from contextlib import contextmanager
+from datetime import datetime
 from pathlib import Path
 from unittest.mock import patch
 
@@ -240,16 +241,39 @@ class MigrationTests(unittest.TestCase):
             proposal = raf.run({'op': 'organize', 'author': 'ai', 'plan': {'ops': []}})
         self.assertTrue((self.root / proposal['suggestion']).is_file())
         self.assertIn('settings.md', '\n'.join(logs.output))
-        for count in (50, 7):
-            with self.subTest(autosave_count=count):
-                with self.assertRaisesRegex(ValueError, r'settings\.md.*settings\.md\.bozuk-'):
-                    raf.run({'op': 'write_settings', 'settings': {'autosave_count': count}})
-                self.assertEqual(path.read_bytes(), broken)
-        copies = list(self.root.glob('settings.md.bozuk-*'))
-        self.assertTrue(copies)
-        for copy in copies:
-            self.assertRegex(copy.name, r'^settings\.md\.bozuk-\d{8}-\d{6}$')
-            self.assertEqual(copy.read_bytes(), broken)
+        with patch('host.raf.datetime', wraps=datetime) as clock:
+            clock.now.return_value = datetime(2026, 1, 2, 3, 4, 5)
+            for count, data in ((50, broken), (7, broken + b'\xff')):
+                path.write_bytes(data)
+                with self.subTest(autosave_count=count):
+                    with self.assertRaisesRegex(ValueError, r'settings\.md.*settings\.md\.corrupt-'):
+                        raf.run({'op': 'write_settings', 'settings': {'autosave_count': count}})
+                    self.assertEqual(path.read_bytes(), data)
+        copies = sorted(self.root.glob('settings.md.corrupt-*'))
+        self.assertEqual([copy.name for copy in copies], [
+            'settings.md.corrupt-20260102-030405', 'settings.md.corrupt-20260102-030406',
+        ])
+        self.assertEqual([copy.read_bytes() for copy in copies], [broken, broken + b'\xff'])
+
+    def test_corrupt_settings_copy_denied_preserves_original(self):
+        raf = Raf(self.config, auto_migrate=False)
+        path = self.root / 'settings.md'
+        original = b'{"ai_mode":\r\n'
+        path.write_bytes(original)
+        open_file = os.open
+
+        def deny_copy(candidate, *args, **kwargs):
+            if Path(candidate).name.startswith('settings.md.corrupt-'):
+                raise PermissionError('access denied')
+            return open_file(candidate, *args, **kwargs)
+
+        with patch('host.raf.os.open', side_effect=deny_copy):
+            with self.assertRaisesRegex(ValueError, r'settings\.md.*access denied'):
+                raf.run({'op': 'write_settings', 'settings': {'ai_mode': 'free'}})
+        self.assertEqual(path.read_bytes(), original)
+        self.assertEqual(list(self.root.glob('settings.md.corrupt-*')), [])
+        with self.assertLogs(level='WARNING'):
+            self.assertEqual(raf.run({'op': 'read_settings'})['ai_mode'], 'approval')
 
     def test_unreadable_settings_preserve_original_and_block_writes(self):
         raf = Raf(self.config, auto_migrate=False)
@@ -333,6 +357,38 @@ class MigrationTests(unittest.TestCase):
         if link is not None:
             self.assertTrue(link.is_symlink())
         self.assertTrue((self.root / 'groups' / self.path.name).is_file())
+
+    def test_startup_retries_orphan_stage_when_windows_denies_removal(self):
+        migration.migrate(self.root)
+        active = self.root / 'groups' / self.path.name
+        original = active.read_bytes()
+        blocked = self.base / '.data-v2-blocked'
+        other = self.base / '.data-v2-other'
+        for stage in (blocked, other):
+            stage.mkdir()
+            (stage / 'copy.md').write_bytes(original)
+        remove_tree = migration.shutil.rmtree
+
+        for winerror in (32, 5):
+            with self.subTest(winerror=winerror):
+                def deny_removal(path):
+                    if path == blocked:
+                        error = PermissionError('simulated Windows removal failure')
+                        error.winerror = winerror
+                        raise error
+                    return remove_tree(path)
+
+                with patch('host.migration.shutil.rmtree', side_effect=deny_removal):
+                    with self.assertLogs('host.migration', level='WARNING') as logs:
+                        Raf(self.config)
+                self.assertIn(blocked.name, '\n'.join(logs.output))
+                self.assertEqual((blocked / 'copy.md').read_bytes(), original)
+                self.assertFalse(other.exists())
+                self.assertEqual(active.read_bytes(), original)
+
+        Raf(self.config)
+        self.assertFalse(blocked.exists())
+        self.assertEqual(active.read_bytes(), original)
 
     def test_migration_detection_skips_unreadable_markdown(self):
         root = self.base / 'scan'
