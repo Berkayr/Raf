@@ -403,7 +403,7 @@ class Raf:
         with self.staged_json(path, value) as temp, self.track_writes(path, replacement=temp):
             os.replace(temp, path)
 
-    def settings(self, *, for_write=False, snapshot=None, claimed=None, invalid=None):
+    def settings(self, *, for_write=False, snapshot=None, claimed=None, invalid=None, legacy_only=False):
         defaults = {'clean_tracking': False, 'excluded_domains': [], 'duplicates': 'allow',
                     'duplicate_title': 'keep', 'autosave_minutes': 15, 'autosave_count': 50,
                     'autosave_days': 14, 'rules': [], 'open_limit': 100,
@@ -413,16 +413,18 @@ class Raf:
                     'open_batch_size': 5, 'trash_retention': '30',
                     'open_library_after_save': False, 'show_legacy_marks': False,
                     'color_meanings': {}, 'ai_mode': 'free', 'cleanup_rules': []}
-        path = self.root / 'settings.md'
         old = self.root / 'ayarlar.md'
+        path = old if legacy_only else self.root / 'settings.md'
         corrupt = claimed is None and os.path.lexists(self.settings_pending)
         values = {}
         data = info = None
         try:
             try:
+                if legacy_only:
+                    self.checked_path(path)
                 info = (claimed or path).lstat()
             except FileNotFoundError:
-                if claimed is not None:
+                if claimed is not None or legacy_only:
                     raise
                 path = old
                 info = self.checked_path(path).lstat()
@@ -537,12 +539,14 @@ class Raf:
 
     def write_settings(self, base, ours, expected):
         path = self.path('settings.md')
+        old = self.root / 'ayarlar.md'
         saved = self.settings_pending
         requested = ours
         for _ in range(3):
             with ExitStack() as staged:
                 temp = staged.enter_context(self.staged_json(path, ours))
                 current = {}
+                published = {}
                 claimed = None
                 try:
                     source = self.checked_path(path)
@@ -573,31 +577,35 @@ class Raf:
                             value, overlap = self.merge_settings(base, ours, theirs)
                             if overlap:
                                 self.preserve_settings_edits(expected, current, requested=requested)
-                        if value != ours:
-                            return staged.enter_context(self.staged_json(path, value))
-                        return temp
+                        candidate = temp if value == ours else staged.enter_context(self.staged_json(path, value))
+                        if claimed is not None or old in current:
+                            published[path] = (candidate.stat().st_mtime_ns, candidate.read_bytes())
+                        return candidate
 
                     if claimed is None:
                         # The legacy file can still change before the first publication.
                         candidate = prepare
                     else:
                         candidate = prepare()
-                        published = (candidate.stat().st_mtime_ns, candidate.read_bytes())
                     try:
                         self.publish_settings_file(candidate, path)
                     except FileExistsError:
                         self.settings(for_write=True)
                         self.fail_settings_write(path, ValueError(t('conflict_changed')))
-                    if claimed is None:
+                    if claimed is None and old not in current:
                         break
                     late = {}
                     invalid = []
-                    for _ in range(2):
-                        latest = self.settings(snapshot=late, claimed=claimed, invalid=invalid)
+                    for _ in range(1 if claimed is None else 2):
+                        latest = self.settings(snapshot=late, claimed=claimed, invalid=invalid,
+                                               legacy_only=claimed is None)
                         if late != current:
                             break
+                    if claimed is None and not late:
+                        break
                     if late == current:
-                        saved.unlink(missing_ok=True)
+                        if claimed is not None:
+                            saved.unlink(missing_ok=True)
                         break
                     overlap = False
                     if invalid:
@@ -607,11 +615,12 @@ class Raf:
                     self.preserve_settings_edits(current, late, requested=requested if overlap else None)
                     if value['ai_mode'] == 'approval':
                         revised['ai_mode'] = 'approval'
-                    saved.unlink(missing_ok=True)
+                    if claimed is not None:
+                        saved.unlink(missing_ok=True)
                     if revised == value:
                         break
                     # Reuse the no-overwrite save path for a correction after publication.
-                    base, ours, expected = value, revised, {path: published}
+                    base, ours, expected = value, revised, published
                 except OSError as error:
                     self.fail_settings_write(path, error)
                 finally:

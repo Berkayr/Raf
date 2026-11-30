@@ -1,6 +1,7 @@
 """Settings save convergence at the local helper's public request boundary."""
 import itertools
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -18,6 +19,44 @@ PAYLOADS = {
 
 
 class SettingsMatrixTests(unittest.TestCase):
+    def test_first_settings_save_merges_atomic_legacy_edit_at_publication(self):
+        for after_publish in (False, True):
+            with self.subTest(after_publish=after_publish), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp, 'data')
+                (root / 'groups').mkdir(parents=True)
+                config = Path(tmp, 'config.json')
+                config.write_text(json.dumps({'data_root': str(root), 'language': 'en'}), encoding='utf-8')
+                raf = Raf(config, auto_migrate=False)
+                legacy, current = root / 'ayarlar.md', root / 'settings.md'
+                seed = {**raf.settings(), 'open_limit': 32}
+                legacy.write_text(json.dumps(seed), encoding='utf-8')
+                peer = root / '.sync-settings.tmp'
+                incoming = json.dumps({**seed, 'open_limit': 73, 'ai_mode': 'approval'}).encode('utf-8')
+                peer.write_bytes(incoming)
+                publish_method = 'rename' if os.name == 'nt' else 'link'
+                publish = getattr(os, publish_method)
+
+                def publish_with_sync(source, target, *args, **kwargs):
+                    if target != current or not peer.exists():
+                        return publish(source, target, *args, **kwargs)
+                    self.assertFalse(current.exists())
+                    if not after_publish:
+                        os.replace(peer, legacy)
+                    publish(source, target, *args, **kwargs)
+                    if after_publish:
+                        os.replace(peer, legacy)
+
+                with patch.object(os, publish_method, side_effect=publish_with_sync), patch.object(
+                    raf, 'has_today_backup', return_value=True,
+                ):
+                    result = raf.run({'op': 'write_settings', 'settings': {'autosave_count': 25}})
+
+                self.assertEqual(legacy.read_bytes(), incoming)
+                self.assertEqual(result, raf.run({'op': 'read_settings'}))
+                self.assertEqual(result['open_limit'], 73)
+                self.assertEqual(result['autosave_count'], 25)
+                self.assertEqual(result['ai_mode'], 'approval')
+
     def test_settings_save_requires_approval_if_published_free_settings_are_corrupted(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp, 'data')
