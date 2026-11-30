@@ -29,11 +29,11 @@ Complete every step below manually before publishing Raf to the Chrome Web Store
 
 ## 3. Store Visual Assets
 
-Prepare all required graphical assets using synthetic demo data (`tools/demo_library.py`), never personal browsing data:
+Prepare all required graphical assets using synthetic demo data, never personal browsing data:
 
 - [ ] **Store icon — `128x128` px (PNG):** Verify `extension/icons/icon-128.png` is exactly `128x128` pixels and renders crisply on both light and dark store backgrounds.
-- [ ] **Screenshots — `1280x800` px (PNG or JPEG, 24-bit without alpha channel):** Prepare 1 to 5 screenshots resized or captured at exact `1280x800` pixels (for example: main library view, dark theme / custom appearance, Sites view, onboarding consent screen, and settings/storage view).
-- [ ] **Small promo tile — `440x280` px (PNG or JPEG, 24-bit without alpha channel):** Export a clean `440x280` promotional tile matching Raf branding without text clutter or unsubstantiated claims.
+- [ ] **Screenshots — `1280x800` px (PNG or JPEG, 24-bit without alpha channel):** Use the five numbered PNGs in `docs/store/images/`: library, Open tabs cleanup, Sites, Storage & sync, and first-run consent.
+- [ ] **Small promo tile — `440x280` px (PNG or JPEG, 24-bit without alpha channel):** Use `docs/store/images/tile-440x280.png`.
 
 ---
 
@@ -78,4 +78,4 @@ When users install Raf from a browser store and later opt into Local helper mode
 - [ ] **Set Remote code = `No`:** Paste the remote-code justification from `docs/store/LISTING.md`.
 - [ ] **Complete Data Usage checkboxes and all 3 Certifications:** Check **Web history = Yes** and **Website content = Yes** (optional YouTube position), and make sure all other categories match `docs/store/LISTING.md`, and check all three Developer Data Usage Certification boxes.
 - [ ] **Paste Reviewer Test Instructions:** Copy the step-by-step reviewer instructions from `docs/store/LISTING.md` so reviewers know Raf works immediately in Browser storage mode without installing Python or creating an account.
-- [ ] **Manual clean-profile test before clicking Submit for Review:** Load the exact release build into a fresh browser profile, verify onboarding opens with automatic snapshots off, save and reopen tabs, test JSON export and `DELETE` erasure, and confirm zero console or Content Security Policy errors.
+- [ ] **Manual clean-profile test before clicking Submit for Review:** Load the exact release build into a fresh browser profile, verify onboarding opens with automatic snapshots off, review duplicates in Open tabs, verify Save and close and Undo last save, inspect the filtered AI clipboard copy locally, test JSON export and `DELETE` erasure, and confirm zero console or Content Security Policy errors.

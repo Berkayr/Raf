@@ -1,6 +1,6 @@
 # Privacy Policy for Raf
 
-Effective date: 2026-11-25
+Effective date: 2026-11-30
 
 Raf is a local-first tab and window manager for Chromium-based browsers and Firefox. Raf operates without user accounts, remote servers, analytics, or telemetry.
 
@@ -9,6 +9,7 @@ Raf is a local-first tab and window manager for Chromium-based browsers and Fire
 Raf reads browser data only to provide local tab management features initiated or enabled by the user:
 
 - **Saved tabs and windows:** When the user saves all windows, a single window, selected tabs, a tab group, or tabs via context menus or keyboard shortcuts, Raf reads each eligible non-incognito tab's URL, title, window identifier, selection/highlight state, and tab group metadata (such as group membership, title, color, and collapsed state via `tabs` and `tabGroups`). If tracking-parameter cleaning is enabled in settings, Raf strips recognized tracking parameters locally when saving.
+- **Open tabs review:** Raf lists tabs in normal windows and uses their positions, group membership, last-access times and active, pinned and audible states to identify duplicates and protect tabs during cleanup. Review and clipboard actions keep temporary tab records in browser session storage so Raf can check a proposed change against the current tabs before applying it.
 - **Context-menu actions:** When the user chooses the context-menu action to save a link, Raf reads the target link URL (`linkUrl`). When the user chooses to exclude a domain, Raf reads the current tab's hostname and adds it to the local excluded-domains list.
 - **Live-bound windows (user-initiated):** When the user binds a saved group to an open normal browser window, Raf monitors tab creation, URL/title updates, moves, attachments, detachments, and removals in that bound window to keep the saved group synchronized locally.
 - **Automatic window snapshots (off by default):** Only if the user explicitly enables automatic window snapshots, Raf tracks eligible tab URLs and titles in open normal windows so it can save local recovery snapshots when a window closes and at the configured autosave interval.
@@ -66,6 +67,7 @@ On Chromium-based browsers, Raf displays icons for saved tabs and sites by refer
 - Raf collects no analytics, crash reports, usage metrics, or telemetry.
 - Raf does not sell, rent, license, share, or transfer user data to any third party.
 - Raf does not use user data for advertising, profiling, creditworthiness, or lending decisions.
+- The clipboard features described below run locally in either storage mode.
 - Optional AI organization fields, journals, and suggestions visible in the interface operate solely on local data files when using the local helper; the extension makes no network calls to external AI services.
 
 ## 9. Data Retention and Deletion
@@ -82,6 +84,14 @@ Users can export their data at any time:
 
 - **JSON export (`Settings > Storage & sync > Export library (JSON)`):** Downloads a portable `raf-export-YYYY-MM-DD.json` file containing saved groups, folders, and library settings. Snapshots, trash items, and backup archives remain in their respective local stores and are not included in the JSON export. Raf records the timestamp of the last JSON export locally in `chrome.storage.local` to show a local reminder in Settings if 14 days pass without an export while groups exist.
 - **HTML and clipboard export:** Visible groups can be downloaded as a standalone HTML file (`raf-export.html`), and individual groups can be copied to the clipboard as Markdown, plain text, or rich HTML.
+
+### Copying tab information for AI
+
+**Saved group → Copy links → AI context** copies the group name, visible tab count, and tab titles and addresses. Raf removes URL fragments and common tracking parameters (`utm_*`, `fbclid`, `gclid`) from the address field. Titles, URL credentials, paths and other query values can still contain personal information. **Settings → AI → Hide from AI** excludes matching domains and their subdomains. When the filter removes any tab from the group, Raf also omits the group name.
+
+**Open tabs → Copy tab list for AI** copies a prompt and a dated list of visible tabs. It includes titles, addresses, tab/window/group IDs, group names, positions, tab state, duplicate and opener relationships, protection reasons, available last-access times and a hidden-tab count. Raf excludes private tabs and filters hidden domains. It strips URL credentials, masks recognized secret query values and long opaque path segments, and masks email addresses, long numbers and token-like strings in titles. Other text and query values can remain readable. **Copy as AI context** on one open window uses the filtered, masked snapshot to produce a shorter title-and-address list.
+
+Both actions write to your system clipboard. Review the text before sharing. An external AI service receives it only if you paste it there yourself. Its privacy policy then applies. Pasting a reply into Raf opens a local review flow. You choose which plan to apply.
 
 ## 11. Withdrawing Consent and Revoking Permissions
 

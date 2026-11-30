@@ -18,7 +18,11 @@ Raf is a local-first tab and window manager for Chromium browsers and Firefox. S
 PROMINENT BROWSING DATA DISCLOSURE
 To function as a tab manager, Raf reads and processes browsing data from open non-incognito tabs: specifically tab URLs, tab titles, and tab group metadata. On first install, Raf presents a local consent screen before saving any tabs. Automatic window snapshots are turned off by default and only run if you opt in. Incognito windows are never saved or monitored. By default, all data stays on your device inside the browser's local IndexedDB storage. If you optionally install the local Python helper and grant permission, Raf writes plain Markdown files to a folder you choose on your own computer. Raf operates no servers and never transmits your browsing data over the network.
 
+Raf is free and MIT-licensed. Donations are optional. All features are included.
+
 KEY FEATURES
+- Review open tabs by window, domain or duplicate address. Preview a cleanup before choosing Save and close. Raf saves addressed tabs by window. Undo last save reopens those closed tabs. Blank pages close without a saved copy.
+- Optionally copy a tab list to your clipboard for AI-assisted organization. Hide selected domains in Settings. Review the text before you paste it into an external service. A saved group copy can include its name, titles and URLs. The open-tab list also includes tab state and masks some sensitive text. Paste a returned plan into Raf to review proposed changes before applying them.
 - Save and close tabs: Save all open windows, the current window, selected tabs, a tab group, tabs to the left or right, or a single tab or link from the toolbar button, keyboard shortcuts, or context menus. Undo the last save in one click.
 - Reopen on your terms: Restore a single tab, selected tabs, or multiple groups in the background, in a new window, or as tab groups. Restored tabs can start discarded (sleeping) until clicked, with configurable confirmation thresholds and batch opening.
 - Organize and search: Group tabs into nested folders, add tags, colors, stars, locks, archives, priorities, statuses, due dates, and notes. Search titles, URLs, and notes, browse by timeline, or use the Sites view to list every saved tab from a domain across all groups. Type `raf` in the address bar to jump to saved groups.
@@ -50,13 +54,13 @@ All features in Raf (folders, tags, notes, search, Sites view, local snooze remi
 ### Required Permissions (`permissions` in `extension/manifest.json`)
 
 1. **`tabs`**
-   Reads the URL, title, window ID, selection state, and group ID of non-incognito tabs when the user saves tabs, binds a live window, or explicitly enables automatic window snapshots; closes saved tabs (`tabs.remove`); reopens saved tabs (`tabs.create`); discards inactive tabs on user command (`tabs.discard`); and opens or focuses the local `library.html` extension page.
+   Reads the URL, title, window ID, selection state, and group ID of non-incognito tabs when the user opens the tab review, saves tabs, binds a live window, or explicitly enables automatic window snapshots; closes saved tabs (`tabs.remove`); reopens saved tabs (`tabs.create`); discards inactive tabs on user command (`tabs.discard`); and opens or focuses the local `library.html` extension page.
 
 2. **`tabGroups`**
-   Reads tab group metadata (such as group title, color, and collapsed state) when saving grouped tabs (`tabGroupMeta`) and recreates browser tab groups with their name and color when the user chooses to restore a saved group as a tab group (`restoreGroups`).
+   Reads tab group metadata (such as group title, color, and collapsed state) when saving grouped tabs (`tabGroupMeta`) and creates or renames groups in a user-approved cleanup plan. It also recreates browser tab groups with their name and color when the user chooses to restore a saved group as a tab group (`restoreGroups`).
 
 3. **`storage`**
-   Stores local extension state in `chrome.storage.local` (storage mode selection, user consent state, last export timestamp, interface preferences, appearance settings, and UI language) and stores active live-window session bindings in `chrome.storage.session`.
+   Stores local extension state in `chrome.storage.local` (storage mode selection, user consent state, last export timestamp, interface preferences, appearance settings, and UI language) and stores temporary tab lists and previews alongside active live-window session bindings in `chrome.storage.session`.
 
 4. **`unlimitedStorage`**
    Prevents browser storage quota failures and automatic storage eviction in Chromium when users store large tab libraries, trash history, window snapshots, or custom local background images in IndexedDB and `chrome.storage.local`.
@@ -82,25 +86,27 @@ All features in Raf (folders, tags, notes, search, Sites view, local snooze remi
    Requested only when the user selects Local helper storage mode and clicks to connect the helper. Used to communicate locally with `raf_host` (a user-installed Python script on the same computer) so saved groups can be stored as plain Markdown files in a local folder chosen by the user.
 
 2. **`bookmarks`**
-   Requested only when the user clicks "Import bookmarks" inside the Import dialog. Used to read the browser bookmark tree (`bookmarks.getTree()`) and import `http:`, `https:`, and `file:` bookmarks into local Raf groups.
+   Requested only when the user clicks "Bookmarks" inside the Import dialog. Used to read the browser bookmark tree (`bookmarks.getTree()`) and import `http:`, `https:`, and `file:` bookmarks into local Raf groups.
 
 3. **`readingList`**
-   Requested only when the user clicks "Import reading list" inside the Import dialog. Used to query `chrome.readingList.query({})` and import Reading List entries into local Raf groups.
+   Requested only when the user clicks "Reading list" inside the Import dialog. Used to query `chrome.readingList.query({})` and import Reading List entries into local Raf groups.
 
 4. **`scripting`**
-   Requested only together with `https://www.youtube.com/*` when the user clicks the YouTube playback-position permission button in **Settings > Privacy**. Used solely to execute a one-line inline check (`document.querySelector('video')?.currentTime || 0`) on `https://www.youtube.com/watch` tabs when saving or live-syncing so the user's playback timestamp in seconds is saved locally.
+   Requested only together with `https://www.youtube.com/*` when the user clicks the YouTube playback-position permission button in **Settings > Privacy**. Used solely to execute a bundled function (`document.querySelector('video')?.currentTime || 0`) on `https://www.youtube.com/watch` tabs when saving or live-syncing so the user's playback timestamp in seconds is saved locally.
+
+There are no required host permissions.
 
 ### Optional Host Permissions (`optional_host_permissions` in `extension/manifest.json`)
 
 1. **`https://www.youtube.com/*`**
-   Paired with the optional `scripting` permission and requested only on explicit user action in **Settings > Privacy**. Grants access strictly to `https://www.youtube.com/watch` tabs at save time to read the HTML5 `<video>` element's `currentTime` value in seconds.
+   Paired with the optional `scripting` permission and requested only on explicit user action in **Settings > Privacy**. Chrome grants access to this HTTPS origin. Raf checks for the exact `/watch` path before requesting a playback timestamp. The packaged function checks the current origin and path again before accessing the video element.
 
 ---
 
 ## 5. Remote Code Declaration
 
 - **Are you using remote code?** `No`
-- **Justification:** Every script, stylesheet, HTML document, icon, and locale file executed by Raf is packaged directly inside the extension archive. Raf uses zero runtime third-party libraries, has no build/bundling step that injects external loaders, never calls `eval` or `new Function`, and never fetches remote scripts or WebAssembly. Extension pages enforce `"default-src 'self'; script-src 'self'; object-src 'none'"` in `manifest.json`. The optional `scripting.executeScript` call on YouTube runs a static function literal bundled inside `extension/background.js`.
+- **Justification:** Every script, stylesheet, HTML document, icon, and locale file executed by Raf is packaged directly inside the extension archive. Raf uses zero runtime third-party libraries, has no build/bundling step that injects external loaders, never calls `eval` or `new Function`, and never fetches remote scripts or WebAssembly. Extension pages enforce `"default-src 'self'; script-src 'self'; object-src 'none'"` in `manifest.json`. The optional `scripting.executeScript` call on YouTube runs the packaged `youtubePlaybackSeconds` function from `core.js`.
 
 ---
 
@@ -116,11 +122,13 @@ Raf transmits no data off the user's device. Because Chrome Web Store requires d
 | Authentication information | **No** | Raf never reads passwords, cookies, tokens, or credentials. |
 | Personal communications | **No** | Raf never reads emails, messages, or chat content. |
 | Location | **No** | Raf never reads geolocation or IP address data. |
-| **Web history** | **Yes** | Raf reads and locally stores the URLs and titles of non-incognito tabs and windows that the user saves, binds as a live window, imports from bookmarks/reading list, or opts into snapshotting, solely to organize, search, and reopen them on the user's device. Nothing is sent over the network. |
+| **Web history** | **Yes** | Raf reads and locally stores the URLs and titles of non-incognito tabs and windows that the user reviews for cleanup, copies to the clipboard, saves, binds as a live window, imports from bookmarks/reading list, or opts into snapshotting, solely to organize, search, and reopen them on the user's device. Nothing is sent over the network. |
 | User activity | **No** | Raf does not track clicks, keystrokes, scrolling, or browsing behavior across web pages. |
 | **Website content** | **Yes** | Only with the optional `scripting` and `https://www.youtube.com/*` permissions: the playback position in seconds (`video.currentTime`) on `https://www.youtube.com/watch` tabs. Raf defines no content scripts and reads no page text, images, audio or video. |
 
 ---
+
+The open-tab clipboard list also includes tab states and last-access times supplied by the browser. Tab titles and addresses can incidentally contain personal information. Raf has no AI endpoint. Users can paste their clipboard into a service they choose.
 
 ## 7. Developer Data Usage Certifications
 
@@ -147,19 +155,31 @@ No account, login credentials, API key, or external companion program is require
    - Verify that "Automatic window snapshots" is OFF by default.
    - Click "Agree and start". Raf defaults to local Browser storage (IndexedDB) and works immediately without installing the optional Python helper.
 
-2. Saving & restoring tabs:
+2. Saving & restoring tabs (use a fresh test profile with disposable tabs only):
    - Open 2 or 3 normal HTTP/HTTPS tabs in the window.
    - Click the Raf toolbar icon (or press Alt+Shift+J, or right-click a page and choose a Raf save option).
    - Verify that the open tabs are saved into a new group and closed.
-   - Open the Raf library (Alt+Shift+K, or right-click the Raf toolbar icon -> Open library / Open side panel).
+   - Open the Raf library (Alt+Shift+K, or right-click the Raf toolbar icon -> Open Raf library / Open in side panel).
    - Search for a saved tab, assign a tag or folder, and click a saved tab or "Open all" to restore it.
 
-3. Optional permissions & privacy controls:
+3. Review a cleanup and undo it:
+   - Open two tabs with the same HTTPS address, then return to the Raf library. Choose Open tabs -> Clean up. Select the duplicate set and click Review.
+   - Verify the proposed closures, then click Save and close. The retained copy stays open. Choose Undo last save in the library toolbar and verify the closed addressed tab reopens.
+
+4. Clipboard review (a local text editor is sufficient):
+   - In Settings -> AI -> Hide from AI, add a test domain. Open one tab on that domain and one on a different site with ?token=demo in its URL.
+   - Choose Open tabs -> Copy tab list for AI. Paste into the editor and check that the hidden site is absent and the token value is masked. Copying does not contact an AI service.
+   - To test Paste AI plan offline, use one visible tabId and its exact masked URL from the copy in this template:
+     {"schema":"sekme-plan/1","source":"manual","actions":[{"type":"keep","tabId":123,"url":"https://example.test/"}]}
+     Replace 123 and the sample URL, paste the JSON into Paste AI plan, and choose Review AI plan. Verify the tab appears under Keep. Cancel to leave the tabs as they are.
+   - For a saved group, choose More options -> Copy links -> AI context. Inspect the group name, titles and addresses in the editor. Ordinary URL query values can remain visible.
+
+5. Optional permissions & privacy controls:
    - Open Settings (gear icon in the library) -> Privacy:
      * Toggle "Automatic window snapshots" on/off.
      * Click the YouTube playback position button to verify the runtime optional permission prompt for scripting + https://www.youtube.com/*.
      * Click "Withdraw consent" to verify that tracking stops while existing saved groups remain viewable and exportable.
-   - Open Import -> "Import bookmarks" or "Import reading list" to verify runtime optional permission prompts.
+   - Open Import -> "Bookmarks" or "Reading list" to verify runtime optional permission prompts.
    - Open Settings -> Storage & sync:
      * Click "Export library (JSON)" to download a JSON export.
      * Click "Delete all data" and type DELETE to verify permanent local erasure of Browser storage.
