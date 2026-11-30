@@ -2343,7 +2343,7 @@
   "message": "Close agent tabs ($1)"
  },
  "agentCloseConfirm": {
-  "message": "$1 tabs will be saved to Raf and closed; $2 blank tabs will just close."
+  "message": "Saved to Raf and closed: $1. Closed without saving (blank): $2."
  },
  "copyAiContext": {
   "message": "Copy as AI context"
