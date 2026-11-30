@@ -1,6 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {saveWindows, siteName, openMode, restoreTabs, cleanUrl, ensureLibrary, restoreGroups, undoGroups, reminderTime, tabGroupMeta, buildLiveTabs, reconcileGroupCards, computeStatistics, timeBuckets, openingPlan, tabsToDiscard} from './core.js';
+import {saveWindows, siteName, openMode, restoreTabs, cleanUrl, ensureLibrary, restoreGroups, undoGroups, reminderTime, youtubePlaybackSeconds, tabGroupMeta, buildLiveTabs, reconcileGroupCards, computeStatistics, timeBuckets, openingPlan, tabsToDiscard} from './core.js';
+
+test('playback position is read only on the YouTube watch page at injection time',()=>{
+  const video = {querySelector:()=>({currentTime:42})};
+  const unreadable = {querySelector:()=>assert.fail('unexpected page read')};
+  assert.equal(youtubePlaybackSeconds(new URL('https://www.youtube.com/watch?v=demo'),video),42);
+  for(const url of ['https://www.youtube.com/watchlater','https://example.test/watch']){
+    assert.equal(youtubePlaybackSeconds(new URL(url),unreadable),0);
+  }
+});
 
 test('bulk opening confirmation uses the configurable threshold',()=>{
   assert.equal(openingPlan(8,false).confirm,false);

@@ -245,6 +245,12 @@ export async function ensureLibrary(api, libraryUrl) {
   return api.tabs.create({url:libraryUrl,active:true});
 }
 
+// Chrome serializes this function into the tab, which may have navigated since the save began.
+export function youtubePlaybackSeconds(page = location, doc = document) {
+  if (page.origin !== 'https://www.youtube.com' || page.pathname !== '/watch') return 0;
+  return doc.querySelector('video')?.currentTime || 0;
+}
+
 export async function tabGroupMeta(api, tab) {
   if(tab.groupId == null || tab.groupId < 0 || !api.tabGroups)return {tab_group:null};
   const group=await api.tabGroups.get(tab.groupId);

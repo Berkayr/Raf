@@ -1,4 +1,4 @@
-import {HOST, STATUS_NOTIFICATION_ID, helperErrorMessage, reminderNotificationId, handleNotificationButton, handleNotificationClick, saveWindows, eligible, cleanUrl, ensureLibrary, undoGroups, tabGroupMeta, buildLiveTabs, prepareSavedGroups, tabsToDiscard} from './core.js';
+import {HOST, STATUS_NOTIFICATION_ID, helperErrorMessage, reminderNotificationId, handleNotificationButton, handleNotificationClick, saveWindows, eligible, cleanUrl, ensureLibrary, undoGroups, youtubePlaybackSeconds, tabGroupMeta, buildLiveTabs, prepareSavedGroups, tabsToDiscard} from './core.js';
 import {initI18n, t, tp, bcp47, LOCALES} from './i18n.js';
 import {api as chrome, supports, openSidePanel} from './platform.js';
 import {createLocalStore, localOperations, localWrites} from './local-store.js';
@@ -238,11 +238,11 @@ async function maySave(tab) {
 
 async function tabMeta(tab) {
   const meta=await tabGroupMeta(chrome,tab);
-  if(/^https:\/\/www\.youtube\.com\/watch/i.test(tab.url)){
+  if(/^https:\/\/www\.youtube\.com\/watch(?:[?#]|$)/.test(tab.url)){
     try{
       if(!await chrome.permissions.contains({permissions:['scripting'],origins:['https://www.youtube.com/*']}))return meta;
       const result=await chrome.scripting.executeScript({target:{tabId:tab.id},
-        func:()=>document.querySelector('video')?.currentTime||0});
+        func:youtubePlaybackSeconds});
       meta.youtubeSeconds=result[0]?.result||0;
     }catch{}
   }
