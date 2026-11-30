@@ -507,6 +507,9 @@ class Raf:
 
     @staticmethod
     def publish_settings_file(source, target):
+        """Publish a staged path or prepare it at the publication boundary."""
+        if callable(source):
+            source = source()
         if os.name == 'nt':
             os.rename(source, target)
         else:
@@ -554,17 +557,27 @@ class Raf:
                             pass
                         else:
                             claimed = saved
-                    theirs = self.settings(for_write=True, snapshot=current, claimed=claimed)
                     value = ours
-                    if current != expected:
-                        value, overlap = self.merge_settings(base, ours, theirs)
-                        if overlap:
-                            self.preserve_settings_edits(expected, current)
-                    if value != ours:
-                        temp = staged.enter_context(self.staged_json(path, value))
-                    published = (temp.stat().st_mtime_ns, temp.read_bytes())
+
+                    def prepare():
+                        nonlocal value
+                        theirs = self.settings(for_write=True, snapshot=current, claimed=claimed)
+                        if current != expected:
+                            value, overlap = self.merge_settings(base, ours, theirs)
+                            if overlap:
+                                self.preserve_settings_edits(expected, current)
+                        if value != ours:
+                            return staged.enter_context(self.staged_json(path, value))
+                        return temp
+
+                    if claimed is None:
+                        # The legacy file can still change before the first publication.
+                        candidate = prepare
+                    else:
+                        candidate = prepare()
+                        published = (candidate.stat().st_mtime_ns, candidate.read_bytes())
                     try:
-                        self.publish_settings_file(temp, path)
+                        self.publish_settings_file(candidate, path)
                     except FileExistsError:
                         self.settings(for_write=True)
                         self.fail_settings_write(path, ValueError(t('conflict_changed')))

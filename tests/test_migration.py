@@ -550,6 +550,34 @@ class MigrationTests(unittest.TestCase):
         self.assertEqual(result['open_limit'], 20)
         self.assertEqual(result, raf.run({'op': 'read_settings'}))
 
+    def test_first_settings_save_merges_legacy_edit_at_publication(self):
+        raf = Raf(self.config, auto_migrate=False)
+        path = self.root / 'settings.md'
+        old = self.root / 'ayarlar.md'
+        old.write_bytes(b'{"ai_mode":"free"}')
+        incoming = b'{"ai_mode":"approval","anlik_dakika":13}'
+        publish = raf.publish_settings_file
+        published = []
+
+        def sync_at_publication(source, target):
+            if target == path and not published:
+                self.assertFalse(path.exists())
+                old.write_bytes(incoming)
+            publish(source, target)
+            if target == path:
+                published.append(json.loads(path.read_bytes()))
+
+        with patch.object(raf, 'has_today_backup', return_value=True), patch.object(
+            raf, 'publish_settings_file', side_effect=sync_at_publication,
+        ):
+            result = raf.run({'op': 'write_settings', 'settings': {'autosave_count': 25}})
+        self.assertEqual(result['ai_mode'], 'approval')
+        self.assertEqual(result['autosave_count'], 25)
+        self.assertEqual(result['autosave_minutes'], 13)
+        self.assertEqual(published, [result])
+        self.assertEqual(result, raf.run({'op': 'read_settings'}))
+        self.assertEqual(old.read_bytes(), incoming)
+
     def test_write_settings_ignores_a_newer_legacy_file_after_publication(self):
         raf = Raf(self.config, auto_migrate=False)
         path = self.root / 'settings.md'
