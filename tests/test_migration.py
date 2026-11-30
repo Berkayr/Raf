@@ -416,6 +416,34 @@ class MigrationTests(unittest.TestCase):
         conflict, = self.root.glob('settings.sync-conflict-*.md')
         self.assertEqual(conflict.read_bytes(), original)
 
+    @unittest.skipIf(os.name == 'nt', 'An open Windows file can block the initial rename')
+    def test_write_settings_preserves_changes_to_open_displaced_file(self):
+        raf = Raf(self.config, auto_migrate=False)
+        path = self.root / 'settings.md'
+        path.write_bytes(b'{"ai_mode":"free"}')
+        incoming = b'{"ai_mode":"approval","open_limit":37}\r\n'
+        publish = raf.publish_settings_file
+
+        with path.open('r+b') as editor:
+            def save_from_open_editor(source, target):
+                publish(source, target)
+                if target == path:
+                    editor.write(incoming)
+                    editor.truncate()
+                    editor.flush()
+
+            with patch.object(raf, 'has_today_backup', return_value=True), patch.object(
+                raf, 'publish_settings_file', side_effect=save_from_open_editor
+            ):
+                with self.assertLogs('host.raf', level='WARNING') as log:
+                    raf.run({'op': 'write_settings', 'settings': {'autosave_count': 25}})
+                    conflicts = list(self.root.glob('settings.md.conflict-*'))
+                    self.assertEqual([copy.read_bytes() for copy in conflicts], [incoming])
+
+        self.assertIn(conflicts[0].name, '\n'.join(log.output))
+        self.assertEqual(raf.run({'op': 'read_settings'})['autosave_count'], 25)
+        self.assertFalse(raf.settings_pending.exists())
+
     def test_restart_recovers_interrupted_settings_save_without_replacing_sync_file(self):
         path = self.root / 'settings.md'
         saved = self.root / '.raf-settings-pending'

@@ -517,7 +517,13 @@ class Raf:
                 except FileExistsError:
                     self.settings(for_write=True)
                     self.fail_settings_write(path, ValueError(t('conflict_changed')))
-                saved.unlink(missing_ok=True)
+                if expected[path] is not None:
+                    if self.read_library_bytes(saved) != expected[path][1]:
+                        stamp = datetime.now().strftime('%Y%m%d-%H%M%S-%f')
+                        conflict = path.with_name(f'{path.name}.conflict-{stamp}')
+                        self.publish_settings_file(saved, conflict)
+                        LOGGER.warning('Preserved a concurrent settings edit in %s', conflict.name)
+                    saved.unlink(missing_ok=True)
             except OSError as error:
                 self.fail_settings_write(path, error)
             finally:
