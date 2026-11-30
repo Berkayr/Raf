@@ -1,5 +1,6 @@
 export function libraryShortcut(event, root, search) {
-  if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey)
+  if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey ||
+      (event.shiftKey && event.key !== '/'))
     return;
   const active = root.ownerDocument.activeElement;
   const card = active.closest('.group');

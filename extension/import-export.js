@@ -91,7 +91,6 @@ export const groupExportFormats = {
     }
     const clean = value => String(value || '').replace(/[\u0000-\u001f\u007f-\u009f]/g, ' ').replace(/\s+/g, ' ').trim();
     const lines = tabs.map(({title, url}) => {
-      const heading = clean(title || url).slice(0, 120) + (clean(title || url).length > 120 ? '…' : '');
       let address = String(url || '');
       try {
         const parsed = new URL(address); parsed.hash = '';
@@ -99,7 +98,9 @@ export const groupExportFormats = {
           if (/^(utm_.*|fbclid|gclid)$/i.test(key)) parsed.searchParams.delete(key);
         address = parsed.href;
       } catch { address = address.split('#')[0]; }
-      return `- ${heading} — ${address}`;
+      const label = clean(title);
+      const heading = label && label !== url ? label : clean(address);
+      return `- ${heading.slice(0, 120)}${heading.length > 120 ? '…' : ''} — ${address}`;
     });
     return `${name ? `# ${clean(name)} (${tabs.length} tabs)\n` : `(${tabs.length} tabs)\n`}${lines.join('\n')}`;
   }}

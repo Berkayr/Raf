@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {normalizeAppearance, applyAppearance, THEME_PRESETS, DEFAULT_APPEARANCE} from './appearance.js';
+import {normalizeAppearance, applyAppearance, loadAppearance, THEME_PRESETS, DEFAULT_APPEARANCE} from './appearance.js';
 
 test('appearance defaults, legacy theme and invalid values',()=>{
   assert.deepEqual(normalizeAppearance(undefined),{...DEFAULT_APPEARANCE});
@@ -41,4 +41,19 @@ test('theme presets work with existing preferences and retain the selected backg
     assert.equal(pref.image, image);
     assert.equal(pref.dim, 18);
   }
+});
+
+test('a temporary storage read failure preserves the mirrored theme until a successful read', async () => {
+  const root = {dataset: {}, style: {setProperty() {}, removeProperty() {}}};
+  let cached = JSON.stringify({theme: 'dark', accent: '#123456'});
+  const mirror = {getItem: () => cached, setItem: (_, value) => { cached = value; }};
+  const local = {get: async () => { throw Error('Unavailable'); }};
+  const prefs = await loadAppearance({storage: {local}}, root, mirror);
+  assert.equal(root.dataset.theme, 'dark');
+  assert.equal(prefs.accent, '#123456');
+  assert.equal(JSON.parse(cached).theme, 'dark');
+  local.get = async () => ({});
+  await loadAppearance({storage: {local}}, root, mirror);
+  assert.equal(root.dataset.theme, DEFAULT_APPEARANCE.theme);
+  assert.equal(JSON.parse(cached).theme, DEFAULT_APPEARANCE.theme);
 });

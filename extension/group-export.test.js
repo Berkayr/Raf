@@ -49,3 +49,11 @@ test('AI context for a saved group omits hidden domains, references and mixed-gr
     '(1 tabs)\n- Public — https://example.test/');
   assert.equal(groupExportFormats.text.content(tabs).split('\n').length, 4);
 });
+
+test('AI context uses the cleaned address when a tab has no distinct title', () => {
+  const url = 'https://fixture.test/p?utm_medium=email&topic=books#section';
+  const address = 'https://fixture.test/p?topic=books';
+  const line = '- ' + address + ' — ' + address;
+  assert.equal(groupExportFormats.ai.content([{url}, {url, title: url}, {url, title: '  '}]),
+    ['(3 tabs)', line, line, line].join('\n'));
+});

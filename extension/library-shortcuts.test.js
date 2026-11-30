@@ -32,6 +32,10 @@ test('library shortcuts move DOM focus, toggle the heading and use the open butt
   document.addEventListener('keydown', event => libraryShortcut(event, root, search));
   const press = (key, flags) => document.dispatchEvent(Object.assign(new Event('keydown', {cancelable: true}), {key, ...flags}));
 
+  assert.equal(press('/', {shiftKey: true}), false);
+  assert.equal(document.activeElement, search);
+  assert.equal(press('/', {shiftKey: true}), true);
+  search.blur();
   assert.equal(press('/'), false);
   assert.equal(document.activeElement, search);
   search.value = 'saved';

@@ -97,9 +97,9 @@ function writeMirror(storage, prefs) {
 // Paint immediately from the mirror, then from extension storage (which wins).
 export async function loadAppearance(api, root, storage = globalThis.localStorage) {
   const mirrored = readMirror(storage);
-  if (mirrored) applyAppearance(root, {...mirrored, background: mirrored.background === 'image' ? 'none' : mirrored.background});
+  const fallback = applyAppearance(root, mirrored);
   let stored = {};
-  try { stored = await api.storage.local.get(['appearance', 'theme']) || {}; } catch { /* keep defaults */ }
+  try { stored = await api.storage.local.get(['appearance', 'theme']) || {}; } catch { return fallback; }
   const prefs = applyAppearance(root, normalizeAppearance(stored.appearance, stored.theme));
   writeMirror(storage, prefs);
   return prefs;
