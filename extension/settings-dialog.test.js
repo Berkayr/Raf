@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {appendDonation, DONATE_URL} from './settings-dialog.js';
+import {appendDonation, DONATE_URL, parseSiteList} from './settings-dialog.js';
 
 test('General only shows a donation row with a configured URL', () => {
   const element = tag => ({
@@ -28,4 +28,10 @@ test('General only shows a donation row with a configured URL', () => {
     if (original === undefined) delete globalThis.document;
     else globalThis.document = original;
   }
+});
+
+test('site settings round-trip empty lists and reject invalid entries before saving', () => {
+  assert.equal(parseSiteList(' , '), '');
+  assert.equal(parseSiteList('example.test, https://EXAMPLE.test/path, private.test'), 'example.test, private.test');
+  assert.throws(() => parseSiteList('example.test, invalid domain'));
 });

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {normalizeAppearance, applyAppearance, DEFAULT_APPEARANCE} from './appearance.js';
+import {normalizeAppearance, applyAppearance, THEME_PRESETS, DEFAULT_APPEARANCE} from './appearance.js';
 
 test('appearance defaults, legacy theme and invalid values',()=>{
   assert.deepEqual(normalizeAppearance(undefined),{...DEFAULT_APPEARANCE});
@@ -31,4 +31,14 @@ test('accent text keeps at least 4.5:1 contrast on preset and custom accents', a
   const colors = [...Object.values(presets), '#000000', '#ffffff', '#777777', '#ffff00'];
   for (const color of colors) for (const dark of [false, true])
     assert.ok(contrastRatio(effectiveAccent(color, dark), accentTextColor(color, dark)) >= 4.5, `${color} ${dark}`);
+});
+
+test('theme presets work with existing preferences and retain the selected background image', () => {
+  const image = 'data:image/jpeg;base64,AQID';
+  for (const preset of Object.values(THEME_PRESETS)) {
+    const pref = normalizeAppearance({image, dim: 18, ...preset});
+    for (const [key, value] of Object.entries(preset)) assert.equal(pref[key], value);
+    assert.equal(pref.image, image);
+    assert.equal(pref.dim, 18);
+  }
 });

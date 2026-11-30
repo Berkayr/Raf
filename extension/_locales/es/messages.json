@@ -2350,5 +2350,152 @@
  },
  "aiContext": {
   "message": "Contexto de IA"
+ },
+ "neverCloseSites": {
+  "message": "No cerrar nunca estos sitios (separados por comas)"
+ },
+ "hideFromAi": {
+  "message": "Ocultar a la IA (sitios separados por comas)"
+ },
+ "invalidSite": {
+  "message": "Introduce un dominio válido para «$1»."
+ },
+ "openTabsCleanUp": {
+  "message": "Limpiar"
+ },
+ "cleanupByDomain": {
+  "message": "Por dominio"
+ },
+ "cleanupDuplicates": {
+  "message": "Duplicados"
+ },
+ "cleanupBlank": {
+  "message": "Pestañas en blanco"
+ },
+ "cleanupBrowserPages": {
+  "message": "Páginas del navegador"
+ },
+ "cleanupReview_one": {
+  "message": "Revisar $1 pestaña"
+ },
+ "cleanupReview_other": {
+  "message": "Revisar $1 pestañas"
+ },
+ "cleanupReviewTitle": {
+  "message": "Revisar las pestañas que se cerrarán"
+ },
+ "cleanupConfirm": {
+  "message": "Guardar y cerrar"
+ },
+ "cleanupPreviewHelp": {
+  "message": "Las pestañas con dirección se guardan en tu biblioteca de Raf. Las pestañas en blanco se cierran sin guardar."
+ },
+ "cleanupNothingSelected": {
+  "message": "No se puede cerrar ninguna de las pestañas seleccionadas."
+ },
+ "cleanupClose": {
+  "message": "Pestañas que se cerrarán"
+ },
+ "cleanupSkipped": {
+  "message": "Omitidas"
+ },
+ "cleanupProtectedOwn": {
+  "message": "Página de Raf"
+ },
+ "cleanupProtectedIncognito": {
+  "message": "Pestaña privada"
+ },
+ "cleanupProtectedPinned": {
+  "message": "Pestaña fijada"
+ },
+ "cleanupProtectedAudible": {
+  "message": "Reproduciendo audio"
+ },
+ "cleanupProtectedActive": {
+  "message": "Pestaña activa"
+ },
+ "cleanupProtectedAllowlist": {
+  "message": "Sitios que nunca se cierran"
+ },
+ "cleanupProtectedGone": {
+  "message": "La pestaña ya está cerrada"
+ },
+ "cleanupProtectedChanged": {
+  "message": "La dirección de la pestaña ha cambiado"
+ },
+ "cleanupProtectedHidden": {
+  "message": "Oculto a la IA"
+ },
+ "cleanupActionSkipped": {
+  "message": "Acción no disponible"
+ },
+ "cleanupResult": {
+  "message": "$1 cerradas · $2 omitidas"
+ },
+ "copyTabListForAi": {
+  "message": "Copiar lista de pestañas para la IA"
+ },
+ "aiTabListCopied": {
+  "message": "Lista de pestañas copiada."
+ },
+ "aiTabListCopyFallback": {
+  "message": "Selecciona y copia esta lista de pestañas."
+ },
+ "pasteAiPlan": {
+  "message": "Pegar plan de IA"
+ },
+ "aiPlanReview": {
+  "message": "Revisar plan de IA"
+ },
+ "aiPlanApply": {
+  "message": "Aplicar plan"
+ },
+ "aiPlanInvalid": {
+  "message": "Raf no pudo leer este plan de pestañas."
+ },
+ "aiPlanEmpty": {
+  "message": "No hay acciones que se puedan aplicar."
+ },
+ "aiPlanGroup": {
+  "message": "Agrupar pestañas en $1 ($2)"
+ },
+ "aiPlanOrder": {
+  "message": "Reordenar pestañas"
+ },
+ "aiPlanKeep": {
+  "message": "Mantener abierta"
+ },
+ "aiPlanNote": {
+  "message": "Nota"
+ },
+ "aiPlanResult": {
+  "message": "$1 cerradas · $2 agrupadas · $3 reordenadas · $4 conservadas · $5 omitidas"
+ },
+ "aiPlanSnapshotRequired": {
+  "message": "Copia la lista de pestañas antes de revisar el plan."
+ },
+ "cleanupNewList": {
+  "message": "Actualizar la lista de pestañas"
+ },
+ "cleanupProtectedUnavailable": {
+  "message": "Esta dirección no se puede guardar de forma segura"
+ },
+ "cleanupProtectedUnsupported": {
+  "message": "Este navegador no admite la acción"
+ },
+ "aiTabListPrompt": {
+  "message": "Devuelve JSON con schema \"sekme-plan/1\" y un array actions. Usa el tabId de cada pestaña y copia su url exacta. Para close o keep, incluye tabId y url. Para group, incluye title, color y tabs. Para order, ordena tabs como quieras aplicarlo. Cada entrada de tabs requiere tabId y url. La vista previa muestra los campos opcionales reason, note y why. Incluye \"source\": \"AI\" y elige uno de estos colores para el grupo: $1. Reordena solo pestañas sin fijar de la misma ventana y el mismo grupo."
+ },
+ "appearancePresets": {
+  "message": "Temas predefinidos"
+ },
+ "presetRose": {
+  "message": "Rosa"
+ },
+ "presetMidnight": {
+  "message": "Medianoche"
+ },
+ "cleanupByGroup": {
+  "message": "Grupos de pestañas"
  }
 }

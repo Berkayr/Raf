@@ -13,7 +13,7 @@ PROJECT = Path(__file__).resolve().parent.parent
 EXTENSION = PROJECT / 'extension'
 LOCALES = ('en', 'tr', 'zh_CN', 'hi', 'es', 'fr', 'ar')
 PLURAL = re.compile(r'_(zero|one|two|few|many|other)$')
-SOURCES = ('library.js', 'background.js', 'core.js', 'tab-opening.js')
+SOURCES = ('library.js', 'background.js', 'core.js', 'tab-opening.js', 'open-tabs-review.js', 'settings-dialog.js', 'tab-actions.js')
 
 
 def extension_catalog(code):

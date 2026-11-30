@@ -2350,5 +2350,152 @@
  },
  "aiContext": {
   "message": "AI 上下文"
+ },
+ "neverCloseSites": {
+  "message": "永不关闭这些网站（用逗号分隔）"
+ },
+ "hideFromAi": {
+  "message": "向 AI 隐藏（网站用逗号分隔）"
+ },
+ "invalidSite": {
+  "message": "请输入有效的域名：“$1”。"
+ },
+ "openTabsCleanUp": {
+  "message": "清理"
+ },
+ "cleanupByDomain": {
+  "message": "按域名"
+ },
+ "cleanupDuplicates": {
+  "message": "重复项"
+ },
+ "cleanupBlank": {
+  "message": "空白标签页"
+ },
+ "cleanupBrowserPages": {
+  "message": "浏览器页面"
+ },
+ "cleanupReview_one": {
+  "message": "检查 $1 个标签页"
+ },
+ "cleanupReview_other": {
+  "message": "检查 $1 个标签页"
+ },
+ "cleanupReviewTitle": {
+  "message": "检查要关闭的标签页"
+ },
+ "cleanupConfirm": {
+  "message": "保存并关闭"
+ },
+ "cleanupPreviewHelp": {
+  "message": "有地址的标签页将保存到 Raf 库。空白标签页将直接关闭。"
+ },
+ "cleanupNothingSelected": {
+  "message": "所选标签页均无法关闭。"
+ },
+ "cleanupClose": {
+  "message": "要关闭的标签页"
+ },
+ "cleanupSkipped": {
+  "message": "已跳过"
+ },
+ "cleanupProtectedOwn": {
+  "message": "Raf 页面"
+ },
+ "cleanupProtectedIncognito": {
+  "message": "隐私标签页"
+ },
+ "cleanupProtectedPinned": {
+  "message": "已固定的标签页"
+ },
+ "cleanupProtectedAudible": {
+  "message": "正在播放音频"
+ },
+ "cleanupProtectedActive": {
+  "message": "活动标签页"
+ },
+ "cleanupProtectedAllowlist": {
+  "message": "永不关闭的网站"
+ },
+ "cleanupProtectedGone": {
+  "message": "标签页已关闭"
+ },
+ "cleanupProtectedChanged": {
+  "message": "标签页地址已更改"
+ },
+ "cleanupProtectedHidden": {
+  "message": "已向 AI 隐藏"
+ },
+ "cleanupActionSkipped": {
+  "message": "操作不可用"
+ },
+ "cleanupResult": {
+  "message": "已关闭 $1 个 · 已跳过 $2 个"
+ },
+ "copyTabListForAi": {
+  "message": "复制供 AI 使用的标签页列表"
+ },
+ "aiTabListCopied": {
+  "message": "已复制标签页列表。"
+ },
+ "aiTabListCopyFallback": {
+  "message": "请选择并复制此标签页列表。"
+ },
+ "pasteAiPlan": {
+  "message": "粘贴 AI 方案"
+ },
+ "aiPlanReview": {
+  "message": "检查 AI 方案"
+ },
+ "aiPlanApply": {
+  "message": "应用方案"
+ },
+ "aiPlanInvalid": {
+  "message": "Raf 无法读取此标签页方案。"
+ },
+ "aiPlanEmpty": {
+  "message": "没有可应用的操作。"
+ },
+ "aiPlanGroup": {
+  "message": "将标签页加入 $1（$2）"
+ },
+ "aiPlanOrder": {
+  "message": "重新排序标签页"
+ },
+ "aiPlanKeep": {
+  "message": "保持打开"
+ },
+ "aiPlanNote": {
+  "message": "备注"
+ },
+ "aiPlanResult": {
+  "message": "关闭 $1 个 · 分组 $2 个 · 重排 $3 个 · 保留 $4 个 · 跳过 $5 个"
+ },
+ "aiPlanSnapshotRequired": {
+  "message": "请先复制标签页列表，再检查方案。"
+ },
+ "cleanupNewList": {
+  "message": "刷新标签页列表"
+ },
+ "cleanupProtectedUnavailable": {
+  "message": "无法安全保存此地址"
+ },
+ "cleanupProtectedUnsupported": {
+  "message": "此浏览器不支持该操作"
+ },
+ "aiTabListPrompt": {
+  "message": "请返回包含 schema \"sekme-plan/1\" 和 actions 数组的 JSON。使用各标签页的 tabId，并原样复制 url。close 和 keep 需提供 tabId 和 url。group 需提供 title、color 和 tabs。order 的 tabs 按目标顺序排列。每个 tabs 条目需含 tabId 和 url。预览会显示可选的 reason、note 和 why。 加入 \"source\": \"AI\"。组颜色可选 $1。仅对同一窗口、同一组内未固定的标签页重新排序。"
+ },
+ "appearancePresets": {
+  "message": "主题预设"
+ },
+ "presetRose": {
+  "message": "玫瑰"
+ },
+ "presetMidnight": {
+  "message": "午夜"
+ },
+ "cleanupByGroup": {
+  "message": "标签页组"
  }
 }

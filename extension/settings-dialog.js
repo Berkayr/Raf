@@ -1,3 +1,16 @@
+import {normalizeDomain} from './cleanup.js';
+import {t} from './i18n.js';
+
+export function parseSiteList(value) {
+  const sites = new Set();
+  for (const entry of value.split(',').map(site => site.trim()).filter(Boolean)) {
+    const domain = normalizeDomain(entry);
+    if (!domain) throw Error(t('invalidSite', entry));
+    sites.add(domain);
+  }
+  return [...sites].join(', ');
+}
+
 export function showDialog(dialog) {
   if (dialog.open) return;
   const invoker = document.activeElement;

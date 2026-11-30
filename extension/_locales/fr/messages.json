@@ -2350,5 +2350,152 @@
  },
  "aiContext": {
   "message": "Contexte IA"
+ },
+ "neverCloseSites": {
+  "message": "Ne jamais fermer ces sites (séparés par des virgules)"
+ },
+ "hideFromAi": {
+  "message": "Masquer à l’IA (sites séparés par des virgules)"
+ },
+ "invalidSite": {
+  "message": "Saisissez un domaine valide pour « $1 »."
+ },
+ "openTabsCleanUp": {
+  "message": "Nettoyer"
+ },
+ "cleanupByDomain": {
+  "message": "Par domaine"
+ },
+ "cleanupDuplicates": {
+  "message": "Doublons"
+ },
+ "cleanupBlank": {
+  "message": "Onglets vides"
+ },
+ "cleanupBrowserPages": {
+  "message": "Pages du navigateur"
+ },
+ "cleanupReview_one": {
+  "message": "Examiner $1 onglet"
+ },
+ "cleanupReview_other": {
+  "message": "Examiner $1 onglets"
+ },
+ "cleanupReviewTitle": {
+  "message": "Examiner les onglets à fermer"
+ },
+ "cleanupConfirm": {
+  "message": "Enregistrer et fermer"
+ },
+ "cleanupPreviewHelp": {
+  "message": "Les onglets ayant une adresse sont enregistrés dans votre bibliothèque Raf. Les onglets vides sont fermés sans enregistrement."
+ },
+ "cleanupNothingSelected": {
+  "message": "Aucun des onglets sélectionnés ne peut être fermé."
+ },
+ "cleanupClose": {
+  "message": "Onglets à fermer"
+ },
+ "cleanupSkipped": {
+  "message": "Ignorés"
+ },
+ "cleanupProtectedOwn": {
+  "message": "Page de Raf"
+ },
+ "cleanupProtectedIncognito": {
+  "message": "Onglet privé"
+ },
+ "cleanupProtectedPinned": {
+  "message": "Onglet épinglé"
+ },
+ "cleanupProtectedAudible": {
+  "message": "Lecture audio en cours"
+ },
+ "cleanupProtectedActive": {
+  "message": "Onglet actif"
+ },
+ "cleanupProtectedAllowlist": {
+  "message": "Sites à ne jamais fermer"
+ },
+ "cleanupProtectedGone": {
+  "message": "Onglet déjà fermé"
+ },
+ "cleanupProtectedChanged": {
+  "message": "L’adresse de l’onglet a changé"
+ },
+ "cleanupProtectedHidden": {
+  "message": "Masqué à l’IA"
+ },
+ "cleanupActionSkipped": {
+  "message": "Action indisponible"
+ },
+ "cleanupResult": {
+  "message": "$1 fermés · $2 ignorés"
+ },
+ "copyTabListForAi": {
+  "message": "Copier la liste des onglets pour l’IA"
+ },
+ "aiTabListCopied": {
+  "message": "Liste des onglets copiée."
+ },
+ "aiTabListCopyFallback": {
+  "message": "Sélectionnez et copiez cette liste d’onglets."
+ },
+ "pasteAiPlan": {
+  "message": "Coller le plan de l’IA"
+ },
+ "aiPlanReview": {
+  "message": "Examiner le plan de l’IA"
+ },
+ "aiPlanApply": {
+  "message": "Appliquer le plan"
+ },
+ "aiPlanInvalid": {
+  "message": "Raf n’a pas pu lire ce plan d’onglets."
+ },
+ "aiPlanEmpty": {
+  "message": "Aucune action ne peut être appliquée."
+ },
+ "aiPlanGroup": {
+  "message": "Regrouper les onglets dans $1 ($2)"
+ },
+ "aiPlanOrder": {
+  "message": "Réordonner les onglets"
+ },
+ "aiPlanKeep": {
+  "message": "Garder ouvert"
+ },
+ "aiPlanNote": {
+  "message": "Note"
+ },
+ "aiPlanResult": {
+  "message": "$1 fermés · $2 regroupés · $3 réordonnés · $4 conservés · $5 ignorés"
+ },
+ "aiPlanSnapshotRequired": {
+  "message": "Copiez la liste des onglets avant d’examiner un plan."
+ },
+ "cleanupNewList": {
+  "message": "Actualiser la liste des onglets"
+ },
+ "cleanupProtectedUnavailable": {
+  "message": "Cette adresse ne peut pas être enregistrée en toute sécurité"
+ },
+ "cleanupProtectedUnsupported": {
+  "message": "Ce navigateur ne prend pas en charge cette action"
+ },
+ "aiTabListPrompt": {
+  "message": "Renvoie un JSON avec le schema \"sekme-plan/1\" et un tableau actions. Utilise le tabId de chaque onglet et copie son url à l’identique. Pour close ou keep, fournis tabId et url. Pour group, fournis title, color et tabs. Pour order, place les entrées de tabs dans l’ordre voulu. Chacune doit contenir tabId et url. L’aperçu affiche les champs facultatifs reason, note et why. Inclus \"source\": \"AI\" et choisis la couleur du groupe parmi $1. Réordonne uniquement des onglets non épinglés de la même fenêtre et du même groupe."
+ },
+ "appearancePresets": {
+  "message": "Thèmes prédéfinis"
+ },
+ "presetRose": {
+  "message": "Rose"
+ },
+ "presetMidnight": {
+  "message": "Minuit"
+ },
+ "cleanupByGroup": {
+  "message": "Groupes d’onglets"
  }
 }

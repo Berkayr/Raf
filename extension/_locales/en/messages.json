@@ -2350,5 +2350,152 @@
  },
  "aiContext": {
   "message": "AI context"
+ },
+ "neverCloseSites": {
+  "message": "Never close these sites (comma-separated)"
+ },
+ "hideFromAi": {
+  "message": "Hide from AI (comma-separated sites)"
+ },
+ "invalidSite": {
+  "message": "Enter a valid domain for “$1”."
+ },
+ "openTabsCleanUp": {
+  "message": "Clean up"
+ },
+ "cleanupByDomain": {
+  "message": "By domain"
+ },
+ "cleanupDuplicates": {
+  "message": "Duplicates"
+ },
+ "cleanupBlank": {
+  "message": "Blank tabs"
+ },
+ "cleanupBrowserPages": {
+  "message": "Browser pages"
+ },
+ "cleanupReview_one": {
+  "message": "Review $1 tab"
+ },
+ "cleanupReview_other": {
+  "message": "Review $1 tabs"
+ },
+ "cleanupReviewTitle": {
+  "message": "Review tabs to close"
+ },
+ "cleanupConfirm": {
+  "message": "Save and close"
+ },
+ "cleanupPreviewHelp": {
+  "message": "Tabs with addresses go to your Raf library. Blank tabs close without being saved."
+ },
+ "cleanupNothingSelected": {
+  "message": "No selected tabs can be closed."
+ },
+ "cleanupClose": {
+  "message": "Tabs to close"
+ },
+ "cleanupSkipped": {
+  "message": "Skipped"
+ },
+ "cleanupProtectedOwn": {
+  "message": "Raf page"
+ },
+ "cleanupProtectedIncognito": {
+  "message": "Private tab"
+ },
+ "cleanupProtectedPinned": {
+  "message": "Pinned tab"
+ },
+ "cleanupProtectedAudible": {
+  "message": "Playing audio"
+ },
+ "cleanupProtectedActive": {
+  "message": "Active tab"
+ },
+ "cleanupProtectedAllowlist": {
+  "message": "Never close these sites"
+ },
+ "cleanupProtectedGone": {
+  "message": "Tab no longer open"
+ },
+ "cleanupProtectedChanged": {
+  "message": "Tab address changed"
+ },
+ "cleanupProtectedHidden": {
+  "message": "Hidden from AI"
+ },
+ "cleanupActionSkipped": {
+  "message": "Action unavailable"
+ },
+ "cleanupResult": {
+  "message": "$1 closed · $2 skipped"
+ },
+ "copyTabListForAi": {
+  "message": "Copy tab list for AI"
+ },
+ "aiTabListCopied": {
+  "message": "Tab list copied."
+ },
+ "aiTabListCopyFallback": {
+  "message": "Select and copy this tab list."
+ },
+ "pasteAiPlan": {
+  "message": "Paste AI plan"
+ },
+ "aiPlanReview": {
+  "message": "Review AI plan"
+ },
+ "aiPlanApply": {
+  "message": "Apply plan"
+ },
+ "aiPlanInvalid": {
+  "message": "Raf could not read this tab plan."
+ },
+ "aiPlanEmpty": {
+  "message": "No actions can be applied."
+ },
+ "aiPlanGroup": {
+  "message": "Group tabs in $1 ($2)"
+ },
+ "aiPlanOrder": {
+  "message": "Reorder tabs"
+ },
+ "aiPlanKeep": {
+  "message": "Keep open"
+ },
+ "aiPlanNote": {
+  "message": "Note"
+ },
+ "aiPlanResult": {
+  "message": "$1 closed · $2 grouped · $3 reordered · $4 kept · $5 skipped"
+ },
+ "aiPlanSnapshotRequired": {
+  "message": "Copy the tab list before reviewing a plan."
+ },
+ "cleanupNewList": {
+  "message": "Refresh tab list"
+ },
+ "cleanupProtectedUnavailable": {
+  "message": "This address cannot be saved safely"
+ },
+ "cleanupProtectedUnsupported": {
+  "message": "This browser does not support the action"
+ },
+ "aiTabListPrompt": {
+  "message": "Return JSON with schema \"sekme-plan/1\" and an actions array. Use each tab’s tabId and copy its url exactly. For close or keep, supply tabId and url. For group, supply title, color and tabs. For order, list tabs in the desired order. Each tabs entry needs tabId and url. The preview shows optional reason, note and why fields. Include \"source\": \"AI\" and use one of these group colors: $1. Reorder only unpinned tabs in the same window and group."
+ },
+ "appearancePresets": {
+  "message": "Theme presets"
+ },
+ "presetRose": {
+  "message": "Rose"
+ },
+ "presetMidnight": {
+  "message": "Midnight"
+ },
+ "cleanupByGroup": {
+  "message": "Tab groups"
  }
 }

@@ -18,6 +18,19 @@ export function filterOpenTabs(windows, query, locale) {
   })).filter(window => window.tabs.length);
 }
 
+export function cleanupChoices({domains, duplicates, blank}, query, locale) {
+  const term = query.trim().toLocaleLowerCase(locale);
+  const matches = tab => [tab.title, tab.url, tab.pendingUrl].some(value =>
+    value?.toLocaleLowerCase(locale).includes(term)) || !term;
+  const entries = groups => groups.map(group => ({...group, tabs: group.tabs.filter(matches)}))
+    .filter(group => group.tabs.length);
+  return {
+    domains: entries(domains),
+    duplicates: entries(duplicates.map(({key, keep, extras}) => ({key, keep, tabs: extras}))),
+    blank: blank.filter(matches)
+  };
+}
+
 export function agentTabs(windows, names = []) {
   const groups = new Set(names.map(name => name.trim().toLowerCase()).filter(Boolean));
   return windows.map(window => ({...window, tabs: window.tabs.filter(tab =>

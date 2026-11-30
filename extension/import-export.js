@@ -1,5 +1,6 @@
 import {FILE_LIMIT, externalImportFiles} from './local-store.js';
 import {t} from './i18n.js';
+import {isHiddenTab} from './plan.js';
 
 const list = value => Array.isArray(value) ? value : [];
 const firstList = (...values) => values.find(value => list(value).length) ?? [];
@@ -81,7 +82,13 @@ export const groupExportFormats = {
     'title,url', ...tabs.map(({title, url}) => [title || url, url].map(csvCell).join(','))
   ].join('\r\n')},
   text: {extension: 'txt', type: 'text/plain', content: tabs => tabs.map(({url}) => url).join('\n')},
-  ai: {extension: 'txt', type: 'text/plain', content: (tabs, name) => {
+  ai: {extension: 'txt', type: 'text/plain', content: (tabs, name, hiddenDomains = []) => {
+    if (hiddenDomains.length) {
+      const visible = tabs.filter(tab => !isHiddenTab(tab, {hiddenDomains}) &&
+        !isHiddenTab({url: tab.original_url, pendingUrl: tab.title}, {hiddenDomains}));
+      if (visible.length !== tabs.length || isHiddenTab({url: name}, {hiddenDomains})) name = '';
+      tabs = visible;
+    }
     const clean = value => String(value || '').replace(/[\u0000-\u001f\u007f-\u009f]/g, ' ').replace(/\s+/g, ' ').trim();
     const lines = tabs.map(({title, url}) => {
       const heading = clean(title || url).slice(0, 120) + (clean(title || url).length > 120 ? '…' : '');

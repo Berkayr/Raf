@@ -37,3 +37,15 @@ test('AI context cleans titles and tracking data and handles unnamed groups', ()
   assert.equal(groupExportFormats.ai.content([{title:'Name',url:'https://x.test/#frag'}]),
     '(1 tabs)\n- Name — https://x.test/');
 });
+
+test('AI context for a saved group omits hidden domains, references and mixed-group labels', () => {
+  const tabs = [
+    {title:'Public', url:'https://example.test/'},
+    {title:'Hidden', url:'blob:https://private.test/preview'},
+    {title:'From https://news.private.test/', url:'https://example.test/ref'},
+    {title:'Redirect', url:'https://example.test/redacted', original_url:'https://private.test/'}
+  ];
+  assert.equal(groupExportFormats.ai.content(tabs, 'Private notes', ['private.test']),
+    '(1 tabs)\n- Public — https://example.test/');
+  assert.equal(groupExportFormats.text.content(tabs).split('\n').length, 4);
+});

@@ -2350,5 +2350,152 @@
  },
  "aiContext": {
   "message": "AI bağlamı"
+ },
+ "neverCloseSites": {
+  "message": "Bu siteleri asla kapatma (virgülle ayırın)"
+ },
+ "hideFromAi": {
+  "message": "Yapay zekâdan gizle (siteleri virgülle ayırın)"
+ },
+ "invalidSite": {
+  "message": "“$1” için geçerli bir alan adı girin."
+ },
+ "openTabsCleanUp": {
+  "message": "Temizle"
+ },
+ "cleanupByDomain": {
+  "message": "Alan adına göre"
+ },
+ "cleanupDuplicates": {
+  "message": "Kopyalar"
+ },
+ "cleanupBlank": {
+  "message": "Boş sekmeler"
+ },
+ "cleanupBrowserPages": {
+  "message": "Tarayıcı sayfaları"
+ },
+ "cleanupReview_one": {
+  "message": "$1 sekmeyi incele"
+ },
+ "cleanupReview_other": {
+  "message": "$1 sekmeyi incele"
+ },
+ "cleanupReviewTitle": {
+  "message": "Kapatılacak sekmeleri incele"
+ },
+ "cleanupConfirm": {
+  "message": "Kaydet ve kapat"
+ },
+ "cleanupPreviewHelp": {
+  "message": "Adresli sekmeler Raf kütüphanenize kaydedilir. Boş sekmeler kaydedilmeden kapanır."
+ },
+ "cleanupNothingSelected": {
+  "message": "Seçilen sekmelerin hiçbiri kapatılamıyor."
+ },
+ "cleanupClose": {
+  "message": "Kapatılacak sekmeler"
+ },
+ "cleanupSkipped": {
+  "message": "Atlananlar"
+ },
+ "cleanupProtectedOwn": {
+  "message": "Raf sayfası"
+ },
+ "cleanupProtectedIncognito": {
+  "message": "Gizli sekme"
+ },
+ "cleanupProtectedPinned": {
+  "message": "Sabitlenmiş sekme"
+ },
+ "cleanupProtectedAudible": {
+  "message": "Ses çalıyor"
+ },
+ "cleanupProtectedActive": {
+  "message": "Etkin sekme"
+ },
+ "cleanupProtectedAllowlist": {
+  "message": "Asla kapatılmayacak siteler"
+ },
+ "cleanupProtectedGone": {
+  "message": "Sekme artık açık değil"
+ },
+ "cleanupProtectedChanged": {
+  "message": "Sekmenin adresi değişti"
+ },
+ "cleanupProtectedHidden": {
+  "message": "Yapay zekâdan gizli"
+ },
+ "cleanupActionSkipped": {
+  "message": "İşlem kullanılamıyor"
+ },
+ "cleanupResult": {
+  "message": "$1 kapatıldı · $2 atlandı"
+ },
+ "copyTabListForAi": {
+  "message": "Sekme listesini yapay zekâ için kopyala"
+ },
+ "aiTabListCopied": {
+  "message": "Sekme listesi kopyalandı."
+ },
+ "aiTabListCopyFallback": {
+  "message": "Bu sekme listesini seçip kopyalayın."
+ },
+ "pasteAiPlan": {
+  "message": "Yapay zekâ planını yapıştır"
+ },
+ "aiPlanReview": {
+  "message": "Yapay zekâ planını incele"
+ },
+ "aiPlanApply": {
+  "message": "Planı uygula"
+ },
+ "aiPlanInvalid": {
+  "message": "Raf bu sekme planını okuyamadı."
+ },
+ "aiPlanEmpty": {
+  "message": "Uygulanabilecek işlem yok."
+ },
+ "aiPlanGroup": {
+  "message": "Sekmeleri $1 grubuna al ($2)"
+ },
+ "aiPlanOrder": {
+  "message": "Sekmeleri yeniden sırala"
+ },
+ "aiPlanKeep": {
+  "message": "Açık tut"
+ },
+ "aiPlanNote": {
+  "message": "Not"
+ },
+ "aiPlanResult": {
+  "message": "$1 kapatıldı · $2 gruplandı · $3 sıralandı · $4 açık kaldı · $5 atlandı"
+ },
+ "aiPlanSnapshotRequired": {
+  "message": "Planı incelemeden önce sekme listesini kopyalayın."
+ },
+ "cleanupNewList": {
+  "message": "Sekme listesini yenile"
+ },
+ "cleanupProtectedUnavailable": {
+  "message": "Bu adres güvenle kaydedilemiyor"
+ },
+ "cleanupProtectedUnsupported": {
+  "message": "Bu tarayıcı işlemi desteklemiyor"
+ },
+ "aiTabListPrompt": {
+  "message": "\"sekme-plan/1\" şeması ve actions dizisiyle JSON döndür. Her sekmenin tabId değerini kullan ve url değerini aynen kopyala. close veya keep için tabId ve url, group için title, color ve tabs ver. order için tabs dizisini istenen sırada yaz. Her tabs öğesi tabId ve url içermeli. İsteğe bağlı reason, note ve why alanları önizlemede görünür. \"source\": \"AI\" alanını ekle. Grup rengi olarak şunlardan birini kullan: $1. Yalnız aynı pencere ve gruptaki sabitlenmemiş sekmeleri sırala."
+ },
+ "appearancePresets": {
+  "message": "Hazır temalar"
+ },
+ "presetRose": {
+  "message": "Gül"
+ },
+ "presetMidnight": {
+  "message": "Gece yarısı"
+ },
+ "cleanupByGroup": {
+  "message": "Sekme grupları"
  }
 }

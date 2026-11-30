@@ -2350,5 +2350,152 @@
  },
  "aiContext": {
   "message": "AI संदर्भ"
+ },
+ "neverCloseSites": {
+  "message": "इन साइटों को कभी बंद न करें (कॉमा से अलग करें)"
+ },
+ "hideFromAi": {
+  "message": "AI से छिपाएँ (साइटें कॉमा से अलग करें)"
+ },
+ "invalidSite": {
+  "message": "“$1” के लिए मान्य डोमेन दर्ज करें।"
+ },
+ "openTabsCleanUp": {
+  "message": "सफ़ाई करें"
+ },
+ "cleanupByDomain": {
+  "message": "डोमेन के अनुसार"
+ },
+ "cleanupDuplicates": {
+  "message": "डुप्लिकेट"
+ },
+ "cleanupBlank": {
+  "message": "खाली टैब"
+ },
+ "cleanupBrowserPages": {
+  "message": "ब्राउज़र पृष्ठ"
+ },
+ "cleanupReview_one": {
+  "message": "$1 टैब की समीक्षा करें"
+ },
+ "cleanupReview_other": {
+  "message": "$1 टैब की समीक्षा करें"
+ },
+ "cleanupReviewTitle": {
+  "message": "बंद किए जाने वाले टैब देखें"
+ },
+ "cleanupConfirm": {
+  "message": "सहेजें और बंद करें"
+ },
+ "cleanupPreviewHelp": {
+  "message": "पते वाले टैब आपकी Raf लाइब्रेरी में सहेजे जाएँगे। खाली टैब बिना सहेजे बंद होंगे।"
+ },
+ "cleanupNothingSelected": {
+  "message": "चुने हुए टैब में से कोई भी बंद नहीं किया जा सकता।"
+ },
+ "cleanupClose": {
+  "message": "बंद किए जाने वाले टैब"
+ },
+ "cleanupSkipped": {
+  "message": "छोड़े गए"
+ },
+ "cleanupProtectedOwn": {
+  "message": "Raf पृष्ठ"
+ },
+ "cleanupProtectedIncognito": {
+  "message": "निजी टैब"
+ },
+ "cleanupProtectedPinned": {
+  "message": "पिन किया गया टैब"
+ },
+ "cleanupProtectedAudible": {
+  "message": "ऑडियो चल रहा है"
+ },
+ "cleanupProtectedActive": {
+  "message": "सक्रिय टैब"
+ },
+ "cleanupProtectedAllowlist": {
+  "message": "कभी बंद न की जाने वाली साइटें"
+ },
+ "cleanupProtectedGone": {
+  "message": "टैब अब खुला नहीं है"
+ },
+ "cleanupProtectedChanged": {
+  "message": "टैब का पता बदल गया"
+ },
+ "cleanupProtectedHidden": {
+  "message": "AI से छिपा हुआ"
+ },
+ "cleanupActionSkipped": {
+  "message": "कार्रवाई उपलब्ध नहीं है"
+ },
+ "cleanupResult": {
+  "message": "$1 बंद · $2 छोड़े गए"
+ },
+ "copyTabListForAi": {
+  "message": "AI के लिए टैब सूची कॉपी करें"
+ },
+ "aiTabListCopied": {
+  "message": "टैब सूची कॉपी हो गई।"
+ },
+ "aiTabListCopyFallback": {
+  "message": "यह टैब सूची चुनें और कॉपी करें।"
+ },
+ "pasteAiPlan": {
+  "message": "AI योजना पेस्ट करें"
+ },
+ "aiPlanReview": {
+  "message": "AI योजना की समीक्षा करें"
+ },
+ "aiPlanApply": {
+  "message": "योजना लागू करें"
+ },
+ "aiPlanInvalid": {
+  "message": "Raf यह टैब योजना नहीं पढ़ सका।"
+ },
+ "aiPlanEmpty": {
+  "message": "लागू करने के लिए कोई कार्रवाई नहीं है।"
+ },
+ "aiPlanGroup": {
+  "message": "टैब को $1 ($2) में समूहित करें"
+ },
+ "aiPlanOrder": {
+  "message": "टैब का क्रम बदलें"
+ },
+ "aiPlanKeep": {
+  "message": "खुला रखें"
+ },
+ "aiPlanNote": {
+  "message": "नोट"
+ },
+ "aiPlanResult": {
+  "message": "$1 बंद · $2 समूहीकृत · $3 का क्रम बदला · $4 रखे · $5 छोड़े गए"
+ },
+ "aiPlanSnapshotRequired": {
+  "message": "योजना की समीक्षा से पहले टैब सूची कॉपी करें।"
+ },
+ "cleanupNewList": {
+  "message": "टैब सूची रीफ़्रेश करें"
+ },
+ "cleanupProtectedUnavailable": {
+  "message": "यह पता सुरक्षित रूप से सहेजा नहीं जा सकता"
+ },
+ "cleanupProtectedUnsupported": {
+  "message": "यह ब्राउज़र इस कार्रवाई का समर्थन नहीं करता"
+ },
+ "aiTabListPrompt": {
+  "message": "schema \"sekme-plan/1\" और actions सरणी वाला JSON दें। हर टैब का tabId इस्तेमाल करें और url ज्यों का त्यों कॉपी करें। close या keep में tabId और url दें। group में title, color और tabs दें। order में tabs इच्छित क्रम में दें। हर tabs प्रविष्टि में tabId और url चाहिए। वैकल्पिक reason, note और why पूर्वावलोकन में दिखेंगे। \"source\": \"AI\" जोड़ें। समूह के लिए इनमें से एक रंग चुनें: $1। केवल एक ही विंडो और समूह के अनपिन किए गए टैब का क्रम बदलें।"
+ },
+ "appearancePresets": {
+  "message": "थीम प्रीसेट"
+ },
+ "presetRose": {
+  "message": "गुलाबी"
+ },
+ "presetMidnight": {
+  "message": "मध्यरात्रि"
+ },
+ "cleanupByGroup": {
+  "message": "टैब समूह"
  }
 }

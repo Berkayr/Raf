@@ -1,6 +1,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {agentTabs,saveOrCloseAgentTabs} from './open-tabs.js';
+import {agentTabs,cleanupChoices,saveOrCloseAgentTabs} from './open-tabs.js';
+
+test('cleanup search includes pending addresses and displays only duplicate extras as choices', () => {
+  const keep = {id:1,title:'Reference',url:'https://example.test/current'};
+  const extra = {id:2,title:'Loading',pendingUrl:'https://example.test/next'};
+  const groups = {
+    domains:[{domain:'example.test',tabs:[keep,extra]}],
+    duplicates:[{key:'https://example.test/current',keep,extras:[extra]}],
+    blank:[{id:3,title:'New tab'}]
+  };
+  const selected = cleanupChoices(groups,'NEXT','en');
+  assert.deepEqual(selected.domains[0].tabs,[extra]);
+  assert.deepEqual(selected.duplicates[0].tabs,[extra]);
+  assert.equal(selected.duplicates[0].keep,keep);
+  assert.deepEqual(selected.blank,[]);
+  assert.deepEqual(cleanupChoices(groups,'reference','en').duplicates,[]);
+});
 
 test('agent tabs match group names case-insensitively and include blank tabs only when eligible', () => {
   const windows=[{id:1,tabs:[

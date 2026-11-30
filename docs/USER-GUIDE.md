@@ -69,6 +69,14 @@ The library is the place to find and manage saved groups and tabs.
 - **Quick list** and **Tasks** appear when **Show legacy marks (quick list, task)** is enabled.
 - **Topics** is available for groups with topic metadata.
 
+### Review open tabs
+
+In **Open tabs**, turn on **Clean up**. Select individual tabs or a group of duplicates, blank pages or tabs from one domain. Choose **Review** to see which tabs can close and why others will stay open. **Save and close** saves addressed tabs in one library group per window. **Undo last save** in the library toolbar reopens the addressed tabs Raf closed. Blank pages close without a saved copy.
+
+Set **Settings → General → Never close these sites** to protect a domain and its subdomains during cleanup. Active, pinned and audible tabs and Raf pages are also protected.
+
+To ask an AI for a plan, first set **Settings → AI → Hide from AI** for any domains you want to omit. In **Open tabs**, choose **Copy tab list for AI** and paste the list into the AI service of your choice. In the same Raf view, choose **Paste AI plan**, paste the reply and select **Review AI plan**. Check the proposed closures, groups and ordering, then choose **Apply plan**. Explanatory notes appear in the preview only.
+
 ### Folders and tags
 
 Folders appear in the sidebar. Use **New folder** to create one; folders can be nested, reordered, collapsed, renamed, deleted, and searched with **Search folders**. Move a group with **Move to folder**, or drag its title to a folder or **All** to move it to the folder or remove its folder assignment. Tags can be added to groups or tabs; choose a tag or use **Search tags** to filter.
@@ -147,7 +155,7 @@ Open **Settings** and expand **Appearance**.
 
 ### Theme and density
 
-Choose **Automatic**, **Light**, or **Dark** for the theme. Choose **Comfortable** or **Compact** density.
+Choose **Automatic**, **Light**, or **Dark** for the theme. Choose **Rose** or **Midnight** under **Theme presets** to set the theme, accent and background together. You can still change each setting individually. Choose **Comfortable** or **Compact** density.
 
 ### Accent colour and background
 

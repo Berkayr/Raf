@@ -2237,5 +2237,152 @@
  },
  "aiContext": {
   "message": "سياق الذكاء الاصطناعي"
+ },
+ "neverCloseSites": {
+  "message": "عدم إغلاق هذه المواقع مطلقًا (افصل بفاصلة إنجليزية)"
+ },
+ "hideFromAi": {
+  "message": "إخفاء عن الذكاء الاصطناعي (افصل المواقع بفاصلة إنجليزية)"
+ },
+ "invalidSite": {
+  "message": "أدخل نطاقًا صالحًا بدل «$1»."
+ },
+ "openTabsCleanUp": {
+  "message": "تنظيف"
+ },
+ "cleanupByDomain": {
+  "message": "حسب النطاق"
+ },
+ "cleanupDuplicates": {
+  "message": "التكرارات"
+ },
+ "cleanupBlank": {
+  "message": "علامات التبويب الفارغة"
+ },
+ "cleanupBrowserPages": {
+  "message": "صفحات المتصفح"
+ },
+ "cleanupReview_one": {
+  "message": "مراجعة علامة تبويب واحدة"
+ },
+ "cleanupReview_other": {
+  "message": "مراجعة علامات التبويب ($1)"
+ },
+ "cleanupReviewTitle": {
+  "message": "مراجعة علامات التبويب المراد إغلاقها"
+ },
+ "cleanupConfirm": {
+  "message": "حفظ وإغلاق"
+ },
+ "cleanupPreviewHelp": {
+  "message": "تُحفظ علامات التبويب ذات العناوين في مكتبة Raf. وتُغلق العلامات الفارغة دون حفظ."
+ },
+ "cleanupNothingSelected": {
+  "message": "يتعذر إغلاق أي من علامات التبويب المحددة."
+ },
+ "cleanupClose": {
+  "message": "علامات التبويب المراد إغلاقها"
+ },
+ "cleanupSkipped": {
+  "message": "تم التخطي"
+ },
+ "cleanupProtectedOwn": {
+  "message": "صفحة Raf"
+ },
+ "cleanupProtectedIncognito": {
+  "message": "علامة تبويب خاصة"
+ },
+ "cleanupProtectedPinned": {
+  "message": "علامة تبويب مثبّتة"
+ },
+ "cleanupProtectedAudible": {
+  "message": "يُشغّل صوتًا"
+ },
+ "cleanupProtectedActive": {
+  "message": "علامة التبويب النشطة"
+ },
+ "cleanupProtectedAllowlist": {
+  "message": "مواقع لا تُغلق مطلقًا"
+ },
+ "cleanupProtectedGone": {
+  "message": "علامة التبويب مغلقة"
+ },
+ "cleanupProtectedChanged": {
+  "message": "تغيّر عنوان علامة التبويب"
+ },
+ "cleanupProtectedHidden": {
+  "message": "مخفي عن الذكاء الاصطناعي"
+ },
+ "cleanupActionSkipped": {
+  "message": "الإجراء غير متاح"
+ },
+ "cleanupResult": {
+  "message": "أُغلقت $1 · تم تخطي $2"
+ },
+ "copyTabListForAi": {
+  "message": "نسخ قائمة علامات التبويب للذكاء الاصطناعي"
+ },
+ "aiTabListCopied": {
+  "message": "نُسخت قائمة علامات التبويب."
+ },
+ "aiTabListCopyFallback": {
+  "message": "حدد قائمة علامات التبويب هذه وانسخها."
+ },
+ "pasteAiPlan": {
+  "message": "لصق خطة الذكاء الاصطناعي"
+ },
+ "aiPlanReview": {
+  "message": "مراجعة خطة الذكاء الاصطناعي"
+ },
+ "aiPlanApply": {
+  "message": "تطبيق الخطة"
+ },
+ "aiPlanInvalid": {
+  "message": "تعذرت على Raf قراءة خطة علامات التبويب."
+ },
+ "aiPlanEmpty": {
+  "message": "لا توجد إجراءات قابلة للتطبيق."
+ },
+ "aiPlanGroup": {
+  "message": "تجميع علامات التبويب في $1 ($2)"
+ },
+ "aiPlanOrder": {
+  "message": "إعادة ترتيب علامات التبويب"
+ },
+ "aiPlanKeep": {
+  "message": "إبقاء مفتوحًا"
+ },
+ "aiPlanNote": {
+  "message": "ملاحظة"
+ },
+ "aiPlanResult": {
+  "message": "أُغلقت $1 · جُمّعت $2 · أُعيد ترتيب $3 · أُبقيت $4 · تم تخطي $5"
+ },
+ "aiPlanSnapshotRequired": {
+  "message": "انسخ قائمة علامات التبويب قبل مراجعة الخطة."
+ },
+ "cleanupNewList": {
+  "message": "تحديث قائمة علامات التبويب"
+ },
+ "cleanupProtectedUnavailable": {
+  "message": "يتعذر حفظ هذا العنوان بأمان"
+ },
+ "cleanupProtectedUnsupported": {
+  "message": "لا يدعم هذا المتصفح هذا الإجراء"
+ },
+ "aiTabListPrompt": {
+  "message": "أعد JSON يحتوي على schema بقيمة \"sekme-plan/1\" ومصفوفة actions. استخدم tabId لكل علامة تبويب وانسخ url كما هو. مع close أو keep أدرج tabId وurl. مع group أدرج title وcolor وtabs. مع order رتّب tabs بالتسلسل المطلوب. يتطلب كل عنصر في tabs قيمتي tabId وurl. تظهر الحقول الاختيارية reason وnote وwhy في المعاينة. أدرج \"source\": \"AI\" واختر لون المجموعة من $1. أعد ترتيب علامات التبويب غير المثبّتة ضمن النافذة والمجموعة نفسيهما فقط."
+ },
+ "appearancePresets": {
+  "message": "سمات جاهزة"
+ },
+ "presetRose": {
+  "message": "وردي"
+ },
+ "presetMidnight": {
+  "message": "منتصف الليل"
+ },
+ "cleanupByGroup": {
+  "message": "مجموعات علامات التبويب"
  }
 }

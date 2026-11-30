@@ -5,14 +5,16 @@ import {openMode, restoreTabs, restoreGroups, reminderTime, reconcileGroupCards,
 import {createLibraryTab,opensInBackground,openTargetWindow,keepFocus,focusFirstOpened} from './tab-opening.js';
 import {initI18n,applyI18n,t,tp,has,bcp47,direction,LOCALES,NATIVE_NAMES,storedLanguage} from './i18n.js';
 import {api as chrome,supports} from './platform.js';
-import {ACCENTS,applyAppearance,loadAppearance,saveAppearance,imageToDataUrl} from './appearance.js';
+import {ACCENTS,THEME_PRESETS,applyAppearance,loadAppearance,saveAppearance,imageToDataUrl} from './appearance.js';
 import {savedUrl,consumeErrorQuery} from './saved-url.js';
-import {appendDonation,settingsTabs,showDialog} from './settings-dialog.js';
+import {DEFAULT_ALLOWLIST} from './cleanup.js';
+import {parseSiteList,appendDonation,settingsTabs,showDialog} from './settings-dialog.js';
 import {helperTimeMatches,prioritizeMatchingTabs,searchHelperFolders,searchMatcher} from './search-matching.js';
 import {syncMirror,mirrorHandle} from './folder-mirror.js';
 import {groupExportFormats,markdownLinks,prepareImport} from './import-export.js';
 import {libraryShortcut} from './library-shortcuts.js';
 import {filterOpenTabs,agentTabs} from './open-tabs.js';
+import {openTabsReview} from './open-tabs-review.js';
 
 await initI18n(chrome);
 applyI18n(document);
@@ -724,7 +726,7 @@ async function copyGroup(group){
   else if(format==='rich')await navigator.clipboard.write([new ClipboardItem({
     'text/html':new Blob([groupHtml(group,d)],{type:'text/html'}),
     'text/plain':new Blob([plain],{type:'text/plain'})})]);
-  else if(format==='ai')await navigator.clipboard.writeText(groupExportFormats.ai.content(d.tabs,group.name));
+  else if(format==='ai')await navigator.clipboard.writeText(groupExportFormats.ai.content(d.tabs,group.name,state.settings.hide_from_ai?.split(',')));
   else throw Error(t('errFormat'));
 }
 
@@ -737,7 +739,7 @@ async function exportGroup(group, action){
     t(copying?'copyExport':'downloadExport'));
   if(!answer)return;
   const {extension,type,content}=groupExportFormats[answer[0]];
-  if(copying)await navigator.clipboard.writeText(content(tabs,group.name));
+  if(copying)await navigator.clipboard.writeText(content(tabs,group.name,state.settings.hide_from_ai?.split(',')));
   else download(`raf-${group.id}.${extension}`,content(tabs),type);
 }
 
@@ -886,6 +888,7 @@ let openWindows;
 let loadingOpenTabs=false;
 const openTabsActive=()=>state.view==='open-tabs'&&!$('libraryShell').hidden;
 const activeSearch=()=>$(state.view==='open-tabs'?'openTabsSearch':'search');
+const tabReview=openTabsReview({message,report,refresh:loadOpenTabs});
 
 function drawOpenTabs(){
   const root=$('openTabsList');
@@ -915,7 +918,8 @@ function drawOpenTabs(){
     const head=text('div','','grouphead');
     const save=button(t('saveWindow'),()=>saveFromLibrary('save-window',id));
     save.id='save-open-window-'+id;
-    const copy=button(t('copyAiContext'),async()=>navigator.clipboard.writeText(groupExportFormats.ai.content(tabs)));
+    const copy=button(t('copyAiContext'),()=>tabReview.copyWindow(id,new Set(tabs.map(tab=>tab.id)),
+      groupExportFormats.ai.content));
     head.append(text('h2',t('openWindowNumber',number)),save,copy);
     const list=text('ul','','tabs');
     for(const tab of tabs)list.append(openTabRow(tab));
@@ -964,6 +968,7 @@ function syncOpenTabsView(){
   const panel=$('openTabs');
   const changed=panel.hidden===active;
   panel.hidden=!active;
+  tabReview.setAvailable(active&&storageState.permitted);
   panel.parentElement.classList.toggle('open-tabs-view',active);
   if(active){
     if(changed || !storageState.permitted){
@@ -2268,6 +2273,10 @@ function setupStorageSettings(){
   moveSettings(panels.opening,['settingConfirmOpen','settingOpenThreshold','settingOpenTarget',
     'settingBackground','settingDiscard','settingBatch','settingLimit']);
   moveSettings(panels.ai,['settingAiMode']);
+  for(const [panel,key] of [[panels.general,'neverCloseSites'],[panels.ai,'hideFromAi']]){
+    const field=text('input');field.type='text';field.id=key;field.spellcheck=false;
+    panel.append(labeledControl(key+'Row',t(key),field));
+  }
   moveSettings(panels.backups,['settingTrashRetention','settingMinutes','settingCount','settingDays']);
   moveSettings(panels.privacy,['settingTracking','settingExcluded','youtubePermission']);
   moveSettings(panels.advanced,['settingRules','folderIds','settingCleanupRules','cleanEmptySetting']);
@@ -2367,10 +2376,8 @@ function syncStorageSettings(){
   $('reviewConsent').hidden=storageState.permitted;
   syncExportReminder();
   $('saveSettings').disabled=!browser&&!storageState.helperPermission;
-  if(settingsNav?.tabs?.ai){
-    settingsNav.tabs.ai.hidden=browser;
-    if(browser&&settingsNav.tabs.ai.getAttribute('aria-selected')==='true')settingsNav.select('appearance',false);
-  }
+  const helperAiToggle=$('aiToolsToggle');
+  if(helperAiToggle)helperAiToggle.closest('label').hidden=browser;
   syncMirrorSettings().catch(report);
   if(browser&&['ai_locked','journals','suggestions'].includes(state.view))state.view='all';
   syncAiTools();
@@ -2408,6 +2415,11 @@ function setupAppearance(){
   const dim=document.createElement('input');dim.type='range';dim.min='0';dim.max='90';dim.setAttribute('aria-label',t('imageDim'));
   dim.addEventListener('change',()=>update({dim:Number(dim.value)}));
   row(t('theme'),segmented('theme',[['system',t('themeAuto')],['light',t('themeLight')],['dark',t('themeDark')]]));
+  const presets=text('div','','settings-inline-actions');
+  for(const [key,change] of Object.entries(THEME_PRESETS)){
+    const item=button(t(key),()=>update(change));item.type='button';presets.append(item);
+  }
+  row(t('appearancePresets'),presets);
   const density=document.createElement('select');density.id='densitySelect';density.setAttribute('aria-label',t('density'));
   for(const [value,key] of [['comfortable','comfortable'],['compact','compact']]){const option=text('option',t(key));option.value=value;density.append(option);}
   density.value=uiPrefs.density;density.addEventListener('change',()=>{uiPrefs.density=density.value;savePrefs();render();});
@@ -2423,6 +2435,10 @@ function setupAppearance(){
   function sync(){
     for(const group of box.querySelectorAll('.segmented'))
       for(const item of group.children)item.setAttribute('aria-pressed',String(item.dataset.value===prefs[group.dataset.key]));
+    Object.values(THEME_PRESETS).forEach((change,index)=>{
+      const matches=Object.entries(change).every(([key,value])=>prefs[key]===value);
+      presets.children[index].setAttribute('aria-pressed',String(matches));
+    });
     for(const swatch of accentRow.querySelectorAll('.swatch'))swatch.setAttribute('aria-pressed',String(swatch.dataset.value===prefs.accent));
     accentPicker.value=prefs.accent;bgPicker.value=prefs.backgroundColor;dim.value=String(prefs.dim);
     dimRow.hidden=prefs.background!=='image';
@@ -2563,6 +2579,8 @@ function openSettings(category){
   const s=state.settings;
   $('settingTracking').checked=!!s.clean_tracking;
   $('agentTabGroups').value=s.agent_tab_groups??'Claude, Codex, Gemini, Agent';
+  $('neverCloseSites').value=s.never_close_sites??DEFAULT_ALLOWLIST.join(', ');
+  $('hideFromAi').value=s.hide_from_ai??'';
   $('settingLegacy').checked=!!s.show_legacy_marks;
   $('settingOpenAfterSave').checked=!!s.open_library_after_save;
   $('settingTabDate').checked=s.show_tab_date!==false;
@@ -2622,6 +2640,8 @@ async function saveSettings(){
     open_library_after_save:$('settingOpenAfterSave').checked,
     show_tab_date:$('settingTabDate').checked,
     agent_tab_groups:$('agentTabGroups').value,
+    never_close_sites:parseSiteList($('neverCloseSites').value),
+    hide_from_ai:parseSiteList($('hideFromAi').value),
     confirm_open:$('settingConfirmOpen').checked,
     open_confirmation_threshold:numeric.open_confirmation_threshold,
     open_target:$('settingOpenTarget').value,

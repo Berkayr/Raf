@@ -1,0 +1,220 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+
+const libraryUrl = 'chrome-extension://raf/library.html';
+const tab = (id, url, options = {}) => ({id, url, title: `Tab ${id}`, windowId: 1,
+  index: id, groupId: -1, ...options});
+const event = () => ({listener: null, addListener(listener) { this.listener = listener; }});
+const plan = (actions, extras = {}) => JSON.stringify({schema: 'sekme-plan/1', source: 'test', actions, ...extras});
+
+async function browser(t, tabs, {consent = true, settings = {}} = {}) {
+  const open = new Map(tabs.map(entry => [entry.id, entry]));
+  const windows = new Map([1, 2, 3].map(id => [id, {id, type: 'normal', incognito: id === 3}]));
+  const calls = [], created = [], removed = [], grouped = [], moved = [], groupUpdates = [];
+  const sessionData = {};
+  let undo, failAt, beforeCreate = () => {}, failClose = () => false, cancelClose = () => false;
+  const data = {storageMode: 'helper', settingsSchema: 'raf/v2', consent: consent
+    ? {version: 1, at: '2026-11-30', snapshots: false} : null};
+  const memory = stored => ({get: async () => structuredClone(stored), set: async patch => {
+    Object.assign(stored, JSON.parse(JSON.stringify(patch)));
+  }, remove: async key => { delete stored[key]; }});
+  const responses = {
+    read_settings: () => settings,
+    status: () => ({platform: 'linux'}),
+    create: request => {
+      beforeCreate(request);
+      if (created.length === failAt) throw Error('disk failure');
+      created.push(request);
+      return {id: String(created.length), summary: 'hash', tab_count: request.tabs.length};
+    },
+    write_last_save: ({groups, tabs}) => { undo = structuredClone({groups, tabs}); return {}; },
+    read_last_save: () => undo,
+    move_to_trash: () => ({file: 'trash/group.md'}),
+    delete_last_save: () => { undo = undefined; return {}; }
+  };
+  const onMessage = event();
+  const chrome = {
+    runtime: {id: 'raf', getURL: path => `chrome-extension://raf/${path}`, onMessage,
+      onInstalled: event(), onStartup: event(), sendMessage: async () => {}, connectNative() {
+        const port = {onMessage: event(), onDisconnect: event(), disconnect() {}};
+        port.postMessage = request => {
+          calls.push(request.op);
+          let response;
+          try { response = {ok: true, result: responses[request.op]?.(request)}; }
+          catch (error) { response = {ok: false, error: error.message}; }
+          queueMicrotask(() => port.onMessage.listener({...response, _raf_id: request._raf_id}));
+        };
+        return port;
+      }},
+    storage: {local: memory(data), session: memory(sessionData)},
+    i18n: {getUILanguage: () => 'en'}, permissions: {contains: async () => true},
+    windows: {getAll: async () => [...windows.values()], get: async id => windows.get(id), onRemoved: event()},
+    tabs: {onCreated: event(), onUpdated: event(), onMoved: event(), onAttached: event(),
+      onDetached: event(), onRemoved: event(), query: async ({windowId}) => [...open.values()]
+        .filter(entry => entry.windowId === windowId).map(entry => ({...entry})),
+      get: async id => {
+        if (!open.has(id)) throw Error('Tab gone');
+        return {...open.get(id)};
+      }, remove: async id => {
+        calls.push('remove');
+        if (failClose(id)) throw Error('Browser refused');
+        if (cancelClose(id)) return;
+        assert.ok(open.delete(id));
+        removed.push(id);
+      }, create: async options => calls.push(options),
+      group: async options => { grouped.push(options); return 11; },
+      move: async (ids, options) => moved.push({ids, ...options})},
+    tabGroups: {get: async () => ({title: 'Existing'}), update: async (id, options) => groupUpdates.push({id, ...options})},
+    action: {onClicked: event()}, commands: {onCommand: event()}, contextMenus: {onClicked: event()},
+    alarms: {onAlarm: event(), clear: async () => {}, create: async () => {}},
+    omnibox: {onInputChanged: event(), onInputEntered: event()},
+    notifications: {onButtonClicked: event(), create: async () => {}}
+  };
+  globalThis.chrome = chrome;
+  const platform = await import('./platform.js');
+  Object.assign(platform.api, chrome);
+  const fetch = globalThis.fetch;
+  const english = readFileSync(new URL('./_locales/en/messages.json', import.meta.url), 'utf8');
+  globalThis.fetch = async () => new Response(english);
+  t.after(() => { globalThis.fetch = fetch; delete globalThis.chrome; });
+  const restart = () => import(`./background.js?${crypto.randomUUID()}`);
+  await restart();
+  const sender = {id: chrome.runtime.id, url: libraryUrl, documentId: 'library-1'};
+  const send = (type, options, from = sender) => new Promise(resolve => onMessage.listener({type, ...options}, from, resolve));
+  const cleanupPreview = async ids => {
+    const listed = await send('cleanup-list');
+    return send('cleanup-preview', {listId: listed.result.listId, tabIds: ids});
+  };
+  return {open, calls, created, removed, grouped, moved, groupUpdates, sessionData, sender, send, cleanupPreview, restart,
+    undo: () => undo, failCreate: index => { failAt = index; }, beforeCreate: fn => { beforeCreate = fn; },
+    failClose: fn => { failClose = fn; }, cancelClose: fn => { cancelClose = fn; }};
+}
+
+test('explicit consent and the Raf library sender are required for tab reviews', async t => {
+  const mock = await browser(t, [tab(1, 'https://a.test/')], {consent: false});
+  for (const type of ['cleanup-list', 'cleanup-preview', 'ai-tab-snapshot', 'ai-plan-preview', 'apply-tab-preview']) {
+    assert.equal((await mock.send(type)).ok, false);
+  }
+  assert.deepEqual(mock.calls, []);
+  assert.equal((await mock.send('set-consent', {snapshots: false})).ok, true);
+  assert.equal((await mock.send('cleanup-list', {}, {...mock.sender, url: 'chrome-extension://raf/other.html'})).ok, false);
+  assert.equal((await mock.send('cleanup-list')).ok, true);
+  assert.ok(mock.sessionData.rafTabReviews);
+  assert.equal((await mock.send('set-consent', {snapshots: null})).ok, true);
+  assert.equal(mock.sessionData.rafTabReviews, undefined);
+});
+
+test('cleanup saves a group for each window and closes only verified tabs, with durable Undo', async t => {
+  const mock = await browser(t, [
+    tab(1, 'https://a.test/'), tab(2, 'https://b.test/', {windowId: 2}),
+    tab(3, 'about:blank'), tab(4, 'https://pinned.test/', {pinned: true}),
+    tab(5, 'https://a.test/audio', {audible: true}), tab(6, 'https://active.test/', {active: true}),
+    tab(7, libraryUrl), tab(8, 'https://a.test/', {pendingUrl: 'https://web.telegram.org/'}),
+    tab(9, 'https://private.test/', {windowId: 3, incognito: true}),
+    tab(10, 'https://stale.test/'), tab(11, 'https://browser-refuses.test/'),
+    tab(12, 'https://a.test/later'), tab(13, 'https://a.test/cancel')
+  ]);
+  const {result: review} = await mock.cleanupPreview([...mock.open.keys(), 999]);
+  assert.deepEqual(review.close.map(({tab}) => tab.id), [1, 2, 3, 10, 11, 12, 13]);
+  assert.deepEqual(review.rejected.map(({reason}) => reason),
+    ['pinned', 'audible', 'active', 'own', 'allowlist', 'gone', 'gone']);
+  assert.equal((await mock.send('apply-tab-preview', {previewId: review.previewId},
+    {...mock.sender, documentId: 'library-2'})).ok, false);
+  assert.deepEqual(mock.removed, []);
+  await mock.restart();
+  mock.open.get(10).url = 'https://stale.test/new';
+  mock.beforeCreate(() => { mock.open.get(12).active = true; });
+  mock.failClose(id => id === 11);
+  mock.cancelClose(id => id === 13);
+  const {result} = await mock.send('apply-tab-preview', {previewId: review.previewId});
+  assert.equal(result.closed, 3);
+  assert.equal(result.skipped, 11);
+  assert.equal(result.undoable, true);
+  assert.deepEqual(mock.removed.sort(), [1, 2, 3]);
+  assert.deepEqual(mock.created.map(group => group.tabs.map(entry => entry.url)),
+    [['https://a.test/', 'https://browser-refuses.test/', 'https://a.test/later', 'https://a.test/cancel'], ['https://b.test/']]);
+  assert.ok(mock.calls.lastIndexOf('create') < mock.calls.indexOf('remove'));
+  assert.deepEqual(mock.undo().tabs, [{url: 'https://a.test/', opened: false}, {url: 'https://b.test/', opened: false}]);
+  assert.equal((await mock.send('apply-tab-preview', {previewId: review.previewId})).ok, false);
+  await mock.restart();
+  assert.equal((await mock.send('undo-save')).ok, true);
+  assert.deepEqual(mock.calls.filter(call => typeof call === 'object').map(({url}) => url),
+    ['https://a.test/', 'https://b.test/']);
+});
+
+test('a failed group save leaves addressed and blank tabs open', async t => {
+  const mock = await browser(t, [tab(1, 'https://a.test/'), tab(2, 'https://b.test/', {windowId: 2}),
+    tab(3, 'about:blank')]);
+  mock.failCreate(1);
+  const {result: review} = await mock.cleanupPreview([1, 2, 3]);
+  const response = await mock.send('apply-tab-preview', {previewId: review.previewId});
+  assert.equal(response.ok, false);
+  assert.match(response.error, /disk failure/);
+  assert.deepEqual(mock.removed, []);
+  assert.ok(mock.calls.includes('move_to_trash'));
+});
+
+test('AI plan uses the copied snapshot, discards stale actions and applies groups and ordering after confirmation', async t => {
+  const mock = await browser(t, [tab(1, 'https://site.test/?token=old'),
+    tab(2, 'https://site.test/two', {groupId: 8}), tab(3, 'https://site.test/three', {groupId: 8}),
+    tab(4, 'https://site.test/four'), tab(5, 'https://site.test/five'), tab(6, 'https://site.test/six'),
+    tab(7, 'blob:https://private.test/id'), tab(8, 'https://private.test/')],
+    {settings: {hide_from_ai: 'private.test'}});
+  assert.equal((await mock.send('ai-plan-preview', {text: 'nonsense'})).result.invalid, true);
+  assert.equal((await mock.send('ai-plan-preview', {text: plan([])})).result.snapshotRequired, true);
+  const {result: copied} = await mock.send('ai-tab-snapshot');
+  assert.deepEqual(copied.tabs.map(entry => entry.tabId), [1, 2, 3, 4, 5, 6]);
+  assert.equal(copied.tabs.find(entry => entry.tabId === 2).groupTitle, 'Existing');
+  mock.open.get(1).url = 'https://site.test/?token=new';
+  const {result: refreshed} = await mock.send('ai-tab-snapshot', {contextOnly: true});
+  assert.equal(refreshed.tabs[0].url, copied.tabs[0].url);
+  const ref = id => ({tabId: id, url: copied.tabs.find(entry => entry.tabId === id).url});
+  const {result: review} = await mock.send('ai-plan-preview', {text: plan([
+    {type: 'close', ...ref(1)}, {type: 'group', title: 'Reading', color: 'blue', tabs: [ref(2), ref(3)], why: 'preview-only'},
+    {type: 'reorder', tabs: [ref(5), ref(4)]}, {type: 'keep', ...ref(6)},
+    {type: 'group', title: 'Stale', color: 'red', tabs: [ref(4), ref(6)]},
+    {type: 'close', tabId: 8, url: 'https://private.test'}
+  ], {reason: 'reason-preview-only', note: 'top-level-preview-only', why: 'why-preview-only'})});
+  assert.equal(review.planReason, 'reason-preview-only');
+  assert.equal(review.planNote, 'top-level-preview-only');
+  assert.equal(review.planWhy, 'why-preview-only');
+  assert.equal(review.group[0].why, 'preview-only');
+  assert.deepEqual(review.rejected.map(({reason}) => reason), ['changed', 'gone']);
+  assert.doesNotMatch(JSON.stringify(mock.sessionData), /preview-only|private\.test/);
+  assert.deepEqual(mock.groupUpdates, []);
+  assert.deepEqual(mock.moved, []);
+  mock.open.get(6).pendingUrl = 'https://site.test/later';
+  const {result} = await mock.send('apply-tab-preview', {previewId: review.previewId});
+  assert.deepEqual({grouped: result.grouped, ordered: result.ordered, kept: result.kept, skipped: result.skipped},
+    {grouped: 2, ordered: 2, kept: 0, skipped: 4});
+  assert.deepEqual(mock.groupUpdates, [{id: 8, title: 'Reading', color: 'blue'}]);
+  assert.deepEqual(mock.grouped, []);
+  assert.deepEqual(mock.moved, [{ids: [5, 4], index: 4}]);
+  assert.deepEqual(mock.removed, []);
+});
+
+test('AI confirmation saves and closes tabs, creates a new group and retains a kept tab', async t => {
+  const mock = await browser(t, [tab(1, 'https://example.test/done'), tab(2, 'about:blank'),
+    tab(3, 'https://example.test/read'), tab(4, 'https://example.test/reference'),
+    tab(5, 'https://example.test/reorder-first'), tab(6, 'https://example.test/reorder-second')]);
+  const {result: copied} = await mock.send('ai-tab-snapshot');
+  const ref = id => ({tabId: id, url: copied.tabs.find(entry => entry.tabId === id).url});
+  const {result: review} = await mock.send('ai-plan-preview', {text: plan([
+    {type: 'close', ...ref(1)}, {type: 'close', ...ref(2)},
+    {type: 'group', title: 'Read later', color: 'green', tabs: [ref(3)]}, {type: 'keep', ...ref(4)},
+    {type: 'order', tabs: [ref(6), ref(5)]}
+  ])});
+  assert.deepEqual(mock.removed, []);
+  assert.deepEqual(mock.created, []);
+  const {result} = await mock.send('apply-tab-preview', {previewId: review.previewId});
+  assert.deepEqual(result, {closed: 2, skipped: 0, groups: [{id: '1', summary: 'hash', tab_count: 1}],
+    grouped: 1, ordered: 2, kept: 1, undoable: true});
+  assert.deepEqual(mock.created[0].tabs.map(entry => entry.url), ['https://example.test/done']);
+  assert.deepEqual(mock.removed, [1, 2]);
+  assert.deepEqual(mock.undo().tabs, [{url: 'https://example.test/done', opened: false}]);
+  assert.deepEqual(mock.grouped, [{tabIds: [3], createProperties: {windowId: 1}}]);
+  assert.deepEqual(mock.groupUpdates, [{id: 11, title: 'Read later', color: 'green'}]);
+  assert.deepEqual(mock.moved, [{ids: [6, 5], index: 5}]);
+  assert.ok(mock.open.has(4));
+});

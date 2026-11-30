@@ -1,0 +1,327 @@
+import {t,tp,bcp47} from './i18n.js';
+import {cleanupChoices} from './open-tabs.js';
+import {TAB_GROUP_COLORS} from './plan.js';
+import {showDialog} from './settings-dialog.js';
+
+const $ = id => document.getElementById(id);
+
+function element(tag, value, className) {
+  const node = document.createElement(tag);
+  if (value) node.textContent = value;
+  if (className) node.className = className;
+  return node;
+}
+
+const reasonKeys = {
+  own:'cleanupProtectedOwn', incognito:'cleanupProtectedIncognito', pinned:'cleanupProtectedPinned',
+  audible:'cleanupProtectedAudible', active:'cleanupProtectedActive', allowlist:'cleanupProtectedAllowlist',
+  gone:'cleanupProtectedGone', changed:'cleanupProtectedChanged', hidden:'cleanupProtectedHidden',
+  unavailable:'cleanupProtectedUnavailable', unsupported:'cleanupProtectedUnsupported'
+};
+const reasonLabel = reason => t(reasonKeys[reason] || 'cleanupActionSkipped');
+
+function tabLabel(tab, fallback = '') {
+  const url = tab?.pendingUrl || tab?.url || fallback;
+  const node = element('span', '', 'review-tab');
+  node.append(element('span', tab?.title || url || t('untitledOpenTab')));
+  if (tab?.title && url) node.append(element('span', url, 'address'));
+  return node;
+}
+
+function listSection(root, title, entries, row) {
+  if (!entries.length) return;
+  const list = element('ul','', 'review-list');
+  for (const entry of entries) list.append(row(entry));
+  root.append(element('h3',title),list);
+}
+
+function annotations(action) {
+  return [...new Set([action.reason,action.note,action.why].filter(Boolean))];
+}
+
+function reviewRow(action, label) {
+  const row = element('li');
+  if (label) row.append(element('strong',label));
+  if (action.tab || action.url) row.append(tabLabel(action.tab,action.url));
+  if (action.tabs) {
+    const tabs = element(action.ordered ? 'ol' : 'ul');
+    for (const item of action.tabs) {
+      const member = element('li');
+      member.append(tabLabel(item.tab,item.url));
+      tabs.append(member);
+    }
+    row.append(tabs);
+  }
+  for (const note of annotations(action)) row.append(element('p',note,'meta'));
+  return row;
+}
+
+function rejectedRow(entry) {
+  const action = entry.action || {};
+  return reviewRow({...action, tab: entry.tab},reasonLabel(entry.reason));
+}
+
+function drawPreview(root, preview, ai) {
+  root.replaceChildren();
+  if (preview.summary) root.append(element('p',preview.summary));
+  for (const note of annotations({note:preview.planNote,why:preview.planWhy}))
+    root.append(element('p',note,'meta'));
+  listSection(root,t('cleanupClose'),preview.close,item => reviewRow(item));
+  if (ai) {
+    listSection(root,t('cleanupByGroup'),preview.group,item =>
+      reviewRow(item,t('aiPlanGroup',item.title,t('color_'+item.color))));
+    listSection(root,t('aiPlanOrder'),preview.order,item => reviewRow({...item,ordered:true}));
+    listSection(root,t('aiPlanKeep'),preview.keep,item => reviewRow(item));
+    listSection(root,t('aiPlanNote'),preview.note,item => reviewRow(item));
+  }
+  listSection(root,t('cleanupSkipped'),preview.rejected,rejectedRow);
+}
+
+export function openTabsReview({message,report,refresh}) {
+  const scope = crypto.randomUUID();
+  const ask = (type,fields) => message(type,{...fields,scope});
+  const toggle = $('openTabsCleanup');
+  const cleanupPanel = $('openTabsCleanupPanel');
+  const cleanupList = $('openTabsCleanupList');
+  const cleanupReview = $('openTabsCleanupReview');
+  const resultLine = $('openTabsResult');
+  const dialog = $('openTabsReviewDialog');
+  const paste = $('openTabsAiText');
+  const inspect = $('openTabsInspectPlan');
+  const cancel = $('openTabsReviewCancel');
+  const apply = $('openTabsReviewApply');
+  const body = $('openTabsReviewBody');
+  const dialogError = dialog.querySelector('.dialog-error');
+  const selected = new Set();
+  let listing;
+  let previewId;
+  let aiPreview;
+  let busy = false;
+  let available = false;
+  let revision = 0;
+
+  function updateChoices() {
+    const checkboxes = cleanupList.querySelectorAll('input');
+    for (const checkbox of checkboxes) {
+      const ids = checkbox.tabIds;
+      const count = ids.filter(id => selected.has(id)).length;
+      checkbox.checked = count === ids.length;
+      checkbox.indeterminate = Boolean(count && count < ids.length);
+    }
+    cleanupReview.textContent = tp('cleanupReview',selected.size);
+    cleanupReview.disabled = !selected.size || busy;
+  }
+
+  function choice(label, tabs) {
+    const row = element('label','', 'cleanup-choice');
+    const box = element('input');
+    box.type = 'checkbox';
+    box.tabIds = tabs.map(tab => tab.id);
+    box.addEventListener('change',() => {
+      for (const id of box.tabIds) {
+        if (box.checked) selected.add(id);
+        else selected.delete(id);
+      }
+      updateChoices();
+    });
+    row.append(box,label);
+    return row;
+  }
+
+  function cleanupGroup(label, tabs, keep) {
+    const card = element('article','', 'group cleanup-group');
+    const heading = element('h3');
+    heading.append(choice(element('span',label),tabs));
+    const rows = element('ul','', 'tabs');
+    if (keep) {
+      const row = element('li');
+      row.append(tabLabel(keep),element('span',t('aiPlanKeep'),'group-badge'));
+      rows.append(row);
+    }
+    for (const tab of tabs) {
+      const row = element('li');
+      const item = choice(tabLabel(tab),[tab]);
+      if (tab.protectionReason) item.append(element('span',reasonLabel(tab.protectionReason),'group-badge'));
+      row.append(item);
+      rows.append(row);
+    }
+    card.append(heading,rows);
+    return card;
+  }
+
+  function drawCleanup() {
+    if (!listing || !toggle.checked) return;
+    const query = $('openTabsSearch').value;
+    const {domains,duplicates,blank} = cleanupChoices(listing.groups,query,bcp47());
+    const rows = [];
+    if (duplicates.length) {
+      rows.push(element('h2',t('cleanupDuplicates'),'view-title'));
+      for (const {key,tabs,keep} of duplicates) rows.push(cleanupGroup(key,tabs,keep));
+    }
+    if (blank.length) rows.push(cleanupGroup(t('cleanupBlank'),blank));
+    if (domains.length) {
+      rows.push(element('h2',t('cleanupByDomain'),'view-title'));
+      for (const {domain,tabs} of domains) rows.push(cleanupGroup(domain || t('cleanupBrowserPages'),tabs));
+    }
+    if (!rows.length) rows.push(element('p',t(query.trim() ? 'emptySearch' : 'emptyOpenTabs'),'meta'));
+    cleanupList.replaceChildren(...rows);
+    updateChoices();
+  }
+
+  function resetListing() {
+    listing = undefined;
+    selected.clear();
+    cleanupList.replaceChildren();
+    updateChoices();
+  }
+
+  async function loadCleanup() {
+    if (!available || !toggle.checked) return;
+    const current = ++revision;
+    resetListing();
+    cleanupList.append(element('p',t('loading'),'meta'));
+    try {
+      const next = await ask('cleanup-list');
+      if (current !== revision) return;
+      listing = next;
+      drawCleanup();
+    } catch (error) {
+      if (current !== revision) return;
+      cleanupList.replaceChildren();
+      report(error);
+    }
+  }
+
+  function setMode() {
+    cleanupPanel.hidden = !toggle.checked;
+    $('openTabsList').hidden = toggle.checked;
+    if (toggle.checked) return loadCleanup();
+    revision++;
+    resetListing();
+  }
+
+  function showPreview(preview, ai) {
+    aiPreview = ai;
+    previewId = preview.previewId;
+    $('openTabsReviewTitle').textContent = t(ai ? 'aiPlanReview' : 'cleanupReviewTitle');
+    paste.hidden = true;
+    inspect.hidden = true;
+    apply.hidden = false;
+    const actionable = preview.close.length || (ai && (preview.group.length || preview.order.length || preview.keep.length));
+    apply.disabled = !actionable;
+    apply.textContent = t(ai ? 'aiPlanApply' : 'cleanupConfirm');
+    const help = $('openTabsReviewHelp');
+    help.textContent = !actionable ? t(ai ? 'aiPlanEmpty' : 'cleanupNothingSelected')
+      : preview.close.length ? t('cleanupPreviewHelp') : '';
+    drawPreview(body,preview,ai);
+    cancel.disabled = false;
+    showDialog(dialog);
+    cancel.focus();
+  }
+
+  function openPaste() {
+    if (busy || !available) return;
+    previewId = undefined;
+    $('openTabsReviewTitle').textContent = t('pasteAiPlan');
+    $('openTabsReviewHelp').textContent = '';
+    dialogError.textContent = '';
+    body.replaceChildren();
+    paste.value = '';
+    paste.hidden = false;
+    inspect.hidden = false;
+    apply.hidden = true;
+    showDialog(dialog);
+    paste.focus();
+  }
+
+  async function run(work) {
+    if (busy || !available) return;
+    busy = true;
+    dialogError.textContent = '';
+    cleanupReview.disabled = inspect.disabled = cancel.disabled = true;
+    try {
+      await work();
+    } catch (error) {
+      report(error);
+    } finally {
+      busy = false;
+      inspect.disabled = cancel.disabled = false;
+      updateChoices();
+    }
+  }
+
+  async function copy(value) {
+    if (!available) return;
+    try {
+      await navigator.clipboard.writeText(value);
+      if (available) resultLine.textContent = t('aiTabListCopied');
+    } catch {
+      if (!available) return;
+      const manual = $('openTabsManualCopy');
+      manual.value = value;
+      showDialog($('openTabsCopyDialog'));
+      manual.focus();
+      manual.select();
+    }
+  }
+
+  toggle.addEventListener('change',setMode);
+  $('openTabsSearch').addEventListener('input',drawCleanup);
+  $('openTabsCleanupReload').addEventListener('click',loadCleanup);
+  cleanupReview.addEventListener('click',() => run(async () => {
+    if (!listing || !selected.size) return;
+    const current = revision;
+    const preview = await ask('cleanup-preview',{listId:listing.listId,tabIds:[...selected]});
+    if (available && toggle.checked && current === revision) showPreview(preview,false);
+  }));
+  $('openTabsCopyAi').addEventListener('click',() => run(async () => {
+    const tabList = await ask('ai-tab-snapshot');
+    await copy(t('aiTabListPrompt',TAB_GROUP_COLORS.join(', ')) + '\n\n' + JSON.stringify(tabList,null,2));
+  }));
+  $('openTabsPasteAi').addEventListener('click',openPaste);
+  inspect.addEventListener('click',() => run(async () => {
+    const preview = await ask('ai-plan-preview',{text:paste.value});
+    if (!available || !dialog.open) return;
+    if (preview.invalid || preview.snapshotRequired) {
+      dialogError.textContent = t(preview.invalid ? 'aiPlanInvalid' : 'aiPlanSnapshotRequired');
+      paste.focus();
+    } else showPreview(preview,true);
+  }));
+  cancel.addEventListener('click',() => dialog.close());
+  dialog.addEventListener('cancel',event => { if (busy) event.preventDefault(); });
+  dialog.addEventListener('close',() => { paste.value = ''; });
+  $('openTabsCopyClose').addEventListener('click',() => $('openTabsCopyDialog').close());
+  $('openTabsCopyDialog').addEventListener('close',() => { $('openTabsManualCopy').value = ''; });
+  apply.addEventListener('click',() => run(async () => {
+    if (!previewId || apply.disabled) return;
+    apply.disabled = true;
+    const outcome = await ask('apply-tab-preview',{previewId});
+    dialog.close();
+    if (!available) return;
+    const {closed,skipped,grouped,ordered,kept} = outcome;
+    resultLine.textContent = aiPreview ? t('aiPlanResult',closed,grouped,ordered,kept,skipped)
+      : t('cleanupResult',closed,skipped);
+    if (toggle.checked) await loadCleanup();
+    await refresh();
+  }));
+
+  return {
+    setAvailable(value) {
+      if (available === value) return;
+      available = value;
+      $('openTabsTools').hidden = !value;
+      if (value) return;
+      toggle.checked = false;
+      setMode();
+      resultLine.textContent = '';
+      dialog.close();
+      $('openTabsCopyDialog').close();
+    },
+    async copyWindow(windowId, ids, format) {
+      await run(async () => {
+        const {tabs} = await ask('ai-tab-snapshot',{contextOnly:true});
+        await copy(format(tabs.filter(tab => tab.windowId === windowId && ids.has(tab.tabId))));
+      });
+    }
+  };
+}

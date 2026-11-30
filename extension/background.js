@@ -9,6 +9,7 @@ import {savedUrl} from './saved-url.js';
 import {migrateOpeningSettings} from './settings-migration.js';
 import {focusBrowserTab} from './tab-opening.js';
 import {agentTabs,saveOrCloseAgentTabs} from './open-tabs.js';
+import {createTabActions} from './tab-actions.js';
 
 // Handlers displaying text wait for the locale catalog.
 let i18nReady = initI18n(chrome);
@@ -28,6 +29,8 @@ let libraryTab;
 let localStore;
 const libraryUrl = chrome.runtime.getURL('library.html');
 const policy = storagePolicy(chrome.storage.local);
+const tabActions = createTabActions({api:chrome,libraryUrl,listWindows:()=>normalWindows('normal'),
+  getGroupTitles:openGroupTitles,getSettings:()=>call({op:'read_settings'}),save:saveTabWindows});
 const mutating = new Set([...localWrites, 'resolve_conflict', 'undo_organize', 'accept_suggestion', 'reject_suggestion']);
 // Leave space for the locale and frame correlation fields added by sendNative.
 const NATIVE_IMPORT_LIMIT = 16_000_000 - 100;
@@ -127,10 +130,14 @@ async function normalTabs(windowId) {
   if (!await normalWindow(windowId)) return null;
   return (await chrome.tabs.query({windowId})).filter(tab => !tab.incognito);
 }
-async function withGroupTitles(windows) {
+async function openGroupTitles(windows) {
   const titles=new Map();
   for(const {tabs} of windows)for(const tab of tabs)if(tab.groupId>=0&&chrome.tabGroups&&!titles.has(tab.groupId))
     titles.set(tab.groupId,(await chrome.tabGroups.get(tab.groupId).catch(()=>({}))).title);
+  return titles;
+}
+async function withGroupTitles(windows) {
+  const titles=await openGroupTitles(windows);
   return windows.map(window=>({...window,tabs:window.tabs.map(tab=>titles.get(tab.groupId) ? {...tab,groupTitle:titles.get(tab.groupId)} : tab)}));
 }
 
@@ -393,14 +400,18 @@ async function notify(message, undo = false, id = STATUS_NOTIFICATION_ID) {
     ...(undo && supports.notificationButtons ? {buttons: [{title: t('undo')}]} : {})});
 }
 
-async function saveTabs(tabs, name) {
+async function saveTabWindows(windows, close, name) {
   await i18nReady;
-  const result = await saveWindows([{tabs}], call, async ids => {
+  return saveWindows(windows, call, close,
+    {...await saveOptions(), name: name || t('autoNameTabs',new Date().toLocaleString(bcp47())), autoNamed: !name});
+}
+
+async function saveTabs(tabs, name) {
+  const result = await saveTabWindows([{tabs}], async ids => {
     const all=await normalTabs(tabs[0].windowId);
     if(all?.length===ids.length)closingForSave.add(tabs[0].windowId);
     await chrome.tabs.remove(ids);
-  },
-    {...await saveOptions(), name: name || t('autoNameTabs',new Date().toLocaleString(bcp47())), autoNamed: !name});
+  }, name);
   if(result.groups.length){
     await showSaveSuccess(result.groups.reduce((n,g)=>n+g.tab_count,0));
   }else await notify(t('noTabsSaved')).catch(()=>{});
@@ -563,6 +574,7 @@ async function control(request, sender) {
       if((await policy.read()).storageMode===request.mode)return;
       await chrome.storage.local.set({storageMode:request.mode});
       lastSave=undefined;
+      await tabActions.clear();
       await resetTracking();
       await startTracking();
       return;
@@ -573,6 +585,7 @@ async function control(request, sender) {
       const consent=request.snapshots===null ? null :
         {version:1,at:before.consent?.at ?? new Date().toISOString(),snapshots:request.snapshots};
       await chrome.storage.local.set({consent,consentNotice:false});
+      if(!consent)await tabActions.clear();
       await resetTracking();
       await startTracking();
       return;
@@ -590,6 +603,16 @@ async function control(request, sender) {
         pinned:!!tab.pinned,audible:!!tab.audible,
         ...(!supports.favicon && tab.favIconUrl?.startsWith('data:image/') ? {favicon:tab.favIconUrl} : {})
       }))}));
+    }
+    case 'cleanup-list':
+    case 'cleanup-preview':
+    case 'ai-tab-snapshot':
+    case 'ai-plan-preview':
+    case 'apply-tab-preview': {
+      if(!(await policy.read()).permitted)throw Error(t('reviewConsent'));
+      const page=sender.url.split(/[?#]/,1)[0];
+      if(page!==libraryUrl)throw Error(t('errInvalidRequest'));
+      return tabActions.run(request,sender);
     }
     case 'focus-open-tab':
     case 'close-open-tab': {
@@ -644,6 +667,7 @@ async function control(request, sender) {
         if(payload.confirmation!=='DELETE')throw Error(t('errInvalidRequest'));
         const result=await call(payload);
         lastSave=undefined;
+        await tabActions.clear();
         await chrome.storage.session?.remove(liveKey('browser'));
         await resetTracking();
         await scheduleAutosave();

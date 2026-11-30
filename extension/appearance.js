@@ -6,6 +6,10 @@ export const ACCENTS = {
   indigo: '#5b5bd6', blue: '#2563eb', teal: '#0d9488', green: '#16a34a', amber: '#d97706',
   rose: '#e11d48', pink: '#db2777', violet: '#7c3aed', graphite: '#52525b'
 };
+export const THEME_PRESETS = {
+  presetRose: {theme: 'light', accent: ACCENTS.rose, background: 'color', backgroundColor: '#fff1f2'},
+  presetMidnight: {theme: 'dark', accent: ACCENTS.indigo, background: 'color', backgroundColor: '#141426'}
+};
 export const DEFAULT_APPEARANCE = Object.freeze({
   theme: 'system', accent: ACCENTS.indigo, background: 'none',
   backgroundColor: '#fde2ec', image: '', dim: 35

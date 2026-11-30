@@ -404,8 +404,9 @@ export async function saveWindows(windows, write, close, options = {}) {
   for (const tabs of closings) {
     const closable = options.getTab ? await closableTabs(tabs, options.getTab) : tabs;
     if (!closable.length) continue;
-    await close(closable.map(tab => tab.id));
-    savedTabs.push(...closable);
+    const removed = await close(closable.map(tab => tab.id));
+    // A close handler may report partial success for the Undo record.
+    savedTabs.push(...(Array.isArray(removed) ? closable.filter(tab => removed.includes(tab.id)) : closable));
     // A crash between removal and this checkpoint can leave the latest batch unrecorded.
     await options.checkpoint?.(groups, savedTabs);
   }
