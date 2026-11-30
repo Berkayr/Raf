@@ -197,6 +197,9 @@
  "clearSelection": {
   "message": "Clear selection"
  },
+ "closePanel": {
+  "message": "Close panel"
+ },
  "close": {
   "message": "Close"
  },

@@ -197,6 +197,9 @@
  "clearSelection": {
   "message": "取消选择"
  },
+ "closePanel": {
+  "message": "关闭面板"
+ },
  "close": {
   "message": "关闭"
  },

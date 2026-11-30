@@ -23,3 +23,20 @@ export async function openSidePanel(windowId) {
   if (api.sidebarAction?.open) return api.sidebarAction.open();
   return api.sidePanel.open({windowId});
 }
+
+// The library tab and sidebar share a document URL.
+export async function initPanelClose(button, api, view) {
+  if (api.sidebarAction) {
+    if (!api.extension.getViews({type: 'sidebar'}).includes(view)) return;
+    button.onclick = () => api.sidebarAction.close();
+  } else {
+    if (!api.sidePanel || await api.tabs.getCurrent()) return;
+    // Chromium 114 has sidePanel but predates runtime.getContexts.
+    const panels = await api.runtime.getContexts?.({
+      contextTypes: ['SIDE_PANEL'], documentUrls: [view.location.href]
+    });
+    if (panels && !panels.length) return;
+    button.onclick = () => view.close();
+  }
+  button.hidden = false;
+}

@@ -141,6 +141,12 @@ header {
   backdrop-filter: saturate(1.4) blur(14px);
   border-bottom: 1px solid var(--border);
 }
+#closePanel:not([hidden]) {
+  position: fixed; top: 6px; right: 8px; z-index: 31;
+  display: grid; place-items: center; width: 32px; height: 32px; padding: 0;
+}
+#closePanel:not([hidden]) ~ #libraryShell header { padding-right: 48px; }
+#closePanel:not([hidden]) ~ #onboarding { margin-top: max(48px, 9vh); }
 header > div:first-child { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
 .brand { display: inline-flex; align-items: center; gap: 9px; font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
 .brand img { width: 26px; height: 26px; }

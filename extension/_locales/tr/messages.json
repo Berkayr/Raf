@@ -197,6 +197,9 @@
  "clearSelection": {
   "message": "Seçimi kaldır"
  },
+ "closePanel": {
+  "message": "Paneli kapat"
+ },
  "close": {
   "message": "Kapat"
  },

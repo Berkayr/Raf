@@ -197,6 +197,9 @@
  "clearSelection": {
   "message": "चयन हटाएँ"
  },
+ "closePanel": {
+  "message": "पैनल बंद करें"
+ },
  "close": {
   "message": "बंद करें"
  },

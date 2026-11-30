@@ -197,6 +197,9 @@
  "clearSelection": {
   "message": "إلغاء التحديد"
  },
+ "closePanel": {
+  "message": "إغلاق اللوحة"
+ },
  "close": {
   "message": "إغلاق"
  },

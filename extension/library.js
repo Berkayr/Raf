@@ -4,7 +4,7 @@ import {openMode, restoreTabs, restoreGroups, reminderTime, reconcileGroupCards,
   requireOpenTabs, toggleGroupList, hasTabs, mergeSites, normalizeNumericSettings} from './core.js';
 import {createLibraryTab,opensInBackground,openTargetWindow,keepFocus,focusFirstOpened} from './tab-opening.js';
 import {initI18n,applyI18n,t,tp,has,bcp47,direction,LOCALES,NATIVE_NAMES,storedLanguage} from './i18n.js';
-import {api as chrome,supports} from './platform.js';
+import {api as chrome,supports,initPanelClose} from './platform.js';
 import {ACCENTS,THEME_PRESETS,applyAppearance,loadAppearance,saveAppearance,imageToDataUrl} from './appearance.js';
 import {savedUrl,consumeErrorQuery} from './saved-url.js';
 import {DEFAULT_ALLOWLIST} from './cleanup.js';
@@ -18,6 +18,7 @@ import {openTabsReview} from './open-tabs-review.js';
 
 await initI18n(chrome);
 applyI18n(document);
+await initPanelClose(document.getElementById('closePanel'), chrome, window);
 // Use the UI locale for dates and numbers.
 const LOCALE=bcp47();
 
