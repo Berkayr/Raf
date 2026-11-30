@@ -445,6 +445,9 @@ class Raf:
                 known = {key: value for key, value in obj.items()
                          if legacy.KEYS.get(key, key) in request_validation.SETTING_KEYS or key == 'schema'}
                 normalized = legacy.normalize(known)
+                # Match the extension's migration of the removed opening target.
+                if normalized.get('open_target') == 'incognito':
+                    normalized['open_target'] = 'new'
             except (OSError, ValueError, RecursionError) as error:
                 if for_write:
                     self.fail_settings_write(path, error, data)
