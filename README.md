@@ -99,6 +99,10 @@ Raf has no server, no account, no analytics, and no telemetry.
 
 Full details: **[PRIVACY.md](PRIVACY.md)**. Found a security problem? See **[SECURITY.md](SECURITY.md)**.
 
+When the local helper saves `settings.md`, it merges concurrent file edits with the settings Raf changed. If both sides change the same key, Raf keeps the external file in a `.conflict-<timestamp>` copy beside the settings file. The external value takes precedence for that key, and AI approval stays enabled if either side requires it.
+
+**Known Linux limit.** Raf checks the displaced settings file again after publishing. An editor holding the old file descriptor can still complete a write after the final read. If Raf has already removed the old filename, that write can be lost when the editor closes the file.
+
 ## Gallery
 
 <picture>

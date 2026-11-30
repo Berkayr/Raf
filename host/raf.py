@@ -402,7 +402,7 @@ class Raf:
         with self.staged_json(path, value) as temp, self.track_writes(path, replacement=temp):
             os.replace(temp, path)
 
-    def settings(self, *, for_write=False, snapshot=None, claimed=None):
+    def settings(self, *, for_write=False, snapshot=None, claimed=None, invalid=None):
         names = ('settings.md', next(k for k, v in legacy.PATHS.items() if v == 'settings.md'))
         defaults = {'clean_tracking': False, 'excluded_domains': [], 'duplicates': 'allow',
                     'duplicate_title': 'keep', 'autosave_minutes': 15, 'autosave_count': 50,
@@ -428,7 +428,7 @@ class Raf:
             except FileNotFoundError:
                 continue
             except (OSError, ValueError) as error:
-                if for_write:
+                if for_write or invalid is not None:
                     self.fail_settings_write(path, error)
                 LOGGER.warning('Skipping %s: %s', path, error)
                 corrupt = True
@@ -449,7 +449,7 @@ class Raf:
                 if normalized.get('open_target') == 'incognito':
                     normalized['open_target'] = 'new'
             except (OSError, ValueError, RecursionError) as error:
-                if for_write:
+                if for_write or (invalid is not None and data is None):
                     self.fail_settings_write(path, error, data)
                 LOGGER.warning('Skipping %s: %s', path, error)
                 corrupt = True
@@ -468,14 +468,47 @@ class Raf:
                     values[key] = value
         if corrupt or (claimed is None and os.path.lexists(self.settings_pending)):
             values['ai_mode'] = 'approval'
+            if invalid is not None:
+                invalid.append(True)
         return {**defaults, **values}
 
-    def check_settings(self, expected, *, claimed=None):
-        current = {}
-        self.settings(for_write=True, snapshot=current, claimed=claimed)
-        for path, previous in expected.items():
-            if current[path] != previous:
-                self.fail_settings_write(path, ValueError(t('conflict_changed')))
+    @staticmethod
+    def merge_settings(base, ours, theirs):
+        missing = object()
+        value = dict(theirs)
+        overlap = False
+        for key in base.keys() | ours.keys():
+            before = base.get(key, missing)
+            after = ours.get(key, missing)
+            if before == after:
+                continue
+            if before != theirs.get(key, missing):
+                overlap = True
+            elif after is missing:
+                value.pop(key, None)
+            else:
+                value[key] = after
+        if 'approval' in (ours['ai_mode'], theirs['ai_mode']):
+            value['ai_mode'] = 'approval'
+        return value, overlap
+
+    def preserve_settings_edits(self, previous, current):
+        for path, entry in current.items():
+            if entry is None or (previous[path] is not None and previous[path][1] == entry[1]):
+                continue
+            stamp = datetime.now().strftime('%Y%m%d-%H%M%S-%f')
+            with tempfile.NamedTemporaryFile(dir=path.parent, prefix=f'{path.name}.conflict-{stamp}-',
+                                             delete=False) as stream:
+                conflict = Path(stream.name)
+                try:
+                    stream.write(entry[1])
+                    stream.flush()
+                    os.fsync(stream.fileno())
+                except OSError:
+                    stream.close()
+                    conflict.unlink()
+                    raise
+            LOGGER.warning('Preserved a concurrent settings edit in %s', conflict.name)
 
     @staticmethod
     def publish_settings_file(source, target):
@@ -498,40 +531,76 @@ class Raf:
             self.publish_settings_file(saved, conflict)
         saved.unlink(missing_ok=True)
 
-    def write_settings(self, changes):
+    def write_settings(self, base, ours, expected):
         path = self.path('settings.md')
-        expected = {}
-        value = {**self.settings(for_write=True, snapshot=expected), **changes}
-        with self.staged_json(path, value) as temp:
-            self.check_settings(expected)
-            saved = self.settings_pending
-            try:
-                if expected[path] is not None:
-                    if os.name != 'nt':
-                        # Verify hard-link support before moving the existing file.
-                        probe = temp.with_name(temp.name + '-link')
-                        os.link(temp, probe)
-                        probe.unlink()
-                    os.replace(path, saved)
-                self.check_settings(expected, claimed=saved)
+        saved = self.settings_pending
+        for _ in range(3):
+            with ExitStack() as staged:
+                temp = staged.enter_context(self.staged_json(path, ours))
+                current = {}
                 try:
-                    # A sync writer may have already recreated the active path.
-                    self.publish_settings_file(temp, path)
-                except FileExistsError:
-                    self.settings(for_write=True)
-                    self.fail_settings_write(path, ValueError(t('conflict_changed')))
-                if expected[path] is not None:
-                    if self.read_library_bytes(saved) != expected[path][1]:
-                        stamp = datetime.now().strftime('%Y%m%d-%H%M%S-%f')
-                        conflict = path.with_name(f'{path.name}.conflict-{stamp}')
-                        self.publish_settings_file(saved, conflict)
-                        LOGGER.warning('Preserved a concurrent settings edit in %s', conflict.name)
+                    source = self.checked_path(path)
+                    try:
+                        info = source.lstat()
+                    except FileNotFoundError:
+                        info = None
+                    if info is not None:
+                        if not stat.S_ISREG(info.st_mode):
+                            self.fail_settings_write(path, ValueError(t('path_invalid')))
+                        if os.name != 'nt':
+                            # Verify hard-link support before moving the existing file.
+                            probe = temp.with_name(temp.name + '-link')
+                            os.link(temp, probe)
+                            probe.unlink()
+                        try:
+                            os.replace(source, saved)
+                        except FileNotFoundError:
+                            pass
+                    theirs = self.settings(for_write=True, snapshot=current, claimed=saved)
+                    value = ours
+                    if current != expected:
+                        value, overlap = self.merge_settings(base, ours, theirs)
+                        if overlap:
+                            self.preserve_settings_edits(expected, current)
+                    if value != ours:
+                        temp = staged.enter_context(self.staged_json(path, value))
+                    info = temp.stat()
+                    # Keep the published settings newer than, or tied with, the legacy file.
+                    mtime = max(info.st_mtime_ns, *(entry[0] if entry else 0 for entry in current.values()))
+                    if mtime > info.st_mtime_ns:
+                        os.utime(temp, ns=(info.st_atime_ns, mtime))
+                    published = (temp.stat().st_mtime_ns, temp.read_bytes())
+                    try:
+                        self.publish_settings_file(temp, path)
+                    except FileExistsError:
+                        self.settings(for_write=True)
+                        self.fail_settings_write(path, ValueError(t('conflict_changed')))
+                    late = {}
+                    invalid = []
+                    for _ in range(2):
+                        latest = self.settings(snapshot=late, claimed=saved, invalid=invalid)
+                        if late != current:
+                            break
+                    if late == current:
+                        saved.unlink(missing_ok=True)
+                        return value
+                    self.preserve_settings_edits(current, late)
+                    if invalid:
+                        revised = {**value, 'ai_mode': 'approval'}
+                    else:
+                        revised, _ = self.merge_settings(base, ours, latest)
+                    if value['ai_mode'] == 'approval':
+                        revised['ai_mode'] = 'approval'
                     saved.unlink(missing_ok=True)
-            except OSError as error:
-                self.fail_settings_write(path, error)
-            finally:
-                self.recover_settings()
-        return value
+                    if revised == value:
+                        return value
+                    # Reuse the no-overwrite save path for a correction after publication.
+                    base, ours, expected = value, revised, {**late, path: published}
+                except OSError as error:
+                    self.fail_settings_write(path, error)
+                finally:
+                    self.recover_settings()
+        self.fail_settings_write(path, ValueError(t('conflict_changed')))
 
     def fail_settings_write(self, path, error, data=None):
         if data is None:
@@ -1517,9 +1586,6 @@ class Raf:
             return True
         if op == 'cleanup_by_rules':
             return not self.cleanup_candidates()
-        if op == 'write_settings':
-            current = self.settings(for_write=True)
-            return {**current, **a['settings']} == current
         return False
 
     def has_today_backup(self):
@@ -1681,11 +1747,16 @@ class Raf:
                     preview = self._run({**a, 'dry_run': True})
                     if not preview['changed_groups']:
                         return {'ops': preview['ops'], 'changed': 0}
+                if op == 'write_settings':
+                    snapshot = {}
+                    base = self.settings(for_write=True, snapshot=snapshot)
+                    ours = {**base, **a['settings']}
+                    if ours == base:
+                        return base
                 if self.is_noop(op, a):
                     if op == 'save_snapshot': return {'saved': False}
                     if op in ('empty_trash', 'prune_trash'): return {'deleted': 0}
                     if op == 'cleanup_by_rules': return {'ops': [], 'changed': 0}
-                    if op == 'write_settings': return self.settings(for_write=True)
                     if op == 'delete_empty_groups': return {'deleted': 0}
                 critical = op in {'import_onetab', 'import_external', 'merge', 'empty_trash', 'prune_trash', 'resolve_conflict',
                                   'organize', 'undo_organize', 'cleanup_by_rules', 'accept_suggestion',
@@ -1707,7 +1778,12 @@ class Raf:
                 if changes_groups:
                     self._operation_writes = writes
                 try:
-                    result = self.import_external(imported_documents) if op == 'import_external' else self._run(a)
+                    if op == 'write_settings':
+                        result = self.write_settings(base, ours, snapshot)
+                    elif op == 'import_external':
+                        result = self.import_external(imported_documents)
+                    else:
+                        result = self._run(a)
                 finally:
                     self._operation_writes = None
                 if op == 'resolve_conflict':
@@ -1926,8 +2002,6 @@ class Raf:
             self.undo_path.unlink(missing_ok=True)
             self.legacy_undo_path.unlink(missing_ok=True)
             return {'deleted':True}
-        if op == 'write_settings':
-            return self.write_settings(a['settings'])
         if op == 'list_folders':
             return {'folders': [item for _, item in self.read_library_records(self.folder_files(), self.valid_folder)]}
         if op == 'create_folder':
