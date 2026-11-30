@@ -8,6 +8,7 @@
  "backup_entry_invalid": "The backup contains an invalid path",
  "backup_outside_root": "The backup is outside the data folder",
  "backup_path_invalid": "Invalid backup path",
+ "backup_too_large": "The archive exceeds the backup size limits",
  "batch_too_large": "The batch response exceeds the 1 MB limit",
  "cleanup_reason_invalid": "Invalid cleanup reason",
  "cleanup_rejected": "This cleanup suggestion was rejected before",

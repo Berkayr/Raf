@@ -8,6 +8,7 @@
  "backup_entry_invalid": "La sauvegarde contient un chemin non valide",
  "backup_outside_root": "La sauvegarde est en dehors du dossier de données",
  "backup_path_invalid": "Chemin de sauvegarde non valide",
+ "backup_too_large": "L’archive dépasse les limites de taille des sauvegardes",
  "batch_too_large": "La réponse groupée dépasse la limite de 1 Mo",
  "cleanup_reason_invalid": "Motif de nettoyage non valide",
  "cleanup_rejected": "Cette suggestion de nettoyage a déjà été refusée",

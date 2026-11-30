@@ -87,8 +87,8 @@ export function requireOpenTabs(tabs, selected=false){
   return tabs;
 }
 export async function prepareSavedGroups(groups, settings, call, showLibrary){
-  await call({op:'write_last_save',groups:groups.map(g=>({id:g.id,summary:g.summary}))});
   if(settings.open_library_after_save)await showLibrary();
+  await call({op:'write_last_save',groups:groups.map(g=>({id:g.id,summary:g.summary})),tabs:[]});
 }
 export function toggleGroupList(id, list, title, collapsed, expanded, compact){
   if(list.hidden){collapsed.delete(id);expanded.add(id);}
@@ -403,8 +403,11 @@ export async function saveWindows(windows, write, close, options = {}) {
   }
   for (const tabs of closings) {
     const closable = options.getTab ? await closableTabs(tabs, options.getTab) : tabs;
-    if (closable.length) await close(closable.map(tab => tab.id));
+    if (!closable.length) continue;
+    await close(closable.map(tab => tab.id));
     savedTabs.push(...closable);
+    // A crash between removal and this checkpoint can leave the latest batch unrecorded.
+    await options.checkpoint?.(groups, savedTabs);
   }
   return {groups, skipped, savedTabs};
 }

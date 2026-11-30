@@ -227,6 +227,16 @@ class LocalParityTests(unittest.TestCase):
             with self.subTest(index=index, op=steps[index]['op']):
                 self.assertEqual(actual, expected)
 
+    def test_onetab_preview_reports_a_malformed_address_in_both_stores(self):
+        bad = 'https://[invalid | Broken'
+        steps = [{'op': 'preview_onetab', 'text': f'https://example.test | Valid\n{bad}'}]
+        expected = {'invalid': [{'line': 2, 'text': bad}], 'group_count': 1, 'tab_count': 2}
+        with tempfile.TemporaryDirectory() as directory:
+            config = Path(directory) / 'config.json'
+            config.write_text(json.dumps({'data_root': str(Path(directory) / 'data')}), encoding='utf-8')
+            self.assertEqual(raf.Raf(config).run(steps[0]), expected)
+        self.assertEqual(node(steps), [{'result': expected}])
+
     def test_markdown_round_trip_in_both_directions(self):
         group_id, folder_id, tab_id = ('0' * 25 + digit for digit in '123')
         field_data = {'schema': 'raf/v2', 'id': group_id, 'name': 'Native [group]', 'revision': 7,

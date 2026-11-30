@@ -97,6 +97,36 @@ class RevisionThreeTests(unittest.TestCase):
                                          for p in self.raf.root.rglob('*') if p.is_file()})
                 self.assertTrue(broken.exists())
 
+    def test_backup_budgets_reject_entries_before_opening_them(self):
+        self.create()
+        good = self.raf.run({'op': 'backup', 'reason': 'test'})
+        broken = self.raf.path('backups/2026-01/over-budget.zip')
+        broken.parent.mkdir(parents=True, exist_ok=True)
+        relative = broken.relative_to(self.raf.root).as_posix()
+        original_open = zipfile.ZipFile.open
+
+        def guarded_open(archive, member, *args, **kwargs):
+            if Path(archive.filename) == broken:
+                self.fail('Over-budget archive member was opened')
+            return original_open(archive, member, *args, **kwargs)
+
+        for limit, budget, entries in [
+            ('BACKUP_ENTRY_LIMIT', 4096, {'one.txt': 'a' * 4097}),
+            ('BACKUP_BYTES_LIMIT', 4096, {'one.txt': 'a' * 2049, 'two.txt': 'b' * 2049}),
+            ('BACKUP_FILE_LIMIT', 2, {'one.txt': '', 'two.txt': '', 'three.txt': ''}),
+        ]:
+            with self.subTest(limit=limit):
+                with zipfile.ZipFile(broken, 'w') as archive:
+                    for name, value in entries.items():
+                        archive.writestr(name, value)
+                with patch(f'host.raf.{limit}', budget, create=True), \
+                        patch.object(zipfile.ZipFile, 'open', guarded_open):
+                    listed = self.raf.run({'op': 'list_backups'})['backups']
+                    self.assertTrue(next(item for item in listed if item['file'] == relative)['broken'])
+                    self.assertFalse(next(item for item in listed if item['file'] == good['file']).get('broken'))
+                    with self.assertRaises(ValueError):
+                        self.raf.run({'op': 'restore_backup', 'file': relative})
+
     def test_undo_progress_survives_restart_and_failed_atomic_replace(self):
         group = self.create()
         groups = [{'id': group['id'], 'summary': group['summary'], 'trash_file': 'trash/group.md'}]
@@ -114,6 +144,24 @@ class RevisionThreeTests(unittest.TestCase):
         self.assertEqual(self.raf.undo_path.read_bytes(), before)
         self.raf.run({'op': 'delete_last_save'})
         self.assertEqual(restarted.run({'op': 'read_last_save'}), {'groups': []})
+
+    def test_large_undo_record_is_read_in_pages_after_restart(self):
+        group = self.create()
+        groups = [{'id': group['id'], 'summary': group['summary']}]
+        tabs = [{'url': 'https://example.test/' + 'é' * 700 + str(i), 'opened': False}
+                for i in range(750)]
+        self.raf.run({'op': 'write_last_save', 'groups': groups, 'tabs': tabs})
+        restarted = Raf(self.raf.config_path)
+        request = {'op': 'read_last_save', 'paged': True}
+        chunks = []
+        while True:
+            page = restarted.run(request)
+            chunks.append(page['chunk'])
+            if page['next_offset'] is None:
+                break
+            request.update(offset=page['next_offset'], expected_summary=page['summary'])
+        self.assertGreater(len(chunks), 1)
+        self.assertEqual(json.loads(''.join(chunks)), {'groups': groups, 'tabs': tabs})
 
     def test_backup_failure_stops_import_and_counter_guard(self):
         self.create()

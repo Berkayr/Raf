@@ -8,6 +8,7 @@
  "backup_entry_invalid": "Yedekte geçersiz yol",
  "backup_outside_root": "Yedek veri kökü dışında",
  "backup_path_invalid": "Geçersiz yedek yolu",
+ "backup_too_large": "Arşiv yedek boyutu sınırlarını aşıyor",
  "batch_too_large": "Toplu yanıt 1 MB sınırını aşıyor",
  "cleanup_reason_invalid": "Geçersiz ayıklama nedeni",
  "cleanup_rejected": "Ayıklama önerisi reddedilmiş",

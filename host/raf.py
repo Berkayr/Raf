@@ -12,7 +12,7 @@ import time
 import uuid
 import zipfile
 import zlib
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import quote, unquote, urlsplit
@@ -51,6 +51,9 @@ MACOS_MANIFEST_DIRS = [('Brave', 'Library/Application Support/BraveSoftware/Brav
                        ('Firefox', 'Library/Application Support/Mozilla/NativeMessagingHosts'),
                        ('LibreWolf', 'Library/Application Support/LibreWolf/NativeMessagingHosts')]
 LIMIT = 900_000
+BACKUP_FILE_LIMIT = 50_000
+BACKUP_ENTRY_LIMIT = 32 * 1024 * 1024
+BACKUP_BYTES_LIMIT = 256 * 1024 * 1024
 GROUP = re.compile(r'^([0-9A-HJKMNP-TV-Z]{26})--[\w-]+\.md$')
 # Titles may contain escaped brackets and backslashes, or an unescaped opening bracket.
 # Preserve titles such as "[GitHub] ..." and "n8n[DEV]" when reading links.
@@ -109,6 +112,19 @@ def val(raw):
         return json.loads(raw)
     except ValueError:
         return raw.strip().strip('"\'')
+
+
+def response_page(content, summary, request):
+    offset = request.get('offset', 0)
+    expected = request.get('expected_summary')
+    if type(offset) is not int or not 0 <= offset <= len(content):
+        raise ValueError(t('revision_conflict'))
+    if (offset or expected is not None) and expected != summary:
+        raise ValueError(t('revision_conflict'))
+    # JSON may escape one character as six bytes. Keep frame overhead outside the chunk budget.
+    end = offset + LIMIT // 6
+    return {'chunk': content[offset:end], 'summary': summary,
+            'next_offset': end if end < len(content) else None}
 
 
 def parse(text):
@@ -237,7 +253,10 @@ def import_onetab(text):
         address, sep, title = raw.partition(' | ')
         address = address.strip()
         title = title.strip() if sep else address
-        valid = bool(urlsplit(address).scheme in ('https', 'http', 'file', 'chrome', 'chrome-extension'))
+        try:
+            valid = urlsplit(address).scheme in ('https', 'http', 'file', 'chrome', 'chrome-extension')
+        except ValueError:
+            valid = False
         tab = {'id': uid(), 'title': title, 'url': address, 'valid': valid,
                'source_order': source_order}
         source_order += 1
@@ -495,29 +514,49 @@ class Raf:
             else:
                 months.add(month)
 
-    def backup_data(self, archive_path):
-        data = {}
+    def backup_entries(self, archive_path, *, restore=False):
         with zipfile.ZipFile(archive_path) as archive:
-            names = archive.namelist()
-            if len(names) != len(set(names)):
+            entries = archive.infolist()
+            if (len(entries) > BACKUP_FILE_LIMIT
+                    or any(entry.file_size > BACKUP_ENTRY_LIMIT for entry in entries)
+                    or sum(entry.file_size for entry in entries) > BACKUP_BYTES_LIMIT):
+                raise ValueError(t('backup_too_large'))
+            if len({entry.filename for entry in entries}) != len(entries):
                 raise ValueError(t('backup_duplicate_entry'))
-            for name in names:
+            for entry in entries:
+                name = entry.filename
                 if name.startswith('/') or '\\' in name:
                     raise ValueError(t('backup_entry_invalid'))
                 path = self.path(name)
-                content = archive.read(name)  # Reading also verifies the ZIP CRC.
                 normalized = legacy.path_name(name)
                 # Historical snapshots are retained, never restored over recovery history.
-                if normalized.startswith('backups/') or Path(name).name == '.raf.lock' or Path(name).name.startswith('.raf-'):
-                    continue
-                if archive.getinfo(name).is_dir():
+                ignored = (normalized.startswith('backups/') or path.name == '.raf.lock'
+                           or path.name.startswith('.raf-'))
+                if not ignored and entry.is_dir():
                     raise ValueError(t('backup_dir_entry'))
-                if GROUP.fullmatch(Path(name).name):
-                    parse(content.decode('utf-8'))
-                elif name.endswith('.json') or normalized == 'settings.md' or normalized.startswith('folders/'):
+                group = not ignored and GROUP.fullmatch(path.name)
+                settings = not ignored and (name.endswith('.json') or normalized == 'settings.md'
+                                            or normalized.startswith('folders/'))
+                with archive.open(entry) as stream:
+                    chunks = iter(lambda: stream.read(64 * 1024), b'')
+                    if group or settings or (restore and not ignored):
+                        content = b''.join(chunks)
+                        size = len(content)
+                    else:
+                        content = None
+                        size = sum(map(len, chunks))
+                if size != entry.file_size:
+                    raise zipfile.BadZipFile('Backup entry size does not match')
+                if ignored:
+                    continue
+                tabs = None
+                if group:
+                    count = len(parse(content.decode('utf-8'))['tabs'])
+                    if normalized.startswith('groups/'):
+                        tabs = count
+                elif settings:
                     json.loads(content.decode('utf-8'))
-                data[path] = content
-        return data
+                yield path, content, tabs
 
     def backup_list(self):
         folder = self.path('backups')
@@ -530,12 +569,12 @@ class Raf:
                 stat = p.stat()
                 item.update(size=stat.st_size,
                             date=datetime.fromtimestamp(stat.st_mtime).astimezone().isoformat())
-                data = self.backup_data(p)
-                groups = [content for path, content in data.items()
-                          if legacy.path_name(path.relative_to(self.root).as_posix()).startswith('groups/')
-                          and GROUP.fullmatch(path.name)]
-                item.update(group_count=len(groups),
-                            tab_count=sum(len(parse(content.decode('utf-8'))['tabs']) for content in groups))
+                groups = tabs = 0
+                for _, _, count in self.backup_entries(p):
+                    if count is not None:
+                        groups += 1
+                        tabs += count
+                item.update(group_count=groups, tab_count=tabs)
             except (OSError, ValueError, KeyError, TypeError, zipfile.BadZipFile,
                     zlib.error, EOFError, RuntimeError, NotImplementedError) as error:
                 item.update(broken=True, error=type(error).__name__)
@@ -551,7 +590,7 @@ class Raf:
         if not isinstance(relative, str) or not relative.startswith('backups/') or not relative.endswith('.zip'):
             raise ValueError(t('backup_path_invalid'))
         archive_path = self.path(relative)
-        data = self.backup_data(archive_path)
+        data = {path: content for path, content, _ in self.backup_entries(archive_path, restore=True)}
         if save_current:
             self.backup('before-restore')
         before = {p: p.read_bytes() for p in self.backup_files()}
@@ -617,6 +656,21 @@ class Raf:
         doc['text'] = data
         self._group_cache[p] = (key, doc)
         return doc
+
+    @staticmethod
+    def compact_document(doc):
+        return {'fields': doc['fields'], 'summary': doc['summary'],
+                'tabs': [{k: v for k, v in tab.items() if k != 'raw' or not tab.get('id')}
+                         for tab in doc['tabs']]}
+
+    def read_group_page(self, path, request):
+        view = request['view']
+        doc = self.group_document(path, full=view != 'document')
+        if view == 'markdown':
+            content = doc['text']
+        else:
+            content = scalar(self.compact_document(doc) if view == 'document' else doc)
+        return response_page(content, doc['summary'], request)
 
     def rebuild_index(self):
         """Refresh the persistent read model after a write; reads never persist it."""
@@ -927,6 +981,9 @@ class Raf:
         """Only files an operation can overwrite or remove need rollback bytes."""
         if op == 'edit' or op == 'move_to_trash':
             return [self.group_path(a['id'])]
+        if op == 'resolve_conflict':
+            _, original = self.conflict_paths(a['file'])
+            return [original, self.path('backups/counter.json')]
         if op in ('write_settings',):
             return [self.path('settings.md')]
         if op in ('write_last_save', 'delete_last_save'):
@@ -1079,6 +1136,41 @@ class Raf:
         with messages.language((a.get('_locale') if isinstance(a, dict) else None) or self.language):
             return self._dispatch(a)
 
+    def conflict_paths(self, relative):
+        if '.sync-conflict-' not in relative or not relative.startswith('groups/'):
+            raise ValueError(t('conflict_path_invalid'))
+        conflict = self.path(relative)
+        original = conflict.with_name(conflict.name.split('.sync-conflict-', 1)[0] + '.md')
+        if not GROUP.fullmatch(original.name) or not original.exists():
+            raise ValueError(t('conflict_original_missing'))
+        return conflict, original
+
+    def rollback_conflict(self, original, snapshot, created, written):
+        if created:
+            self.path(created).unlink(missing_ok=True)
+        if written and original.exists() and digest(original.read_text(encoding='utf-8')) == written:
+            if original.read_bytes() != snapshot[original]:
+                self.atomic_bytes(original, snapshot[original])
+        counter = self.path('backups/counter.json')
+        if counter in snapshot:
+            if not counter.exists() or counter.read_bytes() != snapshot[counter]:
+                counter.write_bytes(snapshot[counter])
+        else:
+            counter.unlink(missing_ok=True)
+        self._file_list_cache = None
+        self._statistics_cache = None
+
+    def quarantine_conflict(self, request):
+        conflict = self.path(request['file'])
+        if digest(conflict.read_text(encoding='utf-8')) != request['right_summary']:
+            raise ValueError(t('conflict_changed'))
+        quarantine = self.path('conflicts/' + conflict.name)
+        quarantine.parent.mkdir(parents=True, exist_ok=True)
+        if quarantine.exists():
+            quarantine = quarantine.with_name(quarantine.stem + '-' + uid() + '.md')
+        os.replace(conflict, quarantine)
+        return quarantine.relative_to(self.root).as_posix()
+
     def _dispatch(self, a):
         op = a.get('op')
         if op == 'migrate_order':
@@ -1096,7 +1188,7 @@ class Raf:
                               'backup','restore_backup','keep_cleanup','cleanup_by_rules',
                               'accept_suggestion','reject_suggestion','delete_empty_groups',
                               'restore_trash_tab'}:
-            with self.lock():
+            with self.lock(), ExitStack() as rollback:
                 if op == 'backup':
                     return self.backup(a.get('reason', 'manual'))
                 if op == 'restore_backup':
@@ -1130,6 +1222,9 @@ class Raf:
                     expected_trash = len(parse(self.group_path(a['id']).read_text(
                         encoding='utf-8'))['tabs'])
                 result = self._run(a)
+                if op == 'resolve_conflict':
+                    result, allowed_decrease, created, written = result
+                    rollback.callback(self.rollback_conflict, self.path(result['file']), snapshot, created, written)
                 # The file list is cached by the folder's mtime, which on Windows (NTFS) does not
                 # always change in the same tick when a file is moved out. This process just wrote,
                 # so drop the cache instead of trusting the timestamp.
@@ -1142,14 +1237,17 @@ class Raf:
                     allowed = int(a.get('allowed_decrease', 0))
                 elif op == 'empty_trash':
                     allowed = before
+                elif op == 'resolve_conflict':
+                    allowed = allowed_decrease
                 elif op == 'delete_empty_groups':
                     allowed = 0
                 if before - after > allowed:
-                    for p in set(self.files()) - before_paths:
-                        p.unlink(missing_ok=True)
-                    for p, content in snapshot.items():
-                        p.parent.mkdir(parents=True, exist_ok=True)
-                        p.write_bytes(content)
+                    if op != 'resolve_conflict':
+                        for p in set(self.files()) - before_paths:
+                            p.unlink(missing_ok=True)
+                        for p, content in snapshot.items():
+                            p.parent.mkdir(parents=True, exist_ok=True)
+                            p.write_bytes(content)
                     raise ValueError(t('tab_count_dropped'))
                 if before != after:
                     self.record_count()
@@ -1166,6 +1264,9 @@ class Raf:
                     current = {p.relative_to(self.root).as_posix():
                                [p.stat().st_mtime_ns, p.stat().st_size] for p in self.files()}
                     self.write_json(self.signature_path, current)
+                if op == 'resolve_conflict':
+                    result['quarantine'] = self.quarantine_conflict(a)
+                    rollback.pop_all()
                 return result
         return self._run(a)
 
@@ -1207,11 +1308,28 @@ class Raf:
             if not isinstance(ids, list) or len(ids) > 30:
                 raise ValueError(t('read_max_30'))
             docs = {}
+            remaining = []
+            paged = a.get('paged')
+            # Reserve room for the frame envelope and at most 30 deferred IDs.
+            size = 4096
             for ident in ids:
                 p = self.group_path(ident)
+                if ident in docs or ident in remaining:
+                    continue
                 doc = self.group_document(p)
-                docs[ident] = {'fields': doc['fields'], 'tabs': doc['tabs'],
-                               'summary': self.summary(p)['summary']}
+                if paged:
+                    doc = self.compact_document(doc)
+                    cost = len(json.dumps({ident: doc}, ensure_ascii=False).encode('utf-8'))
+                    if size + cost > LIMIT:
+                        remaining.append(ident)
+                        continue
+                    size += cost
+                    docs[ident] = doc
+                else:
+                    docs[ident] = {'fields': doc['fields'], 'tabs': doc['tabs'],
+                                   'summary': self.summary(p)['summary']}
+            if paged:
+                return {'documents': docs, 'remaining': remaining}
             if len(json.dumps(docs, ensure_ascii=False).encode('utf-8')) > LIMIT:
                 raise ValueError(t('batch_too_large'))
             return {'documents': docs}
@@ -1322,6 +1440,9 @@ class Raf:
                     if any(digest(p.read_text(encoding='utf-8')) == group.get('summary')
                            and legacy.markdown(p.read_text(encoding='utf-8')) == current for p in originals if GROUP.fullmatch(p.name)):
                         group['summary'] = digest(current)
+            if a.get('paged'):
+                content = scalar(record)
+                return response_page(content, digest(content), a)
             return record
         if op == 'delete_last_save':
             self.undo_path.unlink(missing_ok=True)
@@ -1396,6 +1517,8 @@ class Raf:
                     'total': len(fs)}
         if op == 'read':
             p = self.group_path(a['id'])
+            if a.get('view') in ('document', 'markdown', 'full'):
+                return self.read_group_page(p, a)
             doc = self.group_document(p, full=True)
             data = doc['text']
             if len(data.encode()) > LIMIT:
@@ -1607,15 +1730,10 @@ class Raf:
             return {'text':data, **parse(data)}
         if op == 'conflicts':
             return {'files': [p.relative_to(self.root).as_posix() for p in self.root.rglob('*')
-                                 if p.is_file() and '.sync-conflict-' in p.name] if self.root.exists() else []}
+                                 if p.is_file() and '.sync-conflict-' in p.name
+                                 and p.relative_to(self.root).parts[0] != 'conflicts'] if self.root.exists() else []}
         if op == 'read_conflict' or op == 'resolve_conflict':
-            relative = a['file']
-            if '.sync-conflict-' not in relative or not relative.startswith('groups/'):
-                raise ValueError(t('conflict_path_invalid'))
-            conflict = self.path(relative)
-            original = conflict.with_name(conflict.name.split('.sync-conflict-', 1)[0] + '.md')
-            if not GROUP.fullmatch(original.name) or not original.exists():
-                raise ValueError(t('conflict_original_missing'))
+            conflict, original = self.conflict_paths(a['file'])
             left = original.read_text(encoding='utf-8')
             right = conflict.read_text(encoding='utf-8')
             ldoc, rdoc = parse(left), parse(right)
@@ -1624,12 +1742,16 @@ class Raf:
             if digest(left) != a.get('left_summary') or digest(right) != a.get('right_summary'):
                 raise ValueError(t('conflict_changed'))
             choice = a.get('choice')
+            allowed_decrease, created, written = 0, None, None
             if choice == 'right':
-                self.atomic(original, right)
+                allowed_decrease = max(0, len(ldoc['tabs']) - len(rdoc['tabs']))
+                written = self.atomic(original, right)
             elif choice == 'both':
-                self.create({'name':t('name_conflict_suffix', name=rdoc['fields'].get('name', t('name_conflict_copy'))),
-                             'tabs':rdoc['tabs'], 'skip_duplicates':True, 'fields':{k:v for k,v in rdoc['fields'].items()
-                                                                      if k not in ('id','schema','revision')}})
+                created = self.create({
+                    'name': t('name_conflict_suffix', name=rdoc['fields'].get('name', t('name_conflict_copy'))),
+                    'tabs': rdoc['tabs'], 'skip_duplicates': True,
+                    'fields': {k: v for k, v in rdoc['fields'].items() if k not in ('id', 'schema', 'revision')}
+                })['file']
             elif choice == 'merge':
                 tabs = list(ldoc['tabs'])
                 known = {t['id'] for t in tabs if t['id']}
@@ -1639,15 +1761,11 @@ class Raf:
                 fields = ldoc['fields']
                 fields['revision'] = max(fields['revision'], rdoc['fields'].get('revision', 1)) + 1
                 fields['updated'] = now()
-                self.atomic(original, render(fields, tabs))
+                written = self.atomic(original, render(fields, tabs))
             elif choice != 'left':
                 raise ValueError(t('conflict_choice_invalid'))
-            quarantine = self.path('conflicts/' + conflict.name)
-            quarantine.parent.mkdir(parents=True, exist_ok=True)
-            if quarantine.exists(): quarantine = quarantine.with_name(quarantine.stem + '-' + uid() + '.md')
-            os.replace(conflict, quarantine)
-            return {'choice':choice, 'file':original.relative_to(self.root).as_posix(),
-                    'quarantine':quarantine.relative_to(self.root).as_posix()}
+            result = {'choice': choice, 'file': original.relative_to(self.root).as_posix()}
+            return result, allowed_decrease, created, written
         if op == 'changes':
             changes = []
             current = {}

@@ -61,7 +61,7 @@ test('saving keeps the library closed by default',async()=>{
   assert.deepEqual(calls,['write_last_save']);
   await prepareSavedGroups([{id:'g',summary:'h'}],{open_library_after_save:true},
     async payload=>calls.push(payload.op),async()=>calls.push('library'));
-  assert.deepEqual(calls.slice(1),['write_last_save','library']);
+  assert.deepEqual(calls.slice(1),['library','write_last_save']);
 });
 
 test('serial bulk opening creates tabs in source order even when lookups finish out of order',async()=>{

@@ -8,6 +8,7 @@
  "backup_entry_invalid": "备份中有无效路径",
  "backup_outside_root": "备份不在数据文件夹中",
  "backup_path_invalid": "无效的备份路径",
+ "backup_too_large": "压缩包超出备份大小限制",
  "batch_too_large": "批量响应超过 1 MB 限制",
  "cleanup_reason_invalid": "无效的清理原因",
  "cleanup_rejected": "此清理建议之前已被拒绝",

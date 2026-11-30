@@ -428,7 +428,12 @@ function parseOneTab(text, uid) {
     const sep = raw.indexOf(' | ');
     const url = (sep < 0 ? raw : raw.slice(0, sep)).trim();
     const title = sep < 0 ? url : raw.slice(sep + 3).trim();
-    const valid = /^(?:https?|file|chrome|chrome-extension):/i.test(url);
+    let valid = false;
+    try {
+      valid = /^(?:https?|file|chrome|chrome-extension):$/u.test(new URL(url).protocol);
+    } catch {
+      // Keep the row and include its line number in the preview.
+    }
     group.push({id: uid(), title, url, source_order: index++});
     if (!valid) invalid.push({line: line + 1, text: raw});
   }
@@ -507,12 +512,13 @@ export function externalImportFiles(groups, source, fallbackName, sizeError) {
 }
 
 // Normalize legacy helper headers while preserving current Markdown exports.
-export function portableGroup(doc) {
+export async function portableGroup(doc, readFull) {
   try {
     parseMarkdown(doc.text);
     return doc.text;
   } catch {
-    return header(doc.fields) + renderBody(doc.fields, doc.tabs, extras(doc.body), idGenerator(() => new Date()));
+    const {fields, tabs, body} = await readFull();
+    return header(fields) + renderBody(fields, tabs, extras(body), idGenerator(() => new Date()));
   }
 }
 

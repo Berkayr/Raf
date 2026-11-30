@@ -5,7 +5,7 @@ import {filterOpenTabs} from './open-tabs.js';
 
 const event=()=>({listener:null,addListener(listener){this.listener=listener;}});
 
-function backgroundApi(){
+function backgroundApi(handleNative = () => undefined){
   const opened=[], queries=[], posts=[], notices=[], notifications=[];
   const data={settingsSchema:'raf/v2'};
   const events={installed:event(),message:event(),alarm:event(),action:event(),created:event(),updated:event()};
@@ -19,7 +19,7 @@ function backgroundApi(){
       const port={onMessage:event(),onDisconnect:event(),disconnect(){}};
       port.postMessage=request=>{
         posts.push(request);
-        const result={status:{host:'helper'},read_settings:{autosave_minutes:15,open_target:'incognito'},
+        const result=handleNative(request) ?? {status:{host:'helper'},read_settings:{autosave_minutes:15,open_target:'incognito'},
           create:{id:'saved',summary:'verified',tab_count:1},save_snapshot:{saved:true},
           list:{groups:[{id:'g',name:`Q&A <"docs">'new'`}]}}[request.op];
         queueMicrotask(()=>port.onMessage.listener({ok:true,result,_raf_id:request._raf_id}));
@@ -206,3 +206,61 @@ async function checkOpenTabs({api,send}) {
     Object.assign(api.tabs,originalTabs);
   }
 }
+
+test('undo after a background restart reopens only tabs the save closed', async t => {
+  const tabs = [
+    {id:1, windowId:1, url:'https://fixture.test/closed'},
+    {id:2, windowId:1, url:'https://fixture.test/old'},
+    {id:3, windowId:1, url:'https://fixture.test/pending'}
+  ];
+  let record;
+  const mock=backgroundApi(request=>{
+    if(request.op==='write_last_save'){
+      const {groups,tabs}=request;
+      record=structuredClone({groups,tabs});
+      return {};
+    }
+    if(request.op==='read_last_save')return record;
+    if(request.op==='read')return {tabs};
+    if(request.op==='move_to_trash')return {file:'trash/group.md'};
+  });
+  const removed=[];
+  mock.api.tabs.query=async()=>tabs;
+  mock.api.tabs.get=async id=>id===2 ? {...tabs[1],url:'https://fixture.test/new'} :
+    id===3 ? {...tabs[2],pendingUrl:'https://fixture.test/next'} : tabs[0];
+  mock.api.tabs.remove=async ids=>removed.push(...ids);
+  mock.grant();
+  mock.data.storageMode='helper';
+  mock.data.consent={version:1,at:'2026-11-30',snapshots:false};
+  globalThis.chrome=mock.api;
+  Object.assign((await import('./platform.js')).api,mock.api);
+  t.after(()=>{delete globalThis.chrome;});
+  await import('./background.js?undo-save');
+  assert.equal((await mock.send({type:'save-all'})).ok,true);
+  assert.deepEqual(removed,[1]);
+  assert.deepEqual(record.tabs,[{url:tabs[0].url,opened:false}]);
+  await import('./background.js?undo-restarted');
+  assert.equal((await mock.send({type:'undo-save'})).ok,true);
+  assert.deepEqual(mock.opened.map(tab=>tab.url),[tabs[0].url]);
+});
+
+test('a removed tab reminder leaves the group reminder intact', async t => {
+  const due='2026-12-01T09:00:00+00:00';
+  const doc={fields:{name:'Group',revision:1,snooze_until:due},tabs:[],summary:'current'};
+  const mock=backgroundApi(request=>{
+    if(request.op==='read')return doc;
+    if(request.op==='edit'){Object.assign(doc.fields,request.fields);return {};}
+  });
+  mock.grant();
+  mock.data.storageMode='helper';
+  globalThis.chrome=mock.api;
+  Object.assign((await import('./platform.js')).api,mock.api);
+  t.after(()=>{delete globalThis.chrome;});
+  await import('./background.js?reminder');
+  await mock.events.alarm.listener({name:'reminder:g:removed'});
+  assert.deepEqual(mock.notifications,[]);
+  assert.equal(doc.fields.snooze_until,due);
+  await mock.events.alarm.listener({name:'reminder:g:all'});
+  assert.equal(mock.notifications.length,1);
+  assert.equal(doc.fields.snooze_until,null);
+});

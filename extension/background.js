@@ -3,7 +3,7 @@ import {initI18n, t, tp, bcp47, LOCALES} from './i18n.js';
 import {api as chrome, supports, openSidePanel} from './platform.js';
 import {createLocalStore, localOperations, localWrites} from './local-store.js';
 import {idbAdapter} from './local-store-idb.js';
-import {exportHelper, importHelper} from './helper-transfer.js';
+import {exportHelper, importHelper, readHelperGroup, readHelperGroups, readHelperRecord} from './helper-transfer.js';
 import {storagePolicy, trustedSender, validLocale} from './storage-policy.js';
 import {savedUrl} from './saved-url.js';
 import {migrateOpeningSettings} from './settings-migration.js';
@@ -240,7 +240,14 @@ async function saveOptions() {
   return {getTab: id => chrome.tabs.get(id), tabMeta, system: status.platform,
     cleanTracking: !!settings.clean_tracking,
     excludedDomains: settings.excluded_domains || [],
-    prepare: groups => prepareSavedGroups(groups,settings,call,showLibrary),
+    prepare: async groups => {
+      await prepareSavedGroups(groups,settings,call,showLibrary);
+      lastSave = {groups, tabs:[]};
+    },
+    checkpoint: async (groups,tabs) => {
+      lastSave = {groups,tabs:tabs.map(({url})=>({url}))};
+      await writeUndoRecord(lastSave);
+    },
     rollback: group => call({op: 'move_to_trash', id: group.id, expected_summary: group.summary})};
 }
 async function scheduleAutosave() {
@@ -253,6 +260,11 @@ async function scheduleAutosave() {
 function undoSave() {
   if(!undoPending)undoPending=exclusive(resumeUndoSave).finally(()=>{undoPending=null;});
   return undoPending;
+}
+function writeUndoRecord({groups,tabs}) {
+  return call({op:'write_last_save',
+    groups:groups.map(({id,summary,trash_file})=>({id,summary,trash_file})),
+    tabs:tabs.map(({url,opened})=>({url,opened:Boolean(opened)}))});
 }
 async function resumeUndoSave() {
   let saved=lastSave;
@@ -272,9 +284,7 @@ async function resumeUndoSave() {
       if(!url)throw Error(t('errUnopenable',String(tab.blocked_url||tab.url||'').slice(0,200)));
       return chrome.tabs.create({url,active:false});
     },
-    progress => call({op:'write_last_save',
-      groups:progress.groups.map(({id,summary,trash_file})=>({id,summary,trash_file})),
-      tabs:progress.tabs.map(({url,opened})=>({url,opened}))}));
+    writeUndoRecord);
   await call({op:'delete_last_save'});
   lastSave = null;
   await notify(t('undoDone'));
@@ -348,6 +358,9 @@ async function call(request) {
     const run = payload => nativeCall({...payload, _locale: request._locale ?? bcp47()});
     if (request.op === 'export_library') result = await exportHelper(run);
     else if (request.op === 'import_library') result = await importHelper(run, request.files);
+    else if (request.op === 'read') result = await readHelperGroup(run, request.id);
+    else if (request.op === 'read_many') result = await readHelperGroups(run, request.ids);
+    else if (request.op === 'read_last_save') result = await readHelperRecord(run);
     else if (request.op === 'import_external') {
       if (new TextEncoder().encode(JSON.stringify(request)).length > NATIVE_IMPORT_LIMIT)
         throw Error(t('errImportHelperLimit'));
@@ -381,7 +394,6 @@ async function saveTabs(tabs, name) {
   },
     {...await saveOptions(), name: name || t('autoNameTabs',new Date().toLocaleString(bcp47())), autoNamed: !name});
   if(result.groups.length){
-    lastSave = {groups: result.groups, tabs: result.savedTabs};
     await showSaveSuccess(result.groups.reduce((n,g)=>n+g.tab_count,0));
   }else await notify(t('noTabsSaved')).catch(()=>{});
   return result;
@@ -396,7 +408,6 @@ async function saveAll(tab) {
     if(win && (await normalTabs(win.id))?.length===ids.length)closingForSave.add(win.id);
     await chrome.tabs.remove(ids);
   }, await saveOptions());
-  if (result.groups.length) lastSave = {groups: result.groups, tabs: result.savedTabs};
   const count = result.groups.reduce((n, g) => n + g.tab_count, 0);
   if(count)await showSaveSuccess(count);
   await notify(count?t('savedSummary',tp('nTabs',count),tp('nTabs',result.skipped)):t('noTabsSaved'),!!count)
@@ -639,6 +650,7 @@ chrome.alarms.onAlarm.addListener(async alarm => {
     try{await exclusive(async()=>{
       const doc=await call({op:'read',id:groupId});
       const tab=tabId==='all'?null:doc.tabs.find(t=>t.id===tabId);
+      if(tabId!=='all'&&!tab)return;
       await notify(t('reminderDue',tab?tab.title:doc.fields.name),false,notificationId);
       const tabs=tab?doc.tabs.map(t=>t.id===tabId?{...t,snooze_until:null}:t):undefined;
       await call({op:'edit',id:groupId,expected_revision:doc.fields.revision,

@@ -8,6 +8,7 @@
  "backup_entry_invalid": "बैकअप में एक अमान्य पथ है",
  "backup_outside_root": "बैकअप डेटा फ़ोल्डर के बाहर है",
  "backup_path_invalid": "अमान्य बैकअप पथ",
+ "backup_too_large": "संग्रह बैकअप की आकार सीमाओं से बड़ा है",
  "batch_too_large": "बैच उत्तर 1 MB सीमा से बड़ा है",
  "cleanup_reason_invalid": "अमान्य सफ़ाई कारण",
  "cleanup_rejected": "यह सफ़ाई सुझाव पहले अस्वीकार किया जा चुका है",

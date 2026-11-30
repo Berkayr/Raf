@@ -1,5 +1,30 @@
 import {helperGroup, importFiles, portableGroup} from './local-store.js';
 
+async function readPages(run, request, view, expectedSummary) {
+  let offset = 0;
+  const chunks = [];
+  do {
+    const page = await run({...request, offset, expected_summary: expectedSummary});
+    if (page.next_offset === undefined) return page; // Older helpers return the whole document.
+    chunks.push(page.chunk);
+    expectedSummary = page.summary;
+    offset = page.next_offset;
+  } while (offset !== null);
+  const content = chunks.join('');
+  return view === 'markdown' ? {text: content, summary: expectedSummary} : JSON.parse(content);
+}
+
+export const readHelperGroup = (run, id, view = 'document', expectedSummary) =>
+  readPages(run, {op: 'read', id, view}, view, expectedSummary);
+
+export const readHelperRecord = run => readPages(run, {op: 'read_last_save', paged: true});
+
+export async function readHelperGroups(run, ids) {
+  const {documents, remaining = []} = await run({op: 'read_many', ids, paged: true});
+  for (const id of remaining) documents[id] = await readHelperGroup(run, id);
+  return {documents};
+}
+
 export async function exportHelper(run) {
   const [{folders}, settings] = await Promise.all([
     run({op: 'list_folders'}), run({op: 'read_settings'})
@@ -11,8 +36,9 @@ export async function exportHelper(run) {
   while (page != null) {
     const result = await run({op: 'list', page, size: 100});
     for (const group of result.groups) {
-      const doc = await run({op: 'read', id: group.id});
-      files[group.file] = portableGroup(doc);
+      const doc = await readHelperGroup(run, group.id, 'markdown');
+      files[group.file] = await portableGroup(doc,
+        () => readHelperGroup(run, group.id, 'full', doc.summary));
     }
     page = result.next_page;
   }

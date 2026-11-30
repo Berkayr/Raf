@@ -8,6 +8,7 @@
  "backup_entry_invalid": "تحتوي النسخة على مسار غير صالح",
  "backup_outside_root": "النسخة الاحتياطية خارج مجلد البيانات",
  "backup_path_invalid": "مسار نسخة احتياطية غير صالح",
+ "backup_too_large": "يتجاوز الأرشيف حدود حجم النسخة الاحتياطية",
  "batch_too_large": "الاستجابة المجمّعة تتجاوز حد 1 ميغابايت",
  "cleanup_reason_invalid": "سبب تنظيف غير صالح",
  "cleanup_rejected": "سبق رفض اقتراح التنظيف هذا",

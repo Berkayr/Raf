@@ -8,6 +8,7 @@
  "backup_entry_invalid": "La copia contiene una ruta no válida",
  "backup_outside_root": "La copia está fuera de la carpeta de datos",
  "backup_path_invalid": "Ruta de copia no válida",
+ "backup_too_large": "El archivo supera los límites de tamaño de las copias de seguridad",
  "batch_too_large": "La respuesta por lotes supera el límite de 1 MB",
  "cleanup_reason_invalid": "Motivo de limpieza no válido",
  "cleanup_rejected": "Esta sugerencia de limpieza ya se rechazó",

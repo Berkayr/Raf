@@ -6,7 +6,7 @@ import {savedUrl, errorQuery,consumeErrorQuery} from './saved-url.js';
 import {createLibraryTab} from './tab-opening.js';
 import {buildLiveTabs, eligible, saveWindows} from './core.js';
 import {LOCALES} from './i18n.js';
-import {exportHelper, importHelper} from './helper-transfer.js';
+import {exportHelper, importHelper, readHelperGroups} from './helper-transfer.js';
 import {createLocalStore} from './local-store.js';
 
 function storage(initial={}) {
@@ -160,4 +160,44 @@ test('helper transfer uses existing native operations and remaps parent and grou
   const importedFolder=current.folders.find(item=>item.name==='Child');
   assert.equal(importedFolder.parent,current.folders.find(item=>item.name==='Parent').id);
   assert.equal(current.groups[0].folder,importedFolder.id);
+});
+
+test('helper group batches fetch deferred documents without dropping their tabs', async () => {
+  const document={fields:{name:'Deferred'},summary:'checked',tabs:[{url:'https://fixture.test'}]};
+  const serialized=JSON.stringify(document);
+  const result=await readHelperGroups(async request=>{
+    if(request.op==='read_many'){
+      assert.equal(request.paged,true);
+      return {documents:{small:{tabs:[]}},remaining:['deferred']};
+    }
+    assert.equal(request.id,'deferred');
+    assert.equal(request.view,'document');
+    if(request.offset===0)return {chunk:serialized.slice(0,20),summary:'checked',next_offset:20};
+    assert.equal(request.expected_summary,'checked');
+    assert.equal(request.offset,20);
+    return {chunk:serialized.slice(20),summary:'checked',next_offset:null};
+  },['small','deferred']);
+  assert.deepEqual(result,{documents:{small:{tabs:[]},deferred:document}});
+});
+
+test('helper export reconstructs Markdown across native response pages', async () => {
+  const source=memoryStore();
+  const group=await source.run({op:'create',name:'Long group',tabs:Array.from({length:500},(_,i)=>({
+    title:'Tab '+i,url:'https://example.test/'+i+'/'+ 'x'.repeat(1000)
+  }))});
+  const expected=await source.run({op:'export_library'});
+  const offsets=[];
+  const result=await exportHelper(async request=>{
+    if(request.op!=='read')return source.run(request);
+    assert.equal(request.view,'markdown');
+    const text=expected.files[group.file];
+    const {summary}=group;
+    const offset=request.offset;
+    offsets.push(offset);
+    if(offset)assert.equal(request.expected_summary,summary);
+    const end=Math.min(offset+250_000,text.length);
+    return {chunk:text.slice(offset,end),summary,next_offset:end===text.length?null:end};
+  });
+  assert.ok(offsets.length>1);
+  assert.deepEqual(result,expected);
 });

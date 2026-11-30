@@ -165,6 +165,52 @@ class RafTests(unittest.TestCase):
             call({'op':'move_to_trash','id':created['id']})
             self.assertEqual(call({'op':'list'})['total'],0)
 
+    def test_large_group_read_and_export_fit_native_frames(self):
+        script = Path(__file__).parent.parent / 'host' / 'raf.py'
+        urls = [f'https://example.test/{i}/' + 'é' * 480 for i in range(500)]
+        with subprocess.Popen([sys.executable, str(script), '--config', str(self.config)],
+                              stdin=subprocess.PIPE, stdout=subprocess.PIPE) as process:
+            def call(message):
+                payload = json.dumps({**message, '_raf_id': 1}, ensure_ascii=False).encode()
+                process.stdin.write(struct.pack('<I', len(payload)) + payload)
+                process.stdin.flush()
+                response = receive(process.stdout)
+                self.assertTrue(response['ok'], response)
+                return response['result']
+
+            item = call({'op': 'create', 'name': 'Large', 'tabs': [
+                {'title': f'Tab {i}', 'url': url} for i, url in enumerate(urls)]})
+            small = self.create()
+            ident = item['id']
+            another = call({'op': 'create', 'name': 'Another large group', 'tabs': [
+                {'title': f'Tab {i}', 'url': url} for i, url in enumerate(urls)]})
+            batch = call({'op': 'read_many', 'ids': [another['id'], ident, small['id']], 'paged': True})
+            self.assertEqual(batch['remaining'], [ident])
+            self.assertEqual(list(batch['documents']), [another['id'], small['id']])
+
+            def read(view):
+                request = {'op': 'read', 'id': ident, 'view': view, 'offset': 0}
+                pages = []
+                while True:
+                    page = call(request)
+                    pages.append(page['chunk'])
+                    if page['next_offset'] is None:
+                        break
+                    request.update(offset=page['next_offset'], expected_summary=page['summary'])
+                return pages
+
+            first = call({'op': 'read', 'id': ident, 'view': 'document'})
+            with self.assertRaisesRegex(ValueError, 'Revision conflict'):
+                self.raf.run({'op': 'read', 'id': ident, 'view': 'document',
+                              'offset': first['next_offset'], 'expected_summary': another['summary']})
+            pages = read('document')
+            self.assertGreater(len(pages), 1)
+            document = json.loads(''.join(pages))
+            self.assertEqual([tab['url'] for tab in document['tabs']], urls)
+            markdown = ''.join(read('markdown'))
+            self.assertEqual(markdown, self.raf.path(item['file']).read_text(encoding='utf-8'))
+            self.assertEqual([tab['url'] for tab in parse(markdown)['tabs']], urls)
+
     def test_native_process_accepts_browser_arguments(self):
         script=Path(__file__).parent.parent/'host'/'raf.py'
         with subprocess.Popen([sys.executable,str(script),'--config',str(self.config),
@@ -232,6 +278,43 @@ class RafTests(unittest.TestCase):
         self.assertEqual(merged_tabs[0]['added'],original_date)
         self.assertIsNone(merged_tabs[1]['added'])
         self.assertFalse(conflict.exists())
+
+    def test_keep_right_accepts_the_confirmed_smaller_group(self):
+        item = self.create()
+        path = self.raf.group_path(item['id'])
+        doc = parse(path.read_text(encoding='utf-8'))
+        right = render(doc['fields'], [])
+        conflict = path.with_name(path.stem + '.sync-conflict-test.md')
+        conflict.write_text(right, encoding='utf-8')
+        relative = conflict.relative_to(self.raf.root).as_posix()
+        result = self.raf.run({'op': 'resolve_conflict', 'file': relative, 'choice': 'right',
+                               'left_summary': item['summary'], 'right_summary': digest(right)})
+        self.assertEqual(path.read_text(encoding='utf-8'), right)
+        self.assertEqual(self.raf.path(result['quarantine']).read_text(encoding='utf-8'), right)
+        self.assertEqual(self.raf.run({'op': 'conflicts'})['files'], [])
+
+    def test_failed_quarantine_leaves_conflict_and_original_available(self):
+        item = self.create()
+        path = self.raf.group_path(item['id'])
+        original = path.read_text(encoding='utf-8')
+        doc = parse(original)
+        right = render({**doc['fields'], 'name': 'Right'}, doc['tabs'])
+        conflict = path.with_name(path.stem + '.sync-conflict-test.md')
+        conflict.write_text(right, encoding='utf-8')
+        relative = conflict.relative_to(self.raf.root).as_posix()
+        replace = os.replace
+
+        def fail_quarantine(source, destination):
+            if source == conflict:
+                raise OSError('quarantine failed')
+            replace(source, destination)
+
+        with patch('host.raf.os.replace', side_effect=fail_quarantine):
+            with self.assertRaisesRegex(OSError, 'quarantine failed'):
+                self.raf.run({'op': 'resolve_conflict', 'file': relative, 'choice': 'right',
+                              'left_summary': item['summary'], 'right_summary': digest(right)})
+        self.assertEqual(path.read_text(encoding='utf-8'), original)
+        self.assertEqual(self.raf.run({'op': 'conflicts'})['files'], [relative])
 
     def test_tab_metadata_roundtrip_and_old_file(self):
         item=self.raf.run({'op':'create','name':'History','system':'windows','tabs':[
