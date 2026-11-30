@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createLibraryTab,opensInBackground,openTargetWindow,keepFocus} from './tab-opening.js';
+import {createLibraryTab,opensInBackground,openTargetWindow,keepFocus,focusFirstOpened} from './tab-opening.js';
 
 function chromeMock(existing=[]){
   const calls=[];let current={id:7,url:'about:blank',active:false};let listener;
@@ -70,4 +70,17 @@ test('focus returns to Raf and sidebars require no tab',async()=>{
   assert.equal(await keepFocus(mock.chrome,{id:9,windowId:4}),true);
   assert.deepEqual(mock.calls,[['window',4,{focused:true}],['update',9,{active:true}]]);
   assert.equal(await keepFocus(mock.chrome,undefined),false);
+});
+
+test('foreground bulk open focuses the first opened tab, background keeps focus', async () => {
+  const calls=[];
+  const chrome={windows:{update:async(id,info)=>calls.push(['window',id,info])},
+    tabs:{update:async(id,info)=>calls.push(['tab',id,info])}};
+  const opened=[undefined,{id:7,windowId:2},{id:8,windowId:2}];
+  await focusFirstOpened(chrome,opened,true);
+  assert.deepEqual(calls,[]);
+  await focusFirstOpened(chrome,opened,false);
+  assert.deepEqual(calls,[['window',2,{focused:true}],['tab',7,{active:true}]]);
+  await focusFirstOpened(chrome,[],false);
+  assert.equal(calls.length,2);
 });

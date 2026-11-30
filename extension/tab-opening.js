@@ -15,6 +15,12 @@ export async function focusBrowserTab(chrome, tab){
   await chrome.tabs.update(tab.id,{active:true});
 }
 
+// Bulk opens create every tab inactive; in foreground mode the first opened tab takes focus afterwards.
+export async function focusFirstOpened(chrome, opened, background){
+  const first=opened.find(tab=>tab?.id!=null&&tab.windowId!=null);
+  if(!background&&first)await focusBrowserTab(chrome,first);
+}
+
 export function discardWhenCommitted(chrome, tabId, timeout=8000){
   return new Promise(resolve=>{
     let finished=false;

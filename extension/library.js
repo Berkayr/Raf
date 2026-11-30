@@ -2,7 +2,7 @@ import {LEGACY_AUTO_NAME,migrateUiPrefs,visibleFolderIds,hasAiHistory} from './s
 import {openMode, restoreTabs, restoreGroups, reminderTime, reconcileGroupCards,
   computeStatistics, timeBuckets, openingPlan, matchesColorAndTag, sortGroups,
   requireOpenTabs, toggleGroupList, hasTabs, mergeSites, normalizeNumericSettings} from './core.js';
-import {createLibraryTab,opensInBackground,openTargetWindow,keepFocus} from './tab-opening.js';
+import {createLibraryTab,opensInBackground,openTargetWindow,keepFocus,focusFirstOpened} from './tab-opening.js';
 import {initI18n,applyI18n,t,tp,has,bcp47,direction,LOCALES,NATIVE_NAMES,storedLanguage} from './i18n.js';
 import {api as chrome,supports} from './platform.js';
 import {ACCENTS,applyAppearance,loadAppearance,saveAppearance,imageToDataUrl} from './appearance.js';
@@ -606,6 +606,7 @@ async function openItems(items, event = {}, single = false) {
     if(showProgress)$('alert').textContent='';
   }
   if(windowId&&background)await keepFocus(chrome,self);
+  if(!single)await focusFirstOpened(chrome,all,background);
   await refresh();
   return all;
 }
