@@ -20,8 +20,9 @@ PAYLOADS = {
 
 class SettingsMatrixTests(unittest.TestCase):
     def test_first_settings_save_merges_atomic_legacy_edit_at_publication(self):
-        for after_publish in (False, True):
-            with self.subTest(after_publish=after_publish), tempfile.TemporaryDirectory() as tmp:
+        for legacy_exists, after_publish in itertools.product((False, True), repeat=2):
+            with self.subTest(legacy_exists=legacy_exists, after_publish=after_publish), \
+                    tempfile.TemporaryDirectory() as tmp:
                 root = Path(tmp, 'data')
                 (root / 'groups').mkdir(parents=True)
                 config = Path(tmp, 'config.json')
@@ -29,7 +30,8 @@ class SettingsMatrixTests(unittest.TestCase):
                 raf = Raf(config, auto_migrate=False)
                 legacy, current = root / 'ayarlar.md', root / 'settings.md'
                 seed = {**raf.settings(), 'open_limit': 32}
-                legacy.write_text(json.dumps(seed), encoding='utf-8')
+                if legacy_exists:
+                    legacy.write_text(json.dumps(seed), encoding='utf-8')
                 peer = root / '.sync-settings.tmp'
                 incoming = json.dumps({**seed, 'open_limit': 73, 'ai_mode': 'approval'}).encode('utf-8')
                 peer.write_bytes(incoming)
@@ -40,6 +42,7 @@ class SettingsMatrixTests(unittest.TestCase):
                     if target != current or not peer.exists():
                         return publish(source, target, *args, **kwargs)
                     self.assertFalse(current.exists())
+                    self.assertEqual(legacy.exists(), legacy_exists)
                     if not after_publish:
                         os.replace(peer, legacy)
                     publish(source, target, *args, **kwargs)

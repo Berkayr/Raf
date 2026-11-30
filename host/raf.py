@@ -539,7 +539,6 @@ class Raf:
 
     def write_settings(self, base, ours, expected):
         path = self.path('settings.md')
-        old = self.root / 'ayarlar.md'
         saved = self.settings_pending
         requested = ours
         for _ in range(3):
@@ -578,8 +577,7 @@ class Raf:
                             if overlap:
                                 self.preserve_settings_edits(expected, current, requested=requested)
                         candidate = temp if value == ours else staged.enter_context(self.staged_json(path, value))
-                        if claimed is not None or old in current:
-                            published[path] = (candidate.stat().st_mtime_ns, candidate.read_bytes())
+                        published[path] = (candidate.stat().st_mtime_ns, candidate.read_bytes())
                         return candidate
 
                     if claimed is None:
@@ -592,8 +590,6 @@ class Raf:
                     except FileExistsError:
                         self.settings(for_write=True)
                         self.fail_settings_write(path, ValueError(t('conflict_changed')))
-                    if claimed is None and old not in current:
-                        break
                     late = {}
                     invalid = []
                     for _ in range(1 if claimed is None else 2):
