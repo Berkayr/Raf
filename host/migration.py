@@ -86,7 +86,7 @@ def needs_migration(root, *, automatic=False):
                 continue
             try:
                 text = path.read_text(encoding='utf-8')
-            except UnicodeDecodeError:
+            except (OSError, UnicodeDecodeError):
                 continue
             if text.startswith('---\n') and 'raf/v1' in text.split('\n---\n', 1)[0]:
                 return True
@@ -184,12 +184,32 @@ def verify(before, stage):
         raise ValueError(t('migration_verify_failed'))
 
 
+def staging_directories(root):
+    prefix = '.' + root.name + '-v2-'
+    try:
+        siblings = os.scandir(root.parent)
+    except (FileNotFoundError, PermissionError):
+        return
+    with siblings:
+        for entry in siblings:
+            if not entry.name.startswith(prefix) or not entry.is_dir(follow_symlinks=False):
+                continue
+            try:
+                info = entry.stat(follow_symlinks=False)
+            except FileNotFoundError:
+                continue
+            if not getattr(info, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+                yield Path(entry.path)
+
+
 def recover(root):
     """Finish or roll back a root rename interrupted by process termination."""
     state = root.with_name('.' + root.name + '-raf-migration.json')
     if state.is_symlink():
         raise ValueError(t('symlink_escape'))
     if not state.exists():
+        for stage in staging_directories(root):
+            shutil.rmtree(stage)
         return
     entry = json.loads(state.read_text(encoding='utf-8'))
     # Recovery paths are restricted to migration-owned siblings of this root.
@@ -225,7 +245,8 @@ def migrate(root, dry_run=False, *, automatic=False):
         if state.exists():
             raise ValueError(t('migration_verify_failed'))
         return _migrate(root, dry_run=True)
-    if not os.path.lexists(state) and not needs_migration(root, automatic=automatic):
+    if (not os.path.lexists(state) and not needs_migration(root, automatic=automatic)
+            and not any(staging_directories(root))):
         return {'migrated': False, 'dry_run': False}
     lock_path = root.with_name('.' + root.name + '-raf-migration.lock')
     if lock_path.is_symlink():

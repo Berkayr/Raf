@@ -26,6 +26,9 @@ SETTING_FLAGS = (
     'open_library_after_save', 'show_legacy_marks',
 )
 SETTING_TEXT = ('agent_tab_groups', 'never_close_sites', 'hide_from_ai')
+SETTING_LISTS = ('excluded_domains', 'cleanup_rules')
+SETTING_KEYS = frozenset((*NUMERIC_SETTINGS, *SETTING_CHOICES, *SETTING_FLAGS, *SETTING_TEXT,
+                          *SETTING_LISTS, 'rules', 'color_meanings'))
 NO_REQUIRED_FIELDS = {
     'backup_status', 'cleanup_by_rules', 'conflicts', 'delete_empty_groups',
     'delete_last_save', 'doctor', 'empty_trash', 'list_backups', 'list_folders',
@@ -63,7 +66,7 @@ def settings(value):
     for key, choices in SETTING_CHOICES.items():
         if key in value:
             require(value[key] in choices, 'setting_invalid')
-    for key in ('excluded_domains', 'cleanup_rules'):
+    for key in SETTING_LISTS:
         if key in value:
             require(isinstance(value[key], list) and all(isinstance(item, str) for item in value[key]),
                     'setting_invalid')

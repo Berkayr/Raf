@@ -59,7 +59,7 @@ If and only if the user grants the optional `scripting` and `https://www.youtube
 
 ## 7. Local Favicon Cache
 
-On Chromium-based browsers, Raf displays icons for saved tabs and sites by referencing the browser's built-in local favicon cache (`/_favicon/` extension endpoint and `chrome://favicon` within the extension Content Security Policy). Raf never fetches favicons from external websites or third-party icon services. On Firefox, where no local browser favicon endpoint is available to extensions, favicon images are hidden rather than fetched over the network.
+On Chromium-based browsers, Raf displays icons for saved tabs and sites through its own extension's `/_favicon/` endpoint, which serves Chromium's local favicon cache. On Firefox, Raf hides saved-tab and site icons. The open-tabs view can display an inline `data:image/` icon already supplied by the browser for an open tab. Raf never fetches favicons from external websites or third-party icon services.
 
 ## 8. No Sharing, Sale, Analytics, or Telemetry
 

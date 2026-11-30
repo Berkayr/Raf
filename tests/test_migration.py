@@ -224,11 +224,136 @@ class MigrationTests(unittest.TestCase):
             self.assertTrue(any(str(self.root / relative) in line for line in logs.output), relative)
         self.assertEqual(self.root.stat().st_ino, inode)
         self.assertFalse((self.root / 'backups').exists())
-        with self.assertLogs('host.migration', level='WARNING'):
+        with self.assertLogs(level='WARNING'):
             self.assertEqual(raf.settings()['autosave_minutes'], 9)
             self.assertEqual(len(raf.run({'op': 'list_folders'})['folders']), 1)
             self.assertEqual(raf.run({'op': 'list_suggestions'})['suggestions'], [])
             self.assertEqual(raf.run({'op': 'organize_journals'})['journals'], [])
+
+    def test_corrupt_settings_block_writes_and_keep_ai_in_approval_mode(self):
+        raf = Raf(self.config, auto_migrate=False)
+        path = self.root / 'settings.md'
+        broken = b'{"ai_mode":"approval",\r\n'
+        path.write_bytes(broken)
+        with self.assertLogs(level='WARNING') as logs:
+            self.assertEqual(raf.run({'op': 'read_settings'})['ai_mode'], 'approval')
+            proposal = raf.run({'op': 'organize', 'author': 'ai', 'plan': {'ops': []}})
+        self.assertTrue((self.root / proposal['suggestion']).is_file())
+        self.assertIn('settings.md', '\n'.join(logs.output))
+        for count in (50, 7):
+            with self.subTest(autosave_count=count):
+                with self.assertRaisesRegex(ValueError, r'settings\.md.*settings\.md\.bozuk-'):
+                    raf.run({'op': 'write_settings', 'settings': {'autosave_count': count}})
+                self.assertEqual(path.read_bytes(), broken)
+        copies = list(self.root.glob('settings.md.bozuk-*'))
+        self.assertTrue(copies)
+        for copy in copies:
+            self.assertRegex(copy.name, r'^settings\.md\.bozuk-\d{8}-\d{6}$')
+            self.assertEqual(copy.read_bytes(), broken)
+
+    def test_unreadable_settings_preserve_original_and_block_writes(self):
+        raf = Raf(self.config, auto_migrate=False)
+        path = self.root / 'settings.md'
+        original = b'{"ai_mode":"approval"}'
+        path.write_bytes(original)
+        read_bytes = raf.read_library_bytes
+
+        def deny_settings_read(candidate):
+            if candidate == path:
+                raise PermissionError('denied')
+            return read_bytes(candidate)
+
+        with patch.object(raf, 'read_library_bytes', side_effect=deny_settings_read):
+            with self.assertLogs(level='WARNING'):
+                self.assertEqual(raf.run({'op': 'read_settings'})['ai_mode'], 'approval')
+            with self.assertRaisesRegex(ValueError, r'settings\.md.*denied'):
+                raf.run({'op': 'write_settings', 'settings': {'ai_mode': 'free'}})
+        self.assertEqual(path.read_bytes(), original)
+
+    def test_write_settings_rechecks_after_noop_and_backup_guards(self):
+        raf = Raf(self.config, auto_migrate=False)
+        path = self.root / 'settings.md'
+        path.write_bytes(b'{"ai_mode":"approval"}')
+        broken = b'{"ai_mode":'
+
+        def corrupt_during_backup_check():
+            path.write_bytes(broken)
+            return True
+
+        with patch.object(raf, 'has_today_backup', side_effect=corrupt_during_backup_check):
+            with self.assertRaisesRegex(ValueError, r'settings\.md'):
+                raf.run({'op': 'write_settings', 'settings': {'autosave_count': 7}})
+        self.assertEqual(path.read_bytes(), broken)
+
+    def test_corrupt_folder_and_suggestion_writes_report_the_record(self):
+        raf = Raf(self.config, auto_migrate=False)
+        folder = self.root / 'folders' / (self.fid + '.md')
+        suggestion = self.root / 'suggestions' / 'incoming.json'
+        for path, request in (
+            (folder, {'op': 'edit_folder', 'id': self.fid, 'name': 'Renamed'}),
+            (suggestion, {'op': 'accept_suggestion', 'file': 'suggestions/incoming.json'}),
+        ):
+            with self.subTest(path=path.name), patch.object(raf, 'backup'):
+                path.parent.mkdir(exist_ok=True)
+                path.write_bytes(b'[]')
+                with self.assertRaisesRegex(ValueError, path.name):
+                    raf.run(request)
+                self.assertEqual(path.read_bytes(), b'[]')
+
+    def test_corrupt_backup_json_names_the_archive_member(self):
+        raf = Raf(self.config, auto_migrate=False)
+        path = self.root / 'backups' / 'broken.zip'
+        path.parent.mkdir()
+        with zipfile.ZipFile(path, 'w') as archive:
+            archive.writestr('settings.md', b'{"half":')
+        with self.assertRaisesRegex(ValueError, r'settings\.md'):
+            raf.run({'op': 'restore_backup', 'file': 'backups/broken.zip'})
+        self.assertFalse(raf.restore_pending.exists())
+
+    def test_startup_removes_only_orphan_migration_stages(self):
+        migration.migrate(self.root)
+        orphan = self.base / '.data-v2-orphan'
+        orphan.mkdir()
+        (orphan / 'copy.zip').write_bytes(b'abandoned staging data')
+        user = self.base / 'data-v2-user'
+        user.mkdir()
+        sentinel = user / 'keep.txt'
+        sentinel.write_bytes(b'user data')
+        other = self.base / '.database-v2-other'
+        other.mkdir()
+        link = self.base / '.data-v2-link'
+        try:
+            link.symlink_to(user, target_is_directory=True)
+        except (OSError, NotImplementedError):
+            link = None
+        Raf(self.config)
+        self.assertFalse(orphan.exists())
+        self.assertEqual(sentinel.read_bytes(), b'user data')
+        self.assertTrue(other.is_dir())
+        if link is not None:
+            self.assertTrue(link.is_symlink())
+        self.assertTrue((self.root / 'groups' / self.path.name).is_file())
+
+    def test_migration_detection_skips_unreadable_markdown(self):
+        root = self.base / 'scan'
+        groups = root / 'groups'
+        groups.mkdir(parents=True)
+        first = groups / 'unreadable.md'
+        second = groups / 'convert.md'
+        first.touch()
+        second.write_text('---\nschema: "raf/v1"\n---\n', encoding='utf-8')
+        read_text, rglob = Path.read_text, Path.rglob
+
+        def read(path, *args, **kwargs):
+            if path == first:
+                raise FileNotFoundError(path)
+            return read_text(path, *args, **kwargs)
+
+        def scan(path, pattern):
+            return iter((first, second)) if path == groups else rglob(path, pattern)
+
+        with patch.object(Path, 'read_text', read), patch.object(Path, 'rglob', scan):
+            self.assertTrue(migration.needs_migration(root))
 
     def test_backup_failure_leaves_original(self):
         with patch('host.migration.zipfile.ZipFile',side_effect=OSError('injected backup failure')):
@@ -302,8 +427,10 @@ class MigrationTests(unittest.TestCase):
 
     def test_concurrent_v1_update_of_existing_group_preserves_both_versions(self):
         migration.migrate(self.root)
-        original = next((self.root/'groups').glob(self.gid+'--*.md'))
+        original = self.root / 'groups' / self.path.name
         original_bytes = original.read_bytes()
+        old_conflict = original.with_name(self.conflict.name)
+        old_conflict_bytes = old_conflict.read_bytes()
         incoming = self.fixture(self.gid, uid())
         incoming_bytes = incoming.read_bytes()
         os.utime(incoming, ns=(1800000000000000000,1800000000000000000))
@@ -315,6 +442,7 @@ class MigrationTests(unittest.TestCase):
         copies = [p.read_bytes() for p in (self.root/'groups').glob('*.sync-conflict-v1-*')]
         self.assertIn(original_bytes,copies)
         self.assertIn(incoming_bytes,copies)
+        self.assertEqual(old_conflict.read_bytes(), old_conflict_bytes)
         self.assertFalse(migration.migrate(self.root)['migrated'])
 
     def test_migration_preserves_plan_undo_with_revision_guards(self):

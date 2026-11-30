@@ -109,7 +109,7 @@ class LibraryBoundaryTests(unittest.TestCase):
         folder = self.raf.root / 'suggestions'
         folder.mkdir()
         note = folder / 'real.json'
-        note.write_text('{"author": "fixture"}', encoding='utf-8')
+        note.write_text('{"author": "fixture", "plan": {"ops": []}}', encoding='utf-8')
         self.link(folder / 'alias.json', note)
         result = self.raf.run({'op': 'list_suggestions'})
         self.assertEqual([item['file'] for item in result['suggestions']], ['suggestions/real.json'])

@@ -100,6 +100,22 @@ class RevisionThreeTests(unittest.TestCase):
                                          for p in self.raf.root.rglob('*') if p.is_file()})
                 self.assertTrue(broken.exists())
 
+    def test_syncthing_metadata_does_not_use_backup_budget(self):
+        library_file = self.raf.root / 'settings.md'
+        self.raf.write_json(library_file, {})
+        for name in ('.stfolder', '.stversions', 'nested/.stversions'):
+            folder = self.raf.root / name
+            folder.mkdir(parents=True)
+            (folder / 'state').write_bytes(b'metadata exceeds the test budget')
+        with patch('host.raf.BACKUP_FILE_LIMIT', 1), patch('host.raf.BACKUP_BYTES_LIMIT', 2):
+            backup = self.raf.run({'op': 'backup'})
+            with zipfile.ZipFile(self.raf.path(backup['file'])) as archive:
+                self.assertEqual(archive.namelist(), ['settings.md'])
+            library_file.write_text('[]', encoding='utf-8')
+            self.raf.run({'op': 'restore_backup', 'file': backup['file']})
+        self.assertEqual(library_file.read_text(encoding='utf-8'), '{}')
+        self.assertTrue((self.raf.root / '.stversions/state').exists())
+
     def test_backup_budgets_reject_entries_before_opening_them(self):
         self.create()
         good = self.raf.run({'op': 'backup', 'reason': 'test'})

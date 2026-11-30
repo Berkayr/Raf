@@ -4,6 +4,7 @@ import argparse
 import errno
 import hashlib
 import json
+import logging
 import math
 import os
 import re
@@ -16,7 +17,7 @@ import uuid
 import zipfile
 import zlib
 from contextlib import ExitStack, contextmanager
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import quote, unquote, urlsplit
 from collections import Counter
@@ -29,6 +30,7 @@ except ImportError:
     import migration
     import request_validation
 t = messages.t
+LOGGER = logging.getLogger(__name__)
 
 HOST = 'raf_host'
 # Firefox/LibreWolf add-on ID (manifest.json -> browser_specific_settings.gecko.id).
@@ -395,8 +397,8 @@ class Raf:
             if temp is not None:
                 temp.unlink(missing_ok=True)
 
-    def settings(self):
-        paths = [self.path(name) for name in ('settings.md', next(k for k,v in legacy.PATHS.items() if v == 'settings.md'))]
+    def settings(self, *, for_write=False):
+        names = ('settings.md', next(k for k, v in legacy.PATHS.items() if v == 'settings.md'))
         defaults = {'clean_tracking': False, 'excluded_domains': [], 'duplicates': 'allow',
                     'duplicate_title': 'keep', 'autosave_minutes': 15, 'autosave_count': 50,
                     'autosave_days': 14, 'rules': [], 'open_limit': 100,
@@ -406,12 +408,108 @@ class Raf:
                     'open_batch_size': 5, 'trash_retention': '30',
                     'open_library_after_save': False, 'show_legacy_marks': False,
                     'color_meanings': {}, 'ai_mode': 'free', 'cleanup_rules': []}
-        values = dict(defaults)
-        for path in sorted((p for p in paths if p.exists()), key=lambda p:(p.stat().st_mtime_ns,p.name)):
-            obj = migration.read_json_object(path, self.read_library_text)
-            if obj is not None:
-                values.update(legacy.normalize(obj))
-        return values
+        candidates = []
+        corrupt = False
+        for name in names:
+            path = self.root / name
+            try:
+                info = self.checked_path(path).lstat()
+                if not stat.S_ISREG(info.st_mode):
+                    raise ValueError(t('path_invalid'))
+                candidates.append((info.st_mtime_ns, name, path))
+            except FileNotFoundError:
+                continue
+            except (OSError, ValueError) as error:
+                if for_write:
+                    self.fail_settings_write(path, error)
+                LOGGER.warning('Skipping %s: %s', path, error)
+                corrupt = True
+        values = {}
+        for _, _, path in sorted(candidates):
+            data = None
+            try:
+                data = self.read_library_bytes(path)
+                obj = json.loads(data.decode('utf-8'))
+                if not isinstance(obj, dict):
+                    raise ValueError(t('setting_invalid'))
+                known = {key: value for key, value in obj.items()
+                         if legacy.KEYS.get(key, key) in request_validation.SETTING_KEYS or key == 'schema'}
+                normalized = legacy.normalize(known)
+            except (OSError, ValueError, RecursionError) as error:
+                if for_write:
+                    self.fail_settings_write(path, error, data)
+                LOGGER.warning('Skipping %s: %s', path, error)
+                corrupt = True
+                continue
+            values.update((key, value) for key, value in obj.items() if key not in known)
+            for key, value in normalized.items():
+                try:
+                    request_validation.settings({key: value})
+                except ValueError as error:
+                    if for_write:
+                        self.fail_settings_write(path, error, data)
+                    LOGGER.warning('Ignoring invalid setting %s in %s', key, path)
+                    values.pop(key, None)
+                    corrupt = True
+                else:
+                    values[key] = value
+        if corrupt:
+            values['ai_mode'] = 'approval'
+        return {**defaults, **values}
+
+    def fail_settings_write(self, path, error, data=None):
+        if data is None:
+            raise ValueError(f'{path.name}: {error}') from error
+        stamp = datetime.now()
+        flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, 'O_BINARY', 0)
+        try:
+            while True:
+                copy = path.with_name(path.name + stamp.strftime('.bozuk-%Y%m%d-%H%M%S'))
+                try:
+                    fd = os.open(copy, flags, 0o600)
+                    break
+                except FileExistsError:
+                    stamp += timedelta(seconds=1)
+            try:
+                with os.fdopen(fd, 'wb') as stream:
+                    stream.write(data)
+                    stream.flush()
+                    os.fsync(stream.fileno())
+            except OSError:
+                copy.unlink(missing_ok=True)
+                raise
+        except OSError as copy_error:
+            raise ValueError(f'{path.name}: {error} ({copy_error})') from copy_error
+        raise ValueError(f'{path.name} ({copy.name}): {error}') from error
+
+    @staticmethod
+    def valid_folder(item):
+        return (request_validation.identifier(item.get('id')) and isinstance(item.get('name'), str)
+                and (item.get('parent') is None or request_validation.identifier(item['parent']))
+                and type(item.get('order', 0)) is int and type(item.get('pinned', False)) is bool)
+
+    @staticmethod
+    def valid_suggestion(item):
+        plan = item.get('plan')
+        return (isinstance(item.get('author'), str) and isinstance(plan, dict)
+                and isinstance(plan.get('ops'), list)
+                and all(isinstance(operation, dict) for operation in plan['ops']))
+
+    def require_library_record(self, path, valid):
+        try:
+            item = legacy.normalize(json.loads(self.read_library_text(path)))
+            if not isinstance(item, dict) or not valid(item):
+                raise ValueError(t('request_invalid'))
+            return item
+        except (OSError, ValueError, RecursionError) as error:
+            raise ValueError(f'{path.name}: {error}') from error
+
+    def read_library_records(self, paths, valid):
+        for path in paths:
+            try:
+                yield path, self.require_library_record(path, valid)
+            except ValueError as error:
+                LOGGER.warning('Skipping %s: %s', path, error)
 
     def folder_files(self):
         directories = [self.root / name for name in ('folders', next(k for k,v in legacy.PATHS.items() if v == 'folders'))]
@@ -420,23 +518,29 @@ class Raf:
 
     @contextmanager
     def lock(self):
-        self.root.mkdir(parents=True, exist_ok=True)
-        lock_path = self.path('.raf.lock')
-        def open_lock(name, flags):
-            return os.open(name, flags | getattr(os, 'O_NOFOLLOW', 0), 0o600)
+        lock_path = self.root / '.raf.lock'
 
-        with open(lock_path, 'a+b', opener=open_lock) as stream:
-            stream.seek(0, os.SEEK_END)
-            if stream.tell() == 0:
-                stream.write(b'0')
-                stream.flush()
-            stream.seek(0)
-            if os.name == 'nt':
-                import msvcrt
-                msvcrt.locking(stream.fileno(), msvcrt.LK_LOCK, 1)
-            else:
-                import fcntl
-                fcntl.flock(stream.fileno(), fcntl.LOCK_EX)
+        def open_lock(name, flags):
+            return os.open(name, flags | getattr(os, 'O_NOFOLLOW', 0), 0o666)
+
+        with ExitStack() as files:
+            try:
+                self.root.mkdir(parents=True, exist_ok=True)
+                stream = files.enter_context(open(self.checked_path(lock_path), 'a+b', opener=open_lock))
+                stream.seek(0, os.SEEK_END)
+                if stream.tell() == 0:
+                    stream.write(b'0')
+                    stream.flush()
+                stream.seek(0)
+                if os.name == 'nt':
+                    import msvcrt
+                    msvcrt.locking(stream.fileno(), msvcrt.LK_LOCK, 1)
+                else:
+                    import fcntl
+                    fcntl.flock(stream.fileno(), fcntl.LOCK_EX)
+            except PermissionError:
+                LOGGER.error('Permission denied while acquiring Raf library lock %s', lock_path)
+                raise
             try:
                 self.recover_restore()
                 yield
@@ -614,7 +718,7 @@ class Raf:
 
     @staticmethod
     def backup_internal_path(normalized):
-        return any(part == 'backups' or part == '.raf.lock' or part.startswith('.raf-')
+        return any(part in ('backups', '.raf.lock', '.stversions', '.stfolder') or part.startswith('.raf-')
                    for part in normalized.split('/'))
 
     @staticmethod
@@ -746,7 +850,10 @@ class Raf:
                     if normalized.startswith('groups/'):
                         tabs = count
                 elif settings:
-                    json.loads(content.decode('utf-8'))
+                    try:
+                        json.loads(content.decode('utf-8'))
+                    except (ValueError, RecursionError) as error:
+                        raise ValueError(f'{name}: {error}') from error
                 yield path, content, tabs
 
     def backup_list(self):
@@ -1332,7 +1439,8 @@ class Raf:
         if op == 'cleanup_by_rules':
             return not self.cleanup_candidates()
         if op == 'write_settings':
-            return {**self.settings(), **a['settings']} == self.settings()
+            current = self.settings(for_write=True)
+            return {**current, **a['settings']} == current
         return False
 
     def has_today_backup(self):
@@ -1499,7 +1607,7 @@ class Raf:
                     if op == 'save_snapshot': return {'saved': False}
                     if op in ('empty_trash', 'prune_trash'): return {'deleted': 0}
                     if op == 'cleanup_by_rules': return {'ops': [], 'changed': 0}
-                    if op == 'write_settings': return self.settings()
+                    if op == 'write_settings': return self.settings(for_write=True)
                     if op == 'delete_empty_groups': return {'deleted': 0}
                 critical = op in {'import_onetab', 'import_external', 'merge', 'empty_trash', 'prune_trash', 'resolve_conflict',
                                   'organize', 'undo_organize', 'cleanup_by_rules', 'accept_suggestion',
@@ -1646,9 +1754,8 @@ class Raf:
         if op == 'list_suggestions':
             folder = self.path('suggestions')
             paths = sorted(self.library_files(folder, '*.json', recursive=True), reverse=True)
-            return {'suggestions': [{'file': p.relative_to(self.root).as_posix(),
-                                 **legacy.normalize(item)} for p in paths
-                                 if (item := migration.read_json_object(p, self.read_library_text)) is not None]}
+            return {'suggestions': [{**item, 'file': p.relative_to(self.root).as_posix()}
+                                    for p, item in self.read_library_records(paths, self.valid_suggestion)]}
         if op in ('accept_suggestion', 'reject_suggestion'):
             relative = a['file']
             if not relative.startswith('suggestions/') or not relative.endswith('.json'):
@@ -1657,7 +1764,7 @@ class Raf:
             if op == 'reject_suggestion':
                 p.unlink()
                 return {'rejected': relative}
-            item = legacy.normalize(json.loads(self.read_library_text(p)))
+            item = self.require_library_record(p, self.valid_suggestion)
             result = self._run({'op': 'organize', 'plan': item['plan'],
                                 'author': item['author'], 'approve': True})
             self.remove_file(p)
@@ -1678,16 +1785,15 @@ class Raf:
             return organize.apply_plan(self, a) if op == 'organize' else organize.undo_plan(self, a['journal'])
         if op == 'organize_journals':
             folder = self.path('organize-log')
-            entries = []
-            for p in sorted(self.library_files(folder, '*.json', recursive=True), reverse=True):
-                item = migration.read_json_object(p, self.read_library_text)
-                if item is None:
-                    continue
-                item = legacy.normalize(item)
-                entries.append({'file': p.relative_to(self.root).as_posix(),
-                                'author': item['author'], 'ops': item['ops'],
-                                'undone': item.get('undone')})
-            return {'journals': entries}
+            paths = sorted(self.library_files(folder, '*.json', recursive=True), reverse=True)
+            def valid_journal(item):
+                return (isinstance(item.get('author'), str) and isinstance(item.get('ops'), list)
+                        and all(isinstance(operation, dict) for operation in item['ops'])
+                        and all(isinstance(item.get(key), dict) for key in ('before', 'after'))
+                        and (item.get('undone') is None or isinstance(item['undone'], str)))
+            return {'journals': [{'file': p.relative_to(self.root).as_posix(),
+                                  'author': item['author'], 'ops': item['ops'], 'undone': item.get('undone')}
+                                 for p, item in self.read_library_records(paths, valid_journal)]}
         if op == 'keep_cleanup':
             source = self.group_path(a['group'])
             doc = parse(source.read_text(encoding='utf-8'))
@@ -1744,12 +1850,11 @@ class Raf:
             return {'deleted':True}
         if op == 'write_settings':
             value = a['settings']
-            value = {**self.settings(), **value}
+            value = {**self.settings(for_write=True), **value}
             self.write_json(self.path('settings.md'), value)
             return value
         if op == 'list_folders':
-            return {'folders': [legacy.normalize(item) for p in self.folder_files()
-                                if (item := migration.read_json_object(p, self.read_library_text)) is not None]}
+            return {'folders': [item for _, item in self.read_library_records(self.folder_files(), self.valid_folder)]}
         if op == 'create_folder':
             ident = uid()
             parent = a.get('parent')
@@ -1763,10 +1868,10 @@ class Raf:
             ident = a['id']
             if not re.fullmatch(r'[0-9A-HJKMNP-TV-Z]{26}', ident): raise ValueError(t('folder_invalid'))
             p = self.path(f'folders/{ident}.md')
-            item = legacy.normalize(json.loads(self.read_library_text(p)))
+            item = self.require_library_record(p, self.valid_folder)
             if op == 'delete_folder':
                 if any(g.get('folder') == ident for g in (self.summary(x) for x in self.files())) or any(
-                        legacy.normalize(json.loads(self.read_library_text(x))).get('parent') == ident for x in self.folder_files()):
+                        self.require_library_record(x, self.valid_folder).get('parent') == ident for x in self.folder_files()):
                     raise ValueError(t('folder_not_empty'))
                 p.unlink(); return {'deleted': ident}
             item.update({k: a[k] for k in ('name', 'parent', 'order', 'pinned') if k in a})
@@ -1777,7 +1882,7 @@ class Raf:
                 visited.add(parent)
                 parent_file = self.path(f'folders/{parent}.md')
                 if not parent_file.exists(): raise ValueError(t('parent_folder_missing'))
-                parent = legacy.normalize(json.loads(self.read_library_text(parent_file))).get('parent')
+                parent = self.require_library_record(parent_file, self.valid_folder).get('parent')
             self.write_json(p, item)
             return item
         if op == 'create':
