@@ -77,16 +77,18 @@ class BrowserArgumentTests(unittest.TestCase):
 @unittest.skipUnless(os.name == 'posix' and shutil.which('bash'), 'Linux installer test')
 class LinuxInstallerTests(unittest.TestCase):
     def setUp(self):
-        self.temp = tempfile.TemporaryDirectory(dir=PROJECT)
-        self.home = Path(self.temp.name)
+        # The checkout may be on a bind mount owned by a different user.
+        temp = tempfile.TemporaryDirectory(prefix='raf-install-')
+        self.addCleanup(temp.cleanup)
+        self.home = Path(temp.name).resolve()
         self.env = {**os.environ, 'HOME': str(self.home)}
 
-    def tearDown(self):
-        self.temp.cleanup()
-
-    def install(self, *args, check=True):
-        return subprocess.run(['bash', str(PROJECT / 'install-linux.sh'), '--python', sys.executable, *args],
-                              env=self.env, capture_output=True, text=True, check=check)
+    def install(self, *args, check=True, source=PROJECT):
+        result = subprocess.run(['bash', str(source / 'install-linux.sh'), '--python', sys.executable, *args],
+                                env=self.env, capture_output=True, text=True)
+        if check:
+            self.assertEqual(result.returncode, 0, f'{result.args}: {result.stderr}')
+        return result
 
     def config(self):
         return json.loads((self.home / '.local/share/raf/config.json').read_text(encoding='utf-8'))
@@ -103,10 +105,12 @@ class LinuxInstallerTests(unittest.TestCase):
         source.mkdir()
         shutil.copy2(PROJECT / 'install-linux.sh', source)
         shutil.copytree(PROJECT / 'host', source / 'host', ignore=shutil.ignore_patterns('__pycache__'))
-        subprocess.run(['bash', str(source / 'install-linux.sh'), '--python', sys.executable],
-                       env=self.env, capture_output=True, check=True)
+        self.install(source=source)
         source.rename(self.home / 'moved-source')
-        self.assertTrue((self.home / '.local/share/raf/host/raf.py').is_file())
+        installed = self.home / '.local/share/raf/host'
+        self.assertTrue((installed / 'raf.py').is_file())
+        self.assertEqual((installed / 'settings_store.py').read_bytes(),
+                         (PROJECT / 'host/settings_store.py').read_bytes())
         self.assertTrue(self.start_host()['ok'])
 
     def test_rejects_group_writable_manifest_directory(self):
