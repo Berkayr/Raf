@@ -49,6 +49,39 @@ class LibraryBoundaryTests(unittest.TestCase):
         self.assertTrue(sidecar.is_symlink())
         self.assertEqual(note.read_text(encoding='utf-8'), 'Fixture note')
 
+    def test_edit_backup_and_restore_leave_external_sidecar_targets_unchanged(self):
+        outside = self.raf.root.parent / 'outside.txt'
+        outside.write_bytes(b'Unrelated fixture')
+        mtime = outside.stat().st_mtime_ns
+        backups = self.raf.root / 'backups'
+        sidecars = [self.path.with_suffix('.md.bak'), self.path.with_suffix('.md.tmp'),
+                    self.path.with_name('.raf-existing-stage'), backups / '.raf-existing-backup']
+        for sidecar in sidecars:
+            self.link(sidecar, outside)
+
+        self.assertEqual(self.edit()['name'], 'Updated')
+        backup = self.raf.run({'op': 'backup'})
+        self.assertEqual(self.raf.run({'op': 'restore_backup', 'file': backup['file']})['restored'], 1)
+        self.assertTrue(all(sidecar.is_symlink() for sidecar in sidecars))
+        self.assertEqual(outside.read_bytes(), b'Unrelated fixture')
+        self.assertEqual(outside.stat().st_mtime_ns, mtime)
+
+    def test_zip_writes_reject_links_at_reserved_archive_paths(self):
+        outside = self.raf.root.parent / 'outside.txt'
+        outside.write_bytes(b'Unrelated fixture')
+        mtime = outside.stat().st_mtime_ns
+        backup = self.raf.run({'op': 'backup'})
+        target = self.raf.path('backups/fixture.zip')
+        self.link(target, outside)
+        with patch.object(self.raf, 'backup_destination', return_value=target):
+            with self.assertRaises(ValueError):
+                self.raf.run({'op': 'backup'})
+        self.link(self.raf.restore_pending, outside)
+        with self.assertRaises(ValueError):
+            self.raf.run({'op': 'restore_backup', 'file': backup['file']})
+        self.assertEqual(outside.read_bytes(), b'Unrelated fixture')
+        self.assertEqual(outside.stat().st_mtime_ns, mtime)
+
     def test_conflict_validates_the_derived_path_for_a_regular_original(self):
         copy = self.path.with_name(self.path.stem + '.sync-conflict-fixture.md')
         copy.write_bytes(self.path.read_bytes())

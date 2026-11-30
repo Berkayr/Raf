@@ -98,7 +98,7 @@ export const groupExportFormats = {
     const clean = value => String(value || '').replace(/[\u0000-\u001f\u007f-\u009f]/g, ' ').replace(/\s+/g, ' ').trim();
     const lines = tabs.map(({title, url}) => {
       const address = redactUrl(url);
-      const label = title && title !== url ? clean(redactTitle(title)) : '';
+      const label = title && title !== url ? clean(redactTitle(title, url)) : '';
       const heading = label || address;
       return `- ${heading.slice(0, 120)}${heading.length > 120 ? '…' : ''} — ${address}`;
     });

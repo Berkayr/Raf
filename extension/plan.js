@@ -42,11 +42,21 @@ function isValidTabId(val) {
   return typeof val === 'number' && Number.isInteger(val) && Number.isSafeInteger(val) && val >= 0;
 }
 
-export function redactTitle(title) {
-  return title
-    .replace(/(?:blob:)?(?:https?:\/\/|file:\/\/)[^\s<>"']+/gi, redactUrl)
+export function redactTitle(title, ...addresses) {
+  return redactOpaqueTitle(title, ...addresses)
+    .replace(/(?:blob:)?(?:https?:\/\/|file:\/\/)[^\s<>"']+/gi, url => redactUrl(url))
     .replace(/[\p{L}\p{N}_.!#$%&'*+/=?^`{|}~-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*/gu, '…')
     .replace(/[a-z0-9_+-]{24,}|\d{6,}/gi, '…');
+}
+
+export function redactOpaqueTitle(title, ...addresses) {
+  for (const address of addresses) {
+    if (address && /^[a-z][a-z\d+.-]*:(?!\/\/)/i.test(address)) {
+      title = title.replaceAll(address, () => redactUrl(address));
+    }
+  }
+  return title.replace(/(^|[\s"'(<])(data:[^\r\n]*,[^\r\n]*|(?:javascript|mailto|tel|sms|urn|magnet|view-source):\S[^\r\n]*|blob:(?!https?:\/\/)\S[^\r\n]*)/gi,
+    (_match, prefix, url) => prefix + redactUrl(url));
 }
 
 function hiddenDomains(settings) {
@@ -83,6 +93,11 @@ export function redactUrl(url) {
 
   if (parsed.protocol === 'blob:' && /^https?:\/\//i.test(parsed.pathname)) {
     return 'blob:' + redactUrl(url.trim().slice(5));
+  }
+  if (parsed.protocol === 'data:') {
+    const mediaType = /^([a-z\d][a-z\d!#$&^_.+-]{0,126}\/[a-z\d][a-z\d!#$&^_.+-]{0,126})(?=[;,])/i
+      .exec(parsed.pathname)?.[1];
+    return 'data:' + (mediaType?.toLowerCase() || 'text/plain') + ',…';
   }
   if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
     return parsed.protocol === 'about:' && parsed.pathname === 'blank' ? 'about:blank' : parsed.protocol;
@@ -175,14 +190,16 @@ export function snapshot(tabs = [], groups = [], settings = {}, context = {}, no
     const opener = isValidTabId(tab.openerTabId) && visibleIds.has(tab.openerTabId)
       ? tab.openerTabId
       : null;
+    const address = snapshotUrl(tab);
+    const titleIsAddress = tab.title === tab.url || tab.title === tab.pendingUrl;
 
     return {
       tabId: tab.id,
       windowId: tab.windowId ?? 0,
       index: visiblePositions.get(tab.id) ?? tab.index ?? 0,
       title: typeof tab.title === 'string' && !referencesHiddenDomain(tab.title, domains)
-        ? redactTitle(tab.title) : '',
-      url: snapshotUrl(tab),
+        ? (titleIsAddress ? redactUrl(tab.title) : redactTitle(tab.title, tab.url, tab.pendingUrl)) : '',
+      url: address,
       groupId,
       groupTitle: typeof groupTitle === 'string' && !referencesHiddenDomain(groupTitle, domains)
         ? redactTitle(groupTitle) : null,

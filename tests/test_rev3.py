@@ -1,4 +1,6 @@
 import json
+import os
+import stat
 import tempfile
 import unittest
 import zipfile
@@ -126,6 +128,124 @@ class RevisionThreeTests(unittest.TestCase):
                     self.assertFalse(next(item for item in listed if item['file'] == good['file']).get('broken'))
                     with self.assertRaises(ValueError):
                         self.raf.run({'op': 'restore_backup', 'file': relative})
+
+    def test_backup_budget_matches_list_and_restore(self):
+        for limit, budget, contents in [
+            ('BACKUP_ENTRY_LIMIT', 6, [b'12345', b'']),
+            ('BACKUP_BYTES_LIMIT', 6, [b'123', b'45']),
+            ('BACKUP_FILE_LIMIT', 3, [b'1', b'2']),
+        ]:
+            with self.subTest(limit=limit), tempfile.TemporaryDirectory(dir=self.temp.name) as folder:
+                base = Path(folder)
+                config = base / 'config.json'
+                config.write_text(json.dumps({'data_root': str(base / 'source')}), encoding='utf-8')
+                source = Raf(config)
+                source.root.mkdir()
+                for index, data in enumerate(contents):
+                    (source.root / f'{index}.txt').write_bytes(data)
+                with patch(f'host.raf.{limit}', budget):
+                    good = source.run({'op': 'backup'})
+                    self.assertFalse(source.run({'op': 'list_backups'})['backups'][0].get('broken'))
+                    config.write_text(json.dumps({'data_root': str(base / 'destination')}), encoding='utf-8')
+                    target = Raf(config)
+                    archive = target.path(good['file'])
+                    archive.parent.mkdir(parents=True)
+                    archive.write_bytes(source.path(good['file']).read_bytes())
+                    target.run({'op': 'restore_backup', 'file': good['file']})
+                    self.assertEqual([path.read_bytes() for path in target.backup_files()], contents)
+
+                    if limit == 'BACKUP_FILE_LIMIT':
+                        (source.root / '2.txt').touch()
+                        (source.root / '3.txt').touch()
+                    else:
+                        first = source.root / '0.txt'
+                        first.write_bytes(first.read_bytes() + b'xx')
+                    with patch.object(source, 'prune_backups') as prune:
+                        with self.assertRaisesRegex(ValueError, 'backup size limits'):
+                            source.run({'op': 'backup'})
+                    prune.assert_not_called()
+                    self.assertEqual([item['file'] for item in source.backup_list()], [good['file']])
+
+    def test_over_budget_backup_stops_permanent_group_deletion(self):
+        group = self.create(count=0)
+        path = self.raf.group_path(group['id'])
+        original = path.read_bytes()
+        with patch('host.raf.BACKUP_BYTES_LIMIT', len(original) - 1):
+            with self.assertRaisesRegex(ValueError, 'backup size limits'):
+                self.raf.run({'op': 'delete_empty_groups'})
+        self.assertEqual(path.read_bytes(), original)
+
+    def test_a_broken_daily_backup_cannot_satisfy_the_write_guard(self):
+        group = self.create(count=1)
+        path = self.raf.group_path(group['id'])
+        original = path.read_bytes()
+        for item in self.raf.backup_list():
+            self.raf.path(item['file']).write_bytes(b'incomplete backup')
+        fresh = Raf(self.raf.config_path)
+        with patch('host.raf.BACKUP_ENTRY_LIMIT', len(original) - 1):
+            with self.assertRaisesRegex(ValueError, 'backup size limits'):
+                fresh.run({'op': 'edit', 'id': group['id'], 'expected_revision': group['revision'],
+                           'expected_summary': group['summary'], 'tabs': [], 'allowed_decrease': 1})
+        self.assertEqual(path.read_bytes(), original)
+
+    @unittest.skipUnless(os.name == 'posix', 'Requires POSIX permissions')
+    def test_backup_zip_is_private_before_and_after_publication(self):
+        create_archive = zipfile.ZipFile
+        modes = []
+
+        def record_mode(file, mode='r', **kwargs):
+            if mode == 'w':
+                info = os.fstat(file.fileno()) if hasattr(file, 'fileno') else Path(file).stat()
+                modes.append(stat.S_IMODE(info.st_mode))
+            return create_archive(file, mode, **kwargs)
+
+        previous = os.umask(0o022)
+        try:
+            with patch('host.raf.zipfile.ZipFile', side_effect=record_mode):
+                backup = self.raf.run({'op': 'backup'})
+        finally:
+            os.umask(previous)
+        self.assertEqual(modes, [0o600])
+        self.assertEqual(stat.S_IMODE(self.raf.path(backup['file']).stat().st_mode), 0o600)
+
+    def test_restore_restarts_after_an_interrupted_removal_or_replacement(self):
+        self.raf.root.mkdir()
+        added = self.raf.root / 'added.txt'
+        changed = self.raf.root / 'changed.txt'
+        removed = self.raf.root / 'removed.txt'
+        added.write_bytes(b'new file')
+        changed.write_bytes(b'new version')
+        backup = self.raf.run({'op': 'backup'})
+        added.unlink()
+        changed.write_bytes(b'old version')
+        removed.write_bytes(b'keep on rollback')
+        before = {p.name: p.read_bytes() for p in self.raf.backup_files()}
+        replace, unlink = os.replace, Path.unlink
+
+        for stage in ('removal', 'replacement'):
+            with self.subTest(stage=stage):
+                def interrupt_remove(path, *args, **kwargs):
+                    unlink(path, *args, **kwargs)
+                    if stage == 'removal' and path == removed:
+                        raise SystemExit('interrupted restore')
+
+                def interrupt_replace(source, target, *args, **kwargs):
+                    replace(source, target, *args, **kwargs)
+                    if stage == 'replacement' and target == changed:
+                        raise SystemExit('interrupted restore')
+
+                with patch.object(Path, 'unlink', interrupt_remove), patch('host.raf.os.replace', interrupt_replace):
+                    with self.assertRaisesRegex(SystemExit, 'interrupted restore'):
+                        self.raf.run({'op': 'restore_backup', 'file': backup['file']})
+                self.assertFalse(removed.exists())
+                self.assertEqual(changed.read_bytes(), b'new version' if stage == 'replacement' else b'old version')
+                self.raf = Raf(self.raf.config_path)
+                self.assertEqual({p.name: p.read_bytes() for p in self.raf.backup_files()}, before)
+                self.assertFalse(added.exists())
+
+        self.raf.run({'op': 'restore_backup', 'file': backup['file']})
+        self.assertEqual({p.name: p.read_bytes() for p in self.raf.backup_files()},
+                         {'added.txt': b'new file', 'changed.txt': b'new version'})
 
     def test_undo_progress_survives_restart_and_failed_atomic_replace(self):
         group = self.create()

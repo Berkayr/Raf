@@ -155,6 +155,26 @@ test('a failed group save leaves addressed and blank tabs open', async t => {
   assert.ok(mock.calls.includes('move_to_trash'));
 });
 
+test('AI plan and Clean up show only safe labels for opaque tab addresses', async t => {
+  const data = 'data:text/plain;charset=utf-8,fixture%20payload';
+  const address = 'data:text/plain,…';
+  const opaque = 'local:example-payload';
+  const mock = await browser(t, [tab(1, data, {title: data}), tab(2, data),
+    tab(3, opaque, {title: 'Preview ' + opaque, pendingUrl: data})]);
+  const snapshot = (await mock.send('ai-tab-snapshot')).result;
+  assert.deepEqual(snapshot.tabs.map(entry => entry.url), [address, address, 'local:']);
+  assert.doesNotMatch(JSON.stringify(snapshot), /payload|charset/);
+  const review = (await mock.send('ai-plan-preview', {text: plan([{type: 'keep', tabId: 1, url: address}])})).result;
+  assert.equal(review.keep[0].tab.url, address);
+
+  const listing = (await mock.send('cleanup-list')).result;
+  assert.equal(listing.groups.duplicates[0].key, address);
+  assert.doesNotMatch(JSON.stringify(listing), /payload|charset/);
+  const preview = (await mock.cleanupPreview([1, 2, 3])).result;
+  assert.deepEqual(preview.rejected.map(entry => entry.tab.url), [address, address, 'local:']);
+  assert.doesNotMatch(JSON.stringify(preview), /payload|charset/);
+});
+
 test('AI plan uses the copied snapshot, discards stale actions and applies groups and ordering after confirmation', async t => {
   const mock = await browser(t, [tab(1, 'https://site.test/?token=old'),
     tab(2, 'https://site.test/two', {groupId: 8}), tab(3, 'https://site.test/three', {groupId: 8}),

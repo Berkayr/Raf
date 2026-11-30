@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import math
 import os
 import re
 import stat
@@ -283,6 +284,35 @@ def effective_time(tab, fields):
         return 0.0
 
 
+def valid_index_entry(name, entry):
+    if (not isinstance(entry, dict) or type(entry.get('mtime')) is not int
+            or type(entry.get('size')) is not int or entry['size'] < 0):
+        return False
+    summary, document = entry.get('summary'), entry.get('document')
+    if not isinstance(summary, dict) or not isinstance(document, dict):
+        return False
+    fields, tabs = document.get('fields'), document.get('tabs')
+    if not isinstance(fields, dict) or not isinstance(tabs, list):
+        return False
+    group = GROUP.fullmatch(name)
+    newest = summary.get('newest_tab')
+    return (group is not None and fields.get('schema') == 'raf/v2'
+            and group[1] == fields.get('id') == summary.get('id')
+            and isinstance(summary.get('file'), str) and Path(summary['file']).name == name
+            and isinstance(summary.get('summary'), str)
+            and re.fullmatch(r'[0-9a-f]{64}', summary['summary']) is not None
+            and 'name' in summary and 'revision' in summary
+            and (summary.get('name') is None or isinstance(summary['name'], str))
+            and (summary.get('revision') is None or type(summary['revision']) is int)
+            and type(summary.get('tab_count')) is int and summary['tab_count'] == len(tabs)
+            and (type(newest) is int or type(newest) is float and math.isfinite(newest))
+            and isinstance(summary.get('last_opened'), str)
+            and all(isinstance(tab, dict) and isinstance(tab.get('url'), str)
+                    and isinstance(tab.get('title'), str)
+                    and (isinstance(tab.get('id'), str) or
+                         tab.get('id') is None and isinstance(tab.get('raw'), str)) for tab in tabs))
+
+
 class Raf:
     def __init__(self, config, auto_migrate=True):
         self.config_path = Path(config).resolve()
@@ -291,8 +321,14 @@ class Raf:
         cfg = legacy.normalize(json.loads(self.config_path.read_text(encoding='utf-8')))
         self.root = Path(cfg['data_root']).expanduser().resolve()
         self.language = messages.normalize(cfg.get('language')) or messages.default_language()
-        if auto_migrate:
-            with messages.language(self.language):
+        self.undo_path = self.config_path.with_name('last-save.json')
+        self.restore_pending = self.root / 'backups' / '.raf-restore.zip'
+        self._index_dirty = False
+        with messages.language(self.language):
+            if os.path.lexists(self.restore_pending):
+                with self.lock():
+                    pass
+            if auto_migrate:
                 migration.migrate(self.root)
         self.extension_id = cfg.get('extension_id', '')
         self.manifest_path = cfg.get('manifest_path')
@@ -300,7 +336,6 @@ class Raf:
         self.firefox_manifest_path = cfg.get('firefox_manifest_path')
         # The request locale overrides the configured message language.
         self.signature_path = self.config_path.with_name('signatures.json')
-        self.undo_path = self.config_path.with_name('last-save.json')
         self.legacy_undo_path = self.config_path.with_name(next(k for k,v in legacy.PATHS.items() if v == 'last-save.json'))
         self.legacy_signature_path = self.config_path.with_name(next(k for k,v in legacy.PATHS.items() if v == 'signatures.json'))
         try:
@@ -318,21 +353,44 @@ class Raf:
         except (OSError, ValueError):
             self._count_cache = {}
         self._count_cache_dirty = False
+        self._index_entries, invalid = self.read_index()
+        if invalid or self._index_dirty:
+            with self.lock():
+                entries, invalid = self.read_index()
+                self._index_entries = {} if self._index_dirty else entries
+                self._index_dirty |= invalid
+                self.rebuild_index()
+
+    def read_index(self):
         try:
-            self._index_entries = json.loads((self.root / 'backups' / 'index.json').read_text(encoding='utf-8'))
+            text = self.read_library_text(self.path('backups/index.json'))
+        except UnicodeDecodeError:
+            return {}, True
         except (OSError, ValueError):
-            self._index_entries = {}
+            return {}, False
+        try:
+            entries = json.loads(text)
+        except ValueError:
+            return {}, True
+        if not isinstance(entries, dict):
+            return {}, True
+        valid = {name: entry for name, entry in entries.items() if valid_index_entry(name, entry)}
+        return valid, valid.keys() != entries.keys()
 
     def write_json(self, path, value):
         path.parent.mkdir(parents=True, exist_ok=True)
-        with tempfile.NamedTemporaryFile('w', encoding='utf-8', dir=path.parent, delete=False) as out:
-            temp = Path(out.name)
-            json.dump(value, out, ensure_ascii=False, indent=2)
-            out.flush(); os.fsync(out.fileno())
+        temp = None
         try:
+            with tempfile.NamedTemporaryFile('w', encoding='utf-8', dir=path.parent,
+                                             prefix='.raf-', delete=False) as out:
+                temp = Path(out.name)
+                json.dump(value, out, ensure_ascii=False, indent=2)
+                out.flush()
+                os.fsync(out.fileno())
             os.replace(temp, path)
         finally:
-            temp.unlink(missing_ok=True)
+            if temp is not None:
+                temp.unlink(missing_ok=True)
 
     def settings(self):
         paths = [self.path(name) for name in ('settings.md', next(k for k,v in legacy.PATHS.items() if v == 'settings.md'))]
@@ -375,6 +433,7 @@ class Raf:
                 import fcntl
                 fcntl.flock(stream.fileno(), fcntl.LOCK_EX)
             try:
+                self.recover_restore()
                 yield
             finally:
                 stream.seek(0)
@@ -497,19 +556,26 @@ class Raf:
 
     def atomic_bytes(self, p, content):
         parse(content.decode('utf-8'))
+        self.replace_bytes(p, content)
+        self._file_list_cache = None
+        if self.read_library_bytes(p) != content:
+            raise IOError(t('write_verify_failed'))
+
+    def replace_bytes(self, p, content):
+        if p != self.undo_path:
+            self.checked_path(p)
         p.parent.mkdir(parents=True, exist_ok=True)
-        with tempfile.NamedTemporaryFile(dir=p.parent, delete=False) as stream:
-            temp = Path(stream.name)
-            stream.write(content)
-            stream.flush()
-            os.fsync(stream.fileno())
+        temp = None
         try:
-            os.replace(temp, p)
-            self._file_list_cache = None
-            if p.read_bytes() != content:
-                raise IOError(t('write_verify_failed'))
+            with tempfile.NamedTemporaryFile(dir=p.parent, prefix='.raf-', delete=False) as stream:
+                temp = Path(stream.name)
+                stream.write(content)
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.replace(temp, p if p == self.undo_path else self.checked_path(p))
         finally:
-            temp.unlink(missing_ok=True)
+            if temp is not None:
+                temp.unlink(missing_ok=True)
 
     def files(self):
         directories = [self.root / name for name in ('groups', next(k for k,v in legacy.PATHS.items() if v == 'groups'))]
@@ -534,45 +600,77 @@ class Raf:
         if not self.root.exists():
             return []
         return sorted(p for p in self.library_files(self.root, '*', recursive=True)
-                      if 'backups' not in p.relative_to(self.root).parts
-                      and p.name != '.raf.lock' and not p.name.startswith('.raf-'))
+                      if not self.backup_internal_path(legacy.path_name(p.relative_to(self.root).as_posix())))
+
+    @staticmethod
+    def backup_internal_path(normalized):
+        return any(part == 'backups' or part == '.raf.lock' or part.startswith('.raf-')
+                   for part in normalized.split('/'))
+
+    @staticmethod
+    def check_backup_budget(count, largest, total):
+        if count > BACKUP_FILE_LIMIT or largest > BACKUP_ENTRY_LIMIT or total > BACKUP_BYTES_LIMIT:
+            raise ValueError(t('backup_too_large'))
 
     def backup(self, reason='manual'):
         reason = re.sub(r'[^a-zA-Z0-9_-]+', '-', str(reason)).strip('-')[:50] or 'manual'
+        dest = self.backup_destination(reason)
+        files, groups, tabs = self.write_backup_archive(dest)
+        self.prune_backups()
+        return {'file': dest.relative_to(self.root).as_posix(),
+                'file_count': files, 'size': dest.stat().st_size,
+                'date': now(), 'reason': reason, 'group_count': groups, 'tab_count': tabs}
+
+    def backup_destination(self, reason):
         stamp = datetime.now().strftime('%Y-%m/%Y-%m-%dT%H-%M-%S-%f')
-        dest = self.path(f'backups/{stamp}--{reason}.zip')
+        return self.path(f'backups/{stamp}--{reason}.zip')
+
+    def write_backup_archive(self, dest):
+        self.checked_path(dest)
+        paths = self.backup_files()
+        self.check_backup_budget(len(paths), 0, 0)
+        fingerprints = {}
+        total = 0
         dest.parent.mkdir(parents=True, exist_ok=True)
-        sources = {p.relative_to(self.root).as_posix(): self.read_library_bytes(p)
-                   for p in self.backup_files()}
         temp = None
         try:
             with tempfile.NamedTemporaryFile(dir=dest.parent, prefix='.raf-', delete=False) as stream:
                 temp = Path(stream.name)
                 with zipfile.ZipFile(stream, 'w', compression=zipfile.ZIP_DEFLATED) as archive:
-                    for name, data in sources.items():
-                        archive.writestr(name, data)
-            with zipfile.ZipFile(temp) as archive:
-                if set(archive.namelist()) != set(sources):
-                    raise IOError(t('backup_count_mismatch'))
-                for name, data in sources.items():
-                    if hashlib.sha256(archive.read(name)).digest() != hashlib.sha256(data).digest():
-                        raise IOError(t('backup_digest_mismatch', name=name))
-            os.replace(temp, dest)
+                    for path in paths:
+                        with self.open_library_file(path, 'rb') as source:
+                            size = os.fstat(source.fileno()).st_size
+                            self.check_backup_budget(len(paths), size, total + size)
+                            data = source.read(min(BACKUP_ENTRY_LIMIT, BACKUP_BYTES_LIMIT - total) + 1)
+                        total += len(data)
+                        self.check_backup_budget(len(paths), len(data), total)
+                        archive.writestr(path.relative_to(self.root).as_posix(), data)
+                        fingerprints[path] = hashlib.sha256(data).digest()
+                stream.flush()
+                os.fsync(stream.fileno())
+            groups = tabs = verified = 0
+            for path, data, count in self.backup_entries(temp, restore=True):
+                if hashlib.sha256(data).digest() != fingerprints.get(path):
+                    raise IOError(t('backup_digest_mismatch', name=path.name))
+                verified += 1
+                if count is not None:
+                    groups += 1
+                    tabs += count
+            if verified != len(fingerprints):
+                raise IOError(t('backup_count_mismatch'))
+            os.replace(temp, self.checked_path(dest))
+            self.sync_directories({dest.parent})
         finally:
             if temp is not None:
                 temp.unlink(missing_ok=True)
-        self.prune_backups()
-        return {'file': dest.relative_to(self.root).as_posix(),
-                'file_count': len(sources), 'size': dest.stat().st_size,
-                'date': now(), 'reason': reason, 'group_count': len(self.files()),
-                'tab_count': self.tab_count()}
+        return len(fingerprints), groups, tabs
 
     def prune_backups(self):
         folder = self.path('backups')
         cutoff = datetime.now().timestamp() - 30 * 86400
         months = set()
         for p in sorted(self.library_files(folder, '*.zip', recursive=True)):
-            if p.name.startswith('migration-') or any(part.startswith('v1-') for part in p.relative_to(folder).parts):
+            if p.name.startswith(('migration-', '.raf-')) or any(part.startswith('v1-') for part in p.relative_to(folder).parts):
                 continue
             if p.stat().st_mtime >= cutoff:
                 continue
@@ -585,12 +683,11 @@ class Raf:
     def backup_entries(self, archive_path, *, restore=False):
         with self.open_library_file(archive_path, 'rb') as source, zipfile.ZipFile(source) as archive:
             entries = archive.infolist()
-            if (len(entries) > BACKUP_FILE_LIMIT
-                    or any(entry.file_size > BACKUP_ENTRY_LIMIT for entry in entries)
-                    or sum(entry.file_size for entry in entries) > BACKUP_BYTES_LIMIT):
-                raise ValueError(t('backup_too_large'))
+            self.check_backup_budget(len(entries), max((entry.file_size for entry in entries), default=0),
+                                     sum(entry.file_size for entry in entries))
             if len({entry.filename for entry in entries}) != len(entries):
                 raise ValueError(t('backup_duplicate_entry'))
+            seen = set()
             for entry in entries:
                 name = entry.filename
                 if name.startswith('/') or '\\' in name:
@@ -598,10 +695,13 @@ class Raf:
                 path = self.path(name)
                 normalized = legacy.path_name(name)
                 # Historical snapshots are retained, never restored over recovery history.
-                ignored = (normalized.startswith('backups/') or path.name == '.raf.lock'
-                           or path.name.startswith('.raf-'))
+                ignored = self.backup_internal_path(normalized)
                 if not ignored and entry.is_dir():
                     raise ValueError(t('backup_dir_entry'))
+                if not ignored:
+                    if path == self.root or path in seen:
+                        raise ValueError(t('backup_duplicate_entry'))
+                    seen.add(path)
                 group = not ignored and GROUP.fullmatch(path.name)
                 settings = not ignored and (name.endswith('.json') or normalized == 'settings.md'
                                             or normalized.startswith('folders/'))
@@ -630,6 +730,8 @@ class Raf:
         folder = self.path('backups')
         result = []
         for p in sorted(self.library_files(folder, '*.zip', recursive=True), reverse=True) if folder.exists() else []:
+            if p.name.startswith('.raf-'):
+                continue
             item = {'file': p.relative_to(self.root).as_posix(),
                     'reason': p.stem.split('--', 1)[-1], 'size': 0,
                     'date': None, 'group_count': 0, 'tab_count': 0}
@@ -649,7 +751,7 @@ class Raf:
             result.append(item)
         return result
 
-    def restore_backup(self, relative, save_current=True):
+    def restore_backup(self, relative):
         if isinstance(relative, str) and Path(relative).is_absolute():
             try:
                 relative = Path(relative).resolve().relative_to(self.root).as_posix()
@@ -659,30 +761,57 @@ class Raf:
             raise ValueError(t('backup_path_invalid'))
         archive_path = self.path(relative)
         data = {path: content for path, content, _ in self.backup_entries(archive_path, restore=True)}
-        if save_current:
-            self.backup('before-restore')
-        before = {p: self.read_library_bytes(p) for p in self.backup_files()}
+        # The pending ZIP is both the rollback copy and the transaction marker.
+        self.write_backup_archive(self.restore_pending)
         try:
-            for p in before.keys() - data.keys():
-                p.unlink()
-            for p, content in data.items():
-                p.parent.mkdir(parents=True, exist_ok=True)
-                with tempfile.NamedTemporaryFile(dir=p.parent, delete=False) as stream:
-                    tmp = Path(stream.name)
-                    stream.write(content)
-                    stream.flush()
-                    os.fsync(stream.fileno())
-                os.replace(tmp, p)
-            if {p: self.read_library_bytes(p) for p in self.backup_files()} != data:
-                raise IOError(t('restore_verify_failed'))
+            self.apply_backup(data)
+            self.finish_restore()
         except Exception:
-            for p in data.keys() - before.keys():
-                p.unlink(missing_ok=True)
-            for p, content in before.items():
-                p.parent.mkdir(parents=True, exist_ok=True)
-                p.write_bytes(content)
+            self.recover_restore()
             raise
+        self.prune_backups()
         return {'restored': len(data)}
+
+    def recover_restore(self):
+        if os.path.lexists(self.restore_pending):
+            before = {path: content for path, content, _ in self.backup_entries(self.restore_pending, restore=True)}
+            self.apply_backup(before)
+            self.finish_restore()
+
+    def apply_backup(self, data):
+        removed = set(self.backup_files()) - data.keys()
+        for p in sorted(removed):
+            self.checked_path(p).unlink()
+        for p, content in data.items():
+            self.replace_bytes(p, content)
+        if (set(self.backup_files()) != data.keys()
+                or any(self.read_library_bytes(p) != content for p, content in data.items())):
+            raise IOError(t('restore_verify_failed'))
+        self.sync_directories({p.parent for p in removed | data.keys()})
+        self._file_list_cache = None
+        self._statistics_cache = None
+        self._group_cache = {}
+        self._index_entries = {}
+        self._index_dirty = True
+        self._count_cache = {}
+
+    def finish_restore(self):
+        dest = self.backup_destination('before-restore')
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        os.replace(self.checked_path(self.restore_pending), self.checked_path(dest))
+        self.sync_directories({dest.parent, self.restore_pending.parent})
+
+    def sync_directories(self, paths):
+        if os.name != 'posix':
+            return
+        directories = {parent for path in paths for parent in (path, *path.parents)
+                       if parent == self.root or self.root in parent.parents}
+        for path in sorted(directories, key=lambda p: len(p.parts), reverse=True):
+            fd = os.open(self.checked_path(path), os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+            try:
+                os.fsync(fd)
+            finally:
+                os.close(fd)
 
     def tab_count(self):
         total = 0
@@ -711,10 +840,7 @@ class Raf:
         if cached and cached[0] == key and (not full or 'text' in cached[1]):
             return cached[1]
         entry = self._index_entries.get(p.name)
-        # Fall back to the file when older index entries lack the required summary fields.
-        # Incomplete cached summaries must not prevent startup.
-        if (not full and entry and entry['mtime'] == key[0] and entry['size'] == key[1]
-                and entry.get('summary', {}).get('summary')):
+        if not full and entry and entry['mtime'] == key[0] and entry['size'] == key[1]:
             doc = dict(entry['document'], summary=entry['summary']['summary'])
             self._group_cache[p] = (key, doc)
             return doc
@@ -741,7 +867,7 @@ class Raf:
         return response_page(content, doc['summary'], request)
 
     def rebuild_index(self):
-        """Refresh the persistent read model after a write; reads never persist it."""
+        """Refresh the persistent read model after a write or cache repair."""
         entries = {}
         for p in self.files():
             stat = p.stat()
@@ -750,15 +876,16 @@ class Raf:
                 entries[p.name] = old
                 continue
             doc = self.group_document(p, full=True)
-            entries[p.name] = {'mtime': stat.st_mtime_ns, 'size': stat.st_size,
-                               'summary': self.summary(p),
-                               'document': {'fields': doc['fields'],
-                                            'tabs': [{k: v for k, v in tab.items()
-                                                         if k != 'raw' or not tab.get('id')}
-                                                         for tab in doc['tabs']]}}
-        if entries != self._index_entries:
+            entry = {'mtime': stat.st_mtime_ns, 'size': stat.st_size, 'summary': self.summary(p),
+                     'document': {'fields': doc['fields'],
+                                  'tabs': [{k: v for k, v in tab.items() if k != 'raw' or not tab.get('id')}
+                                           for tab in doc['tabs']]}}
+            if valid_index_entry(p.name, entry):
+                entries[p.name] = entry
+        if self._index_dirty or entries != self._index_entries:
             self.write_json(self.path('backups/index.json'), entries)
             self._index_entries = entries
+            self._index_dirty = False
 
     def record_count(self):
         p = self.path('backups/counter.json')
@@ -806,7 +933,7 @@ class Raf:
         entry = self._index_entries.get(p.name)
         if entry:
             stat = p.stat()
-            if entry['mtime'] == stat.st_mtime_ns and entry['size'] == stat.st_size and 'newest_tab' in entry['summary']:
+            if entry['mtime'] == stat.st_mtime_ns and entry['size'] == stat.st_size:
                 return entry['summary']
         doc = self.group_document(p)
         f = doc['fields']
@@ -1109,10 +1236,16 @@ class Raf:
         if self._today_backup == today:
             return True
         folder = self.path('backups/' + today[:7])
-        found = folder.exists() and next(folder.glob(today + '*.zip'), None) is not None
-        if found:
+        for path in self.library_files(folder, today + '*.zip'):
+            try:
+                for _ in self.backup_entries(path):
+                    pass
+            except (OSError, ValueError, KeyError, TypeError, zipfile.BadZipFile,
+                    zlib.error, EOFError, RuntimeError, NotImplementedError):
+                continue
             self._today_backup = today
-        return found
+            return True
+        return False
 
     def statistics(self):
         if self._statistics_cache and time.monotonic() - self._statistics_cache[2] < 1:
@@ -1204,6 +1337,9 @@ class Raf:
     def run(self, a):
         with messages.language((a.get('_locale') if isinstance(a, dict) else None) or self.language):
             request_validation.validate(a)
+            if os.path.lexists(self.restore_pending):
+                with self.lock():
+                    pass
             return self._dispatch(a)
 
     def conflict_paths(self, relative):
@@ -1224,7 +1360,7 @@ class Raf:
         counter = self.path('backups/counter.json')
         if counter in snapshot:
             if not counter.exists() or counter.read_bytes() != snapshot[counter]:
-                counter.write_bytes(snapshot[counter])
+                self.replace_bytes(counter, snapshot[counter])
         else:
             counter.unlink(missing_ok=True)
         self._file_list_cache = None
@@ -1280,7 +1416,7 @@ class Raf:
                 before_paths = set(self.files())
                 snapshot = {p: p.read_bytes() if p == self.undo_path else self.read_library_bytes(p)
                             for p in self.operation_files(op, a) if p.exists()}
-                critical = op in {'import_onetab', 'import_external', 'merge', 'empty_trash', 'resolve_conflict',
+                critical = op in {'import_onetab', 'import_external', 'merge', 'empty_trash', 'prune_trash', 'resolve_conflict',
                                   'organize', 'undo_organize', 'cleanup_by_rules', 'accept_suggestion',
                                   'delete_empty_groups', 'restore_trash_tab'}
                 if op == 'move_to_trash' and a.get('bulk'):
@@ -1317,8 +1453,7 @@ class Raf:
                         for p in set(self.files()) - before_paths:
                             p.unlink(missing_ok=True)
                         for p, content in snapshot.items():
-                            p.parent.mkdir(parents=True, exist_ok=True)
-                            p.write_bytes(content)
+                            self.replace_bytes(p, content)
                     raise ValueError(t('tab_count_dropped'))
                 if before != after:
                     self.record_count()
@@ -1480,8 +1615,8 @@ class Raf:
                 self.atomic(target, render(target_doc['fields'], target_doc['tabs']))
                 self.atomic(source, render(doc['fields'], doc['tabs']))
             except Exception:
-                source.write_bytes(source_old)
-                target.write_bytes(target_old)
+                self.replace_bytes(source, source_old)
+                self.replace_bytes(target, target_old)
                 raise
             return {'kept': a['tab']}
         if op == 'write_last_save':

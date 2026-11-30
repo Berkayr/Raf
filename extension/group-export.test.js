@@ -66,6 +66,21 @@ test('saved AI context redacts synthetic account labels and page metadata', () =
   assert.match(result, /https:\/\/example\.test\//);
 });
 
+test('saved AI context omits opaque content from addresses and titles', () => {
+  const dataUrl = 'data:text/plain;base64,Zml4dHVyZQ==';
+  const result = groupExportFormats.ai.content([
+    {title: 'Preview ' + dataUrl, url: dataUrl},
+    {url: 'data:,fixture%20text'},
+    {title: 'Preview local:internal-name', url: 'local:internal-name'},
+    {title: 'Data: Notes', url: 'https://example.test/'}
+  ]);
+  assert.match(result, /Preview data:text\/plain,… — data:text\/plain,…/);
+  assert.match(result, /data:text\/plain,… — data:text\/plain,…/);
+  assert.match(result, /Preview local: — local:/);
+  assert.match(result, /Data: Notes — https:\/\/example\.test\//);
+  assert.doesNotMatch(result, /base64|Zml4|fixture|internal-name/);
+});
+
 test('Markdown export escapes a single-line heading and requires a supported link scheme', () => {
   assert.equal(groupExportFormats.markdown.content([
     {title: 'Example', url: 'urn:example:fixture'}

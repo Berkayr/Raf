@@ -181,6 +181,39 @@ class MigrationTests(unittest.TestCase):
                 migration.migrate(self.root)
         self.assertEqual(self.snapshot(), self.original)
 
+    @unittest.skipUnless(os.name == 'posix', 'Requires POSIX permissions')
+    def test_migration_zip_is_private_before_and_after_publication(self):
+        create_archive = zipfile.ZipFile
+        modes = []
+
+        def record_mode(file, mode='r', **kwargs):
+            archive = create_archive(file, mode, **kwargs)
+            if mode in ('w', 'x'):
+                info = os.fstat(file.fileno()) if hasattr(file, 'fileno') else Path(file).stat()
+                modes.append(info.st_mode & 0o777)
+            return archive
+
+        previous = os.umask(0o022)
+        try:
+            with patch('host.migration.zipfile.ZipFile', side_effect=record_mode):
+                result = migration.migrate(self.root)
+        finally:
+            os.umask(previous)
+        self.assertEqual(modes, [0o600])
+        self.assertEqual((self.root / result['backup']).stat().st_mode & 0o777, 0o600)
+
+    @unittest.skipUnless(os.name == 'posix', 'Symlink creation needs POSIX permissions')
+    def test_migration_preserves_unrelated_state_sidecar(self):
+        outside = self.base / 'outside'
+        outside.write_bytes(b'Unrelated fixture')
+        mtime = outside.stat().st_mtime_ns
+        sidecar = self.base / '.data-raf-migration.tmp'
+        sidecar.symlink_to(outside)
+        self.assertTrue(migration.migrate(self.root)['migrated'])
+        self.assertTrue(sidecar.is_symlink())
+        self.assertEqual(outside.read_bytes(), b'Unrelated fixture')
+        self.assertEqual(outside.stat().st_mtime_ns, mtime)
+
     def test_failed_swap_rolls_back(self):
         replace=os.replace
         for failing_call in (1,2,3,4):
@@ -254,10 +287,8 @@ class MigrationTests(unittest.TestCase):
 
     def test_restart_recovers_an_interrupted_root_swap(self):
         replace=os.replace
-        calls=[]
         def interrupt(source,target):
-            calls.append((source,target))
-            if len(calls)==3:
+            if target == self.root:
                 raise SystemExit('simulated process termination')
             return replace(source,target)
         with patch('host.migration.os.replace',side_effect=interrupt):

@@ -4,6 +4,7 @@ import json
 import os
 import re
 import shutil
+import stat
 import tempfile
 import uuid
 import zipfile
@@ -153,6 +154,8 @@ def verify(before, stage):
 def recover(root):
     """Finish or roll back a root rename interrupted by process termination."""
     state = root.with_name('.' + root.name + '-raf-migration.json')
+    if state.is_symlink():
+        raise ValueError(t('symlink_escape'))
     if not state.exists():
         return
     entry = json.loads(state.read_text(encoding='utf-8'))
@@ -187,7 +190,13 @@ def migrate(root, dry_run=False):
     if not state.exists() and not needs_migration(root):
         return {'migrated': False, 'dry_run': False}
     lock_path = root.with_name('.' + root.name + '-raf-migration.lock')
-    with lock_path.open('a+b') as stream:
+    if lock_path.is_symlink():
+        raise ValueError(t('symlink_escape'))
+
+    def open_lock(path, flags):
+        return os.open(path, flags | getattr(os, 'O_NOFOLLOW', 0), 0o600)
+
+    with open(lock_path, 'a+b', opener=open_lock) as stream:
         if os.name == 'nt':
             import msvcrt
             if stream.tell() == 0:
@@ -207,6 +216,49 @@ def migrate(root, dry_run=False):
                 msvcrt.locking(stream.fileno(), msvcrt.LK_UNLCK, 1)
             else:
                 fcntl.flock(stream.fileno(), fcntl.LOCK_UN)
+
+
+def write_backup(root, backup, fingerprints):
+    backup.parent.mkdir(parents=True, exist_ok=True)
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(dir=backup.parent, prefix='.raf-', delete=False) as stream:
+            temporary = Path(stream.name)
+            with zipfile.ZipFile(stream, 'w', compression=zipfile.ZIP_DEFLATED) as archive:
+                for name in fingerprints:
+                    source = root / name
+                    if source.is_symlink():
+                        info = zipfile.ZipInfo(name)
+                        info.create_system = 3
+                        info.external_attr = 0o120777 << 16
+                        archive.writestr(info, file_bytes(source))
+                    else:
+                        archive.write(source, name)
+            stream.flush()
+            os.fsync(stream.fileno())
+        with zipfile.ZipFile(temporary) as archive:
+            if set(archive.namelist()) != set(fingerprints):
+                raise ValueError(t('migration_backup_failed', detail='file list differs'))
+            for name, expected in fingerprints.items():
+                if hashlib.sha256(archive.read(name)).hexdigest() != expected:
+                    raise ValueError(t('migration_backup_failed', detail=name))
+        os.replace(temporary, backup)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+
+
+def checked_stage_path(stage, path):
+    for item in (path, *path.parents):
+        if item == stage:
+            break
+        try:
+            info = item.lstat()
+        except FileNotFoundError:
+            continue
+        if stat.S_ISLNK(info.st_mode) or getattr(info, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+            raise ValueError(t('symlink_escape'))
+    return path
 
 
 def _migrate(root, dry_run=False):
@@ -234,24 +286,9 @@ def _migrate(root, dry_run=False):
     collision_names = set()
     integrated_paths = set()
     state = root.with_name('.' + root.name + '-raf-migration.json')
+    state_temp = None
     try:
-        backup.parent.mkdir(parents=True, exist_ok=True)
-        with zipfile.ZipFile(backup, 'x', compression=zipfile.ZIP_DEFLATED) as archive:
-            for name in fingerprints:
-                source = root / name
-                if source.is_symlink():
-                    info = zipfile.ZipInfo(name)
-                    info.create_system = 3
-                    info.external_attr = 0o120777 << 16
-                    archive.writestr(info, file_bytes(source))
-                else:
-                    archive.write(source, name)
-        with zipfile.ZipFile(backup) as archive:
-            if archive.testzip() is not None or set(archive.namelist()) != set(fingerprints):
-                raise ValueError(t('migration_backup_failed', detail='file list differs'))
-            for name, expected in fingerprints.items():
-                if hashlib.sha256(archive.read(name)).hexdigest() != expected:
-                    raise ValueError(t('migration_backup_failed', detail=name))
+        write_backup(root, backup, fingerprints)
         shutil.copytree(root, stage, dirs_exist_ok=True, symlinks=True)
         for path in sources(root):
             rel = path.relative_to(root).as_posix()
@@ -263,6 +300,7 @@ def _migrate(root, dry_run=False):
             if rel in group_paths or rel in integrated_paths:
                 continue
             if path.is_symlink():
+                checked_stage_path(stage, target.parent)
                 target.parent.mkdir(parents=True, exist_ok=True)
                 if copied != target:
                     if target.exists() or target.is_symlink():
@@ -270,6 +308,7 @@ def _migrate(root, dry_run=False):
                     os.replace(copied, target)
                 carried_hashes[target.relative_to(stage).as_posix()] = fingerprints[rel]
                 continue
+            checked_stage_path(stage, target)
             output_timestamp = timestamps.get(rel)
             content = path.read_bytes()
             converted = content
@@ -322,7 +361,7 @@ def _migrate(root, dry_run=False):
             # Prefer the existing v2 path so the library can resolve its conflict copies.
             destination = next((rel for _,rel,_ in records if rel.startswith('groups/')), records[-1][1])
             destination = legacy.path_name(destination)
-            target = stage / destination
+            target = checked_stage_path(stage, stage / destination)
             target.parent.mkdir(parents=True, exist_ok=True)
             for index, (_, rel, _) in enumerate(records):
                 copied = stage / rel
@@ -356,8 +395,9 @@ def _migrate(root, dry_run=False):
                 hash_updates[hashlib.sha256(text.encode('utf-8')).hexdigest()] = hashlib.sha256(
                     (stage / legacy.path_name(rel)).read_text(encoding='utf-8').encode('utf-8')).hexdigest()
         for path in (stage / 'organize-log').rglob('*.json'):
-            if '.sync-conflict-' in path.name:
+            if path.is_symlink() or '.sync-conflict-' in path.name:
                 continue
+            checked_stage_path(stage, path)
             entry = legacy.normalize(json.loads(path.read_text(encoding='utf-8')))
             if isinstance(entry.get('after'), dict):
                 entry['after'] = {gid: hash_updates.get(value, value) for gid,value in entry['after'].items()}
@@ -372,7 +412,10 @@ def _migrate(root, dry_run=False):
             if name != new and path.is_dir():
                 # Backups remain byte-for-byte historical data.
                 if new == 'backups':
-                    shutil.copytree(path, stage / new, dirs_exist_ok=True, symlinks=True)
+                    destination = checked_stage_path(stage, stage / new)
+                    for entry in path.rglob('*'):
+                        checked_stage_path(stage, destination / entry.relative_to(path))
+                    shutil.copytree(path, destination, dirs_exist_ok=True, symlinks=True)
                     shutil.rmtree(path)
                 else:
                     # Empty directory removal must not discard unknown nested content.
@@ -395,13 +438,14 @@ def _migrate(root, dry_run=False):
             target = stage / legacy.path_name(name)
             if (not target.exists() and not target.is_symlink()) or target.lstat().st_mtime_ns != mtime:
                 raise ValueError(t('migration_timestamp_failed', file=name))
-        journal = stage / 'backups' / 'migration.jsonl'
+        journal = checked_stage_path(stage, stage / 'backups' / 'migration.jsonl')
         with journal.open('a', encoding='utf-8') as stream:
             stream.write(json.dumps({'schema': 'raf/v2', 'timestamp': stamp, **counts}) + '\n')
             stream.flush()
             os.fsync(stream.fileno())
-        state_temp = state.with_suffix('.tmp')
-        with state_temp.open('w', encoding='utf-8') as stream:
+        with tempfile.NamedTemporaryFile('w', encoding='utf-8', dir=state.parent,
+                                         prefix='.raf-', delete=False) as stream:
+            state_temp = Path(stream.name)
             json.dump({'old':old.name,'stage':stage.name,'archive':'v1-'+stamp}, stream)
             stream.flush()
             os.fsync(stream.fileno())
@@ -424,6 +468,7 @@ def _migrate(root, dry_run=False):
     finally:
         if stage.exists():
             shutil.rmtree(stage)
-        state.with_suffix('.tmp').unlink(missing_ok=True)
+        if state_temp is not None:
+            state_temp.unlink(missing_ok=True)
         if root.exists() and not old.exists():
             state.unlink(missing_ok=True)
