@@ -257,7 +257,7 @@ def apply_plan(raf, request):
         for gid in changes:
             if gid in removed:
                 p = originals[gid][0]
-                p.unlink()
+                raf.remove_file(p)
                 written.append(p)
                 continue
             d = staged[gid]
@@ -324,7 +324,7 @@ def undo_plan(raf, relative):
     try:
         for gid, old in entry['before'].items():
             if old is None:
-                raf.group_path(gid).unlink(missing_ok=True)
+                raf.remove_file(raf.group_path(gid), missing_ok=True)
             else:
                 path = raf.path(old['file'])
                 raf.atomic_bytes(path, old['text'].encode('utf-8'))

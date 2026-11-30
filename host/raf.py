@@ -325,12 +325,13 @@ class Raf:
         self.undo_path = self.config_path.with_name('last-save.json')
         self.restore_pending = self.config_path.with_name('restore-pending.zip')
         self._index_dirty = False
+        self._operation_writes = None
         with messages.language(self.language):
             if os.path.lexists(self.restore_pending):
                 with self.lock():
                     pass
             if auto_migrate:
-                migration.migrate(self.root)
+                migration.migrate(self.root, automatic=True)
         self.extension_id = cfg.get('extension_id', '')
         self.manifest_path = cfg.get('manifest_path')
         self.firefox_id = cfg.get('firefox_id', FIREFOX_ID)
@@ -388,7 +389,8 @@ class Raf:
                 json.dump(value, out, ensure_ascii=False, indent=2)
                 out.flush()
                 os.fsync(out.fileno())
-            os.replace(temp, path)
+            with self.track_writes(path, replacement=temp):
+                os.replace(temp, path)
         finally:
             if temp is not None:
                 temp.unlink(missing_ok=True)
@@ -406,7 +408,9 @@ class Raf:
                     'color_meanings': {}, 'ai_mode': 'free', 'cleanup_rules': []}
         values = dict(defaults)
         for path in sorted((p for p in paths if p.exists()), key=lambda p:(p.stat().st_mtime_ns,p.name)):
-            values.update(legacy.normalize(json.loads(self.read_library_text(path))))
+            obj = migration.read_json_object(path, self.read_library_text)
+            if obj is not None:
+                values.update(legacy.normalize(obj))
         return values
 
     def folder_files(self):
@@ -537,7 +541,8 @@ class Raf:
                         previous.write(source.read())
                     previous.flush()
                     os.fsync(previous.fileno())
-            os.replace(temp, self.checked_path(p))
+            with self.track_writes(p, replacement=temp, group_tabs=len(parsed['tabs'])):
+                os.replace(temp, self.checked_path(p))
             self._file_list_cache = None
             try:
                 actual = self.read_library_text(p)
@@ -559,13 +564,13 @@ class Raf:
                 backup.unlink()
 
     def atomic_bytes(self, p, content):
-        parse(content.decode('utf-8'))
-        self.replace_bytes(p, content)
+        doc = parse(content.decode('utf-8'))
+        self.replace_bytes(p, content, group_tabs=len(doc['tabs']))
         self._file_list_cache = None
         if self.read_library_bytes(p) != content:
             raise IOError(t('write_verify_failed'))
 
-    def replace_bytes(self, p, content):
+    def replace_bytes(self, p, content, *, group_tabs=0):
         if p != self.undo_path:
             self.checked_path(p)
         p.parent.mkdir(parents=True, exist_ok=True)
@@ -576,7 +581,8 @@ class Raf:
                 stream.write(content)
                 stream.flush()
                 os.fsync(stream.fileno())
-            os.replace(temp, p if p == self.undo_path else self.checked_path(p))
+            with self.track_writes(p, replacement=temp, group_tabs=group_tabs):
+                os.replace(temp, p if p == self.undo_path else self.checked_path(p))
         finally:
             if temp is not None:
                 temp.unlink(missing_ok=True)
@@ -1232,31 +1238,73 @@ class Raf:
             raise ValueError(t('time_page_too_large'))
         return result
 
-    def operation_files(self, op, a):
-        """Only files an operation can overwrite or remove need rollback bytes."""
-        if op == 'edit' or op == 'move_to_trash':
-            return [self.group_path(a['id'])]
-        if op == 'resolve_conflict':
-            _, original = self.conflict_paths(a['file'])
-            return [original, self.path('backups/counter.json')]
-        if op in ('write_settings',):
-            return [self.path('settings.md')]
-        if op in ('write_last_save', 'delete_last_save'):
-            return [self.undo_path]
-        if op in ('edit_folder', 'delete_folder'):
-            return [self.path('folders/' + a['id'] + '.md')]
-        if op in ('restore_trash', 'restore_trash_tab'):
-            p = self.path(a['file'])
-            return [p, self.checked_path(p.with_suffix('.trash.json'))]
-        if op == 'keep_cleanup':
-            source = self.group_path(a['group'])
-            doc = self.group_document(source)
-            tab = next(t for t in doc['tabs'] if t['id'] == a['tab'])
-            return [source, self.group_path(tab['cleanup_source'])]
-        if op in ('create', 'create_folder', 'save_snapshot', 'delete_last_save'):
-            return []
-        # Bulk operations can touch several groups; leave autosave and trash out.
-        return self.files()
+    @staticmethod
+    def write_stamp(path):
+        try:
+            info = path.lstat()
+        except FileNotFoundError:
+            return None
+        return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+
+    @contextmanager
+    def track_writes(self, path, *removed, replacement=None, group_tabs=0):
+        """Capture the original bytes and identify writes still safe to undo."""
+        writes = self._operation_writes
+        if writes is None:
+            yield
+            return
+        paths = (path, *removed)
+        expected = self.write_stamp(replacement) if replacement is not None else None
+        previous = {}
+        for target in paths:
+            if target not in writes:
+                try:
+                    previous[target] = self.read_library_bytes(target)
+                except FileNotFoundError:
+                    previous[target] = None
+        yield
+        installed = expected
+        # Rename can change ctime. Verify the installed file's identity before retaining its stamp.
+        if expected is not None:
+            actual = self.write_stamp(path)
+            if actual is not None and actual[:-1] == expected[:-1]:
+                installed = actual
+        for target in paths:
+            content = writes[target][0] if target in writes else previous[target]
+            writes[target] = (content, installed, group_tabs) if target == path else (content, None, 0)
+            self._group_cache.pop(target, None)
+        self._file_list_cache = None
+
+    def remove_file(self, path, *, missing_ok=False):
+        with self.track_writes(path):
+            path.unlink(missing_ok=missing_ok)
+
+    def is_group_file(self, path):
+        return (path.parent in (self.root / 'groups', self.root / 'gruplar')
+                and GROUP.fullmatch(path.name) is not None)
+
+    def operation_tab_counts(self, writes):
+        before = after = 0
+        for path, (content, _, count) in writes.items():
+            if not self.is_group_file(path):
+                continue
+            if content is not None:
+                before += len(parse(content.decode('utf-8'))['tabs'])
+            after += count
+        return before, after
+
+    def rollback_writes(self, writes):
+        for path, (content, stamp, _) in reversed(writes.items()):
+            if self.write_stamp(path) != stamp:
+                continue
+            self.checked_path(path)
+            if content is None:
+                path.unlink(missing_ok=True)
+            else:
+                self.replace_bytes(path, content)
+            self._group_cache.pop(path, None)
+        self._file_list_cache = None
+        self._statistics_cache = None
 
     def is_noop(self, op, a):
         if op == 'delete_empty_groups':
@@ -1315,8 +1363,7 @@ class Raf:
         saved_dates, opened_dates, most_opened, recent_opened, upcoming = [], [], [], [], []
         never_opened = stale90 = undated = this_week = reminders = 0
         current = time.time() * 1000
-        folder_map = {item['id']: item for item in
-                      (legacy.normalize(json.loads(self.read_library_text(p))) for p in self.folder_files())}
+        folder_map = {item['id']: item for item in self._run({'op': 'list_folders'})['folders']}
         def folder_label(ident):
             if not ident:
                 return t('no_folder')
@@ -1407,21 +1454,6 @@ class Raf:
             raise ValueError(t('conflict_original_missing'))
         return conflict, original
 
-    def rollback_conflict(self, original, snapshot, created, written):
-        if created:
-            self.path(created).unlink(missing_ok=True)
-        if written and original.exists() and digest(self.read_library_text(original)) == written:
-            if self.read_library_bytes(original) != snapshot[original]:
-                self.atomic_bytes(original, snapshot[original])
-        counter = self.path('backups/counter.json')
-        if counter in snapshot:
-            if not counter.exists() or counter.read_bytes() != snapshot[counter]:
-                self.replace_bytes(counter, snapshot[counter])
-        else:
-            counter.unlink(missing_ok=True)
-        self._file_list_cache = None
-        self._statistics_cache = None
-
     def quarantine_conflict(self, request):
         conflict = self.path(request['file'])
         if digest(self.read_library_text(conflict)) != request['right_summary']:
@@ -1469,9 +1501,6 @@ class Raf:
                     if op == 'cleanup_by_rules': return {'ops': [], 'changed': 0}
                     if op == 'write_settings': return self.settings()
                     if op == 'delete_empty_groups': return {'deleted': 0}
-                before_paths = set(self.files())
-                snapshot = {p: p.read_bytes() if p == self.undo_path else self.read_library_bytes(p)
-                            for p in self.operation_files(op, a) if p.exists()}
                 critical = op in {'import_onetab', 'import_external', 'merge', 'empty_trash', 'prune_trash', 'resolve_conflict',
                                   'organize', 'undo_organize', 'cleanup_by_rules', 'accept_suggestion',
                                   'delete_empty_groups', 'restore_trash_tab'}
@@ -1480,47 +1509,52 @@ class Raf:
                 if critical or not self.has_today_backup():
                     self.backup(op if critical else 'daily')
                     self._today_backup = datetime.now().strftime('%Y-%m-%d')
-                before = self.tab_count()
-                expected_trash = 0
-                if op == 'move_to_trash':
-                    expected_trash = len(self.group_document(self.group_path(a['id']))['tabs'])
-                result = self.import_external(imported_documents) if op == 'import_external' else self._run(a)
+                trash_source = self.group_path(a['id']) if op == 'move_to_trash' else None
+                writes = {}
+                changes_groups = op in {
+                    'create', 'edit', 'move_to_trash', 'restore_trash', 'import_onetab', 'import_external',
+                    'merge', 'organize', 'undo_organize', 'resolve_conflict', 'cleanup_by_rules',
+                    'keep_cleanup', 'accept_suggestion', 'delete_empty_groups', 'restore_trash_tab',
+                }
                 if op == 'resolve_conflict':
-                    result, allowed_decrease, created, written = result
-                    rollback.callback(self.rollback_conflict, self.path(result['file']), snapshot, created, written)
+                    rollback.callback(self.rollback_writes, writes)
+                if changes_groups:
+                    self._operation_writes = writes
+                try:
+                    result = self.import_external(imported_documents) if op == 'import_external' else self._run(a)
+                finally:
+                    self._operation_writes = None
+                if op == 'resolve_conflict':
+                    result, allowed_decrease = result
                 # The file list is cached by the folder's mtime, which on Windows (NTFS) does not
                 # always change in the same tick when a file is moved out. This process just wrote,
                 # so drop the cache instead of trusting the timestamp.
                 self._file_list_cache = None
-                after = self.tab_count()
+                before, after = self.operation_tab_counts(writes)
                 allowed = 0
-                if op == 'move_to_trash':
-                    allowed = expected_trash
+                if trash_source in writes:
+                    content = writes[trash_source][0]
+                    if content is not None:
+                        allowed = len(parse(content.decode('utf-8'))['tabs'])
                 elif op == 'edit':
                     allowed = int(a.get('allowed_decrease', 0))
-                elif op == 'empty_trash':
-                    allowed = before
                 elif op == 'resolve_conflict':
                     allowed = allowed_decrease
-                elif op == 'delete_empty_groups':
-                    allowed = 0
                 if before - after > allowed:
                     if op != 'resolve_conflict':
-                        for p in set(self.files()) - before_paths:
-                            p.unlink(missing_ok=True)
-                        for p, content in snapshot.items():
-                            self.replace_bytes(p, content)
+                        self.rollback_writes(writes)
                     raise ValueError(t('tab_count_dropped'))
                 if before != after:
-                    self.record_count()
+                    if op == 'resolve_conflict':
+                        self._operation_writes = writes
+                    try:
+                        self.record_count()
+                    finally:
+                        self._operation_writes = None
                 if self._count_cache_dirty:
                     self.write_json(self.path('backups/count-cache.json'), self._count_cache)
                     self._count_cache_dirty = False
-                if op in {'create', 'edit', 'move_to_trash', 'restore_trash', 'import_onetab', 'import_external',
-                          'merge', 'organize', 'undo_organize', 'resolve_conflict',
-                          'cleanup_by_rules', 'keep_cleanup', 'accept_suggestion',
-                          'delete_empty_groups', 'restore_trash_tab',
-                          'create_folder', 'edit_folder', 'delete_folder'}:
+                if changes_groups or op in {'create_folder', 'edit_folder', 'delete_folder'}:
                     self._statistics_cache = None
                     self.rebuild_index()
                     current = {p.relative_to(self.root).as_posix():
@@ -1539,7 +1573,7 @@ class Raf:
         if op == 'delete_empty_groups':
             candidates = [p for p in self.files() if not self.group_document(p)['tabs']]
             for p in candidates:
-                p.unlink()
+                self.remove_file(p)
             log = self.path('backups/empty-group-cleanup.jsonl')
             log.parent.mkdir(parents=True, exist_ok=True)
             with log.open('a', encoding='utf-8') as stream:
@@ -1613,7 +1647,8 @@ class Raf:
             folder = self.path('suggestions')
             paths = sorted(self.library_files(folder, '*.json', recursive=True), reverse=True)
             return {'suggestions': [{'file': p.relative_to(self.root).as_posix(),
-                                 **legacy.normalize(json.loads(self.read_library_text(p)))} for p in paths]}
+                                 **legacy.normalize(item)} for p in paths
+                                 if (item := migration.read_json_object(p, self.read_library_text)) is not None]}
         if op in ('accept_suggestion', 'reject_suggestion'):
             relative = a['file']
             if not relative.startswith('suggestions/') or not relative.endswith('.json'):
@@ -1625,7 +1660,7 @@ class Raf:
             item = legacy.normalize(json.loads(self.read_library_text(p)))
             result = self._run({'op': 'organize', 'plan': item['plan'],
                                 'author': item['author'], 'approve': True})
-            p.unlink()
+            self.remove_file(p)
             return result
         if op == 'preview_cleanup':
             candidates = self.cleanup_candidates()
@@ -1645,7 +1680,10 @@ class Raf:
             folder = self.path('organize-log')
             entries = []
             for p in sorted(self.library_files(folder, '*.json', recursive=True), reverse=True):
-                item = legacy.normalize(json.loads(self.read_library_text(p)))
+                item = migration.read_json_object(p, self.read_library_text)
+                if item is None:
+                    continue
+                item = legacy.normalize(item)
                 entries.append({'file': p.relative_to(self.root).as_posix(),
                                 'author': item['author'], 'ops': item['ops'],
                                 'undone': item.get('undone')})
@@ -1710,7 +1748,8 @@ class Raf:
             self.write_json(self.path('settings.md'), value)
             return value
         if op == 'list_folders':
-            return {'folders': [legacy.normalize(json.loads(self.read_library_text(p))) for p in self.folder_files()]}
+            return {'folders': [legacy.normalize(item) for p in self.folder_files()
+                                if (item := migration.read_json_object(p, self.read_library_text)) is not None]}
         if op == 'create_folder':
             ident = uid()
             parent = a.get('parent')
@@ -1847,7 +1886,8 @@ class Raf:
             destination.parent.mkdir(parents=True, exist_ok=True)
             if destination.exists():
                 destination = destination.with_name(destination.stem + '-' + uid() + '.md')
-            os.replace(p, destination)
+            with self.track_writes(destination, p, replacement=p):
+                os.replace(p, destination)
             self._file_list_cache = None
             self.write_json(destination.with_suffix('.trash.json'), {'trashed_at': now()})
             return {'file': destination.relative_to(self.root).as_posix()}
@@ -1914,8 +1954,8 @@ class Raf:
                     and line != '# ' + str(doc['fields'].get('name', t('name_new_group')))).strip()
                 self.atomic(p, render(doc['fields'], remaining, extra))
             else:
-                p.unlink()
-                p.with_suffix('.trash.json').unlink(missing_ok=True)
+                self.remove_file(p)
+                self.remove_file(p.with_suffix('.trash.json'), missing_ok=True)
             return created
         if op == 'restore_trash':
             relative = a['file']
@@ -1926,8 +1966,8 @@ class Raf:
             fields = {k:v for k,v in doc['fields'].items() if k not in ('id','schema','revision')}
             created = self.create({'name':fields.get('name',t('name_recovered_group')),'fields':fields,
                                    'tabs':doc['tabs'],'skip_duplicates':True})
-            p.unlink()
-            p.with_suffix('.trash.json').unlink(missing_ok=True)
+            self.remove_file(p)
+            self.remove_file(p.with_suffix('.trash.json'), missing_ok=True)
             return created
         if op == 'preview_onetab' or op == 'import_onetab':
             parsed = import_onetab(a['text'])
@@ -1995,16 +2035,16 @@ class Raf:
             if digest(left) != a.get('left_summary') or digest(right) != a.get('right_summary'):
                 raise ValueError(t('conflict_changed'))
             choice = a.get('choice')
-            allowed_decrease, created, written = 0, None, None
+            allowed_decrease = 0
             if choice == 'right':
                 allowed_decrease = max(0, len(ldoc['tabs']) - len(rdoc['tabs']))
-                written = self.atomic(original, right)
+                self.atomic(original, right)
             elif choice == 'both':
-                created = self.create({
+                self.create({
                     'name': t('name_conflict_suffix', name=rdoc['fields'].get('name', t('name_conflict_copy'))),
                     'tabs': rdoc['tabs'], 'skip_duplicates': True,
                     'fields': {k: v for k, v in rdoc['fields'].items() if k not in ('id', 'schema', 'revision')}
-                })['file']
+                })
             elif choice == 'merge':
                 tabs = list(ldoc['tabs'])
                 known = {t['id'] for t in tabs if t['id']}
@@ -2014,11 +2054,11 @@ class Raf:
                 fields = ldoc['fields']
                 fields['revision'] = max(fields['revision'], rdoc['fields'].get('revision', 1)) + 1
                 fields['updated'] = now()
-                written = self.atomic(original, render(fields, tabs))
+                self.atomic(original, render(fields, tabs))
             elif choice != 'left':
                 raise ValueError(t('conflict_choice_invalid'))
             result = {'choice': choice, 'file': original.relative_to(self.root).as_posix()}
-            return result, allowed_decrease, created, written
+            return result, allowed_decrease
         if op == 'changes':
             changes = []
             current = {}

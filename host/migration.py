@@ -1,6 +1,7 @@
 """Verified, rollback-safe conversion of a complete data tree to raf/v2."""
 import hashlib
 import json
+import logging
 import os
 import re
 import shutil
@@ -28,13 +29,56 @@ def file_bytes(path):
     return os.readlink(path).encode('utf-8', errors='surrogateescape') if path.is_symlink() else path.read_bytes()
 
 
+def read_json_object(path, read_text):
+    logger = logging.getLogger(__name__)
+    try:
+        obj = json.loads(read_text(path))
+    except (OSError, ValueError) as error:
+        logger.warning('Skipping %s: %s', path, error)
+        return None
+    if not isinstance(obj, dict):
+        logger.warning('Skipping %s: expected a JSON object', path)
+        return None
+    return obj
 
-def needs_migration(root):
+
+def needs_migration(root, *, automatic=False):
     if not root.exists():
         return False
     if any((root / name).is_symlink() for name in set(legacy.PATHS) | set(legacy.PATHS.values())):
         raise ValueError(t('symlink_escape'))
-    if any((root / name).exists() for name, new in legacy.PATHS.items() if name != new):
+    if automatic and (root / 'groups').is_dir():
+        return False
+    needed = any((root / name).exists() for name, new in legacy.PATHS.items() if name != new)
+    unreadable = False
+    json_files = {root / 'settings.md': 'settings.md'}
+    if automatic:
+        json_files[root / 'ayarlar.md'] = 'settings.md'
+    for directory in ('folders', 'suggestions', 'organize-log', 'klasorler', 'oneriler', 'duzen-gunlugu'):
+        kind = legacy.PATHS.get(directory, directory)
+        if directory != kind and not automatic:
+            continue
+        paths = ((p for p in (root / directory).glob('*')
+                  if re.fullmatch(r'[0-9A-HJKMNP-TV-Z]{26}\.(md|json)', p.name))
+                 if kind == 'folders' else (root / directory).rglob('*.json'))
+        json_files.update((path, kind) for path in paths)
+    for path, kind in json_files.items():
+        if not path.is_file() or path.is_symlink() or '.sync-conflict-' in path.name:
+            continue
+        obj = read_json_object(path, lambda p: p.read_text(encoding='utf-8'))
+        if obj is None:
+            unreadable = True
+            continue
+        legacy_json = legacy.normalize(obj) != obj
+        schema = obj.get('schema')
+        if automatic and path == root / 'settings.md' and schema is None and not legacy_json:
+            return False
+        if automatic and kind in ('settings.md', 'folders') and schema == 'raf/v2':
+            return False
+        needed |= legacy_json or schema == 'raf/v1' or (kind == 'folders' and schema != 'raf/v2')
+    if automatic and unreadable:
+        return False
+    if needed:
         return True
     for directory in ('groups', 'folders', 'trash', 'autosave'):
         for path in (root / directory).rglob('*.md'):
@@ -46,17 +90,6 @@ def needs_migration(root):
                 continue
             if text.startswith('---\n') and 'raf/v1' in text.split('\n---\n', 1)[0]:
                 return True
-    json_files = [root / 'settings.md']
-    json_files += [p for p in (root / 'folders').glob('*')
-                   if re.fullmatch(r'[0-9A-HJKMNP-TV-Z]{26}\.(md|json)', p.name)]
-    for directory in ('suggestions', 'organize-log'):
-        json_files.extend((root / directory).rglob('*.json'))
-    for path in json_files:
-        if not path.is_file() or path.is_symlink() or '.sync-conflict-' in path.name:
-            continue
-        obj = json.loads(path.read_text(encoding='utf-8'))
-        if legacy.normalize(obj) != obj or (path.parent.name == 'folders' and obj.get('schema') != 'raf/v2'):
-            return True
     return False
 
 
@@ -168,6 +201,7 @@ def recover(root):
     old, stage = root.parent / old_name, root.parent / stage_name
     if old.is_symlink() or stage.is_symlink() or root.is_symlink():
         raise ValueError(t('migration_verify_failed'))
+    abandoned = not root.exists() or (not old.exists() and stage.exists())
     if not root.exists():
         if not old.exists():
             raise ValueError(t('migration_verify_failed'))
@@ -175,19 +209,23 @@ def recover(root):
     elif old.exists():
         (root / 'backups').mkdir(exist_ok=True)
         os.replace(old, root / 'backups' / archive)
+    if abandoned and re.fullmatch(r'v1-\d{8}T\d{12}-[0-9a-f]{8}', archive):
+        # Older versions published this ZIP in the live tree before the swap.
+        backup = root / 'backups' / ('migration-' + archive[3:] + '.zip')
+        checked_stage_path(root, backup).unlink(missing_ok=True)
     if stage.exists():
         shutil.rmtree(stage)
     state.unlink()
 
 
-def migrate(root, dry_run=False):
+def migrate(root, dry_run=False, *, automatic=False):
     root = Path(root)
     state = root.with_name('.' + root.name + '-raf-migration.json')
     if dry_run:
         if state.exists():
             raise ValueError(t('migration_verify_failed'))
         return _migrate(root, dry_run=True)
-    if not state.exists() and not needs_migration(root):
+    if not os.path.lexists(state) and not needs_migration(root, automatic=automatic):
         return {'migrated': False, 'dry_run': False}
     lock_path = root.with_name('.' + root.name + '-raf-migration.lock')
     if lock_path.is_symlink():
@@ -209,7 +247,7 @@ def migrate(root, dry_run=False):
             fcntl.flock(stream.fileno(), fcntl.LOCK_EX)
         try:
             recover(root)
-            return _migrate(root)
+            return _migrate(root, automatic=automatic)
         finally:
             if os.name == 'nt':
                 stream.seek(0)
@@ -261,9 +299,9 @@ def checked_stage_path(stage, path):
     return path
 
 
-def _migrate(root, dry_run=False):
+def _migrate(root, dry_run=False, *, automatic=False):
     root = Path(root)
-    if not needs_migration(root):
+    if not needs_migration(root, automatic=automatic):
         return {'migrated': False, 'dry_run': dry_run}
     before = inventory(root)
     groups = group_records(root)
@@ -272,24 +310,25 @@ def _migrate(root, dry_run=False):
     if dry_run:
         return {'migrated': False, 'dry_run': True, **counts}
     stamp = datetime.now().strftime('%Y%m%dT%H%M%S%f') + '-' + uuid.uuid4().hex[:8]
-    stage = Path(tempfile.mkdtemp(prefix='.' + root.name + '-v2-', dir=root.parent))
+    root_mode = stat.S_IMODE(root.stat().st_mode)
     old = root.with_name('.' + root.name + '-v1-' + stamp)
     original_files = sources(root)
-    # Include existing backups and unknown files. Snapshot before creating the new ZIP.
+    # Include existing backups and unknown files.
     fingerprints = {p.relative_to(root).as_posix(): hashlib.sha256(file_bytes(p)).hexdigest()
                     for p in original_files}
     timestamps = {p.relative_to(root).as_posix(): (p.lstat().st_atime_ns, p.lstat().st_mtime_ns)
                   for p in original_files}
-    backup = root / 'backups' / ('migration-' + stamp + '.zip')
+    backup = Path('backups') / ('migration-' + stamp + '.zip')
     swapped = False
     carried_hashes = {}
     collision_names = set()
     integrated_paths = set()
     state = root.with_name('.' + root.name + '-raf-migration.json')
     state_temp = None
+    stage = Path(tempfile.mkdtemp(prefix='.' + root.name + '-v2-', dir=root.parent))
     try:
-        write_backup(root, backup, fingerprints)
         shutil.copytree(root, stage, dirs_exist_ok=True, symlinks=True)
+        write_backup(root, checked_stage_path(stage, stage / backup), fingerprints)
         for path in sources(root):
             rel = path.relative_to(root).as_posix()
             # Previous backups are historical bytes, never recursively converted.
@@ -428,7 +467,7 @@ def _migrate(root, dry_run=False):
                 raise ValueError(t('migration_verify_failed'))
         # Recheck source bytes immediately before the swap to detect concurrent sync writes.
         current = {p.relative_to(root).as_posix(): hashlib.sha256(file_bytes(p)).hexdigest()
-                   for p in sources(root) if p != backup}
+                   for p in sources(root)}
         if current != fingerprints or any((root/name).lstat().st_mtime_ns != stamp[1] for name,stamp in timestamps.items()):
             raise ValueError(t('migration_source_changed'))
         duplicate_names = {rel for records in groups.values() if len(records)>1 for _,rel,_ in records}
@@ -450,6 +489,7 @@ def _migrate(root, dry_run=False):
             stream.flush()
             os.fsync(stream.fileno())
         os.replace(state_temp, state)
+        stage.chmod(root_mode)
         os.replace(root, old)
         try:
             os.replace(stage, root)
@@ -462,7 +502,7 @@ def _migrate(root, dry_run=False):
             os.replace(old, root)
             swapped = False
             raise
-        return {'migrated': True, 'backup': backup.relative_to(root).as_posix(), **counts}
+        return {'migrated': True, 'backup': backup.as_posix(), **counts}
     except Exception as error:
         raise ValueError(t('migration_failed', error=str(error))) from error
     finally:

@@ -54,6 +54,58 @@ class RafTests(unittest.TestCase):
         self.raf.run({'op':'move_to_trash','id':restored['id']})
         self.assertEqual(self.raf.run({'op':'empty_trash'})['deleted'],1)
 
+    def test_move_to_trash_ignores_other_groups_changed_by_sync(self):
+        moved = self.create()
+        other = self.raf.run({'op': 'create', 'name': 'Other', 'tabs': [
+            {'title': 'First', 'url': 'https://other.test/first'},
+            {'title': 'Second', 'url': 'https://other.test/second'},
+        ]})
+        other_path = self.raf.group_path(other['id'])
+        other_doc = parse(other_path.read_text(encoding='utf-8'))
+        smaller = render(other_doc['fields'], [])
+        incoming_id = uid()
+        incoming = self.raf.path(f'groups/{incoming_id}--incoming.md')
+        incoming_text = render({'schema': 'raf/v2', 'id': incoming_id, 'name': 'Incoming', 'revision': 1},
+                               [{'id': uid(), 'url': 'https://incoming.test', 'title': 'Incoming'}])
+        run = self.raf._run
+
+        def sync_after_move(request):
+            result = run(request)
+            if request['op'] == 'move_to_trash':
+                incoming.write_text(incoming_text, encoding='utf-8')
+                other_path.write_text(smaller, encoding='utf-8')
+            return result
+
+        with patch.object(self.raf, '_run', side_effect=sync_after_move):
+            result = self.raf.run({'op': 'move_to_trash', 'id': moved['id']})
+        self.assertTrue(self.raf.path(result['file']).is_file())
+        self.assertEqual(incoming.read_text(encoding='utf-8'), incoming_text)
+        self.assertEqual(other_path.read_text(encoding='utf-8'), smaller)
+
+    def test_tab_loss_rolls_back_only_the_edit_files(self):
+        item = self.create()
+        original = self.raf.group_path(item['id'])
+        before = original.read_bytes()
+        incoming_id = uid()
+        incoming = self.raf.path(f'groups/{incoming_id}--incoming.md')
+        incoming_text = render({'schema': 'raf/v2', 'id': incoming_id, 'name': 'Incoming', 'revision': 1},
+                               [{'id': uid(), 'url': 'https://incoming.test', 'title': 'Incoming'}])
+        run = self.raf._run
+
+        def sync_after_edit(request):
+            result = run(request)
+            if request['op'] == 'edit':
+                incoming.write_text(incoming_text, encoding='utf-8')
+            return result
+
+        with patch.object(self.raf, '_run', side_effect=sync_after_edit):
+            with self.assertRaisesRegex(ValueError, 'tab count dropped'):
+                self.raf.run({'op': 'edit', 'id': item['id'], 'expected_revision': 1,
+                              'expected_summary': item['summary'], 'tabs': []})
+        self.assertEqual(original.read_bytes(), before)
+        self.assertEqual(incoming.read_text(encoding='utf-8'), incoming_text)
+        self.assertEqual(list((self.raf.root / 'trash').rglob('*.*')), [])
+
     def test_revision_conflict_and_path_escape(self):
         item=self.create()
         with self.assertRaisesRegex(ValueError,'conflict'):

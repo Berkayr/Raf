@@ -22,7 +22,7 @@ class MigrationTests(unittest.TestCase):
         self.root = self.base / 'data'
         self.root.mkdir()
         self.config = self.base / 'config.json'
-        self.config.write_text(json.dumps({'data_root': str(self.root)}), encoding='utf-8')
+        self.config.write_text(json.dumps({'data_root': str(self.root), 'language': 'en'}), encoding='utf-8')
         self.gid, self.tid, self.fid = uid(), uid(), uid()
         self.path = self.fixture(self.gid, self.tid)
         folder = self.root / 'klasorler' / (self.fid + '.md')
@@ -175,6 +175,61 @@ class MigrationTests(unittest.TestCase):
         self.assertTrue((self.root/'gruplar').exists())
         self.assertFalse((self.root/'groups').exists())
 
+    @unittest.skipUnless(os.name == 'posix', 'Requires POSIX permissions')
+    def test_automatic_v1_migration_preserves_root_permissions(self):
+        self.root.chmod(0o775)
+        mode = self.root.stat().st_mode
+        raf = Raf(self.config)
+        self.assertEqual(self.root.stat().st_mode, mode)
+        self.assertEqual(raf.run({'op': 'read', 'id': self.gid})['fields']['schema'], 'raf/v2')
+        self.assertFalse(self.path.exists())
+        self.assertEqual(len(list((self.root / 'backups').glob('migration-*.zip'))), 1)
+
+    def test_v2_groups_and_one_legacy_settings_file_do_not_trigger_migration(self):
+        migration.migrate(self.root)
+        old_settings = self.root / 'ayarlar.md'
+        old_settings.write_text('{"anlik_dakika": 13}', encoding='utf-8')
+        os.utime(old_settings, ns=(1800000000000000000, 1800000000000000000))
+        inode = self.root.stat().st_ino
+        backups = set((self.root / 'backups').glob('migration-*.zip'))
+        raf = Raf(self.config)
+        self.assertEqual(self.root.stat().st_ino, inode)
+        self.assertEqual(set((self.root / 'backups').glob('migration-*.zip')), backups)
+        self.assertEqual(raf.settings()['autosave_minutes'], 13)
+        self.assertEqual(raf.run({'op': 'read', 'id': self.gid})['fields']['id'], self.gid)
+
+    def test_v2_settings_alone_prevent_automatic_migration(self):
+        settings = self.root / 'settings.md'
+        inode = self.root.stat().st_ino
+        for values in ({'schema': 'raf/v2', 'anlik_dakika': 13}, {'autosave_minutes': 13}):
+            with self.subTest(values=values):
+                settings.write_text(json.dumps(values), encoding='utf-8')
+                raf = Raf(self.config)
+                self.assertEqual(self.root.stat().st_ino, inode)
+                self.assertFalse((self.root / 'backups').exists())
+                self.assertEqual(raf.settings()['autosave_minutes'], 13)
+                self.assertEqual(raf.run({'op': 'read', 'id': self.gid})['fields']['id'], self.gid)
+
+    def test_incomplete_json_is_logged_and_does_not_prevent_opening(self):
+        broken_files = ('settings.md', f'folders/{uid()}.json',
+                        'suggestions/2026-01/incoming.json', 'organize-log/2026-01/incoming.json')
+        for relative in broken_files:
+            path = self.root / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text('{"incomplete":', encoding='utf-8')
+        inode = self.root.stat().st_ino
+        with self.assertLogs('host.migration', level='WARNING') as logs:
+            raf = Raf(self.config)
+        for relative in broken_files:
+            self.assertTrue(any(str(self.root / relative) in line for line in logs.output), relative)
+        self.assertEqual(self.root.stat().st_ino, inode)
+        self.assertFalse((self.root / 'backups').exists())
+        with self.assertLogs('host.migration', level='WARNING'):
+            self.assertEqual(raf.settings()['autosave_minutes'], 9)
+            self.assertEqual(len(raf.run({'op': 'list_folders'})['folders']), 1)
+            self.assertEqual(raf.run({'op': 'list_suggestions'})['suggestions'], [])
+            self.assertEqual(raf.run({'op': 'organize_journals'})['journals'], [])
+
     def test_backup_failure_leaves_original(self):
         with patch('host.migration.zipfile.ZipFile',side_effect=OSError('injected backup failure')):
             with self.assertRaisesRegex(ValueError,'backup failure'):
@@ -239,6 +294,10 @@ class MigrationTests(unittest.TestCase):
         restarted=Raf(self.config)
         self.assertEqual(len(restarted.files()),2)
         self.assertEqual(restarted.run({'op':'read','id':gid})['fields']['schema'],'raf/v2')
+        self.assertTrue((self.root/'gruplar').exists())
+        run = subprocess.run([sys.executable, '-m', 'host.raf', '--config', str(self.config), 'migrate'],
+                             capture_output=True, text=True, check=True)
+        self.assertTrue(json.loads(run.stdout)['migrated'])
         self.assertFalse((self.root/'gruplar').exists())
 
     def test_concurrent_v1_update_of_existing_group_preserves_both_versions(self):
@@ -372,11 +431,21 @@ class MigrationTests(unittest.TestCase):
 
     def test_source_change_during_conversion_aborts(self):
         verify=migration.verify
+        existing = self.root / 'backups' / 'migration-existing.zip'
+        existing.parent.mkdir()
+        existing.write_bytes(b'Existing backup')
+        sizes = []
         def change(before,stage):
             verify(before,stage)
-            (self.root/'new.txt').write_text('sync write')
+            incoming = self.root / 'new.txt'
+            incoming.write_text('sync write' if not incoming.exists() else 'sync edit!', encoding='utf-8')
         with patch('host.migration.verify',side_effect=change):
-            with self.assertRaisesRegex(ValueError,'source files changed'):
-                migration.migrate(self.root)
+            for _ in range(2):
+                with self.assertRaisesRegex(ValueError,'source files changed'):
+                    Raf(self.config)
+                self.assertEqual(list(existing.parent.glob('migration-*.zip')), [existing])
+                self.assertEqual(list(self.base.glob('.data-v2-*')), [])
+                sizes.append(sum(path.stat().st_size for path in self.base.rglob('*') if path.is_file()))
+        self.assertEqual(sizes[0], sizes[1])
         self.assertTrue(self.path.exists())
-        self.assertEqual((self.root/'new.txt').read_text(),'sync write')
+        self.assertEqual((self.root/'new.txt').read_text(), 'sync edit!')
