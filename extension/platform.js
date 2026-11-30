@@ -5,6 +5,9 @@ export const api = globalThis.browser ?? globalThis.chrome;
 // Only Firefox provides runtime.getBrowserInfo.
 export const isFirefox = typeof globalThis.browser?.runtime?.getBrowserInfo === 'function';
 
+export const hasSidePanel = api =>
+  typeof (api?.sidebarAction?.open ?? api?.sidePanel?.open) === 'function';
+
 export const supports = {
   // Chromium provides a local favicon cache; Firefox does not.
   // Do not fetch remote favicons, to preserve privacy.
@@ -21,7 +24,7 @@ export const supports = {
 // Open the sidebar within a user gesture using the appropriate browser API.
 export async function openSidePanel(windowId) {
   if (api.sidebarAction?.open) return api.sidebarAction.open();
-  return api.sidePanel.open({windowId});
+  return api.sidePanel?.open?.({windowId});
 }
 
 // The library tab and sidebar share a document URL.

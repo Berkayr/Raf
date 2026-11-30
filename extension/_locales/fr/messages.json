@@ -661,7 +661,7 @@
   "message": "ADRESSE | TITRE"
  },
  "importSection": {
-  "message": "Import"
+  "message": "Importation"
  },
  "importTitle": {
   "message": "Importer des données"
@@ -710,7 +710,7 @@
   "message": "Achats"
  },
  "kind_social": {
-  "message": "Social"
+  "message": "Réseaux sociaux"
  },
  "kind_tool": {
   "message": "Outil"
@@ -2337,7 +2337,7 @@
   "message": "Groupes d’onglets des agents"
  },
  "agentBadge": {
-  "message": "Agent"
+  "message": "Agent IA"
  },
  "agentTabs": {
   "message": "Onglets d’agent"
@@ -2469,7 +2469,7 @@
   "message": "Garder ouvert"
  },
  "aiPlanNote": {
-  "message": "Note"
+  "message": "Annotations"
  },
  "aiPlanResult": {
   "message": "$1 fermés · $2 regroupés · $3 réordonnés · $4 conservés · $5 ignorés"
@@ -2493,7 +2493,7 @@
   "message": "Thèmes prédéfinis"
  },
  "presetRose": {
-  "message": "Rose"
+  "message": "Rose poudré"
  },
  "presetMidnight": {
   "message": "Minuit"

@@ -33,6 +33,20 @@ test('accent text keeps at least 4.5:1 contrast on preset and custom accents', a
     assert.ok(contrastRatio(effectiveAccent(color, dark), accentTextColor(color, dark)) >= 4.5, `${color} ${dark}`);
 });
 
+test('hovered primary buttons keep at least 4.5:1 contrast', async () => {
+  const {ACCENTS, effectiveAccent, contrastRatio} = await import('./appearance.js');
+  const colors = [...Object.values(ACCENTS), '#000000', '#ffffff', '#777777', '#ffff00'];
+  for (const accent of colors) for (const dark of [false, true]) {
+    const props = {};
+    applyAppearance({dataset: {}, style: {setProperty: (key, value) => { props[key] = value; }, removeProperty() {}}},
+      {theme: dark ? 'dark' : 'light', accent});
+    const channels = effectiveAccent(accent, dark).slice(1).match(/../g).map(hex => Number.parseInt(hex, 16));
+    const hover = '#' + channels.map(value => Math.round(dark ? value * .85 + 255 * .15 : value * .88)
+      .toString(16).padStart(2, '0')).join('');
+    assert.ok(contrastRatio(hover, props['--accent-hover-text']) >= 4.5, `${accent} ${dark}`);
+  }
+});
+
 test('theme presets work with existing preferences and retain the selected background image', () => {
   const image = 'data:image/jpeg;base64,AQID';
   for (const preset of Object.values(THEME_PRESETS)) {

@@ -26,6 +26,21 @@ class PackageTests(unittest.TestCase):
             self.assertLessEqual(len(messages['extName']['message']), 75, path)
             self.assertLessEqual(len(messages['extDescription']['message']), 132, path)
 
+    def test_browser_specific_permissions_and_entry_points(self):
+        chrome = package.manifest('chrome')
+        firefox = package.manifest('firefox')
+        self.assertEqual(firefox['browser_specific_settings']['gecko']['strict_min_version'], '128.0')
+        self.assertEqual(firefox['background'], {'scripts': ['background.js'], 'type': 'module'})
+        self.assertEqual(firefox['sidebar_action']['default_panel'], 'library.html')
+        self.assertNotIn('side_panel', firefox)
+        self.assertEqual(chrome['background'], {'service_worker': 'background.js', 'type': 'module'})
+        self.assertEqual(chrome['side_panel']['default_path'], 'library.html')
+        self.assertNotIn('sidebar_action', chrome)
+        self.assertEqual(set(chrome['permissions']) - set(firefox['permissions']),
+                         {'sidePanel', 'favicon', 'tabGroups'})
+        self.assertEqual(set(chrome['optional_permissions']) - set(firefox['optional_permissions']),
+                         {'readingList'})
+
 
 if __name__ == '__main__':
     unittest.main()

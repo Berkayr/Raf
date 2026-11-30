@@ -1547,7 +1547,7 @@
   "message": "上次打开"
  },
  "sortName": {
-  "message": "A–Z"
+  "message": "按名称"
  },
  "sortNew": {
   "message": "最新"
@@ -1988,7 +1988,7 @@
   "message": "存储与同步"
  },
  "settingsAi": {
-  "message": "AI"
+  "message": "人工智能"
  },
  "settingsPrivacy": {
   "message": "隐私"

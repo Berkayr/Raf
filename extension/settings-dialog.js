@@ -11,12 +11,26 @@ export function parseSiteList(value) {
   return [...sites].join(', ');
 }
 
-export function showDialog(dialog) {
+export function trapDialogFocus(event) {
+  if (event.key !== 'Tab') return;
+  const focusable = [...event.currentTarget.querySelectorAll('button,input,select,textarea,[tabindex],summary,a[href]')]
+    .filter(item => item.tabIndex >= 0 && !item.matches(':disabled') &&
+      item.getClientRects().length && getComputedStyle(item).visibility === 'visible');
+  const first = focusable[0], last = focusable.at(-1);
+  if (!first || document.activeElement === (event.shiftKey ? first : last)) {
+    event.preventDefault();
+    (event.shiftKey ? last : first)?.focus();
+  }
+}
+
+export function showDialog(dialog, invoker = document.activeElement) {
   if (dialog.open) return;
-  const invoker = document.activeElement;
   dialog.showModal();
+  dialog.addEventListener('keydown', trapDialogFocus);
   dialog.addEventListener('close', () => {
-    if (!dialog.open && (document.activeElement === document.body || dialog.contains(document.activeElement)))
+    if (dialog.open) return;
+    dialog.removeEventListener('keydown', trapDialogFocus);
+    if (document.activeElement === document.body || dialog.contains(document.activeElement))
       invoker?.focus();
   }, {once: true});
 }
@@ -89,19 +103,6 @@ export function settingsTabs(dialog, heading, categories, label) {
     const next = event.key === 'Home' ? 0 : event.key === 'End' ? available.length - 1 :
       (position + offset + available.length) % available.length;
     select(available[next]);
-  });
-  dialog.addEventListener('keydown', event => {
-    if (event.key !== 'Tab') return;
-    const focusable = [...dialog.querySelectorAll('button,input,select,textarea,[tabindex],summary,a[href]')]
-      .filter(item => item.tabIndex >= 0 && !item.disabled && item.getClientRects().length);
-    const first = focusable[0], last = focusable.at(-1);
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
   });
   const body = document.createElement('div');
   body.className = 'settings-body';

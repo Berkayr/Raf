@@ -84,6 +84,7 @@ export function openTabsReview({message,report,refresh}) {
   const cleanupPanel = $('openTabsCleanupPanel');
   const cleanupList = $('openTabsCleanupList');
   const cleanupReview = $('openTabsCleanupReview');
+  const cleanupReload = $('openTabsCleanupReload');
   const resultLine = $('openTabsResult');
   const dialog = $('openTabsReviewDialog');
   const paste = $('openTabsAiText');
@@ -200,7 +201,7 @@ export function openTabsReview({message,report,refresh}) {
     resetListing();
   }
 
-  function showPreview(preview, ai) {
+  function showPreview(preview, ai, invoker) {
     aiPreview = ai;
     previewId = preview.previewId;
     $('openTabsReviewTitle').textContent = t(ai ? 'aiPlanReview' : 'cleanupReviewTitle');
@@ -215,7 +216,7 @@ export function openTabsReview({message,report,refresh}) {
       : preview.close.length ? t('cleanupPreviewHelp') : '';
     drawPreview(body,preview,ai);
     cancel.disabled = false;
-    showDialog(dialog);
+    showDialog(dialog, invoker);
     cancel.focus();
   }
 
@@ -267,12 +268,12 @@ export function openTabsReview({message,report,refresh}) {
 
   toggle.addEventListener('change',setMode);
   $('openTabsSearch').addEventListener('input',drawCleanup);
-  $('openTabsCleanupReload').addEventListener('click',loadCleanup);
+  cleanupReload.addEventListener('click',loadCleanup);
   cleanupReview.addEventListener('click',() => run(async () => {
     if (!listing || !selected.size) return;
     const current = revision;
     const preview = await ask('cleanup-preview',{listId:listing.listId,tabIds:[...selected]});
-    if (available && toggle.checked && current === revision) showPreview(preview,false);
+    if (available && toggle.checked && current === revision) showPreview(preview,false,cleanupReview);
   }));
   $('openTabsCopyAi').addEventListener('click',() => run(async () => {
     const tabList = await ask('ai-tab-snapshot');
@@ -295,13 +296,27 @@ export function openTabsReview({message,report,refresh}) {
   apply.addEventListener('click',() => run(async () => {
     if (!previewId || apply.disabled) return;
     apply.disabled = true;
-    const outcome = await ask('apply-tab-preview',{previewId});
+    const title = $('openTabsReviewTitle');
+    title.focus();
+    let outcome;
+    try {
+      outcome = await ask('apply-tab-preview',{previewId});
+    } catch (error) {
+      cancel.disabled = false;
+      cancel.focus();
+      throw error;
+    }
     dialog.close();
     if (!available) return;
     const {closed,skipped,grouped,ordered,kept} = outcome;
     resultLine.textContent = aiPreview ? t('aiPlanResult',closed,grouped,ordered,kept,skipped)
       : t('cleanupResult',closed,skipped);
-    if (toggle.checked) await loadCleanup();
+    if (toggle.checked) {
+      if (!aiPreview && (document.activeElement === cleanupReview ||
+        document.activeElement === document.body || dialog.contains(document.activeElement)))
+        cleanupReload.focus();
+      await loadCleanup();
+    }
     await refresh();
   }));
 

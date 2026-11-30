@@ -2334,7 +2334,7 @@
   "message": "Raf’ı destekle"
  },
  "agentTabGroups": {
-  "message": "Ajan sekme grupları"
+  "message": "Yapay zekâ ajanlarının sekme grupları"
  },
  "agentBadge": {
   "message": "Ajan"
@@ -2346,31 +2346,31 @@
   "message": "Ajan sekmelerini kapat ($1)"
  },
  "agentCloseConfirm": {
-  "message": "$1 sekme Raf’a kaydedilip kapatılacak; $2 boş sekme yalnızca kapatılacak."
+  "message": "$1 sekme Raf’a kaydedilip kapatılacak. $2 boş sekme kaydedilmeden kapatılacak."
  },
  "copyAiContext": {
-  "message": "AI bağlamı olarak kopyala"
+  "message": "Yapay zekâ için bağlamı kopyala"
  },
  "aiContext": {
-  "message": "AI bağlamı"
+  "message": "Yapay zekâ bağlamı"
  },
  "neverCloseSites": {
-  "message": "Bu siteleri asla kapatma (virgülle ayırın)"
+  "message": "Asla kapatılmayacak siteler (virgülle ayır)"
  },
  "hideFromAi": {
-  "message": "Yapay zekâdan gizle (siteleri virgülle ayırın)"
+  "message": "Yapay zekâdan gizlenecek siteler (virgülle ayır)"
  },
  "invalidSite": {
-  "message": "“$1” için geçerli bir alan adı girin."
+  "message": "“$1” için geçerli bir alan adı gir."
  },
  "openTabsCleanUp": {
-  "message": "Temizle"
+  "message": "Sekmeleri temizle"
  },
  "cleanupByDomain": {
   "message": "Alan adına göre"
  },
  "cleanupDuplicates": {
-  "message": "Kopyalar"
+  "message": "Yinelenen sekmeler"
  },
  "cleanupBlank": {
   "message": "Boş sekmeler"
@@ -2391,7 +2391,7 @@
   "message": "Kaydet ve kapat"
  },
  "cleanupPreviewHelp": {
-  "message": "Adresli sekmeler Raf kütüphanenize kaydedilir. Boş sekmeler kaydedilmeden kapanır."
+  "message": "Adresi olan sekmeler Raf kütüphanene kaydedilir. Boş sekmeler kaydedilmeden kapatılır."
  },
  "cleanupNothingSelected": {
   "message": "Seçilen sekmelerin hiçbiri kapatılamıyor."
@@ -2418,7 +2418,7 @@
   "message": "Etkin sekme"
  },
  "cleanupProtectedAllowlist": {
-  "message": "Asla kapatılmayacak siteler"
+  "message": "Bu site asla kapatılmayacak"
  },
  "cleanupProtectedGone": {
   "message": "Sekme artık açık değil"
@@ -2433,7 +2433,7 @@
   "message": "İşlem kullanılamıyor"
  },
  "cleanupResult": {
-  "message": "$1 kapatıldı · $2 atlandı"
+  "message": "$1 sekme kapatıldı · $2 sekme atlandı"
  },
  "copyTabListForAi": {
   "message": "Sekme listesini yapay zekâ için kopyala"
@@ -2442,7 +2442,7 @@
   "message": "Sekme listesi kopyalandı."
  },
  "aiTabListCopyFallback": {
-  "message": "Bu sekme listesini seçip kopyalayın."
+  "message": "Bu sekme listesini seçip kopyala."
  },
  "pasteAiPlan": {
   "message": "Yapay zekâ planını yapıştır"
@@ -2475,7 +2475,7 @@
   "message": "$1 kapatıldı · $2 gruplandı · $3 sıralandı · $4 açık kaldı · $5 atlandı"
  },
  "aiPlanSnapshotRequired": {
-  "message": "Planı incelemeden önce sekme listesini kopyalayın."
+  "message": "Planı incelemeden önce sekme listesini kopyala."
  },
  "cleanupNewList": {
   "message": "Sekme listesini yenile"

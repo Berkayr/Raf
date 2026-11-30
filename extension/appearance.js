@@ -52,8 +52,11 @@ export function contrastRatio(hexA, hexB) {
 }
 
 export function accentTextColor(hex, dark = false) {
-  const bg = effectiveAccent(hex, dark);
-  return contrastRatio(bg, '#000000') >= contrastRatio(bg, '#ffffff') ? '#000000' : '#ffffff';
+  return legibleTextColor(effectiveAccent(hex, dark));
+}
+
+function legibleTextColor(background) {
+  return contrastRatio(background, '#000000') >= contrastRatio(background, '#ffffff') ? '#000000' : '#ffffff';
 }
 
 export function normalizeAppearance(raw, legacyTheme) {
@@ -79,6 +82,10 @@ export function applyAppearance(root, prefs) {
   root.dataset.background = p.background;
   root.style.setProperty('--accent-base', p.accent);
   root.style.setProperty('--accent-text', accentTextColor(p.accent, dark));
+  // Match the sRGB hover mix in style.css.
+  const hover = toHex(parseHex(dark ? effectiveAccent(p.accent, true) : p.accent)
+    .map(channel => dark ? channel * 0.85 + 255 * 0.15 : channel * 0.88));
+  root.style.setProperty('--accent-hover-text', legibleTextColor(hover));
   root.style.setProperty('--custom-bg', p.backgroundColor);
   root.style.setProperty('--image-dim', `${p.dim}%`);
   if (p.background === 'image') root.style.setProperty('--custom-image', `url("${p.image}")`);
