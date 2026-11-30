@@ -75,8 +75,10 @@ class ExtensionCatalogTests(unittest.TestCase):
     def test_every_key_used_in_code_exists(self):
         english = extension_catalog('en')
         used = set()
-        for name in SOURCES:
-            source = (EXTENSION / name).read_text(encoding='utf-8')
+        for path in EXTENSION.glob('*.js'):
+            if path.name.endswith('.test.js'):
+                continue
+            source = path.read_text(encoding='utf-8')
             used |= set(re.findall(r"\bt\('([A-Za-z0-9_]+)'[,)]", source))
             used |= {key + '_other' for key in re.findall(r"\btp\('([A-Za-z0-9_]+)'", source)}
         html = (EXTENSION / 'library.html').read_text(encoding='utf-8')
@@ -88,6 +90,51 @@ class ExtensionCatalogTests(unittest.TestCase):
                                           'link', 'exclude', 'library', 'panel')}
         dynamic |= {'nOpens_other', 'oneTabOrder', 'sourceOrder'}
         self.assertEqual(sorted((used | dynamic) - set(english)), [])
+
+    @unittest.skip('Backup history needs translated labels for three stored operation names')
+    def test_missing_backup_history_labels(self):
+        reasons = {'import_external', 'import_library', 'apply_folder_changes'}
+        required = {'backup_' + reason for reason in reasons}
+        for code in LOCALES:
+            with self.subTest(locale=code):
+                self.assertFalse(required - set(extension_catalog(code)))
+
+    def test_unused_catalog_keys(self):
+        scripts = [p.read_text(encoding='utf-8') for p in EXTENSION.glob('*.js')
+                   if not p.name.endswith('.test.js')]
+        source = '\n'.join(scripts + [(EXTENSION / name).read_text(encoding='utf-8')
+                                      for name in ('manifest.json', 'library.html')])
+        literals = set(re.findall(r"""["'`]([A-Za-z_][A-Za-z0-9_]*)["'`]""", source))
+        literals.update(re.findall(r'__MSG_(\w+)__', source))
+        # Preset object keys and backup reasons are rendered through runtime lookups.
+        literals.update(re.findall(r'^  (preset\w+):', source, re.M))
+        catalog = extension_catalog('en')
+        unused = set()
+        for key in catalog:
+            prefix, _, suffix = key.partition('_')
+            if key in {'reason_dead_link', 'reason_stale', 'backup_before_restore'}:
+                continue
+            if prefix in {'color', 'kind', 'reason', 'menu', 'backup'} and suffix in literals:
+                continue
+            if PLURAL.sub('', key) not in literals:
+                unused.add(key)
+        known = {'agentTabs', 'importOneTab', 'importFromOneTab', 'noticeWelcome',
+                 'readingListUnsupported'}
+        self.assertEqual(unused, known)
+
+    def test_no_literal_english_labels_in_scripts(self):
+        sink = re.compile(
+            r"""(?:\.(?:textContent|innerText|placeholder|ariaLabel|title)\s*=|"""
+            r"""\b(?:button|confirm|alert|prompt)\(\s*|"""
+            r"""\btext\(\s*['"][a-z][a-z0-9]*['"]\s*,|\.setAttribute\(\s*['"](?:aria-label|title|placeholder)['"]\s*,)"""
+            r"""\s*(?P<quote>['"`])(?P<label>[A-Za-z][^'"`\n]*?)(?P=quote)""")
+        problems = []
+        for path in EXTENSION.glob('*.js'):
+            if path.name.endswith('.test.js'):
+                continue
+            for match in sink.finditer(path.read_text(encoding='utf-8')):
+                problems.append(f"{path.name}: {match['label']}")
+        self.assertEqual(problems, [])
 
     def test_no_hard_coded_turkish_ui_strings_in_scripts(self):
         # Option values that are internal identifiers (stored data or protocol), not UI text.

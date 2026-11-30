@@ -55,6 +55,13 @@ export function t(key, ...substitutions) {
   return entry ? formatMessage(entry, substitutions) : key;
 }
 
+export function backupReasonLabel(reason) {
+  const aliases = {'bookmarks-imports': 'backup_bookmarks_imported',
+    'readingList-imports': 'backup_readingList_imported', 'bulk-trash-move': 'backup_bulk_move_to_trash'};
+  const key = Object.hasOwn(aliases, reason) ? aliases[reason] : 'backup_' + String(reason).replace(/-/g, '_');
+  return has(key) ? t(key) : reason;
+}
+
 // Choose a locale plural category, falling back to key_other.
 export function tp(key, count, ...rest) {
   let category = 'other';

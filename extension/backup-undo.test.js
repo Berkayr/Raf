@@ -55,9 +55,9 @@ test('backup rows display the broken reason and disable only the damaged restore
   const backups=[{file:'ok.zip',date:'2026',reason:'manual',size:1,group_count:1,tab_count:1},
     {file:'bad.zip',date:'2026',reason:'manual',size:1,broken:true,error:'BadZipFile'}];
   const root=node('root');
-  const render=new Function('ask','text','t','tp','has','fullDate','button',`return (${body});`)(
+  const render=new Function('ask','text','t','tp','has','fullDate','button','backupReasonLabel',`return (${body});`)(
     async()=>({backups,total_size:2}),node,(key,...args)=>[key,...args].join(' '),
-    (key,n)=>`${key} ${n}`,()=>false,value=>value,(label,click)=>({...node('button',label),click}));
+    (key,n)=>`${key} ${n}`,()=>false,value=>value,(label,click)=>({...node('button',label),click}),reason=>reason);
   await render(root);
   const rows=root.children.filter(child=>child.tag==='article');
   assert.equal(rows.length,2);
