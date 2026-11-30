@@ -133,7 +133,9 @@ class ExtensionCatalogTests(unittest.TestCase):
             if path.name.endswith('.test.js'):
                 continue
             for match in sink.finditer(path.read_text(encoding='utf-8')):
-                problems.append(f"{path.name}: {match['label']}")
+                # "AI" is a short badge acronym kept untranslated on purpose.
+                if match['label'] != 'AI':
+                    problems.append(f"{path.name}: {match['label']}")
         self.assertEqual(problems, [])
 
     def test_no_hard_coded_turkish_ui_strings_in_scripts(self):
