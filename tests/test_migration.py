@@ -293,11 +293,12 @@ class MigrationTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, r'settings\.md.*denied'):
                 raf.run({'op': 'write_settings', 'settings': {'ai_mode': 'free'}})
         self.assertEqual(path.read_bytes(), original)
+        self.assertEqual(list(self.root.glob('settings.md.corrupt-*')), [])
 
     def test_write_settings_rechecks_after_noop_and_backup_guards(self):
         raf = Raf(self.config, auto_migrate=False)
         path = self.root / 'settings.md'
-        path.write_bytes(b'{"ai_mode":"approval"}')
+        path.write_bytes(b'{"ai_mode":"free"}')
         broken = b'{"ai_mode":'
 
         def corrupt_during_backup_check():
@@ -308,6 +309,58 @@ class MigrationTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, r'settings\.md'):
                 raf.run({'op': 'write_settings', 'settings': {'autosave_count': 7}})
         self.assertEqual(path.read_bytes(), broken)
+        copies = list(self.root.glob('settings.md.corrupt-*'))
+        self.assertEqual([copy.read_bytes() for copy in copies], [broken])
+        with self.assertLogs(level='WARNING'):
+            self.assertEqual(raf.run({'op': 'read_settings'})['ai_mode'], 'approval')
+
+    def test_write_settings_preserves_sync_changes_during_temp_write(self):
+        raf = Raf(self.config, auto_migrate=False)
+        path = self.root / 'settings.md'
+        legacy_path = self.root / 'ayarlar.md'
+        original = b'{"ai_mode":"free","autosave_count":8}'
+        for changed, incoming, corrupt in (
+            (path, b'{"ai_mode":\r\n', True),
+            (path, b'{"ai_mode":"free","autosave_count":9}', False),
+            (legacy_path, b'{"anlik_dakika":13}', False),
+            (legacy_path, b'{"anlik_dakika":', True),
+            (path, None, False),
+        ):
+            with self.subTest(file=changed.name, incoming=incoming):
+                path.write_bytes(original)
+                legacy_path.unlink(missing_ok=True)
+                before = path.stat()
+                sync_pending = True
+                fsync = os.fsync
+
+                def sync_during_fsync(fd):
+                    nonlocal sync_pending
+                    fsync(fd)
+                    if sync_pending:
+                        sync_pending = False
+                        if incoming is None:
+                            changed.unlink()
+                        else:
+                            changed.write_bytes(incoming)
+                            os.utime(changed, ns=(before.st_atime_ns, before.st_mtime_ns))
+
+                with patch.object(raf, 'has_today_backup', return_value=True):
+                    with patch('host.raf.os.fsync', side_effect=sync_during_fsync):
+                        with self.assertRaisesRegex(ValueError, rf'{changed.stem}\.md'):
+                            raf.run({'op': 'write_settings', 'settings': {'open_limit': 42}})
+                if incoming is None:
+                    self.assertFalse(changed.exists())
+                else:
+                    self.assertEqual(changed.read_bytes(), incoming)
+                if changed == legacy_path:
+                    self.assertEqual(path.read_bytes(), original)
+                copies = list(self.root.glob(changed.name + '.corrupt-*'))
+                self.assertEqual([copy.read_bytes() for copy in copies], [incoming] if corrupt else [])
+                self.assertEqual(list(self.root.glob('.raf-*')), [])
+                if corrupt:
+                    with self.assertLogs(level='WARNING'):
+                        self.assertEqual(raf.run({'op': 'read_settings'})['ai_mode'], 'approval')
+                    copies[0].unlink()
 
     def test_corrupt_folder_and_suggestion_writes_report_the_record(self):
         raf = Raf(self.config, auto_migrate=False)
@@ -334,11 +387,12 @@ class MigrationTests(unittest.TestCase):
             raf.run({'op': 'restore_backup', 'file': 'backups/broken.zip'})
         self.assertFalse(raf.restore_pending.exists())
 
-    def test_startup_removes_only_orphan_migration_stages(self):
+    def test_startup_preserves_unjournaled_migration_siblings(self):
         migration.migrate(self.root)
         orphan = self.base / '.data-v2-orphan'
         orphan.mkdir()
-        (orphan / 'copy.zip').write_bytes(b'abandoned staging data')
+        matching = orphan / 'notes.md'
+        matching.write_bytes(b'user Markdown')
         user = self.base / 'data-v2-user'
         user.mkdir()
         sentinel = user / 'keep.txt'
@@ -351,14 +405,14 @@ class MigrationTests(unittest.TestCase):
         except (OSError, NotImplementedError):
             link = None
         Raf(self.config)
-        self.assertFalse(orphan.exists())
+        self.assertEqual(matching.read_bytes(), b'user Markdown')
         self.assertEqual(sentinel.read_bytes(), b'user data')
         self.assertTrue(other.is_dir())
         if link is not None:
             self.assertTrue(link.is_symlink())
         self.assertTrue((self.root / 'groups' / self.path.name).is_file())
 
-    def test_startup_retries_orphan_stage_when_windows_denies_removal(self):
+    def test_startup_never_partially_deletes_unjournaled_sibling_on_windows(self):
         migration.migrate(self.root)
         active = self.root / 'groups' / self.path.name
         original = active.read_bytes()
@@ -367,27 +421,31 @@ class MigrationTests(unittest.TestCase):
         for stage in (blocked, other):
             stage.mkdir()
             (stage / 'copy.md').write_bytes(original)
+        writable = blocked / 'notes.md'
         remove_tree = migration.shutil.rmtree
 
         for winerror in (32, 5):
             with self.subTest(winerror=winerror):
+                writable.write_bytes(b'user Markdown')
+
                 def deny_removal(path):
                     if path == blocked:
+                        writable.unlink()
                         error = PermissionError('simulated Windows removal failure')
                         error.winerror = winerror
                         raise error
                     return remove_tree(path)
 
-                with patch('host.migration.shutil.rmtree', side_effect=deny_removal):
-                    with self.assertLogs('host.migration', level='WARNING') as logs:
-                        Raf(self.config)
-                self.assertIn(blocked.name, '\n'.join(logs.output))
+                with patch('host.migration.shutil.rmtree', side_effect=deny_removal) as remove:
+                    Raf(self.config)
+                remove.assert_not_called()
+                self.assertEqual(writable.read_bytes(), b'user Markdown')
                 self.assertEqual((blocked / 'copy.md').read_bytes(), original)
-                self.assertFalse(other.exists())
+                self.assertEqual((other / 'copy.md').read_bytes(), original)
                 self.assertEqual(active.read_bytes(), original)
 
         Raf(self.config)
-        self.assertFalse(blocked.exists())
+        self.assertEqual(writable.read_bytes(), b'user Markdown')
         self.assertEqual(active.read_bytes(), original)
 
     def test_migration_detection_skips_unreadable_markdown(self):
@@ -535,11 +593,15 @@ class MigrationTests(unittest.TestCase):
                 raise SystemExit('simulated process termination')
             return replace(source,target)
         with patch('host.migration.os.replace',side_effect=interrupt):
-            with self.assertRaises(SystemExit):
-                migration.migrate(self.root)
+            # A process killed between renames cannot run its finally block.
+            with patch('host.migration.shutil.rmtree'):
+                with self.assertRaises(SystemExit):
+                    migration.migrate(self.root)
         self.assertFalse(self.root.exists())
+        staged, = self.base.glob('.data-v2-*')
         migration.migrate(self.root)
         self.assertEqual(Raf(self.config).run({'op':'read','id':self.gid})['fields']['id'],self.gid)
+        self.assertFalse(staged.exists())
         self.assertFalse(self.root.with_name('.data-raf-migration.json').exists())
 
     def test_unknown_file_corruption_in_stage_aborts(self):

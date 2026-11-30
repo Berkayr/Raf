@@ -381,7 +381,7 @@ class Raf:
         valid = {name: entry for name, entry in entries.items() if valid_index_entry(name, entry)}
         return valid, valid.keys() != entries.keys()
 
-    def write_json(self, path, value):
+    def write_json(self, path, value, *, before_replace=None):
         path.parent.mkdir(parents=True, exist_ok=True)
         temp = None
         try:
@@ -392,12 +392,14 @@ class Raf:
                 out.flush()
                 os.fsync(out.fileno())
             with self.track_writes(path, replacement=temp):
+                if before_replace is not None:
+                    before_replace()
                 os.replace(temp, path)
         finally:
             if temp is not None:
                 temp.unlink(missing_ok=True)
 
-    def settings(self, *, for_write=False):
+    def settings(self, *, for_write=False, snapshot=None):
         names = ('settings.md', next(k for k, v in legacy.PATHS.items() if v == 'settings.md'))
         defaults = {'clean_tracking': False, 'excluded_domains': [], 'duplicates': 'allow',
                     'duplicate_title': 'keep', 'autosave_minutes': 15, 'autosave_count': 50,
@@ -412,6 +414,8 @@ class Raf:
         corrupt = False
         for name in names:
             path = self.root / name
+            if snapshot is not None:
+                snapshot[path] = None
             try:
                 info = self.checked_path(path).lstat()
                 if not stat.S_ISREG(info.st_mode):
@@ -425,10 +429,12 @@ class Raf:
                 LOGGER.warning('Skipping %s: %s', path, error)
                 corrupt = True
         values = {}
-        for _, _, path in sorted(candidates):
+        for mtime, _, path in sorted(candidates):
             data = None
             try:
                 data = self.read_library_bytes(path)
+                if snapshot is not None:
+                    snapshot[path] = (mtime, data)
                 obj = json.loads(data.decode('utf-8'))
                 if not isinstance(obj, dict):
                     raise ValueError(t('setting_invalid'))
@@ -1851,9 +1857,18 @@ class Raf:
             self.legacy_undo_path.unlink(missing_ok=True)
             return {'deleted':True}
         if op == 'write_settings':
-            value = a['settings']
-            value = {**self.settings(for_write=True), **value}
-            self.write_json(self.path('settings.md'), value)
+            expected = {}
+            value = {**self.settings(for_write=True, snapshot=expected), **a['settings']}
+
+            def check_settings():
+                # Sync tools may still write between this check and replace.
+                current = {}
+                self.settings(for_write=True, snapshot=current)
+                for path, previous in expected.items():
+                    if current[path] != previous:
+                        self.fail_settings_write(path, ValueError(t('conflict_changed')))
+
+            self.write_json(self.path('settings.md'), value, before_replace=check_settings)
             return value
         if op == 'list_folders':
             return {'folders': [item for _, item in self.read_library_records(self.folder_files(), self.valid_folder)]}
