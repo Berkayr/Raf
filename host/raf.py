@@ -327,6 +327,7 @@ class Raf:
         self.undo_path = self.config_path.with_name('last-save.json')
         self.restore_pending = self.config_path.with_name('restore-pending.zip')
         self.settings_pending = self.root / '.raf-settings-pending'
+        self._logged_legacy_settings = False
         self._index_dirty = False
         self._operation_writes = None
         with messages.language(self.language):
@@ -403,7 +404,6 @@ class Raf:
             os.replace(temp, path)
 
     def settings(self, *, for_write=False, snapshot=None, claimed=None, invalid=None):
-        names = ('settings.md', next(k for k, v in legacy.PATHS.items() if v == 'settings.md'))
         defaults = {'clean_tracking': False, 'excluded_domains': [], 'duplicates': 'allow',
                     'duplicate_title': 'keep', 'autosave_minutes': 15, 'autosave_count': 50,
                     'autosave_days': 14, 'rules': [], 'open_limit': 100,
@@ -413,47 +413,43 @@ class Raf:
                     'open_batch_size': 5, 'trash_retention': '30',
                     'open_library_after_save': False, 'show_legacy_marks': False,
                     'color_meanings': {}, 'ai_mode': 'free', 'cleanup_rules': []}
-        candidates = []
+        path = self.root / 'settings.md'
+        old = self.root / 'ayarlar.md'
         corrupt = claimed is None and os.path.lexists(self.settings_pending)
-        for name in names:
-            path = self.root / name
-            source = claimed if claimed is not None and name == 'settings.md' else path
-            if snapshot is not None:
-                snapshot[path] = None
-            try:
-                info = self.checked_path(source).lstat()
-                if not stat.S_ISREG(info.st_mode):
-                    raise ValueError(t('path_invalid'))
-                candidates.append((info.st_mtime_ns, name, path, source))
-            except FileNotFoundError:
-                continue
-            except (OSError, ValueError) as error:
-                if for_write or invalid is not None:
-                    self.fail_settings_write(path, error)
-                LOGGER.warning('Skipping %s: %s', path, error)
-                corrupt = True
         values = {}
-        for mtime, _, path, source in sorted(candidates):
-            data = None
+        data = info = None
+        try:
             try:
-                data = self.read_library_bytes(source)
-                if snapshot is not None:
-                    snapshot[path] = (mtime, data)
-                obj = json.loads(data.decode('utf-8'))
-                if not isinstance(obj, dict):
-                    raise ValueError(t('setting_invalid'))
-                known = {key: value for key, value in obj.items()
-                         if legacy.KEYS.get(key, key) in request_validation.SETTING_KEYS or key == 'schema'}
-                normalized = legacy.normalize(known)
-                # Match the extension's migration of the removed opening target.
-                if normalized.get('open_target') == 'incognito':
-                    normalized['open_target'] = 'new'
-            except (OSError, ValueError, RecursionError) as error:
+                info = (claimed or path).lstat()
+            except FileNotFoundError:
+                if claimed is not None:
+                    raise
+                path = old
+                info = self.checked_path(path).lstat()
+            if path != old and not self._logged_legacy_settings and os.path.lexists(old):
+                LOGGER.warning('Ignoring %s because settings.md is authoritative', old.name)
+                self._logged_legacy_settings = True
+            if not stat.S_ISREG(info.st_mode):
+                raise ValueError(t('path_invalid'))
+            data = self.read_library_bytes(claimed or path)
+            if snapshot is not None:
+                snapshot[path] = (info.st_mtime_ns, data)
+            obj = json.loads(data.decode('utf-8'))
+            if not isinstance(obj, dict):
+                raise ValueError(t('setting_invalid'))
+            known = {key: value for key, value in obj.items()
+                     if legacy.KEYS.get(key, key) in request_validation.SETTING_KEYS or key == 'schema'}
+            normalized = legacy.normalize(known)
+            # Match the extension's migration of the removed opening target.
+            if normalized.get('open_target') == 'incognito':
+                normalized['open_target'] = 'new'
+        except (OSError, ValueError, RecursionError) as error:
+            if info is not None or claimed is not None or not isinstance(error, FileNotFoundError):
                 if for_write or (invalid is not None and data is None):
                     self.fail_settings_write(path, error, data)
                 LOGGER.warning('Skipping %s: %s', path, error)
                 corrupt = True
-                continue
+        else:
             values.update((key, value) for key, value in obj.items() if key not in known)
             for key, value in normalized.items():
                 try:
@@ -462,7 +458,6 @@ class Raf:
                     if for_write:
                         self.fail_settings_write(path, error, data)
                     LOGGER.warning('Ignoring invalid setting %s in %s', key, path)
-                    values.pop(key, None)
                     corrupt = True
                 else:
                     values[key] = value
@@ -488,13 +483,13 @@ class Raf:
                 value.pop(key, None)
             else:
                 value[key] = after
-        if 'approval' in (ours['ai_mode'], theirs['ai_mode']):
+        if 'approval' in (base['ai_mode'], ours['ai_mode'], theirs['ai_mode']):
             value['ai_mode'] = 'approval'
         return value, overlap
 
     def preserve_settings_edits(self, previous, current):
         for path, entry in current.items():
-            if entry is None or (previous[path] is not None and previous[path][1] == entry[1]):
+            if path in previous and previous[path][1] == entry[1]:
                 continue
             stamp = datetime.now().strftime('%Y%m%d-%H%M%S-%f')
             with tempfile.NamedTemporaryFile(dir=path.parent, prefix=f'{path.name}.conflict-{stamp}-',
@@ -538,6 +533,7 @@ class Raf:
             with ExitStack() as staged:
                 temp = staged.enter_context(self.staged_json(path, ours))
                 current = {}
+                claimed = None
                 try:
                     source = self.checked_path(path)
                     try:
@@ -556,7 +552,9 @@ class Raf:
                             os.replace(source, saved)
                         except FileNotFoundError:
                             pass
-                    theirs = self.settings(for_write=True, snapshot=current, claimed=saved)
+                        else:
+                            claimed = saved
+                    theirs = self.settings(for_write=True, snapshot=current, claimed=claimed)
                     value = ours
                     if current != expected:
                         value, overlap = self.merge_settings(base, ours, theirs)
@@ -564,21 +562,18 @@ class Raf:
                             self.preserve_settings_edits(expected, current)
                     if value != ours:
                         temp = staged.enter_context(self.staged_json(path, value))
-                    info = temp.stat()
-                    # Keep the published settings newer than, or tied with, the legacy file.
-                    mtime = max(info.st_mtime_ns, *(entry[0] if entry else 0 for entry in current.values()))
-                    if mtime > info.st_mtime_ns:
-                        os.utime(temp, ns=(info.st_atime_ns, mtime))
                     published = (temp.stat().st_mtime_ns, temp.read_bytes())
                     try:
                         self.publish_settings_file(temp, path)
                     except FileExistsError:
                         self.settings(for_write=True)
                         self.fail_settings_write(path, ValueError(t('conflict_changed')))
+                    if claimed is None:
+                        return value
                     late = {}
                     invalid = []
                     for _ in range(2):
-                        latest = self.settings(snapshot=late, claimed=saved, invalid=invalid)
+                        latest = self.settings(snapshot=late, claimed=claimed, invalid=invalid)
                         if late != current:
                             break
                     if late == current:
@@ -595,7 +590,7 @@ class Raf:
                     if revised == value:
                         return value
                     # Reuse the no-overwrite save path for a correction after publication.
-                    base, ours, expected = value, revised, {**late, path: published}
+                    base, ours, expected = value, revised, {path: published}
                 except OSError as error:
                     self.fail_settings_write(path, error)
                 finally:
@@ -960,7 +955,8 @@ class Raf:
             entries = archive.infolist()
             self.check_backup_budget(len(entries), max((entry.file_size for entry in entries), default=0),
                                      sum(entry.file_size for entry in entries))
-            if len({entry.filename for entry in entries}) != len(entries):
+            names = {entry.filename for entry in entries}
+            if len(names) != len(entries):
                 raise ValueError(t('backup_duplicate_entry'))
             seen = set()
             for entry in entries:
@@ -978,8 +974,9 @@ class Raf:
                         raise ValueError(t('backup_duplicate_entry'))
                     seen.add(path)
                 group = not ignored and GROUP.fullmatch(path.name)
-                settings = not ignored and (name.endswith('.json') or normalized == 'settings.md'
-                                            or normalized.startswith('folders/'))
+                shadowed_settings = name == 'ayarlar.md' and 'settings.md' in names
+                settings = not ignored and not shadowed_settings and (
+                    name.endswith('.json') or normalized == 'settings.md' or normalized.startswith('folders/'))
                 with archive.open(entry) as stream:
                     chunks = iter(lambda: stream.read(64 * 1024), b'')
                     if group or settings or (restore and not ignored):

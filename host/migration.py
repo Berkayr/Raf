@@ -45,14 +45,19 @@ def read_json_object(path, read_text):
 def needs_migration(root, *, automatic=False):
     if not root.exists():
         return False
-    if any((root / name).is_symlink() for name in set(legacy.PATHS) | set(legacy.PATHS.values())):
+    keep_legacy_settings = automatic and os.path.lexists(root / 'settings.md')
+    known_paths = set(legacy.PATHS) | set(legacy.PATHS.values())
+    if keep_legacy_settings:
+        known_paths.remove('ayarlar.md')
+    if any((root / name).is_symlink() for name in known_paths):
         raise ValueError(t('symlink_escape'))
     if automatic and (root / 'groups').is_dir():
         return False
-    needed = any((root / name).exists() for name, new in legacy.PATHS.items() if name != new)
+    needed = any((root / name).exists() for name, new in legacy.PATHS.items()
+                 if name != new and name in known_paths)
     unreadable = False
     json_files = {root / 'settings.md': 'settings.md'}
-    if automatic:
+    if automatic and not keep_legacy_settings:
         json_files[root / 'ayarlar.md'] = 'settings.md'
     for directory in ('folders', 'suggestions', 'organize-log', 'klasorler', 'oneriler', 'duzen-gunlugu'):
         kind = legacy.PATHS.get(directory, directory)
@@ -307,6 +312,10 @@ def _migrate(root, dry_run=False, *, automatic=False):
     root_mode = stat.S_IMODE(root.stat().st_mode)
     old = root.with_name('.' + root.name + '-v1-' + stamp)
     original_files = sources(root)
+    legacy_settings = root / 'ayarlar.md'
+    keep_legacy_settings = automatic and os.path.lexists(root / 'settings.md')
+    carried_settings = {p.relative_to(root).as_posix() for p in original_files
+                        if keep_legacy_settings and (p == legacy_settings or legacy_settings in p.parents)}
     # Include existing backups and unknown files.
     fingerprints = {p.relative_to(root).as_posix(): hashlib.sha256(file_bytes(p)).hexdigest()
                     for p in original_files}
@@ -327,6 +336,9 @@ def _migrate(root, dry_run=False, *, automatic=False):
             rel = path.relative_to(root).as_posix()
             # Previous backups are historical bytes, never recursively converted.
             if rel.split('/')[0] in ('backups', next(k for k, v in legacy.PATHS.items() if v == 'backups')):
+                continue
+            if rel in carried_settings:
+                carried_hashes[rel] = fingerprints[rel]
                 continue
             target = stage / legacy.path_name(rel)
             copied = stage / rel
@@ -370,6 +382,9 @@ def _migrate(root, dry_run=False, *, automatic=False):
                         target_rel = target.relative_to(stage).as_posix()
                         newer_incoming = (path.stat().st_mtime_ns,rel) >= (target.stat().st_mtime_ns,target_rel)
                         merged = {**existing, **incoming} if newer_incoming else {**incoming, **existing}
+                        if (target_rel == 'settings.md'
+                                and 'approval' in (existing.get('ai_mode'), incoming.get('ai_mode'))):
+                            merged['ai_mode'] = 'approval'
                         converted = (json.dumps(merged,ensure_ascii=False,indent=2)+'\n').encode('utf-8')
                         for label, original in (('existing',root/target_rel),('incoming',path)):
                             conflict = target.with_name(target.stem+'.sync-conflict-v1-'+stamp+'-'+label+target.suffix)
@@ -442,6 +457,8 @@ def _migrate(root, dry_run=False, *, automatic=False):
             os.utime(path, ns=(stamp_before.st_atime_ns, stamp_before.st_mtime_ns))
         for name, new in legacy.PATHS.items():
             path = stage / name
+            if keep_legacy_settings and name == 'ayarlar.md':
+                continue
             if name != new and path.is_dir():
                 # Backups remain byte-for-byte historical data.
                 if new == 'backups':
@@ -468,7 +485,7 @@ def _migrate(root, dry_run=False, *, automatic=False):
         for name, (atime, mtime) in timestamps.items():
             if name in duplicate_names or name in collision_names:
                 continue
-            target = stage / legacy.path_name(name)
+            target = stage / (name if name in carried_settings else legacy.path_name(name))
             if (not target.exists() and not target.is_symlink()) or target.lstat().st_mtime_ns != mtime:
                 raise ValueError(t('migration_timestamp_failed', file=name))
         journal = checked_stage_path(stage, stage / 'backups' / 'migration.jsonl')

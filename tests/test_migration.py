@@ -196,8 +196,45 @@ class MigrationTests(unittest.TestCase):
         raf = Raf(self.config)
         self.assertEqual(self.root.stat().st_ino, inode)
         self.assertEqual(set((self.root / 'backups').glob('migration-*.zip')), backups)
-        self.assertEqual(raf.settings()['autosave_minutes'], 13)
+        self.assertEqual(raf.settings()['autosave_minutes'], 9)
         self.assertEqual(raf.run({'op': 'read', 'id': self.gid})['fields']['id'], self.gid)
+
+    def test_legacy_only_settings_are_read_and_carried_into_the_first_save(self):
+        raf = Raf(self.config, auto_migrate=False)
+        old = self.root / 'ayarlar.md'
+        original = b'{"ai_modu":"onayli","anlik_dakika":9}'
+        old.write_bytes(original)
+        before = raf.run({'op': 'read_settings'})
+        self.assertEqual(before['ai_mode'], 'approval')
+        self.assertEqual(before['autosave_minutes'], 9)
+        with patch.object(raf, 'has_today_backup', return_value=True):
+            result = raf.run({'op': 'write_settings', 'settings': {'open_limit': 42}})
+        self.assertEqual(result, {**before, 'open_limit': 42})
+        self.assertEqual(result, raf.run({'op': 'read_settings'}))
+        self.assertEqual(old.read_bytes(), original)
+
+    def test_read_settings_uses_only_the_current_file_and_logs_legacy_once(self):
+        raf = Raf(self.config, auto_migrate=False)
+        old = self.root / 'ayarlar.md'
+        current = self.root / 'settings.md'
+        current.write_bytes(b'{"ai_mode":"approval"}')
+        original = b'{"ai_mode":"free","anlik_dakika":9}'
+        old.write_bytes(original)
+        later = current.stat().st_mtime_ns + 10_000_000_000
+        os.utime(old, ns=(later, later))
+        with self.assertLogs('host.raf', level='WARNING') as logs:
+            for _ in range(2):
+                result = raf.run({'op': 'read_settings'})
+                self.assertEqual(result['ai_mode'], 'approval')
+                self.assertEqual(result['autosave_minutes'], 15)
+        self.assertEqual(len(logs.output), 1)
+        self.assertIn(old.name, logs.output[0])
+        self.assertEqual(old.read_bytes(), original)
+        self.assertEqual(old.stat().st_mtime_ns, later)
+        current.write_bytes(b'{"ai_mode":"free"}')
+        old.write_bytes(b'{"ai_mode":"approval"}')
+        with self.assertNoLogs('host.raf', level='WARNING'):
+            self.assertEqual(raf.run({'op': 'read_settings'})['ai_mode'], 'free')
 
     def test_v2_settings_alone_prevent_automatic_migration(self):
         settings = self.root / 'settings.md'
@@ -210,6 +247,22 @@ class MigrationTests(unittest.TestCase):
                 self.assertFalse((self.root / 'backups').exists())
                 self.assertEqual(raf.settings()['autosave_minutes'], 13)
                 self.assertEqual(raf.run({'op': 'read', 'id': self.gid})['fields']['id'], self.gid)
+
+    def test_automatic_migration_keeps_legacy_settings_inactive_when_both_exist(self):
+        current = self.root / 'settings.md'
+        old = self.root / 'ayarlar.md'
+        current.write_bytes(b'{"schema":"raf/v1","ai_mode":"approval"}')
+        original = b'{"ai_mode":"free","anlik_dakika":9}'
+        old.write_bytes(original)
+        later = current.stat().st_mtime_ns + 10_000_000_000
+        os.utime(old, ns=(later, later))
+        raf = Raf(self.config)
+        settings = raf.run({'op': 'read_settings'})
+        self.assertEqual(settings['schema'], 'raf/v2')
+        self.assertEqual(settings['ai_mode'], 'approval')
+        self.assertEqual(settings['autosave_minutes'], 15)
+        self.assertEqual(old.read_bytes(), original)
+        self.assertEqual(old.stat().st_mtime_ns, later)
 
     def test_incomplete_json_is_logged_and_does_not_prevent_opening(self):
         broken_files = ('settings.md', f'folders/{uid()}.json',
@@ -226,7 +279,9 @@ class MigrationTests(unittest.TestCase):
         self.assertEqual(self.root.stat().st_ino, inode)
         self.assertFalse((self.root / 'backups').exists())
         with self.assertLogs(level='WARNING'):
-            self.assertEqual(raf.settings()['autosave_minutes'], 9)
+            settings = raf.settings()
+            self.assertEqual(settings['autosave_minutes'], 15)
+            self.assertEqual(settings['ai_mode'], 'approval')
             self.assertEqual(len(raf.run({'op': 'list_folders'})['folders']), 1)
             self.assertEqual(raf.run({'op': 'list_suggestions'})['suggestions'], [])
             self.assertEqual(raf.run({'op': 'organize_journals'})['journals'], [])
@@ -323,7 +378,7 @@ class MigrationTests(unittest.TestCase):
             (path, b'{"ai_mode":\r\n', None),
             (path, b'{"ai_mode":"free","autosave_count":9}', 9),
             (legacy_path, b'{"anlik_dakika":13}', 8),
-            (legacy_path, b'{"anlik_dakika":', None),
+            (legacy_path, b'{"anlik_dakika":', 8),
             (path, None, 50),
         ):
             with self.subTest(file=changed.name, incoming=incoming):
@@ -362,7 +417,7 @@ class MigrationTests(unittest.TestCase):
                     self.assertEqual(result['open_limit'], 42)
                     self.assertEqual(result['autosave_count'], expected_count)
                     if changed == legacy_path:
-                        self.assertEqual(result['autosave_minutes'], 13)
+                        self.assertEqual(result['autosave_minutes'], 15)
                         self.assertEqual(legacy_path.read_bytes(), incoming)
                     self.assertEqual(list(self.root.glob('*.conflict-*')), [])
                 copies = list(self.root.glob(changed.name + '.corrupt-*'))
@@ -479,6 +534,63 @@ class MigrationTests(unittest.TestCase):
             result = raf.run({'op': 'write_settings', 'settings': {'ai_mode': 'free'}})
         self.assertEqual(result['ai_mode'], 'free')
         self.assertEqual(result, raf.run({'op': 'read_settings'}))
+
+    def test_write_settings_keeps_base_approval_when_both_concurrent_edits_set_free(self):
+        raf = Raf(self.config, auto_migrate=False)
+        path = self.root / 'settings.md'
+        path.write_bytes(b'{"ai_mode":"approval"}')
+
+        def sync_during_backup_check():
+            path.write_bytes(b'{"ai_mode":"free","open_limit":20}')
+            return True
+
+        with patch.object(raf, 'has_today_backup', side_effect=sync_during_backup_check):
+            result = raf.run({'op': 'write_settings', 'settings': {'ai_mode': 'free'}})
+        self.assertEqual(result['ai_mode'], 'approval')
+        self.assertEqual(result['open_limit'], 20)
+        self.assertEqual(result, raf.run({'op': 'read_settings'}))
+
+    def test_write_settings_ignores_a_newer_legacy_file_after_publication(self):
+        raf = Raf(self.config, auto_migrate=False)
+        path = self.root / 'settings.md'
+        old = self.root / 'ayarlar.md'
+        path.write_bytes(b'{"ai_mode":"approval"}')
+        incoming = b'{"ai_mode":"free"}'
+        publish = raf.publish_settings_file
+
+        def sync_after_publication(source, target):
+            publish(source, target)
+            if target == path:
+                old.write_bytes(incoming)
+                later = path.stat().st_mtime_ns + 10_000_000_000
+                os.utime(old, ns=(later, later))
+
+        with patch.object(raf, 'has_today_backup', return_value=True), patch.object(
+            raf, 'publish_settings_file', side_effect=sync_after_publication,
+        ):
+            result = raf.run({'op': 'write_settings', 'settings': {'autosave_count': 25}})
+        self.assertEqual(result['ai_mode'], 'approval')
+        self.assertEqual(result['autosave_count'], 25)
+        self.assertEqual(result, raf.run({'op': 'read_settings'}))
+        self.assertEqual(old.read_bytes(), incoming)
+        self.assertGreater(old.stat().st_mtime_ns, path.stat().st_mtime_ns)
+
+    def test_write_settings_backs_up_inactive_legacy_bytes_without_validating_them(self):
+        raf = Raf(self.config, auto_migrate=False)
+        (self.root / 'settings.md').write_bytes(b'{"ai_mode":"approval"}')
+        old = self.root / 'ayarlar.md'
+        original = b'{"ai_mode":'
+        old.write_bytes(original)
+
+        result = raf.run({'op': 'write_settings', 'settings': {'autosave_count': 25}})
+
+        self.assertEqual(result, raf.run({'op': 'read_settings'}))
+        self.assertEqual(result['ai_mode'], 'approval')
+        self.assertEqual(result['autosave_count'], 25)
+        self.assertEqual(old.read_bytes(), original)
+        backup, = (self.root / 'backups').glob('*/*--daily.zip')
+        with zipfile.ZipFile(backup) as archive:
+            self.assertEqual(archive.read(old.name), original)
 
     @unittest.skipIf(os.name == 'nt', 'An open Windows file can block the initial rename')
     def test_write_settings_preserves_changes_to_open_displaced_file(self):
@@ -929,12 +1041,13 @@ class MigrationTests(unittest.TestCase):
         self.assertEqual(outside.read_bytes(),b'outside data')
 
     def test_late_v1_folder_and_settings_updates_merge_without_overwriting_history(self):
+        (self.root / 'ayarlar.md').write_bytes(b'{"ai_modu":"onayli"}')
         migration.migrate(self.root)
         old_folder=self.root/'klasorler'/(self.fid+'.md')
         old_folder.parent.mkdir()
         old_folder.write_text(json.dumps({'id':self.fid,'ad':'Updated folder','ust':None,'sira':4,'sabit':False}),encoding='utf-8')
         old_settings=self.root/'ayarlar.md'
-        old_settings.write_text('{"kopya":"izin_ver","anlik_dakika":12}',encoding='utf-8')
+        old_settings.write_text('{"kopya":"izin_ver","anlik_dakika":12,"ai_mode":"free"}',encoding='utf-8')
         for path in (old_folder,old_settings):
             os.utime(path,ns=(1800000000000000000,1800000000000000000))
         result=migration.migrate(self.root)
@@ -942,6 +1055,7 @@ class MigrationTests(unittest.TestCase):
         self.assertEqual(result['folder_count'],1)
         self.assertEqual(raf.settings()['duplicates'],'allow')
         self.assertEqual(raf.settings()['autosave_minutes'],12)
+        self.assertEqual(raf.settings()['ai_mode'], 'approval')
         folders=raf.run({'op':'list_folders'})['folders']
         self.assertEqual(len(folders),1)
         self.assertEqual(folders[0]['name'],'Updated folder')
