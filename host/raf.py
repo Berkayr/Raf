@@ -487,23 +487,29 @@ class Raf:
             value['ai_mode'] = 'approval'
         return value, overlap
 
-    def preserve_settings_edits(self, previous, current):
+    @staticmethod
+    def archive_settings_edit(path, data, suffix=''):
+        stamp = datetime.now().strftime('%Y%m%d-%H%M%S-%f')
+        with tempfile.NamedTemporaryFile(dir=path.parent, prefix=f'{path.name}.conflict-{stamp}-',
+                                         suffix=suffix, delete=False) as stream:
+            conflict = Path(stream.name)
+            try:
+                stream.write(data)
+                stream.flush()
+                os.fsync(stream.fileno())
+            except OSError:
+                stream.close()
+                conflict.unlink()
+                raise
+        LOGGER.warning('Preserved a concurrent settings edit in %s', conflict.name)
+
+    def preserve_settings_edits(self, previous, current, *, requested=None):
         for path, entry in current.items():
-            if path in previous and previous[path][1] == entry[1]:
-                continue
-            stamp = datetime.now().strftime('%Y%m%d-%H%M%S-%f')
-            with tempfile.NamedTemporaryFile(dir=path.parent, prefix=f'{path.name}.conflict-{stamp}-',
-                                             delete=False) as stream:
-                conflict = Path(stream.name)
-                try:
-                    stream.write(entry[1])
-                    stream.flush()
-                    os.fsync(stream.fileno())
-                except OSError:
-                    stream.close()
-                    conflict.unlink()
-                    raise
-            LOGGER.warning('Preserved a concurrent settings edit in %s', conflict.name)
+            if path not in previous or previous[path][1] != entry[1]:
+                self.archive_settings_edit(path, entry[1])
+        if requested is not None:
+            data = json.dumps(requested, ensure_ascii=False, indent=2).encode('utf-8')
+            self.archive_settings_edit(self.root / 'settings.md', data, suffix='-raf')
 
     @staticmethod
     def publish_settings_file(source, target):
@@ -532,6 +538,7 @@ class Raf:
     def write_settings(self, base, ours, expected):
         path = self.path('settings.md')
         saved = self.settings_pending
+        requested = ours
         for _ in range(3):
             with ExitStack() as staged:
                 temp = staged.enter_context(self.staged_json(path, ours))
@@ -565,7 +572,7 @@ class Raf:
                         if current != expected:
                             value, overlap = self.merge_settings(base, ours, theirs)
                             if overlap:
-                                self.preserve_settings_edits(expected, current)
+                                self.preserve_settings_edits(expected, current, requested=requested)
                         if value != ours:
                             return staged.enter_context(self.staged_json(path, value))
                         return temp
@@ -582,7 +589,7 @@ class Raf:
                         self.settings(for_write=True)
                         self.fail_settings_write(path, ValueError(t('conflict_changed')))
                     if claimed is None:
-                        return value
+                        break
                     late = {}
                     invalid = []
                     for _ in range(2):
@@ -591,24 +598,27 @@ class Raf:
                             break
                     if late == current:
                         saved.unlink(missing_ok=True)
-                        return value
-                    self.preserve_settings_edits(current, late)
+                        break
+                    overlap = False
                     if invalid:
                         revised = {**value, 'ai_mode': 'approval'}
                     else:
-                        revised, _ = self.merge_settings(base, ours, latest)
+                        revised, overlap = self.merge_settings(base, ours, latest)
+                    self.preserve_settings_edits(current, late, requested=requested if overlap else None)
                     if value['ai_mode'] == 'approval':
                         revised['ai_mode'] = 'approval'
                     saved.unlink(missing_ok=True)
                     if revised == value:
-                        return value
+                        break
                     # Reuse the no-overwrite save path for a correction after publication.
                     base, ours, expected = value, revised, {path: published}
                 except OSError as error:
                     self.fail_settings_write(path, error)
                 finally:
                     self.recover_settings()
-        self.fail_settings_write(path, ValueError(t('conflict_changed')))
+        else:
+            self.fail_settings_write(path, ValueError(t('conflict_changed')))
+        return self.settings()
 
     def fail_settings_write(self, path, error, data=None):
         if data is None:

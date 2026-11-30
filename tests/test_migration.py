@@ -508,8 +508,14 @@ class MigrationTests(unittest.TestCase):
         self.assertEqual(result['autosave_count'], 9)
         self.assertEqual(result['future_key'], 'external')
         self.assertFalse(result['show_tab_date'])
-        conflict, = self.root.glob('settings.md.conflict-*')
-        self.assertEqual(conflict.read_bytes(), incoming)
+        copies = list(self.root.glob('settings.md.conflict-*'))
+        self.assertEqual(len(copies), 2)
+        external, = [copy for copy in copies if not copy.name.endswith('-raf')]
+        requested, = [copy for copy in copies if copy.name.endswith('-raf')]
+        self.assertEqual(external.read_bytes(), incoming)
+        saved_request = json.loads(requested.read_bytes())
+        self.assertEqual(saved_request['open_limit'], 16)
+        self.assertFalse(saved_request['show_tab_date'])
 
     def test_write_settings_retains_raf_approval_when_external_mode_stays_free(self):
         raf = Raf(self.config, auto_migrate=False)
@@ -679,8 +685,11 @@ class MigrationTests(unittest.TestCase):
         self.assertEqual(active, raf.run({'op': 'read_settings'}))
         self.assertEqual(active['open_limit'], 12)
         self.assertEqual(active['ai_mode'], 'approval')
-        conflict, = self.root.glob('settings.md.conflict-*')
-        self.assertEqual(conflict.read_bytes(), incoming)
+        copies = list(self.root.glob('settings.md.conflict-*'))
+        self.assertEqual(len(copies), 2)
+        self.assertIn(incoming, [copy.read_bytes() for copy in copies])
+        requested, = self.root.glob('settings.md.conflict-*-raf')
+        self.assertEqual(json.loads(requested.read_bytes())['open_limit'], 16)
 
     @unittest.skipIf(os.name == 'nt', 'An open Windows file can block the initial rename')
     def test_write_settings_preserves_last_valid_values_after_a_late_corrupt_edit(self):
