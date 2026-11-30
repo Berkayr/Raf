@@ -13,11 +13,11 @@ from datetime import datetime
 from pathlib import Path
 
 try:
-    from . import legacy, request_validation
+    from . import legacy, settings_store
     from .messages import t
 except ImportError:
     import legacy
-    import request_validation
+    import settings_store
     from messages import t
 
 
@@ -43,54 +43,28 @@ def read_json_object(path, read_text):
     return obj
 
 
-def known_settings(obj):
-    return {key: value for key, value in obj.items()
-            if legacy.KEYS.get(key, key) in request_validation.SETTING_KEYS or key == 'schema'}
-
-
-def migration_json(text, is_settings):
-    obj = json.loads(text)
-    if not is_settings or not isinstance(obj, dict):
-        return legacy.normalize(obj)
-    known = known_settings(obj)
-    members = {key: f'{json.dumps(key)}: {json.dumps(value, ensure_ascii=False)}'
-               for key, value in legacy.normalize(known).items()}
-    # Scan the validated object to retain each unknown member's original spelling.
-    skip = re.compile(r'[ \t\r\n,:]*').match
-    decode = json.JSONDecoder().raw_decode
-    start = skip(text, text.index('{') + 1).end()
-    while text[start] != '}':
-        key, colon = decode(text, start)
-        _, end = decode(text, skip(text, colon).end())
-        if key not in known:
-            members[key] = text[start:end]
-        start = skip(text, end).end()
-    return members
-
-
-def render_json(obj, is_settings):
-    if is_settings and isinstance(obj, dict):
-        return ('{\n  ' + ',\n  '.join(obj.values()) + '\n}\n').encode('utf-8')
-    return (json.dumps(obj, ensure_ascii=False, indent=2) + '\n').encode('utf-8')
-
-
 def needs_migration(root, *, automatic=False):
     if not root.exists():
         return False
-    keep_legacy_settings = automatic and os.path.lexists(root / 'settings.md')
-    known_paths = set(legacy.PATHS) | set(legacy.PATHS.values())
-    if keep_legacy_settings:
-        known_paths.remove('ayarlar.md')
+    known_paths = (set(legacy.PATHS) | set(legacy.PATHS.values())) - set(settings_store.EXTERNAL)
     if any((root / name).is_symlink() for name in known_paths):
         raise ValueError(t('symlink_escape'))
     if automatic and (root / 'groups').is_dir():
         return False
+    if automatic:
+        current = root / 'settings.md'
+        if current.is_file() and not current.is_symlink():
+            obj = read_json_object(current, lambda path: path.read_text(encoding='utf-8'))
+            if obj is None or obj.get('schema') == 'raf/v2':
+                return False
+            known = {key: value for key, value in obj.items()
+                     if legacy.KEYS.get(key, key) in settings_store.request_validation.SETTING_KEYS}
+            if obj.get('schema') is None and legacy.normalize(known) == known:
+                return False
     needed = any((root / name).exists() for name, new in legacy.PATHS.items()
                  if name != new and name in known_paths)
     unreadable = False
-    json_files = {root / 'settings.md': 'settings.md'}
-    if automatic and not keep_legacy_settings:
-        json_files[root / 'ayarlar.md'] = 'settings.md'
+    json_files = {}
     for directory in ('folders', 'suggestions', 'organize-log', 'klasorler', 'oneriler', 'duzen-gunlugu'):
         kind = legacy.PATHS.get(directory, directory)
         if directory != kind and not automatic:
@@ -106,12 +80,9 @@ def needs_migration(root, *, automatic=False):
         if obj is None:
             unreadable = True
             continue
-        recognized = known_settings(obj) if kind == 'settings.md' else obj
-        legacy_json = legacy.normalize(recognized) != recognized
+        legacy_json = legacy.normalize(obj) != obj
         schema = obj.get('schema')
-        if automatic and path == root / 'settings.md' and schema is None and not legacy_json:
-            return False
-        if automatic and kind in ('settings.md', 'folders') and schema == 'raf/v2':
+        if automatic and kind == 'folders' and schema == 'raf/v2':
             return False
         needed |= legacy_json or schema == 'raf/v1' or (kind == 'folders' and schema != 'raf/v2')
     if automatic and unreadable:
@@ -345,10 +316,8 @@ def _migrate(root, dry_run=False, *, automatic=False):
     root_mode = stat.S_IMODE(root.stat().st_mode)
     old = root.with_name('.' + root.name + '-v1-' + stamp)
     original_files = sources(root)
-    legacy_settings = root / 'ayarlar.md'
-    keep_legacy_settings = automatic and os.path.lexists(root / 'settings.md')
     carried_settings = {p.relative_to(root).as_posix() for p in original_files
-                        if keep_legacy_settings and (p == legacy_settings or legacy_settings in p.parents)}
+                        if settings_store.external_name(p.relative_to(root).parts[0])}
     # Include existing backups and unknown files.
     fingerprints = {p.relative_to(root).as_posix(): hashlib.sha256(file_bytes(p)).hexdigest()
                     for p in original_files}
@@ -391,10 +360,8 @@ def _migrate(root, dry_run=False, *, automatic=False):
             content = path.read_bytes()
             converted = content
             directory = legacy.PATHS.get(rel.split('/')[0], rel.split('/')[0])
-            is_settings = target == stage / 'settings.md'
             known_json = ((directory == 'folders' and re.fullmatch(r'[0-9A-HJKMNP-TV-Z]{26}\.(md|json)', path.name))
                           or (directory in ('suggestions','organize-log') and path.suffix == '.json')
-                          or is_settings
                           or path.name.endswith('.trash.json'))
             if '.sync-conflict-' not in path.name:
                 try:
@@ -402,24 +369,21 @@ def _migrate(root, dry_run=False, *, automatic=False):
                     if text.startswith(('---\n', '---\r\n')) and legacy.PATHS.get(rel.split('/')[0], rel.split('/')[0]) in ('trash', 'autosave'):
                         converted = legacy.markdown(text).encode('utf-8')
                     elif known_json:
-                        obj = migration_json(text, is_settings)
+                        obj = legacy.normalize(json.loads(text))
                         if legacy.PATHS.get(rel.split('/')[0], rel.split('/')[0]) == 'folders':
                             obj['schema'] = 'raf/v2'
-                        converted = render_json(obj, is_settings)
+                        converted = (json.dumps(obj, ensure_ascii=False, indent=2) + '\n').encode('utf-8')
                 except UnicodeDecodeError:
                     pass
             if copied != target:
                 if target.exists() and target.read_bytes() != converted:
-                    if known_json and (directory == 'folders' or is_settings):
-                        existing = migration_json(target.read_bytes().decode('utf-8'), is_settings)
-                        incoming = migration_json(converted.decode('utf-8'), is_settings)
+                    if known_json and directory == 'folders':
+                        existing = legacy.normalize(json.loads(target.read_text(encoding='utf-8')))
+                        incoming = legacy.normalize(json.loads(converted.decode('utf-8')))
                         target_rel = target.relative_to(stage).as_posix()
                         newer_incoming = (path.stat().st_mtime_ns,rel) >= (target.stat().st_mtime_ns,target_rel)
                         merged = {**existing, **incoming} if newer_incoming else {**incoming, **existing}
-                        approval_member = '"ai_mode": "approval"'
-                        if is_settings and approval_member in (existing.get('ai_mode'), incoming.get('ai_mode')):
-                            merged['ai_mode'] = approval_member
-                        converted = render_json(merged, is_settings)
+                        converted = (json.dumps(merged, ensure_ascii=False, indent=2) + '\n').encode('utf-8')
                         for label, original in (('existing',root/target_rel),('incoming',path)):
                             conflict = target.with_name(target.stem+'.sync-conflict-v1-'+stamp+'-'+label+target.suffix)
                             shutil.copy2(original,conflict)
@@ -491,7 +455,7 @@ def _migrate(root, dry_run=False, *, automatic=False):
             os.utime(path, ns=(stamp_before.st_atime_ns, stamp_before.st_mtime_ns))
         for name, new in legacy.PATHS.items():
             path = stage / name
-            if keep_legacy_settings and name == 'ayarlar.md':
+            if name in settings_store.EXTERNAL:
                 continue
             if name != new and path.is_dir():
                 # Backups remain byte-for-byte historical data.
@@ -537,6 +501,24 @@ def _migrate(root, dry_run=False, *, automatic=False):
         stage.chmod(root_mode)
         os.replace(root, old)
         try:
+            # The original tree is now unreachable at its former path. Capture any
+            # atomic settings updates that landed after the last fingerprint check.
+            for name in settings_store.EXTERNAL:
+                source, target = old / name, stage / name
+                if source.is_file() and not source.is_symlink():
+                    raw, mtime = settings_store.read_record(old, source)
+                    if settings_store.sha256(raw) != fingerprints.get(name):
+                        checked_stage_path(stage, target)
+                        if target.is_file():
+                            previous = target.read_bytes()
+                            was = settings_store.parse_external(name, previous)
+                            now = settings_store.parse_external(name, raw)
+                            if (not was.mirror and was.values.get('ai_mode') == 'approval'
+                                    and now.values.get('ai_mode') != 'approval'):
+                                retained = target.with_name(target.stem + '.sync-conflict-migration-' + stamp + '.md')
+                                retained.write_bytes(previous)
+                        target.write_bytes(raw)
+                        os.utime(target, ns=(mtime, mtime))
             os.replace(stage, root)
             activated = True
             # Preserve the entire original tree, including unknown files and old backups.

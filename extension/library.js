@@ -8,7 +8,7 @@ import {api as chrome,supports,initPanelClose} from './platform.js';
 import {ACCENTS,THEME_PRESETS,applyAppearance,loadAppearance,saveAppearance,imageToDataUrl} from './appearance.js';
 import {savedUrl,consumeErrorQuery} from './saved-url.js';
 import {DEFAULT_ALLOWLIST} from './cleanup.js';
-import {parseSiteList,appendDonation,settingsTabs,showDialog} from './settings-dialog.js';
+import {aiModeChange,parseSiteList,appendDonation,settingsTabs,showDialog} from './settings-dialog.js';
 import {helperTimeMatches,prioritizeMatchingTabs,searchHelperFolders,searchMatcher} from './search-matching.js';
 import {syncMirror,mirrorHandle} from './folder-mirror.js';
 import {groupExportFormats,prepareImport} from './import-export.js';
@@ -2599,7 +2599,9 @@ function openSettings(category){
   $('settingDays').value=s.autosave_days??14;$('settingLimit').value=s.open_limit??100;
   $('settingExcluded').value=(s.excluded_domains||[]).join('\n');
   $('settingRules').value=(s.rules||[]).map(r=>`${r.domain} | ${r.folder}`).join('\n');
-  $('settingAiMode').value=s.ai_mode||'free';
+  const aiMode=$('settingAiMode');
+  aiMode.value=s.ai_mode||'free';
+  aiMode.dataset.originalValue=aiMode.value;
   $('settingColorMeanings').value=Object.entries(s.color_meanings||{})
     .map(([color,meaning])=>`${color}: ${meaning}`).join('\n');
   $('settingCleanupRules').value=(s.cleanup_rules||[]).join('\n');
@@ -2637,7 +2639,9 @@ async function saveSettings(){
     autosave_days:$('settingDays').value,
     open_limit:$('settingLimit').value
   });
-  const settings={...state.settings,clean_tracking:$('settingTracking').checked,
+  const {ai_mode, ...currentSettings}=state.settings;
+  const modeChange=aiModeChange($('settingAiMode'),storageState.storageMode);
+  const settings={...currentSettings,clean_tracking:$('settingTracking').checked,
     show_legacy_marks:$('settingLegacy').checked,
     open_library_after_save:$('settingOpenAfterSave').checked,
     show_tab_date:$('settingTabDate').checked,
@@ -2656,11 +2660,11 @@ async function saveSettings(){
     autosave_minutes:numeric.autosave_minutes,autosave_count:numeric.autosave_count,
     autosave_days:numeric.autosave_days,open_limit:numeric.open_limit,
     excluded_domains:$('settingExcluded').value.split('\n').map(x=>x.trim()).filter(Boolean),
-    rules:rules,...(storageState.storageMode==='helper'?{ai_mode:$('settingAiMode').value}:{}),
+    rules:rules,...modeChange,
     cleanup_rules:$('settingCleanupRules').value.split('\n').map(x=>x.trim()).filter(Boolean),
     color_meanings:Object.fromEntries($('settingColorMeanings').value.split('\n').filter(Boolean)
       .map(line=>{const [color,...rest]=line.split(':');return [color.trim(),rest.join(':').trim()];}))};
-  state.settings=await ask({op:'write_settings',settings:settings});
+  state.settings=await ask({op:'write_settings',settings, ...(modeChange.ai_mode ? {change_ai_mode:true} : {})});
   if(!settings.show_legacy_marks&&['quick','tasks'].includes(state.view))state.view='all';
   chrome.runtime.sendMessage({type:'settings-changed'}).catch(()=>{});
   $('settingsDialog').close();

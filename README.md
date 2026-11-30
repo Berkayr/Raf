@@ -99,13 +99,12 @@ Raf has no server, no account, no analytics, and no telemetry.
 
 Full details: **[PRIVACY.md](PRIVACY.md)**. Found a security problem? See **[SECURITY.md](SECURITY.md)**.
 
-When the local helper saves `settings.md`, it merges concurrent file edits with the settings Raf changed. If both sides change the same key, Raf keeps the external file in a `.conflict-<timestamp>` copy and Raf's requested version in a `settings.md.conflict-<timestamp>-…-raf` copy beside it. The external value takes precedence for that key, and AI approval stays enabled if either side requires it during the merge.
+**Known settings sync limits**
 
-**Known Linux limit.** Raf checks the displaced settings file again after publishing. An editor holding the old file descriptor can still complete a write after the final read. If Raf has already removed the old filename, that write can be lost when the editor closes the file.
-
-- **Known settings-save limit.** If an external writer writes malformed content to the active `settings.md` after Raf publishes it and before the save returns, there may be no recovery copy of what Raf just saved. Syncthing writes complete files using an atomic rename, so its writes do not create this partial-write scenario.
-
-Raf rereads the active settings file before returning a save result, and edits to the active path after the save returns take effect in write order, with the last write winning.
+- If devices edit the same setting concurrently, Raf uses one value and keeps the other in the library's `conflicts/` folder. Restoring a losing value takes a new edit.
+- External files can require AI approval. To switch to **Free**, use **Settings > AI** in the updated extension while connected to the local helper.
+- v1 helpers read `ayarlar.md` and cannot see changes from newer helpers. A newer helper imports changed keys from external files. Older helpers that read the mirror can still apply an entire legacy file according to its modification time.
+- Raf retains displaced mirrors for 30 days. An editor saving via an older open file handle can lose the edit after that period. On Linux, publishing the compatibility mirror requires hard link support in the library filesystem. Raf reports a publication error and retains the saved device settings if the link fails.
 
 ## Gallery
 

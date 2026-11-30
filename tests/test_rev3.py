@@ -1,5 +1,6 @@
 import errno
 import json
+import json
 import os
 import stat
 import tempfile
@@ -113,7 +114,7 @@ class RevisionThreeTests(unittest.TestCase):
                 self.assertEqual(archive.namelist(), ['settings.md'])
             library_file.write_text('[]', encoding='utf-8')
             self.raf.run({'op': 'restore_backup', 'file': backup['file']})
-        self.assertEqual(library_file.read_text(encoding='utf-8'), '{}')
+        self.assertEqual(json.loads(library_file.read_text(encoding='utf-8'))['ai_mode'], 'approval')
         self.assertTrue((self.raf.root / '.stversions/state').exists())
 
     def test_backup_budgets_reject_entries_before_opening_them(self):

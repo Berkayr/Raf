@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {appendDonation, DONATE_URL, parseSiteList, trapDialogFocus} from './settings-dialog.js';
+import {aiModeChange, appendDonation, DONATE_URL, parseSiteList, trapDialogFocus} from './settings-dialog.js';
 
 test('modal Tab wraps across visible, enabled controls and stays put during pending work', t => {
   const control = (disabled = false, visible = true) => ({
@@ -63,4 +63,12 @@ test('site settings round-trip empty lists and reject invalid entries before sav
   assert.equal(parseSiteList(' , '), '');
   assert.equal(parseSiteList('example.test, https://EXAMPLE.test/path, private.test'), 'example.test, private.test');
   assert.throws(() => parseSiteList('example.test, invalid domain'));
+});
+
+test('saving unrelated settings does not resend a stale AI mode', () => {
+  const control = (originalValue, value) => ({dataset: {originalValue}, value});
+  assert.deepEqual(aiModeChange(control('free', 'free'), 'helper'), {});
+  assert.deepEqual(aiModeChange(control('approval', 'free'), 'helper'), {ai_mode: 'free'});
+  assert.deepEqual(aiModeChange(control('free', 'approval'), 'helper'), {ai_mode: 'approval'});
+  assert.deepEqual(aiModeChange(control('approval', 'free'), 'browser'), {});
 });

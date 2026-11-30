@@ -140,6 +140,7 @@ def validate(request):
                 raise ValueError(t('import_date_invalid')) from None
     elif op == 'write_settings':
         settings(request.get('settings'))
+        fields(request, {'change_ai_mode': (bool,)})
     elif op in ('create_folder', 'edit_folder'):
         fields(request, {'name': (str,), 'parent': (str, type(None)), 'order': (int,), 'pinned': (bool,)})
         require(not request.get('parent') or identifier(request['parent']), 'parent_folder_missing')

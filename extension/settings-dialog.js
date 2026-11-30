@@ -11,6 +11,12 @@ export function parseSiteList(value) {
   return [...sites].join(', ');
 }
 
+export function aiModeChange(control, storageMode) {
+  return storageMode === 'helper' && control.value !== control.dataset.originalValue
+    ? {ai_mode: control.value}
+    : {};
+}
+
 export function trapDialogFocus(event) {
   if (event.key !== 'Tab') return;
   const focusable = [...event.currentTarget.querySelectorAll('button,input,select,textarea,[tabindex],summary,a[href]')]

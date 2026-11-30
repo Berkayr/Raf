@@ -152,7 +152,9 @@ class MixedVersionTests(unittest.TestCase):
             for file in group_files:
                 self.assertEqual(archive.read(file), (self.library / file).read_bytes(), file)
             self.assertEqual(json.loads(archive.read(f"folders/{folder['id']}.md")), folder)
-            self.assertEqual(json.loads(archive.read('settings.md')), settings)
+            mirror = json.loads(archive.read('settings.md'))
+            mirror.pop('_raf_mirror', None)
+            self.assertEqual(mirror, settings)
 
     def exercise_pair(self, script):
         with self.native_host(script) as call:
@@ -217,4 +219,6 @@ class MixedVersionTests(unittest.TestCase):
                 self.assertEqual(saved[key], value, key)
             self.assertEqual(call('read_settings'), saved)
         persisted = json.loads((self.library / 'settings.md').read_text(encoding='utf-8'))
+        self.assertIn('_raf_mirror', persisted)
+        persisted.pop('_raf_mirror')
         self.assertEqual(persisted, saved)

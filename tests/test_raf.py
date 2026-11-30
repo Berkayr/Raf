@@ -437,11 +437,11 @@ class RafTests(unittest.TestCase):
         os.utime(old, (1, 1))
         original = {path: path.read_bytes() for path in (old, current)}
 
-        with self.assertLogs('host.raf', level='WARNING') as logs:
+        with self.assertLogs('host.settings_store', level='WARNING') as logs:
             settings = self.raf.run({'op': 'read_settings'})
         self.assertTrue(any('autosave_count' in line for line in logs.output))
         for key, expected in {
-            'autosave_count': 50, 'autosave_days': 14, 'autosave_minutes': 0,
+            'autosave_count': 12, 'autosave_days': 30, 'autosave_minutes': 0,
             'open_limit': 100, 'open_batch_size': 4, 'show_tab_date': True,
             'confirm_open': False, 'open_target': 'current', 'rules': [],
             'color_meanings': {}, 'excluded_domains': [], 'future': future,
