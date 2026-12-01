@@ -184,6 +184,19 @@ test('closing agent tabs leaves blank tabs that start loading a page open', asyn
   assert.deepEqual(mock.created, []);
 });
 
+test('Save open tabs leaves a tab pinned during saving open and out of Undo', async t => {
+  const mock = await browser(t, [
+    tab(1, 'https://a.test/'), tab(2, 'https://b.test/'),
+    tab(3, 'https://pinned.test/', {pinned: true})
+  ]);
+  mock.beforeCreate(() => { mock.open.get(2).pinned = true; });
+  assert.equal((await mock.send('save-all')).ok, true);
+  assert.deepEqual(mock.created[0].tabs.map(entry => entry.url), ['https://a.test/', 'https://b.test/']);
+  assert.deepEqual(mock.removed, [1]);
+  assert.equal(mock.open.get(2).pinned, true);
+  assert.deepEqual(mock.undo().tabs, [{url: 'https://a.test/', opened: false}]);
+});
+
 test('one Undo reopens agent tabs closed across windows, even after a worker restart', async t => {
   const mock = await browser(t, [
     tab(1, 'https://a.test/', {groupId: 10}), tab(2, 'https://b.test/', {windowId: 2, groupId: 20}),

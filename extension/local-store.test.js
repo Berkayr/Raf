@@ -4,6 +4,7 @@ import {t} from './i18n.js';
 import {createLocalStore, FILE_LIMIT, importFiles} from './local-store.js';
 import {prepareImport} from './import-export.js';
 import {idbAdapter} from './local-store-idb.js';
+import {transferSavedTab} from './saved-tab-drop.js';
 
 const day = 86_400_000;
 const instant = Date.parse('2026-11-25T12:00:00Z');
@@ -43,6 +44,43 @@ function fixture(initial = {}, settings = {}) {
 
 const expected = doc => ({id: doc.id, expected_revision: doc.revision, expected_summary: doc.summary});
 const groupPath = id => 'groups/' + id + '--fixture.md';
+
+test('drag copies get independent saved tab identities even when copied twice into one group', async () => {
+  const {run, failNextCommit} = fixture();
+  const source = await run('create', {name: 'Source', tabs: [{...alpha, note: 'Read later'}]});
+  const target = await run('create', {name: 'Target', tabs: [beta]});
+  const read = ({id}) => run('read', {id});
+  const write = ({id}, fields, tabs, allowed_decrease, current) => run('edit', {
+    id, expected_revision: current.fields.revision, expected_summary: current.summary, fields, tabs, allowed_decrease
+  });
+  const [original] = (await read(source)).tabs;
+  await transferSavedTab(source, target, original.id, true, {read, write});
+  await transferSavedTab(source, target, original.id, true, {read, write});
+  const current = await read(target);
+  const [existing, first, second] = current.tabs;
+  assert.equal(new Set([original.id, first.id, second.id]).size, 3);
+  assert.equal(existing.url, beta.url);
+  assert.deepEqual([first, second].map(({url, note}) => [url, note]),
+    [[original.url, 'Read later'], [original.url, 'Read later']]);
+  await write(target, {}, current.tabs.map(
+    tab => tab.id === first.id ? {...tab, note: 'Done'} : tab), 0, current);
+  assert.deepEqual((await read(target)).tabs.slice(1).map(tab => tab.note), ['Done', 'Read later']);
+  assert.deepEqual((await read(source)).tabs, [original]);
+  failNextCommit(Error('target write failed'));
+  await assert.rejects(transferSavedTab(source, target, original.id, false, {read, write}), /target write failed/);
+  assert.deepEqual((await read(source)).tabs, [original]);
+  await transferSavedTab(source, target, original.id, false, {read, write});
+  assert.deepEqual((await read(target)).tabs.map(tab => tab.id), [existing.id, first.id, second.id, original.id]);
+  assert.deepEqual((await read(source)).tabs, []);
+
+  const legacy = await run('create', {name: 'Old copy', tabs: [{...original, note: 'Old note'}]});
+  await transferSavedTab(target, legacy, original.id, false, {read, write});
+  const [oldCopy, moved] = (await read(legacy)).tabs;
+  assert.equal(oldCopy.id, original.id);
+  assert.notEqual(moved.id, oldCopy.id);
+  assert.deepEqual([oldCopy.note, moved.note], ['Old note', 'Read later']);
+  assert.deepEqual((await read(target)).tabs.map(tab => tab.id), [existing.id, first.id, second.id]);
+});
 
 test('Session Buddy v3 and v4 preserve names, dates and window order', () => {
   const v3 = prepareImport(JSON.stringify({sessions: [{name: 'Research', date: '2024-02-03 11:12:13',

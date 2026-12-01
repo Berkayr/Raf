@@ -14,6 +14,7 @@ import {syncMirror,mirrorHandle} from './folder-mirror.js';
 import {groupExportFormats,markdownLinks,prepareImport} from './import-export.js';
 import {libraryShortcut} from './library-shortcuts.js';
 import {commandPalette} from './command-palette.js';
+import {savedTabDrop, transferSavedTab} from './saved-tab-drop.js';
 import {filterOpenTabs,agentTabs,updateOpenTabCount,DEFAULT_OPEN_TABS_WARNING_THRESHOLD} from './open-tabs.js';
 import {openTabsReview} from './open-tabs-review.js';
 import {MAX_TEXT_LENGTH} from './plan.js';
@@ -512,8 +513,8 @@ async function doc(group) {
   return loadDocument(group);
 }
 
-async function change(group, fields = {}, tabs = undefined, allowedRemoval = 0) {
-  const current = await doc(group);
+async function change(group, fields = {}, tabs = undefined, allowedRemoval = 0, snapshot) {
+  const current = snapshot ?? await doc(group);
   const payload = {op:'edit',id:group.id,expected_revision:current.fields.revision,expected_summary:current.summary,fields:fields};
   if (tabs !== undefined) payload.tabs = tabs;
   if(allowedRemoval)payload.allowed_decrease=allowedRemoval;
@@ -1122,21 +1123,11 @@ function render(incremental = false, changed = new Set(), revealGroupId = null) 
     selector.addEventListener('change',()=>{if(selector.checked)state.selected.add(group.id);else state.selected.delete(group.id);updateSelectionBar();});
     card.append(selector);
     card.addEventListener('dragover',e=>e.preventDefault());
-    card.addEventListener('drop',guarded(async e=>{
-      e.preventDefault();
-      const moved=JSON.parse(e.dataTransfer.getData('application/x-raf-tab'));
-      if(!moved || moved.group===group.id)return;
+    card.addEventListener('drop',guarded(e=>savedTabDrop(e,group.id,null,async (moved,copy)=>{
       const source=state.groups.find(g=>g.id===moved.group);
       if(!source || source.locked)throw Error(t('errLockedMove'));
-      const from=await doc(source),to=await doc(group);
-      const tab=from.tabs.find(t=>t.id===moved.tab);
-      if(!tab)throw Error(t('errTabNotFound'));
-      await change(group,{},[...to.tabs,tab]);
-      if(!e.ctrlKey) {
-        const current=await doc(source);
-        await change(source,{},current.tabs.filter(t=>t.id!==moved.tab),1);
-      }
-    }));
+      await transferSavedTab(source,group,moved.tab,copy,{read:doc,write:change});
+    })));
     const head=text('div','', 'grouphead');
     const titleBox=text('div','', 'titlebox');
     titleBox.draggable=!group.locked;
@@ -1276,10 +1267,7 @@ function render(incremental = false, changed = new Set(), revealGroupId = null) 
         li.draggable=true;
         li.addEventListener('dragstart',e=>e.dataTransfer.setData('application/x-raf-tab',JSON.stringify({group:group.id,tab:tab.id})));
         li.addEventListener('dragover',e=>e.preventDefault());
-        li.addEventListener('drop',guarded(async e=>{
-          e.preventDefault();e.stopPropagation();
-          const moved=JSON.parse(e.dataTransfer.getData('application/x-raf-tab')||'null');
-          if(moved?.group!==group.id || moved.tab===tab.id)return;
+        li.addEventListener('drop',guarded(e=>savedTabDrop(e,group.id,tab.id??'',async moved=>{
           const latest=await doc(group);
           const from=latest.tabs.findIndex(t=>t.id===moved.tab);
           const to=latest.tabs.findIndex(t=>t.id===tab.id);
@@ -1287,7 +1275,7 @@ function render(incremental = false, changed = new Set(), revealGroupId = null) 
           const reordered=[...latest.tabs];
           const [picked]=reordered.splice(from,1);reordered.splice(to,0,picked);
           await change(group,{},reordered);
-        }));
+        })));
         a.title=`${tab.title||tab.blocked_url||tab.url}\n${tab.blocked_url||tab.url}\n`+
           tp('lastOpenedTooltip',tab.open_count||0,tab.last_opened?fullDate(tab.last_opened):t('never'));
         handleSavedLink(a,group,tab);

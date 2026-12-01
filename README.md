@@ -57,6 +57,7 @@ How to use every feature: **[docs/USER-GUIDE.md](docs/USER-GUIDE.md)**.
   sync Markdown files with a folder you choose (share it between computers with any file sync tool), and every browser can export to JSON.
 - **Fewer open tabs.** One click saves the tabs of every window and closes them. Bring back one
   tab, a whole group or a selection later, as sleeping tabs that load only when you click them.
+  Tabs pinned before the save are skipped, and tabs pinned while it is running stay open.
   **Open tabs** shows the total across normal browser windows and warns above 30 tabs by default.
   Change the threshold or disable the warning in **Settings → General → Open tab warning threshold (0 = off)**.
   The close button checks the displayed page address before closing an open tab.
@@ -69,6 +70,7 @@ How to use every feature: **[docs/USER-GUIDE.md](docs/USER-GUIDE.md)**.
   for example every YouTube video, whichever group it is in.
   In **All → By time → Search filters**, choose **Duplicate addresses** to find saved copies of the same address.
   Choose **More → Commands** to jump to a saved group by name or folder.
+  Drag a saved tab onto another group to move it, or hold Ctrl while dropping to make an independently editable copy.
 - **Hard to lose data.** Writes are verified before they replace a file, every risky step makes a
   backup first, deleted groups go to a trash, optional snapshots record open windows, and the last
   save can be undone.

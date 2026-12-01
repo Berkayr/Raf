@@ -29,6 +29,9 @@ All notable changes are documented here. The format follows
 - Redesigned library page: simpler header, sidebar icons, lighter group cards.
 
 ### Fixed
+- Ctrl-dragging the same saved tab into a group multiple times creates separately editable copies.
+- Dropping a saved tab on a tab in another group now moves it to that group. Hold Ctrl to copy.
+- **Save open tabs** leaves tabs pinned during the save open and leaves them out of **Undo last save**.
 - The close button in **Open tabs** checks the listed address before closing a tab that may have navigated.
 - **Undo last save** restores the addressed tabs closed by one **Close agent tabs** action across all windows.
 - **Close agent tabs** leaves loading tabs open and rechecks blank tabs before closing them without saving.

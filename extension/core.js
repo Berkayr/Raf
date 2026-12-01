@@ -332,12 +332,12 @@ export function cleanUrl(address, enabled = false) {
   return url.href === address ? {url: address} : {url: url.href, original_url: address};
 }
 
-// A tab that moved to another address after it was saved must stay open.
+// Recheck save eligibility because a tab can be pinned after the initial snapshot.
 export async function closableTabs(tabs, get) {
   const current = await Promise.all(tabs.map(tab => get(tab.id).catch(() => null)));
   return tabs.filter((tab, index) => {
     const now = current[index];
-    return now && now.url === tab.url && (!now.pendingUrl || now.pendingUrl === tab.url);
+    return now && eligible(now) && now.url === tab.url && (!now.pendingUrl || now.pendingUrl === tab.url);
   });
 }
 

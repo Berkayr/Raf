@@ -39,6 +39,8 @@ Run the doctor command from [INSTALL.md](INSTALL.md), using the config path for 
 
 Click **Save tabs to Raf** in the browser toolbar. Raf saves eligible tabs from all open windows into group files and closes those tabs. The toolbar badge briefly shows the number saved. A notification offers an Undo button.
 
+Tabs pinned before the save starts are skipped. A tab pinned during the save stays open, even if its address was already included in a saved group. **Undo last save** reopens only the tabs Raf closed.
+
 ### Keyboard shortcuts
 
 The default shortcuts are **Alt+Shift+J** for **Save this window** and **Alt+Shift+K** for **Open the Raf library**. Browser shortcut settings may let you change them.
@@ -94,6 +96,8 @@ Raf shows one note per exact page address, including when you reopen the page af
 ### Folders and tags
 
 Folders appear in the sidebar. Use **New folder** to create one; folders can be nested, reordered, collapsed, renamed, deleted, and searched with **Search folders**. Move a group with **Move to folder**, or drag its title to a folder or **All** to move it to the folder or remove its folder assignment. Tags can be added to groups or tabs; choose a tag or use **Search tags** to filter.
+
+In **All → By folder**, drag a saved tab onto another group's header or any of its visible tab rows to move it to the end of that group. Hold **Ctrl** while dropping to copy it, including its note. You can edit each new copy's title and note independently. Drop on a tab in the same group to reorder it.
 
 ### Search and filters
 
