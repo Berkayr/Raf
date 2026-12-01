@@ -2545,5 +2545,26 @@
  },
  "cleanupByGroup": {
   "message": "टैब समूह"
+ },
+ "autoCloseJunk": {
+  "message": "स्पष्ट रूप से अनावश्यक टैब अपने आप बंद करें"
+ },
+ "autoCloseHelp": {
+  "message": "यह चिपकाई गई AI योजना के पूर्वावलोकन पर लागू होता है। आप खुले टैब में इसे पूर्ववत कर सकते हैं।"
+ },
+ "autoCloseCount": {
+  "message": "अपने आप बंद किए गए ($1)"
+ },
+ "autoCloseUnverified": {
+  "message": "सभी टैब बंद होने की पुष्टि नहीं हो सकी ($1)। पूर्ववत करने पर टैब नई विंडो में खुलेंगे।"
+ },
+ "autoCloseDismiss": {
+  "message": "खारिज करें"
+ },
+ "autoCloseUndoAlreadyOpen": {
+  "message": "पहले से खुले टैब: $1"
+ },
+ "autoCloseUndoFailed": {
+  "message": "अपने आप बंद हुए $1 टैब फिर से नहीं खोले जा सके। दोबारा पूर्ववत करें।"
  }
 }

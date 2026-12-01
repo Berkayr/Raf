@@ -11,6 +11,8 @@ import {focusBrowserTab} from './tab-opening.js';
 import {agentTabs,saveOrCloseAgentTabs} from './open-tabs.js';
 import {createTabActions} from './tab-actions.js';
 import {sameTabAddress} from './cleanup.js';
+import {createPristineBlankTracker} from './auto-close.js';
+import {createAutoCloseJournal} from './auto-close-journal.js';
 
 // Handlers displaying text wait for the locale catalog.
 let i18nReady = initI18n(chrome);
@@ -30,8 +32,32 @@ let libraryTab;
 let localStore;
 const libraryUrl = chrome.runtime.getURL('library.html');
 const policy = storagePolicy(chrome.storage.local);
+const isLiveWindow = id => [...liveBindings.values()].includes(id);
+const autoClose = createAutoCloseJournal({api: chrome, sessionToken, isLiveWindow,
+  listWindows: () => normalWindows('normal')});
+const pristineKey = 'rafPristineBlankTabs';
+let pristineReady = Promise.resolve(chrome.storage.session?.get(pristineKey))
+  .then(stored => createPristineBlankTracker(stored?.[pristineKey]))
+  .catch(error => {
+    console.warn('Raf blank tab tracking:', error);
+    return createPristineBlankTracker();
+  });
+function trackPristine(method, ...args) {
+  pristineReady = pristineReady.then(async tracker => {
+    if (!tracker[method](...args)) return tracker;
+    await chrome.storage.session?.set({[pristineKey]: tracker.ids()});
+    return tracker;
+  }).catch(async error => {
+    console.warn('Raf blank tab tracking:', error);
+    await chrome.storage.session?.remove(pristineKey).catch(error => console.warn('Raf blank tab tracking:', error));
+    return createPristineBlankTracker();
+  });
+}
+// Activation may allow typing on a new tab without a navigation event.
+chrome.tabs.onActivated?.addListener(({tabId}) => trackPristine('removed', tabId));
 const tabActions = createTabActions({api:chrome,libraryUrl,listWindows:()=>normalWindows('normal'),
-  getGroupTitles:openGroupTitles,getSettings:()=>call({op:'read_settings'}),save:saveTabWindows});
+  getGroupTitles:openGroupTitles,getSettings:()=>call({op:'read_settings'}),save:saveTabWindows,
+  autoClose,isLiveWindow,isPristineBlank:async id=>(await pristineReady).isPristine(id)});
 const mutating = new Set([...localWrites, 'resolve_conflict', 'undo_organize', 'accept_suggestion', 'reject_suggestion']);
 // Leave space for the locale and frame correlation fields added by sendNative.
 const NATIVE_IMPORT_LIMIT = 16_000_000 - 100;
@@ -184,14 +210,23 @@ function trackWindow(windowId){
   if(cacheSnapshots)scheduleWindow(windowId);
   scheduleLive(windowId);
 }
-chrome.tabs.onCreated.addListener(tab=>{if(!tab.incognito)trackWindow(tab.windowId);});
+chrome.tabs.onCreated.addListener(tab=>{
+  if(tab.incognito)return;
+  trackPristine('created',tab);
+  trackWindow(tab.windowId);
+});
 chrome.tabs.onUpdated.addListener((id,changes,tab)=>{
-  if(!tab.incognito && ('url' in changes || 'title' in changes || 'pinned' in changes))trackWindow(tab.windowId);
+  if(tab.incognito)return;
+  trackPristine('updated',id,changes,tab);
+  if('url' in changes || 'title' in changes || 'pinned' in changes)trackWindow(tab.windowId);
 });
 chrome.tabs.onMoved.addListener((id,info)=>trackWindow(info.windowId));
 chrome.tabs.onAttached.addListener((id,info)=>trackWindow(info.newWindowId));
 chrome.tabs.onDetached.addListener((id,info)=>trackWindow(info.oldWindowId));
-chrome.tabs.onRemoved.addListener((id,info)=>{if(!info.isWindowClosing)trackWindow(info.windowId);});
+chrome.tabs.onRemoved.addListener((id,info)=>{
+  trackPristine('removed',id);
+  if(!info.isWindowClosing)trackWindow(info.windowId);
+});
 chrome.windows.onRemoved.addListener(id=>{
   clearTimeout(windowTimers.get(id));windowTimers.delete(id);
   return exclusive(async()=>{
@@ -588,7 +623,10 @@ async function control(request, sender) {
       const consent=request.snapshots===null ? null :
         {version:1,at:before.consent?.at ?? new Date().toISOString(),snapshots:request.snapshots};
       await chrome.storage.local.set({consent,consentNotice:false});
-      if(!consent)await tabActions.clear({forgetNotes:true});
+      if(!consent){
+        await tabActions.clear({forgetNotes:true});
+        await autoClose.clear();
+      }
       await resetTracking();
       await startTracking();
       return;
@@ -613,11 +651,19 @@ async function control(request, sender) {
     case 'cleanup-preview':
     case 'ai-tab-snapshot':
     case 'ai-plan-preview':
+    case 'auto-close-status':
+    case 'dismiss-auto-close':
+    case 'undo-auto-close':
     case 'edit-open-tab-note':
     case 'apply-tab-preview': {
       if(!(await policy.read()).permitted)throw Error(t('reviewConsent'));
       const page=sender.url.split(/[?#]/,1)[0];
       if(page!==libraryUrl)throw Error(t('errInvalidRequest'));
+      if(request.type==='auto-close-status')return autoClose.status();
+      if(request.type==='undo-auto-close'||request.type==='dismiss-auto-close'){
+        if(typeof request.id!=='string')throw Error(t('errInvalidRequest'));
+        return request.type==='undo-auto-close' ? autoClose.undo(request.id) : autoClose.dismiss(request.id);
+      }
       if(request.type==='edit-open-tab-note')return tabActions.editNote(request);
       return tabActions.run(request,sender);
     }
@@ -688,6 +734,7 @@ async function control(request, sender) {
         const result=await call(payload);
         lastSave=undefined;
         await tabActions.clear({forgetNotes:true});
+        await autoClose.clear();
         await chrome.storage.session?.remove(liveKey('browser'));
         await resetTracking();
         await scheduleAutosave();

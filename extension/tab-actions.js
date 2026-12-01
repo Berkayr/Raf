@@ -4,6 +4,8 @@ import {sha256} from './local-store.js';
 import {savedUrl} from './saved-url.js';
 import {groupTabs, isBlank, planClose, protectedReason, recheck, sameTabAddress} from './cleanup.js';
 import {isHiddenTab, MAX_TEXT_LENGTH, resolveOrderMove, resolvePlan, snapshot, validatePlan, wholeGroupId} from './plan.js';
+import {SAFE_NEW_TAB_URL, safeCloseReason} from './auto-close.js';
+import {autoCloseSetting, canReopenAutomaticallyClosed} from './auto-close-journal.js';
 
 const stateKey = 'rafTabReviews';
 const pageNotesKey = 'rafOpenPageNotes';
@@ -48,7 +50,7 @@ function cleanupReview(tabIds, listed, fresh, settings, context, quick) {
   return {close: approved, rejected};
 }
 
-function aiReview(plan, copied, fresh, settings, context, api) {
+function resolveCopiedPlan(plan, copied, fresh, settings, context) {
   const byId = new Map(copied.map(tab => [tab.id, tab]));
   const current = new Map(fresh.map(tab => [tab.id, tab]));
   const verified = fresh.filter(tab => byId.has(tab.id) && sameTab(byId.get(tab.id), tab));
@@ -58,6 +60,11 @@ function aiReview(plan, copied, fresh, settings, context, api) {
     const tab = byId.get(id);
     return {...item, tab, reason: item.reason === 'gone' && tab && current.has(id) ? 'changed' : item.reason};
   });
+  return resolved;
+}
+
+function aiReview(plan, copied, fresh, settings, context, api) {
+  const resolved = resolveCopiedPlan(plan, copied, fresh, settings, context);
   resolved.close = resolved.close.filter(item => {
     const reason = closeReason(item.tab, settings, context);
     if (reason) resolved.rejected.push({tab: item.tab, reason});
@@ -88,7 +95,8 @@ function byWindow(tabs) {
   return map;
 }
 
-export function createTabActions({api, libraryUrl, listWindows, getGroupTitles, getSettings, save}) {
+export function createTabActions({api, libraryUrl, listWindows, getGroupTitles, getSettings, save,
+  autoClose, isPristineBlank, isLiveWindow}) {
   let states = {};
   const storage = api.storage.session;
   const local = api.storage.local;
@@ -168,6 +176,48 @@ export function createTabActions({api, libraryUrl, listWindows, getGroupTitles, 
     return (await listWindows()).flatMap(window => window.tabs.filter(tab => validId(tab.id))
       .map(tab => tabDetails(tab, window.id)));
   }
+  async function autoClosePlan(plan, copied, settings, context) {
+    if ((await local.get(autoCloseSetting))[autoCloseSetting] !== true) return new Set();
+    const windows = await listWindows();
+    const fresh = windows.flatMap(window => window.tabs);
+    const {close} = resolveCopiedPlan(plan, copied, fresh, settings, context);
+    const closingIds = new Set(close.map(({tab}) => tab.id));
+    // Keep tabs referenced by other preview actions available for approval.
+    const referenced = new Set(plan.actions.filter(action => action.type !== 'close')
+      .flatMap(action => action.tabs?.map(tab => tab.tabId) ?? [action.tabId]));
+    const safeCandidates = close.map(({tab}) => tab).filter(tab =>
+      !referenced.has(tab.id) && !isLiveWindow(tab.windowId) && canReopenAutomaticallyClosed(tab.url));
+    if (!safeCandidates.length) return new Set();
+
+    async function knownGroups() {
+      const groups = await api.tabGroups?.query?.({}).catch(() => []);
+      return new Map((groups ?? []).map(group => [group.id, group]));
+    }
+
+    async function check(previous, windows, groups, sessions) {
+      const pristineBlank = (previous.url === 'about:blank' || SAFE_NEW_TAB_URL.test(previous.url))
+        && await isPristineBlank(previous.id);
+      const tabs = windows.flatMap(window => window.tabs)
+        .filter(tab => (!(tab.groupId >= 0) || groups.has(tab.groupId))
+          && (tab.id === previous.id || !closingIds.has(tab.id)));
+      const tab = tabs.find(tab => tab.id === previous.id);
+      if (!sameTab(previous, tab)) return false;
+      return Boolean(safeCloseReason(tab, tabs, groups, Date.now(), settings, context, {pristineBlank, sessions}));
+    }
+
+    const groups = await knownGroups();
+    const sessions = await autoClose.hasSessions();
+    const candidates = [];
+    for (const tab of safeCandidates) {
+      if (await check(tab, windows, groups, sessions)) candidates.push(tab);
+    }
+    return autoClose.close(candidates, async entry => {
+      if ((await local.get(autoCloseSetting))[autoCloseSetting] !== true || isLiveWindow(entry.windowId)) return false;
+      const groups = await knownGroups();
+      const sessions = await autoClose.hasSessions();
+      return check(entry, await listWindows(), groups, sessions);
+    });
+  }
   async function liveTab(previous) {
     const tab = await api.tabs.get(previous.id).catch(() => null);
     if (!tab || tab.incognito || !sameTab(previous, tab)) return null;
@@ -228,7 +278,8 @@ export function createTabActions({api, libraryUrl, listWindows, getGroupTitles, 
           const existing = action.originalSize === tabIds.length
             ? wholeGroupId(action.tabs, action.tabs.map(item => item.tab), tabIds, fresh) : -1;
           const groupId = existing >= 0 ? existing : await api.tabs.group({tabIds, createProperties: {windowId}});
-          await api.tabGroups.update(groupId, {title: action.title, color: action.color});
+          await api.tabGroups.update(groupId, {title: action.title, color: action.color,
+            ...('collapsed' in action ? {collapsed: action.collapsed} : {})});
           result.grouped += members.length;
         } catch (error) {
           result.skipped++;
@@ -302,18 +353,23 @@ export function createTabActions({api, libraryUrl, listWindows, getGroupTitles, 
         const parsed = validatePlan(request.text);
         if (!parsed.ok) return {invalid: true};
         if (!state.copied) return {snapshotRequired: true};
-        const review = aiReview(parsed.plan, state.copied, await listTabs(), settings, context, api);
+        const closed = await autoClosePlan(parsed.plan, state.copied, settings, context);
+        // Keep action indices stable for the group review.
+        const remaining = closed.size ? {...parsed.plan, actions: parsed.plan.actions.map(action =>
+          action.type === 'close' && closed.has(action.tabId) ? null : action)} : parsed.plan;
+        const review = aiReview(remaining, state.copied, await listTabs(), settings, context, api);
         const previewId = crypto.randomUUID();
         // Only explicit note actions need their text after approval.
         const close = review.close.map(({tab}) => ({tab}));
         const keep = review.keep.map(({tab}) => ({tab}));
         const note = review.note.map(({tab, note, reason}) => ({tab, text: note?.trim() || reason.trim()}));
-        const group = review.group.map(({title, color, tabs, actionIndex}) => ({
-          title, color, tabs: tabs.map(({tab}) => ({tab})), originalSize: parsed.plan.actions[actionIndex].tabs.length
+        const group = review.group.map(({title, color, tabs, actionIndex, collapsed}) => ({
+          title, color, tabs: tabs.map(({tab}) => ({tab})), originalSize: parsed.plan.actions[actionIndex].tabs.length,
+          ...(collapsed !== undefined ? {collapsed} : {})
         }));
         const order = review.order.map(({tabs}) => ({tabs: tabs.map(({tabId, tab}) => ({tabId, tab}))}));
         await writeState(owner, {...state, review: {close, keep, group, order, note, rejectedCount: review.rejected.length, previewId, ai: true}});
-        return {...review, previewId};
+        return {...review, previewId, ...(closed.size ? {automaticallyClosed: closed.size, journal: await autoClose.status()} : {})};
       }
       case 'apply-tab-preview': {
         if (!state.review || request.previewId !== state.review.previewId) throw Error(t('errInvalidRequest'));

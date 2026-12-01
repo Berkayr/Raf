@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {appendDonation, DONATE_URL, parseSiteList} from './settings-dialog.js';
+import {appendDonation, DONATE_URL, parseSiteList, saveAutoCloseSetting} from './settings-dialog.js';
 
 test('General only shows a donation row with a configured URL', () => {
   const element = tag => ({
@@ -34,4 +34,33 @@ test('site settings round-trip empty lists and reject invalid entries before sav
   assert.equal(parseSiteList(' , '), '');
   assert.equal(parseSiteList('example.test, https://EXAMPLE.test/path, private.test'), 'example.test, private.test');
   assert.throws(() => parseSiteList('example.test, invalid domain'));
+});
+
+test('enabling asks for optional sessions even if denied and disabling releases it', async () => {
+  const calls = [];
+  const api = {
+    permissions: {
+      request: async permission => { calls.push(['request', permission]); return false; },
+      remove: async permission => { calls.push(['remove', permission]); return true; }
+    },
+    storage: {local: {set: async patch => calls.push(patch)}}
+  };
+  await saveAutoCloseSetting(api, true);
+  await saveAutoCloseSetting(api, false);
+  assert.deepEqual(calls, [
+    ['request', {permissions:['sessions']}], {autoCloseJunk:true},
+    {autoCloseJunk:false}, ['remove', {permissions:['sessions']}]
+  ]);
+});
+
+test('a permission removal failure leaves automatic closure disabled', async t => {
+  const warn = t.mock.method(console, 'warn', () => {});
+  const saved = {};
+  const api = {
+    permissions: {remove: async () => { throw Error('Permission removal failed'); }},
+    storage: {local: {set: async patch => Object.assign(saved, patch)}}
+  };
+  await saveAutoCloseSetting(api, false);
+  assert.deepEqual(saved, {autoCloseJunk:false});
+  assert.equal(warn.mock.callCount(), 1);
 });

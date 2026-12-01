@@ -8,15 +8,17 @@ const tab = (id, url, options = {}) => ({id, url, title: `Tab ${id}`, windowId: 
 const event = () => ({listener: null, addListener(listener) { this.listener = listener; }});
 const plan = (actions, extras = {}) => JSON.stringify({schema: 'sekme-plan/1', source: 'test', actions, ...extras});
 
-async function browser(t, tabs, {consent = true, settings = {}, preferences = {}} = {}) {
+async function browser(t, tabs, {consent = true, settings = {}, preferences = {}, groupTitle = 'Existing', sessions} = {}) {
   const open = new Map(tabs.map(entry => [entry.id, entry]));
   const windows = new Map([1, 2, 3].map(id => [id, {id, type: 'normal', incognito: id === 3}]));
   const calls = [], created = [], removed = [], grouped = [], moved = [], groupUpdates = [];
   const sessionData = {};
   let undo, failAt, beforeCreate = () => {}, failClose = () => false, cancelClose = () => false;
+  let beforeJournal = () => {};
   const data = {storageMode: 'helper', settingsSchema: 'raf/v2', ...preferences,
     consent: consent ? {version: 1, at: '2026-11-30', snapshots: false} : null};
   const memory = stored => ({get: async () => structuredClone(stored), set: async patch => {
+    if ('rafAutoCloseJournal' in patch) beforeJournal(patch.rafAutoCloseJournal);
     Object.assign(stored, JSON.parse(JSON.stringify(patch)));
   }, remove: async key => { delete stored[key]; }});
   const responses = {
@@ -37,6 +39,7 @@ async function browser(t, tabs, {consent = true, settings = {}, preferences = {}
     delete_last_save: () => { undo = undefined; return {}; }
   };
   const onMessage = event();
+  const newWindows = [];
   const chrome = {
     runtime: {id: 'raf', getURL: path => `chrome-extension://raf/${path}`, onMessage,
       onInstalled: event(), onStartup: event(), sendMessage: async () => {}, connectNative() {
@@ -50,10 +53,17 @@ async function browser(t, tabs, {consent = true, settings = {}, preferences = {}
         };
         return port;
       }},
-    storage: {local: memory(data), session: memory(sessionData)},
+    storage: {local: memory(data), session: memory(sessionData)}, sessions,
     i18n: {getUILanguage: () => 'en'}, permissions: {contains: async () => true},
-    windows: {getAll: async () => [...windows.values()], get: async id => windows.get(id), onRemoved: event()},
-    tabs: {onCreated: event(), onUpdated: event(), onMoved: event(), onAttached: event(),
+    windows: {getAll: async () => [...windows.values()], get: async id => windows.get(id), onRemoved: event(),
+      create: async options => {
+        const id = windows.size + 1;
+        const window = {id, type:'normal'};
+        windows.set(id, window);
+        newWindows.push({id, ...options});
+        return window;
+      }},
+    tabs: {onCreated: event(), onActivated: event(), onUpdated: event(), onMoved: event(), onAttached: event(),
       onDetached: event(), onRemoved: event(), query: async ({windowId}) => [...open.values()]
         .filter(entry => entry.windowId === windowId).map(entry => ({...entry})),
       get: async id => {
@@ -71,7 +81,10 @@ async function browser(t, tabs, {consent = true, settings = {}, preferences = {}
       }, create: async options => calls.push(options),
       group: async options => { grouped.push(options); return 11; },
       move: async (ids, options) => moved.push({ids, ...options})},
-    tabGroups: {get: async () => ({title: 'Existing'}), update: async (id, options) => groupUpdates.push({id, ...options})},
+    tabGroups: {get: async () => ({title: groupTitle}), query: async () =>
+      [...new Set([...open.values()].map(tab => tab.groupId).filter(id => id >= 0))]
+        .map(id => ({id, title:groupTitle})),
+    update: async (id, options) => groupUpdates.push({id, ...options})},
     action: {onClicked: event(), setBadgeBackgroundColor: async () => {}, setBadgeText: async () => {},
       setTitle: async () => {}}, commands: {onCommand: event()}, contextMenus: {onClicked: event()},
     alarms: {onAlarm: event(), clear: async () => {}, create: async () => {}},
@@ -93,8 +106,8 @@ async function browser(t, tabs, {consent = true, settings = {}, preferences = {}
     const listed = await send('cleanup-list');
     return send('cleanup-preview', {listId: listed.result.listId, tabIds: ids});
   };
-  return {open, calls, created, removed, grouped, moved, groupUpdates, sessionData, local: chrome.storage.local,
-    sender, send, cleanupPreview, restart,
+  return {open, calls, created, removed, grouped, moved, groupUpdates, sessionData, local: chrome.storage.local, data, newWindows,
+    sender, send, cleanupPreview, restart, chrome, beforeJournal: fn => { beforeJournal = fn; },
     undo: () => undo, failCreate: index => { failAt = index; }, beforeCreate: fn => { beforeCreate = fn; },
     failClose: fn => { failClose = fn; }, cancelClose: fn => { cancelClose = fn; }};
 }
@@ -299,7 +312,7 @@ test('AI plan uses the copied snapshot, discards stale actions and applies group
   assert.equal(refreshed.tabs[0].url, copied.tabs[0].url);
   const ref = id => ({tabId: id, url: copied.tabs.find(entry => entry.tabId === id).url});
   const {result: review} = await mock.send('ai-plan-preview', {text: plan([
-    {type: 'close', ...ref(1)}, {type: 'group', title: 'Reading', color: 'blue', tabs: [ref(2), ref(3)], why: 'preview-only'},
+    {type: 'close', ...ref(1)}, {type: 'group', title: 'Reading', color: 'blue', collapsed:false, tabs: [ref(2), ref(3)], why: 'preview-only'},
     {type: 'reorder', tabs: [ref(5), ref(4)]}, {type: 'keep', ...ref(6)},
     {type: 'group', title: 'Stale', color: 'red', tabs: [ref(4), ref(6)]},
     {type: 'close', tabId: 8, url: 'https://private.test'}
@@ -316,7 +329,7 @@ test('AI plan uses the copied snapshot, discards stale actions and applies group
   const {result} = await mock.send('apply-tab-preview', {previewId: review.previewId});
   assert.deepEqual({grouped: result.grouped, ordered: result.ordered, kept: result.kept, skipped: result.skipped},
     {grouped: 2, ordered: 2, kept: 0, skipped: 4});
-  assert.deepEqual(mock.groupUpdates, [{id: 8, title: 'Reading', color: 'blue'}]);
+  assert.deepEqual(mock.groupUpdates, [{id: 8, title: 'Reading', color: 'blue', collapsed:false}]);
   assert.deepEqual(mock.grouped, []);
   assert.deepEqual(mock.moved, [{ids: [5, 4], index: 4}]);
   assert.deepEqual(mock.removed, []);
@@ -454,4 +467,205 @@ test('an open-tab note is not saved for a stale page or a private tab', async t 
   }
   const {result} = await mock.send('list-open-tabs');
   assert.deepEqual(result.flatMap(window => window.tabs).filter(({note}) => note), []);
+});
+
+test('auto close is opt-in and only closes verified safe actions with a durable journal', async t => {
+  const url = 'https://duplicate.test/article';
+  const now = Date.now();
+  const blank = tab(2, 'about:blank', {title:'about:blank', index:0});
+  const visited = tab(6, 'about:blank', {title:'about:blank'});
+  const mock = await browser(t, [
+    tab(1, url, {index:2, lastAccessed:now - 25 * 60 * 60 * 1000}),
+    blank, tab(3, 'https://unique.test/'), tab(4, url, {lastAccessed:now, active:true}),
+    tab(5, 'chrome://newtab/'), visited
+  ]);
+  mock.chrome.tabs.onCreated.listener(blank);
+  mock.chrome.tabs.onCreated.listener(visited);
+  mock.chrome.tabs.onUpdated.listener(6, {pendingUrl:'https://visited.test/'}, visited);
+  const {result: snapshot} = await mock.send('ai-tab-snapshot');
+  const text = plan(snapshot.tabs.filter(item => [1,2,3,6].includes(item.tabId))
+    .map(({tabId, url}) => ({type:'close', tabId, url})));
+  assert.equal((await mock.send('ai-plan-preview', {text})).result.close.length, 4);
+  assert.deepEqual(mock.removed, []);
+  assert.equal(mock.data.rafAutoCloseJournal, undefined);
+
+  mock.data.autoCloseJunk = true;
+  await mock.restart();
+  assert.equal((await mock.send('ai-plan-preview', {text:'bad JSON'})).result.invalid, true);
+  assert.deepEqual(mock.removed, []);
+  mock.beforeJournal(history => {
+    for (const entry of (history.at(-1)?.tabs ?? []).filter(entry => entry.pending))
+      assert.ok(mock.open.has(entry.id), 'pending storage precedes tab removal');
+  });
+  const {result: preview} = await mock.send('ai-plan-preview', {text});
+  assert.equal(preview.automaticallyClosed, 2);
+  assert.deepEqual(preview.close.map(({tab}) => tab.id), [3,6]);
+  assert.deepEqual(preview.rejected, []);
+  assert.deepEqual(mock.removed, [1,2]);
+  assert.ok(mock.open.has(5), 'safe tabs absent from the plan remain open');
+  assert.deepEqual(mock.created, []);
+  assert.equal(mock.undo(), undefined);
+
+  visited.url = 'https://visited.test/';
+  await mock.restart();
+  assert.deepEqual((await mock.send('auto-close-status')).result, preview.journal);
+  assert.equal((await mock.send('undo-auto-close', {id:preview.journal.id},
+    {...mock.sender, url:'chrome-extension://raf/other.html'})).ok, false);
+  const {result} = await mock.send('undo-auto-close', {id:preview.journal.id});
+  assert.deepEqual(result, {restored:1, alreadyOpen:1, failed:0, journal:null});
+  assert.deepEqual(mock.calls.filter(call => typeof call === 'object'), [
+    {url:'about:blank', windowId:1, index:0, active:false}
+  ]);
+  assert.deepEqual((await mock.send('undo-auto-close', {id:preview.journal.id})).result,
+    {restored:0, alreadyOpen:0, failed:0, journal:null});
+});
+
+test('auto close Undo leaves a same-address tab open and clears the journal', async t => {
+  const url = 'https://duplicate.test/article';
+  const now = Date.now();
+  const mock = await browser(t, [
+    tab(1, url, {lastAccessed:now - 25 * 60 * 60 * 1000}),
+    tab(2, url, {windowId:2, lastAccessed:now, active:true}),
+    tab(3, 'https://other.test/', {active:true})
+  ], {preferences:{autoCloseJunk:true}});
+  await mock.send('ai-tab-snapshot');
+  const {result: preview} = await mock.send('ai-plan-preview', {
+    text:plan([{type:'close', tabId:1, url}])
+  });
+  assert.deepEqual(mock.removed, [1]);
+  const {result} = await mock.send('undo-auto-close', {id:preview.journal.id});
+  assert.deepEqual(result, {restored:0, alreadyOpen:1, failed:0, journal:null});
+  assert.deepEqual([...mock.open.keys()], [2,3]);
+  assert.deepEqual(mock.calls.filter(call => typeof call === 'object'), []);
+  assert.deepEqual(mock.newWindows, []);
+  assert.deepEqual(mock.data.rafAutoCloseJournal, []);
+});
+
+test('auto close leaves a duplicate for preview if its keeper disappears before removal', async t => {
+  const url = 'https://duplicate.test/article';
+  const mock = await browser(t, [
+    tab(1, url, {lastAccessed:Date.now()-25*60*60*1000}),
+    tab(2, url, {lastAccessed:Date.now()}), tab(3, 'https://other.test/')
+  ], {preferences:{autoCloseJunk:true}});
+  await mock.send('ai-tab-snapshot');
+  mock.beforeJournal(history => {
+    if (history.at(-1)?.tabs[0]?.pending) mock.open.delete(2);
+  });
+  const {result} = await mock.send('ai-plan-preview', {text:plan([{type:'close', tabId:1, url}])});
+  assert.deepEqual(mock.removed, []);
+  assert.deepEqual(result.close.map(({tab}) => tab.id), [1]);
+  assert.equal((await mock.send('auto-close-status')).result, null);
+});
+
+test('after browser restart, an interrupted batch is unverified and Undo uses a new window', async t => {
+  const mock = await browser(t, [tab(1, 'https://current.test/')], {preferences:{
+    rafAutoCloseJournal:[{id:'interrupted', epoch:'old-session', createdAt:Date.now(), tabs:[
+      {id:1, windowId:1, index:2, url:'https://old.test/'},
+      {id:2, windowId:1, index:0, url:'about:blank', pending:true}
+    ]}]
+  }});
+  assert.deepEqual((await mock.send('auto-close-status')).result, {
+    id:'interrupted', count:2, unverified:true
+  });
+  const {result} = await mock.send('undo-auto-close', {id:'interrupted'});
+  assert.deepEqual(result, {restored:2, alreadyOpen:0, failed:0, journal:null});
+  assert.deepEqual(mock.newWindows, [{id:4, url:'about:blank', focused:false}]);
+  assert.deepEqual(mock.calls.filter(call => typeof call === 'object'), [
+    {url:'https://old.test/', windowId:4, index:2, active:false}
+  ]);
+  assert.equal(mock.open.get(1).url, 'https://current.test/');
+});
+
+test('a same-address keeper scheduled for closure cannot justify automatic closure', async t => {
+  const url = 'https://duplicate.test/article';
+  const mock = await browser(t, [
+    tab(1, url, {lastAccessed:Date.now()-25*60*60*1000}),
+    tab(2, url, {lastAccessed:Date.now()}), tab(3, 'https://other.test/')
+  ], {preferences:{autoCloseJunk:true}});
+  await mock.send('ai-tab-snapshot');
+  const {result} = await mock.send('ai-plan-preview', {text:plan([1,2].map(tabId => ({type:'close',tabId,url})))});
+  assert.deepEqual(mock.removed, []);
+  assert.deepEqual(result.close.map(({tab}) => tab.id), [1,2]);
+});
+
+test('automatic closure queries all groups and excludes a newer Playwright copy as keeper', async t => {
+  const url = 'https://duplicate.test/article';
+  const mock = await browser(t, [
+    tab(1, url, {lastAccessed:Date.now()-25*60*60*1000}), tab(2, 'https://other.test/')
+  ], {preferences:{autoCloseJunk:true}});
+  await mock.send('ai-tab-snapshot');
+  mock.open.set(3, tab(3, url, {windowId:2, groupId:8, lastAccessed:Date.now()}));
+  const queries = [];
+  mock.chrome.tabGroups.query = async query => {
+    queries.push(query);
+    return [{id:9, title:'Reading'}, {id:8, title:'Playwright · test'}];
+  };
+  const {result} = await mock.send('ai-plan-preview', {text:plan([{type:'close',tabId:1,url}])});
+  assert.deepEqual(queries, [{}]);
+  assert.deepEqual(mock.removed, []);
+  assert.deepEqual(result.close.map(({tab}) => tab.id), [1]);
+});
+
+test('a discarded duplicate stays open if optional sessions permission is lost during preview', async t => {
+  const url = 'https://duplicate.test/article';
+  const mock = await browser(t, [
+    tab(1, url, {discarded:true,lastAccessed:Date.now()-11*60*1000}),
+    tab(2, url, {lastAccessed:Date.now()}), tab(3, 'https://other.test/')
+  ], {preferences:{autoCloseJunk:true}, sessions:{getRecentlyClosed:async () => []}});
+  let revocations = 0;
+  mock.beforeJournal(history => {
+    if (history.at(-1)?.tabs[0]?.pending) {
+      revocations++;
+      mock.chrome.permissions.contains = async () => false;
+    }
+  });
+  await mock.send('ai-tab-snapshot');
+  const {result} = await mock.send('ai-plan-preview', {text:plan([{type:'close',tabId:1,url}])});
+  assert.equal(revocations, 1);
+  assert.deepEqual(mock.removed, []);
+  assert.deepEqual(result.close.map(({tab}) => tab.id), [1]);
+  assert.equal((await mock.send('auto-close-status')).result, null);
+});
+
+test('only the pristine new tab auto closes and Dismiss persists across worker restarts', async t => {
+  const url = 'chrome://newtab/';
+  const fresh = tab(1, url);
+  const activated = tab(2, url);
+  const mock = await browser(t, [fresh, activated, tab(3, 'https://other.test/')], {preferences:{autoCloseJunk:true}});
+  mock.chrome.tabs.onCreated.listener(fresh);
+  mock.chrome.tabs.onCreated.listener(activated);
+  mock.chrome.tabs.onActivated.listener({tabId:activated.id});
+  const {result:snapshot} = await mock.send('ai-tab-snapshot');
+  const {result} = await mock.send('ai-plan-preview', {text:plan(snapshot.tabs.filter(item => item.url === url)
+    .map(({tabId,url}) => ({type:'close',tabId,url})))});
+  assert.deepEqual(mock.removed, [1]);
+  const {id} = result.journal;
+  assert.equal((await mock.send('dismiss-auto-close', {id},
+    {...mock.sender, url:'chrome-extension://raf/other.html'})).ok, false);
+  assert.deepEqual(await mock.send('dismiss-auto-close', {id}), {ok:true, result:null});
+  await mock.restart();
+  assert.equal((await mock.send('auto-close-status')).result, null);
+  assert.equal((await mock.send('undo-auto-close', {id})).result.restored, 0);
+});
+
+test('AI safe close supports agent data tabs and keeps a live library window for manual review', async t => {
+  const agentUrl = 'data:text/plain,ok';
+  const liveBlank = tab(3, 'about:blank', {windowId:2,title:'about:blank'});
+  const mock = await browser(t, [
+    tab(1, agentUrl, {groupId:8, openerTabId:2, lastAccessed:Date.now()-11*60*1000}),
+    tab(2, 'https://agent.test/', {groupId:8}),
+    liveBlank, tab(4, 'https://live.test/', {windowId:2,active:true})
+  ], {preferences:{autoCloseJunk:true}, groupTitle:'Playwright · test'});
+  mock.chrome.tabs.onCreated.listener(liveBlank);
+  mock.sessionData.rafLiveBindings = {'library-group':2};
+  await mock.send('ai-tab-snapshot');
+  await mock.restart();
+  const {result} = await mock.send('ai-plan-preview', {text:plan([
+    {type:'close', tabId:1, url:agentUrl},
+    {type:'close', tabId:3, url:liveBlank.url}
+  ])});
+  assert.equal(result.automaticallyClosed,1);
+  assert.deepEqual(mock.removed,[1]);
+  assert.deepEqual(result.close.map(({tab}) => tab.id),[3]);
+  assert.deepEqual(mock.created,[]);
 });

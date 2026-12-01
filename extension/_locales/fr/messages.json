@@ -2545,5 +2545,26 @@
  },
  "cleanupByGroup": {
   "message": "Groupes d’onglets"
+ },
+ "autoCloseJunk": {
+  "message": "Fermer automatiquement les onglets manifestement inutiles"
+ },
+ "autoCloseHelp": {
+  "message": "S’applique lors de l’aperçu d’un plan IA collé. L’annulation est disponible dans Onglets ouverts."
+ },
+ "autoCloseCount": {
+  "message": "Fermés automatiquement ($1)"
+ },
+ "autoCloseUnverified": {
+  "message": "Certaines fermetures restent non vérifiées ($1). Annuler rouvre les onglets dans une nouvelle fenêtre."
+ },
+ "autoCloseDismiss": {
+  "message": "Ignorer"
+ },
+ "autoCloseUndoAlreadyOpen": {
+  "message": "Onglets déjà ouverts : $1"
+ },
+ "autoCloseUndoFailed": {
+  "message": "Impossible de rouvrir $1 des onglets fermés automatiquement. Réessayez avec Annuler."
  }
 }

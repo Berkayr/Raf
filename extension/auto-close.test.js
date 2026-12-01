@@ -18,7 +18,7 @@ const dataAge = now - 600_000;
 const anchor = { ...base, id: 8, url: 'https://example.test/other' };
 const opener = { ...agent, id: 6, url: 'https://example.test/runner' };
 
-for (const [name, tab, copies, title, reason, settings] of [
+for (const [name, tab, copies, title, reason, settings, options] of [
   ['about:blank', blank, [], '', 'safe: blank'],
   ['about:blank with an opener may be an OAuth popup', { ...blank, openerTabId: 0 }, [], '', null],
   ['about:blank with a custom title may have scripted content', { ...blank, title: 'Verify identity' }, [], '', null],
@@ -26,6 +26,8 @@ for (const [name, tab, copies, title, reason, settings] of [
   ['about:blank with a New Tab title', { ...blank, title: 'New Tab' }, [], '', null],
   ['Chrome new tab', { ...blank, url: 'chrome://newtab/' }, [], '', 'safe: blank'],
   ['Brave new tab', { ...blank, url: 'brave://newtab' }, [], '', 'safe: blank'],
+  ['Chrome new tab without pristine tracking', { ...blank, url: 'chrome://newtab/' }, [], '', null, {}, {pristineBlank: false}],
+  ['Brave new tab without pristine tracking', { ...blank, url: 'brave://newtab/' }, [], '', null, {}, {pristineBlank: false}],
   ['completed empty URL', { ...blank, url: '' }, [], '', null],
   ['Playwright data tab at ten minutes', { ...agent, openerTabId: opener.id, lastAccessed: dataAge,
     url: 'data:text/plain,ok' }, [opener], group.title, 'safe: agent'],
@@ -45,6 +47,10 @@ for (const [name, tab, copies, title, reason, settings] of [
   ['Playwright opener in another group', { ...agent, lastAccessed: old, openerTabId: newer.id },
     [{ ...newer, url: opener.url }], group.title, null],
   ['exact older copy across windows', oldCopy, [{ ...newer, windowId: 3 }], '', 'safe: duplicate'],
+  ['discarded copy is safe at ten minutes with sessions', { ...oldCopy, lastAccessed: dataAge }, [newer], '', 'safe: duplicate'],
+  ['discarded copy stays open one millisecond before ten minutes',
+    { ...oldCopy, lastAccessed: dataAge + 1 }, [newer], '', null],
+  ['discarded copy stays open without sessions', oldCopy, [newer], '', null, {}, {sessions: false}],
   ['non-discarded exact copy remains open after two hours', { ...oldCopy, discarded: false }, [newer], '', null],
   ['non-discarded exact copy is safe after 25 hours', idleCopy, [newer], '', 'safe: duplicate'],
   ['non-discarded exact copy is safe at 24 hours', { ...idleCopy, lastAccessed: idleThreshold },
@@ -85,10 +91,18 @@ for (const [name, tab, copies, title, reason, settings] of [
   ['ordinary unique content', base, [], '', null],
   ['same URL except fragment', oldCopy, [{ ...newer, url: url.replace('#part', '#end') }], '', null],
   ['same URL except tracking query', oldCopy, [{ ...newer, url: url.replace('#', '?utm_source=x#') }], '', null],
+  ['HTTP and HTTPS are different addresses', oldCopy, [{ ...newer, url: url.replace('https:', 'http:') }], '', null],
+  ['query parameter order stays significant', { ...oldCopy, url: 'https://example.test/?a=1&b=2' },
+    [{ ...newer, url: 'https://example.test/?b=2&a=1' }], '', null],
+  ...['file:///tmp/fixture.txt', 'chrome://settings/'].map(address =>
+    [`unsupported duplicate ${address}`, { ...oldCopy, url: address }, [{ ...newer, url: address }], '', null]),
   ['same URL except trailing slash', { ...oldCopy, url: 'https://example.test/article' },
     [{ ...newer, url: 'https://example.test/article/' }], '', null],
   ['latest exact copy survives', { ...newer, discarded: true }, [base], '', null],
   ['tied access times', oldCopy, [{ ...newer, lastAccessed: old }], '', null],
+  ['discarded copy with a future timestamp', { ...oldCopy, lastAccessed: now + 1 },
+    [{ ...newer, lastAccessed: now + 2 }], '', null],
+  ['a future timestamp cannot establish a keeper', oldCopy, [{ ...newer, lastAccessed: now + 1 }], '', null],
   ['missing candidate access time', { ...oldCopy, lastAccessed: undefined }, [newer], '', null],
   ['missing keeper access time', oldCopy, [{ ...newer, lastAccessed: undefined }], '', null],
   ['incognito copy cannot be the keeper', oldCopy, [{ ...newer, incognito: true }], '', null],
@@ -122,32 +136,38 @@ for (const [name, tab, copies, title, reason, settings] of [
 ]) {
   it(name, () => {
     const groups = new Map([[tab.groupId, { title }]]);
-    assert.equal(safeCloseReason(tab, [tab, anchor, ...copies], groups, now, settings, {}, { pristineBlank: true }), reason);
+    assert.equal(safeCloseReason(tab, [tab, anchor, ...copies], groups, now, settings, {}, {
+      pristineBlank: true, sessions: true, ...options,
+    }), reason);
   });
 }
 
 it('preserves the last tab when the only copy is in another window', () => {
   const tabs = [oldCopy, { ...newer, windowId: 3 }];
-  assert.equal(safeCloseReason(oldCopy, tabs, new Map(), now), null);
+  assert.equal(safeCloseReason(oldCopy, tabs, new Map(), now, {}, {}, {sessions: true}), null);
 });
 
 it('rechecks the current tabs when the keeper disappears or the candidate becomes active', () => {
   const groups = new Map();
-  assert.equal(safeCloseReason(oldCopy, [oldCopy, anchor, newer], groups, now), 'safe: duplicate');
-  assert.equal(safeCloseReason(oldCopy, [oldCopy, anchor], groups, now), null);
+  const reason = (tab, tabs) => safeCloseReason(tab, tabs, groups, now, {}, {}, {sessions: true});
+  assert.equal(reason(oldCopy, [oldCopy, anchor, newer]), 'safe: duplicate');
+  assert.equal(reason(oldCopy, [oldCopy, anchor]), null);
   const active = { ...oldCopy, active: true };
-  assert.equal(safeCloseReason(active, [active, anchor, newer], groups, now), null);
+  assert.equal(reason(active, [active, anchor, newer]), null);
 });
 
 it('keeps a discarded duplicate open if the only newer copy belongs to Playwright', () => {
   const groups = new Map([[group.id, group]]);
-  assert.equal(safeCloseReason(oldCopy, [oldCopy, anchor, { ...newer, groupId: group.id }], groups, now), null);
+  assert.equal(safeCloseReason(oldCopy, [oldCopy, anchor, { ...newer, groupId: group.id }], groups, now,
+    {}, {}, {sessions: true}), null);
 });
 
 it('keeps duplicates with an invalid URL escape or matching the extension tab ID', () => {
   const invalid = { ...oldCopy, url: `${url}%` };
-  assert.equal(safeCloseReason(invalid, [invalid, { ...newer, url: invalid.url }], new Map(), now), null);
-  assert.equal(safeCloseReason(oldCopy, [oldCopy, newer], new Map(), now, {}, { ownTabId: oldCopy.id }), null);
+  const reason = (tab, tabs, context) =>
+    safeCloseReason(tab, tabs, new Map(), now, {}, context, {sessions: true});
+  assert.equal(reason(invalid, [invalid, { ...newer, url: invalid.url }]), null);
+  assert.equal(reason(oldCopy, [oldCopy, newer], {ownTabId: oldCopy.id}), null);
 });
 
 const classifyBlank = (tracker) => safeCloseReason(blank, [blank, anchor], new Map(), now, {}, {}, {
