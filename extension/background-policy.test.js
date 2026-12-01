@@ -78,7 +78,7 @@ test('dispatcher blocks tab reads before consent, protects sender, and tracks on
     await send({type:'save-window',windowId:1});
     assert.equal((await send({type:'list-open-tabs'})).result,null);
     assert.equal((await send({type:'focus-open-tab',tabId:1})).ok,false);
-    assert.equal((await send({type:'close-open-tab',tabId:1})).ok,false);
+    assert.equal((await send({type:'close-open-tab',tabId:1,url:'https://fixture.test'})).ok,false);
     assert.equal((await send({type:'close-agent-tabs',tabIds:[1]})).ok,false);
     assert.deepEqual(queries,[]);
     assert.deepEqual(posts,[]);
@@ -198,9 +198,17 @@ async function checkOpenTabs({api,send}) {
     assert.deepEqual(sameWindow.flatMap(window=>window.tabs.map(tab=>tab.duplicate)),[false,false]);
     assert.deepEqual(filterOpenTabs(result,'absent','en'),[]);
     assert.equal((await send({type:'focus-open-tab',tabId:30})).ok,true);
-    assert.equal((await send({type:'close-open-tab',tabId:10})).ok,true);
+    const listedTab=result[0].tabs[0];
+    const close={type:'close-open-tab',tabId:listedTab.id,url:listedTab.url,pendingUrl:listedTab.pendingUrl};
+    tabs[0].pendingUrl='https://fixture.test/loading';
+    assert.deepEqual(await send(close),{ok:false,error:'Tab address changed'});
+    delete tabs[0].pendingUrl;
+    tabs[0].url='https://fixture.test/navigated';
+    assert.deepEqual(await send(close),{ok:false,error:'Tab address changed'});
+    tabs[0].url=listedTab.url;
+    assert.equal((await send(close)).ok,true);
     assert.equal((await send({type:'focus-open-tab',tabId:40})).ok,false);
-    assert.equal((await send({type:'close-open-tab',tabId:50})).ok,false);
+    assert.equal((await send({...close,tabId:50})).ok,false);
     assert.deepEqual(calls,[['window',3,{focused:true}],['tab',30,{active:true}],['remove',10]]);
   } finally {
     Object.assign(api.windows,originalWindows);

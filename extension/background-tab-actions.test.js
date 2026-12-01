@@ -57,16 +57,20 @@ async function browser(t, tabs, {consent = true, settings = {}} = {}) {
         if (!open.has(id)) throw Error('Tab gone');
         return {...open.get(id)};
       }, remove: async id => {
+        const ids = Array.isArray(id) ? id : [id];
         calls.push('remove');
-        if (failClose(id)) throw Error('Browser refused');
-        if (cancelClose(id)) return;
-        assert.ok(open.delete(id));
-        removed.push(id);
+        for (const tabId of ids) {
+          if (failClose(tabId)) throw Error('Browser refused');
+          if (cancelClose(tabId)) continue;
+          assert.ok(open.delete(tabId));
+          removed.push(tabId);
+        }
       }, create: async options => calls.push(options),
       group: async options => { grouped.push(options); return 11; },
       move: async (ids, options) => moved.push({ids, ...options})},
     tabGroups: {get: async () => ({title: 'Existing'}), update: async (id, options) => groupUpdates.push({id, ...options})},
-    action: {onClicked: event()}, commands: {onCommand: event()}, contextMenus: {onClicked: event()},
+    action: {onClicked: event(), setBadgeBackgroundColor: async () => {}, setBadgeText: async () => {},
+      setTitle: async () => {}}, commands: {onCommand: event()}, contextMenus: {onClicked: event()},
     alarms: {onAlarm: event(), clear: async () => {}, create: async () => {}},
     omnibox: {onInputChanged: event(), onInputEntered: event()},
     notifications: {onButtonClicked: event(), create: async () => {}}
@@ -155,6 +159,57 @@ test('a failed group save leaves addressed and blank tabs open', async t => {
   assert.equal(response.ok, false);
   assert.match(response.error, /disk failure/);
   assert.deepEqual(mock.removed, []);
+  assert.ok(mock.calls.includes('move_to_trash'));
+});
+
+test('closing agent tabs leaves blank tabs that start loading a page open', async t => {
+  const mock = await browser(t, [
+    tab(1, 'about:blank'), tab(2, 'about:blank', {pendingUrl: 'https://a.test/'}),
+    tab(3, 'about:blank'), tab(4, 'about:blank'), tab(5, 'about:blank')
+  ]);
+  const {result: [window]} = await mock.send('list-open-tabs');
+  assert.equal(window.tabs.find(tab => tab.id === 2).pendingUrl, 'https://a.test/');
+  mock.cancelClose(id => {
+    if (id === 1) {
+      mock.open.get(3).pendingUrl = 'https://b.test/';
+      mock.open.get(4).url = 'https://c.test/';
+      mock.open.get(5).status = 'loading';
+    }
+    return false;
+  });
+  const response = await mock.send('close-agent-tabs', {tabIds: [1, 2, 3, 4, 5]});
+  assert.equal(response.ok, true);
+  assert.deepEqual(mock.removed, [1]);
+  assert.deepEqual([...mock.open.keys()], [2, 3, 4, 5]);
+  assert.deepEqual(mock.created, []);
+});
+
+test('one Undo reopens agent tabs closed across windows, even after a worker restart', async t => {
+  const mock = await browser(t, [
+    tab(1, 'https://a.test/', {groupId: 10}), tab(2, 'https://b.test/', {windowId: 2, groupId: 20}),
+    tab(3, 'about:blank'), tab(4, 'https://keep.test/', {windowId: 2})
+  ], {settings: {agent_tab_groups: 'Existing'}});
+  const response = await mock.send('close-agent-tabs', {tabIds: [1, 2, 3]});
+  assert.equal(response.ok, true);
+  assert.deepEqual([...mock.open.keys()], [4]);
+  assert.deepEqual(mock.created.map(group => group.tabs.map(entry => entry.url)),
+    [['https://a.test/'], ['https://b.test/']]);
+  assert.deepEqual(mock.undo().groups.map(group => group.id), ['1', '2']);
+  await mock.restart();
+  assert.equal((await mock.send('undo-save')).ok, true);
+  assert.deepEqual(mock.calls.filter(call => typeof call === 'object').map(({url}) => url),
+    ['https://a.test/', 'https://b.test/']);
+});
+
+test('agent tabs with addresses stay open if saving a later window fails', async t => {
+  const mock = await browser(t, [
+    tab(1, 'https://a.test/', {groupId: 10}), tab(2, 'https://b.test/', {windowId: 2, groupId: 20})
+  ], {settings: {agent_tab_groups: 'Existing'}});
+  mock.failCreate(1);
+  const response = await mock.send('close-agent-tabs', {tabIds: [1, 2]});
+  assert.equal(response.ok, false);
+  assert.match(response.error, /disk failure/);
+  assert.deepEqual([...mock.open.keys()], [1, 2]);
   assert.ok(mock.calls.includes('move_to_trash'));
 });
 

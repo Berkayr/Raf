@@ -29,6 +29,9 @@ All notable changes are documented here. The format follows
 - Redesigned library page: simpler header, sidebar icons, lighter group cards.
 
 ### Fixed
+- The close button in **Open tabs** checks the listed address before closing a tab that may have navigated.
+- **Undo last save** restores the addressed tabs closed by one **Close agent tabs** action across all windows.
+- **Close agent tabs** leaves loading tabs open and rechecks blank tabs before closing them without saving.
 - Group links in **Commands**, **By time**, and the address bar can reveal groups beyond the first page of saved groups.
 
 ## [0.2.0]

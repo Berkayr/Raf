@@ -10,6 +10,7 @@ import {migrateOpeningSettings} from './settings-migration.js';
 import {focusBrowserTab} from './tab-opening.js';
 import {agentTabs,saveOrCloseAgentTabs} from './open-tabs.js';
 import {createTabActions} from './tab-actions.js';
+import {sameTabAddress} from './cleanup.js';
 
 // Handlers displaying text wait for the locale catalog.
 let i18nReady = initI18n(chrome);
@@ -406,12 +407,14 @@ async function saveTabWindows(windows, close, name) {
     {...await saveOptions(), name: name || t('autoNameTabs',new Date().toLocaleString(bcp47())), autoNamed: !name});
 }
 
-async function saveTabs(tabs, name) {
-  const result = await saveTabWindows([{tabs}], async ids => {
-    const all=await normalTabs(tabs[0].windowId);
-    if(all?.length===ids.length)closingForSave.add(tabs[0].windowId);
+async function saveTabs(windows) {
+  const windowIds=new Map(windows.flatMap(({id,tabs})=>tabs.map(tab=>[tab.id,id])));
+  const result = await saveTabWindows(windows, async ids => {
+    const windowId=windowIds.get(ids[0]);
+    const all=await normalTabs(windowId);
+    if(all?.length===ids.length)closingForSave.add(windowId);
     await chrome.tabs.remove(ids);
-  }, name);
+  });
   if(result.groups.length){
     await showSaveSuccess(result.groups.reduce((n,g)=>n+g.tab_count,0));
   }else await notify(t('noTabsSaved')).catch(()=>{});
@@ -457,7 +460,7 @@ async function saveSelection(mode, info, tab) {
     await showSaveSuccess(1);
     return {groups: [saved], skipped: 0};
   }
-  return saveTabs(selected);
+  return saveTabs([{id:window.id,tabs:selected}]);
 }
 
 chrome.action.onClicked.addListener(tab => exclusive(()=>saveAll(tab)).catch(showSaveError));
@@ -599,7 +602,7 @@ async function control(request, sender) {
       const windows=await normalWindows('normal');
       const notes=await tabActions.notesFor(windows.flatMap(window=>window.tabs));
       return (await withGroupTitles(windows)).map(({id,tabs})=>({id,tabs:tabs.map(tab=>({
-        id:tab.id,title:tab.title||'',url:tab.url||'',
+        id:tab.id,title:tab.title||'',url:tab.url||'',pendingUrl:tab.pendingUrl,status:tab.status,
         ...(notes.has(tab.id) ? {note:notes.get(tab.id)} : {}),
         ...(tab.groupTitle ? {groupTitle:tab.groupTitle} : {}),
         pinned:!!tab.pinned,audible:!!tab.audible,
@@ -626,6 +629,9 @@ async function control(request, sender) {
       const window=tab && !tab.incognito && await normalWindow(tab.windowId);
       if(!window || (window.type && window.type!=='normal'))throw Error(t('errTabNotFound'));
       if(request.type==='focus-open-tab')return focusBrowserTab(chrome,tab);
+      if(typeof request.url!=='string' || (request.pendingUrl!==undefined && typeof request.pendingUrl!=='string'))
+        throw Error(t('errInvalidRequest'));
+      if(!sameTabAddress(request,tab))throw Error(t('cleanupProtectedChanged'));
       await chrome.tabs.remove(tab.id);
       return;
     }
@@ -636,7 +642,12 @@ async function control(request, sender) {
       const selected=new Set(Array.isArray(request.tabIds)?request.tabIds.filter(Number.isInteger):[]);
       const agents=agentTabs(windows,names).flatMap(window=>window.tabs.map(tab=>({...tab,windowId:window.id})))
         .filter(tab=>selected.has(tab.id));
-      await saveOrCloseAgentTabs(agents,tabs=>saveTabs(tabs),tab=>chrome.tabs.remove(tab.id));
+      await saveOrCloseAgentTabs(agents,saveTabs,async tab=>{
+        const current=await chrome.tabs.get(tab.id).catch(()=>null);
+        if(current && !current.incognito && !current.pinned && !current.audible &&
+            current.windowId===tab.windowId && current.status!=='loading' && sameTabAddress(tab,current))
+          await chrome.tabs.remove(tab.id);
+      });
       return agents.length;
     }
     case 'save-all':

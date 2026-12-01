@@ -65,7 +65,8 @@ export function quickCleanupIds({duplicates, blank}) {
 export function agentTabs(windows, names = []) {
   const groups = new Set(names.map(name => name.trim().toLowerCase()).filter(Boolean));
   return windows.map(window => ({...window, tabs: window.tabs.filter(tab =>
-    !tab.pinned && !tab.audible && (tab.url === 'about:blank' || !tab.url ||
+    !tab.pinned && !tab.audible && !tab.pendingUrl && tab.status !== 'loading' &&
+    (tab.url === 'about:blank' || !tab.url ||
       (tab.groupTitle && groups.has(tab.groupTitle.trim().toLowerCase()))))}));
 }
 
@@ -75,5 +76,5 @@ export async function saveOrCloseAgentTabs(tabs, save, close) {
     if (!tab.url || tab.url === 'about:blank') await close(tab);
     else byWindow.set(tab.windowId, [...(byWindow.get(tab.windowId) || []), tab]);
   }
-  for (const windowTabs of byWindow.values()) await save(windowTabs);
+  if (byWindow.size) await save([...byWindow].map(([id, tabs]) => ({id, tabs})));
 }

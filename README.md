@@ -59,8 +59,10 @@ How to use every feature: **[docs/USER-GUIDE.md](docs/USER-GUIDE.md)**.
   tab, a whole group or a selection later, as sleeping tabs that load only when you click them.
   **Open tabs** shows the total across normal browser windows and warns above 30 tabs by default.
   Change the threshold or disable the warning in **Settings → General → Open tab warning threshold (0 = off)**.
+  The close button checks the displayed page address before closing an open tab.
   In **Open tabs → Clean up**, review exact duplicates and blank tabs across all windows in one step.
-  Select **Agent tabs** in the regular **Open tabs** list to show only tabs marked **Agent**.
+  Select **Agent tabs** in the regular **Open tabs** list to show only tabs marked **Agent**. **Close agent tabs** skips tabs that are loading.
+  Use **Undo last save** to reopen the addressed agent tabs closed in that action across all windows.
   Use the pencil beside an open tab to write why you kept it, or approve a note from an AI plan. Raf shows the note when you reopen the same address, even after restarting the browser. Search the note text or choose **With notes** to find those tabs.
 - **Find things again.** Folders, tags, colours, stars, notes and reminders; a search across
   titles, addresses and notes; a timeline; and a **Sites** view that lists every site you saved —

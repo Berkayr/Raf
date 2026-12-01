@@ -963,7 +963,7 @@ function openTabRow(tab){
     info.append(note);
   }
   const close=iconButton('✕',t('closeOpenTab',title),async()=>{
-    await message('close-open-tab',{tabId:tab.id});
+    await message('close-open-tab',{tabId:tab.id,url:tab.url,pendingUrl:tab.pendingUrl});
     await loadOpenTabs();
   });
   close.id='close-open-tab-'+tab.id;
