@@ -7,6 +7,9 @@ All notable changes are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Open **Commands** from the library's **More** menu to jump to a saved group by name or folder, or switch to **Open tabs**, **Sites**, or **Statistics**.
+- Find saved tabs with the same full address in **All → By time → Search filters → Duplicate addresses**.
+- Filter **Open tabs** to the tabs marked **Agent**, with optional search and **With notes**.
 - Write or edit a page note with the pencil beside a tab in **Open tabs**. Search and **With notes** work with both your notes and notes approved from AI plans.
 - Review exact duplicates and blank tabs across all normal windows in one step from **Open tabs → Clean up**.
 - Approved notes from pasted AI plans appear under matching addresses in **Open tabs**, including after reopening the page in a later browser session.
@@ -24,6 +27,9 @@ All notable changes are documented here. The format follows
 - **Breaking:** the native host is now called `raf_host`; installers were renamed to
   `install-linux.sh` / `install-windows.ps1`. Run the installer again after updating.
 - Redesigned library page: simpler header, sidebar icons, lighter group cards.
+
+### Fixed
+- Group links in **Commands**, **By time**, and the address bar can reveal groups beyond the first page of saved groups.
 
 ## [0.2.0]
 

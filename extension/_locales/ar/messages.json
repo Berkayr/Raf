@@ -1498,6 +1498,9 @@
  "starred": {
   "message": "المميزة بنجمة"
  },
+ "duplicateFilterHelperUpdate": {
+  "message": "حدّث مساعد Raf لاستخدام عامل تصفية العناوين المكررة."
+ },
  "statDuplicates": {
   "message": "روابط مكررة"
  },
@@ -2239,7 +2242,7 @@
   "message": "وكيل"
  },
  "agentTabs": {
-  "message": "علامة وكيل"
+  "message": "علامات تبويب الوكلاء"
  },
  "closeAgentTabs": {
   "message": "إغلاق علامات الوكلاء ($1)"

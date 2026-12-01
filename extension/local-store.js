@@ -268,11 +268,19 @@ function timeList(groups, folderNames, request, error) {
   const allowed = filter.groups && new Set(filter.groups);
   const site = String(filter.site || '').toLowerCase().replace(/^[. ]+|[. ]+$/g, '');
   const rows = [], batch = new Map();
+  const duplicateAddresses = filter.duplicates_only ? new Map() : null;
+  if (duplicateAddresses) {
+    for (const {tabs} of groups) for (const tab of tabs) {
+      const address = tab.blocked_url ?? tab.url;
+      if (address) duplicateAddresses.set(address, (duplicateAddresses.get(address) || 0) + 1);
+    }
+  }
   const matches = searchMatcher(filter.query, filter);
   for (const {fields: f, tabs} of groups) {
     if (allowed && !allowed.has(f.id)) continue;
     const groupMatch = matches([f.name, f.note, f.folder, folderNames.get(f.folder)]);
     for (const [position, tab] of tabs.entries()) {
+      if (duplicateAddresses && !(duplicateAddresses.get(tab.blocked_url ?? tab.url) > 1)) continue;
       const domain = host(tab.url);
       if (site && domain !== site && !(filter.subdomains && domain.endsWith('.' + site))) continue;
       if (filter.with_notes && !f.note && !tab.note) continue;
@@ -294,7 +302,8 @@ function timeList(groups, folderNames, request, error) {
     cmp(b.row.group, a.row.group) || a.position - b.position);
   if (sort === 'oldest') rows.reverse();
   return {rows: rows.slice(page * 200, (page + 1) * 200).map(item => item.row),
-    total: rows.length, next_page: (page + 1) * 200 < rows.length ? page + 1 : null};
+    total: rows.length, next_page: (page + 1) * 200 < rows.length ? page + 1 : null,
+    ...(duplicateAddresses && {duplicates_only: true})};
 }
 
 function statistics(groups, folders, current, label) {

@@ -59,16 +59,36 @@ test('open tab search matches the approved note as well as the title and address
   assert.deepEqual(ids('appendix'),[2]);
 });
 
-test('the AI notes filter combines with search and preserves window numbers and duplicate badges', () => {
+test('the notes filter combines with search and preserves window numbers and duplicate badges', () => {
   const url = 'https://example.test/';
   const windows = [{id:5,tabs:[{id:1,title:'Article',url}]},{id:8,tabs:[
     {id:2,title:'Article',url,note:'Read before the meeting'},
     {id:3,title:'Appendix',url:'https://example.test/appendix',note:'Check the figures'}
   ]}];
-  const result = filterOpenTabs(windows,'Article','en',true);
+  const filters = {withNotesOnly:true};
+  const result = filterOpenTabs(windows,'Article','en',filters);
   assert.deepEqual(result,[{id:8,number:2,tabs:[{...windows[1].tabs[0],duplicate:true}]}]);
-  assert.deepEqual(filterOpenTabs(windows,'','en',true)[0].tabs.map(tab => tab.id),[2,3]);
-  assert.deepEqual(filterOpenTabs(windows,'unknown','en',true),[]);
+  assert.deepEqual(filterOpenTabs(windows,'','en',filters)[0].tabs.map(tab => tab.id),[2,3]);
+  assert.deepEqual(filterOpenTabs(windows,'unknown','en',filters),[]);
+});
+
+test('the agent filter follows the badges and combines with notes and search across windows', () => {
+  const url = 'https://example.test/guide';
+  const windows = [{id:5,tabs:[
+    {id:1,url,title:'Guide',note:'Review'},
+    {id:2,url:'about:blank'}
+  ]},{id:8,tabs:[
+    {id:3,url,title:'Guide',groupTitle:'Research',note:'Review'},
+    {id:4,url:'https://example.test/report',title:'Report',groupTitle:'Research'},
+    {id:5,url:'https://example.test/audio',groupTitle:'Research',audible:true}
+  ]}];
+  const onlyIds = new Set(agentTabs(windows,['research']).flatMap(window => window.tabs.map(tab => tab.id)));
+  const filtered = filterOpenTabs(windows,'','en',{onlyIds});
+  assert.deepEqual(filtered.map(window => window.tabs.map(tab => tab.id)),[[2],[3,4]]);
+  assert.deepEqual(filterOpenTabs(windows,'review','en',{withNotesOnly:true,onlyIds}),[
+    {id:8,number:2,tabs:[{...windows[1].tabs[0],duplicate:true}]}
+  ]);
+  assert.deepEqual(filterOpenTabs(windows,'','en',{onlyIds:new Set()}),[]);
 });
 
 test('cleanup search includes pending addresses and displays only duplicate extras as choices', () => {

@@ -43,6 +43,8 @@ Click **Save tabs to Raf** in the browser toolbar. Raf saves eligible tabs from 
 
 The default shortcuts are **Alt+Shift+J** for **Save this window** and **Alt+Shift+K** for **Open the Raf library**. Browser shortcut settings may let you change them.
 
+In the Raf library, choose **More → Commands** or press **Ctrl+K** (**⌘K** on macOS). Type a command, group name, or folder name. Press **Enter** in the search box to run the first result, or use **Tab** to reach another result. Choosing a group switches to its folder, **All**, or **Archive** and focuses the group heading. It clears the current library search and filters so the group can appear.
+
 ### Context menu
 
 Right-click a page, link, or the Raf toolbar action to see the available Raf actions. Depending on where you clicked, these include **Save this window**, **Save this tab**, **Save all but this tab**, **Save tabs to the left**, **Save tabs to the right**, **Save selected tabs**, **Save this tab group**, **Add link to Raf**, **Exclude this site from Raf**, **Open Raf library**, and **Open in side panel**. Browsers that support it also offer **Put other tabs to sleep** on the toolbar menu; it discards inactive tabs in the current window and reports the number put to sleep.
@@ -64,6 +66,7 @@ The library is the place to find and manage saved groups and tabs.
 - **All** shows active groups; **Starred** shows starred groups; **Sites** groups saved tabs by site; **Archive** shows archived groups.
 - **Open tabs** lists current tabs by browser window after you give Raf access. Search by title, address or note. Select **With notes** to show only tabs that have a note, with or without a search term. Click a tab to switch to it or use its close button. **Save window** runs the usual save and close action for that window. Tabs with the same address in different windows are marked **Duplicate**. Private windows are excluded.
   The total covers every normal window, even while you search. The view warns when the total exceeds 30. To change it, open **Settings → General → Open tab warning threshold (0 = off)** and select **Save**. Raf keeps this preference in the current browser profile. With the warning off, the total still updates.
+  Select **Agent tabs** to show only tabs with the **Agent** badge. Raf marks tabs in groups named under **Settings → General → Agent tab groups**, along with eligible blank tabs. Pinned tabs and tabs playing audio are excluded. You can combine this filter with search and **With notes**. **Save window** still acts on the whole window, and **Close agent tabs** uses its own count across all windows.
 - **Ready to delete** lists cleanup candidates, and **Empty groups** lists groups without tabs.
 - **Statistics** summarizes groups, tabs, sites, duplicates, unopened or stale tabs, imports without dates, and activity.
 - **Snapshots** shows saved snapshots of open browser windows. **Trash** contains deleted groups and tabs that can be restored or permanently removed.
@@ -93,6 +96,8 @@ Folders appear in the sidebar. Use **New folder** to create one; folders can be 
 ### Search and filters
 
 Search the library with **Search titles, addresses, notes or folders…**. Sort by **Newest**, **Oldest**, **A–Z**, or **Recently changed**. Switch layout between **By folder** and **By time**. The fold control uses **Collapse all** and **Expand all**. Expand **Search filters** to filter **Starred**, **With notes**, **Task**, **Archive**, or **Named only**, and to enable **Match case**, **Whole word**, or a **From** / **To** date range.
+
+In **All**, set **View** to **By time**, then open **Search filters** and select **Duplicate addresses**. Raf compares complete saved addresses across the library, including query parameters and fragments. Search or add another filter to narrow the results. Each copy shows its saved group. With the optional Markdown helper, use a helper version that supports this filter.
 
 Press **/** to focus search and **Esc** to clear it and leave the search box. In the group view, **j** or **↓** moves focus to the next group and **k** or **↑** moves to the previous one. Press **Enter** to expand or collapse the focused group, or **o** to open its tabs with the usual bulk-opening confirmation.
 

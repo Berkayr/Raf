@@ -60,24 +60,26 @@ function setup(test, responses, clipboard = {}) {
 const tab = {id:1, title:'Article', url:'https://example.test/a'};
 const pinned = {id:2, title:'Reference', url:'https://example.test/b', protectionReason:'pinned'};
 
-test('the AI notes filter is available in the regular list and hides during cleanup', async test => {
+test('the notes and agent filters are available in the regular list and hide during cleanup', async test => {
   const {get,ui,errors} = setup(test,{
     'cleanup-list': {groups:{blank:[],duplicates:[],domains:[]}}
   });
-  assert.equal(get('NotesFilter').hidden,false);
+  assert.equal(get('ListFilters').hidden,false);
   assert.equal(get('Search').placeholder,t('searchOpenTabsWithNotes'));
   get('WithNotes').checked = true;
+  get('AgentOnly').checked = true;
   get('Cleanup').checked = true;
   get('Cleanup').dispatchEvent(new Event('change'));
   await settle();
-  assert.equal(get('NotesFilter').hidden,true);
+  assert.equal(get('ListFilters').hidden,true);
   assert.equal(get('Search')['aria-label'],t('searchOpenTabs'));
   get('Cleanup').checked = false;
   get('Cleanup').dispatchEvent(new Event('change'));
-  assert.equal(get('NotesFilter').hidden,false);
+  assert.equal(get('ListFilters').hidden,false);
   assert.equal(get('WithNotes').checked,true);
+  assert.equal(get('AgentOnly').checked,true);
   ui.setAvailable(false);
-  assert.equal(get('NotesFilter').hidden,true);
+  assert.equal(get('ListFilters').hidden,true);
   assert.deepEqual(errors,[]);
 });
 

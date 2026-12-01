@@ -1596,6 +1596,9 @@
  "starred": {
   "message": "Destacados"
  },
+ "duplicateFilterHelperUpdate": {
+  "message": "Actualiza el asistente de Raf para usar el filtro de direcciones duplicadas."
+ },
  "statDuplicates": {
   "message": "Direcciones duplicadas"
  },
@@ -2352,7 +2355,7 @@
   "message": "Agente"
  },
  "agentTabs": {
-  "message": "Pestaña de agente"
+  "message": "Pestañas de agente"
  },
  "closeAgentTabs": {
   "message": "Cerrar pestañas de agente ($1)"

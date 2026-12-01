@@ -142,6 +142,21 @@ class RevisionFiveTests(unittest.TestCase):
                  for p in root.rglob('*') if p.is_file()}
         self.assertEqual(after, before)
 
+    def test_time_list_finds_saved_duplicates_before_search_and_group_filters(self):
+        url = 'https://a.test/article'
+        first = self.create('First', [{'url': url, 'title': 'Reading copy'},
+                                     {'url': url + '#section', 'title': 'Different section'}])
+        second = self.create('Second', [{'url': url, 'title': 'Reference copy'}])
+        filt = {'duplicates_only': True}
+        copies = self.raf.run({'op': 'time_list', 'filter': filt})
+        self.assertIs(copies['duplicates_only'], True)
+        self.assertEqual(copies['total'], 2)
+        self.assertEqual({row['group'] for row in copies['rows']}, {first['id'], second['id']})
+        self.assertEqual({row['url'] for row in copies['rows']}, {url})
+        narrowed = self.raf.run({'op': 'time_list', 'filter': {
+            **filt, 'groups': [first['id']], 'query': 'Reading'}})
+        self.assertEqual([row['title'] for row in narrowed['rows']], ['Reading copy'])
+
     def test_same_second_saves_have_deterministic_order(self):
         fixed = '2026-10-15T10:00:00+00:00'
         with patch('host.raf.now', return_value=fixed):

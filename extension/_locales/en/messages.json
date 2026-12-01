@@ -1596,6 +1596,9 @@
  "starred": {
   "message": "Starred"
  },
+ "duplicateFilterHelperUpdate": {
+  "message": "Update the Raf helper to use the Duplicate addresses filter."
+ },
  "statDuplicates": {
   "message": "Duplicate addresses"
  },

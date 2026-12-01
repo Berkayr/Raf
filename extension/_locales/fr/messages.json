@@ -1596,6 +1596,9 @@
  "starred": {
   "message": "Favoris"
  },
+ "duplicateFilterHelperUpdate": {
+  "message": "Mettez à jour l’assistant Raf pour utiliser le filtre des adresses en double."
+ },
  "statDuplicates": {
   "message": "Adresses en double"
  },

@@ -60,10 +60,13 @@ How to use every feature: **[docs/USER-GUIDE.md](docs/USER-GUIDE.md)**.
   **Open tabs** shows the total across normal browser windows and warns above 30 tabs by default.
   Change the threshold or disable the warning in **Settings → General → Open tab warning threshold (0 = off)**.
   In **Open tabs → Clean up**, review exact duplicates and blank tabs across all windows in one step.
+  Select **Agent tabs** in the regular **Open tabs** list to show only tabs marked **Agent**.
   Use the pencil beside an open tab to write why you kept it, or approve a note from an AI plan. Raf shows the note when you reopen the same address, even after restarting the browser. Search the note text or choose **With notes** to find those tabs.
 - **Find things again.** Folders, tags, colours, stars, notes and reminders; a search across
   titles, addresses and notes; a timeline; and a **Sites** view that lists every site you saved —
   for example every YouTube video, whichever group it is in.
+  In **All → By time → Search filters**, choose **Duplicate addresses** to find saved copies of the same address.
+  Choose **More → Commands** to jump to a saved group by name or folder.
 - **Hard to lose data.** Writes are verified before they replace a file, every risky step makes a
   backup first, deleted groups go to a trash, optional snapshots record open windows, and the last
   save can be undone.

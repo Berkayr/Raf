@@ -185,6 +185,25 @@ test('folder names match browser group searches and timeline rows',async()=>{
   assert.deepEqual(await run('search',{...filter,case_sensitive:true}),{ids:[],limited:false});
 });
 
+test('the duplicate address filter finds saved copies across groups before applying search', async () => {
+  const {run, commits} = fixture();
+  const url = 'https://example.test/article';
+  const first = await run('create', {name: 'First', tabs: [
+    {url, title: 'Reading copy'}, {url: url + '?edition=2', title: 'Different edition'}
+  ]});
+  const second = await run('create', {name: 'Second', tabs: [{url, title: 'Reference copy'}]});
+  const before = commits();
+  const filter = {duplicates_only: true};
+  const copies = await run('time_list', {filter});
+  assert.equal(copies.duplicates_only, true);
+  assert.equal(copies.total, 2);
+  assert.deepEqual(new Set(copies.rows.map(row => row.group)), new Set([first.id, second.id]));
+  assert(copies.rows.every(row => row.url === url));
+  const narrowed = await run('time_list', {filter: {...filter, groups: [first.id], query: 'Reading'}});
+  assert.deepEqual(narrowed.rows.map(row => row.title), ['Reading copy']);
+  assert.equal(commits(), before);
+});
+
 test('old browser opening settings resolve to New window and explicit preferences win',async()=>{
   const fresh={openLibraryAfterSaveDefault:true};
   assert.equal((await fixture().run('read_settings')).open_library_after_save,false);

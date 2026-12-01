@@ -84,7 +84,7 @@ export function openTabsReview({message,report,refresh}) {
   const ask = (type,fields) => message(type,{...fields,scope});
   const toggle = $('openTabsCleanup');
   const search = $('openTabsSearch');
-  const notesFilter = $('openTabsNotesFilter');
+  const listFilters = $('openTabsListFilters');
   const cleanupPanel = $('openTabsCleanupPanel');
   const cleanupList = $('openTabsCleanupList');
   const cleanupReview = $('openTabsCleanupReview');
@@ -204,7 +204,7 @@ export function openTabsReview({message,report,refresh}) {
   function setMode() {
     cleanupPanel.hidden = !toggle.checked;
     $('openTabsList').hidden = toggle.checked;
-    notesFilter.hidden = !available || toggle.checked;
+    listFilters.hidden = !available || toggle.checked;
     search.placeholder = t(toggle.checked ? 'searchOpenTabs' : 'searchOpenTabsWithNotes');
     search.setAttribute('aria-label',search.placeholder);
     if (toggle.checked) return loadCleanup();

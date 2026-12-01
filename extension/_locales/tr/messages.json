@@ -1596,6 +1596,9 @@
  "starred": {
   "message": "Yıldızlı"
  },
+ "duplicateFilterHelperUpdate": {
+  "message": "Kopya adres filtresini kullanmak için Raf yardımcısını güncelleyin."
+ },
  "statDuplicates": {
   "message": "Kopya adres"
  },

@@ -914,14 +914,21 @@ class Raf:
         needle = query if case else query.casefold()
         site = str(filt.get('site') or '').lower().strip('. ')
         site_subdomains = bool(filt.get('subdomains', False))
+        documents = (self.group_document(p) for p in self.files())
+        duplicate_addresses = None
+        if filt.get('duplicates_only'):
+            documents = list(documents)
+            duplicate_addresses = Counter(tab['url'] for doc in documents for tab in doc['tabs']
+                                          if tab.get('url'))
         rows = []
-        for p in self.files():
-            doc = self.group_document(p)
+        for doc in documents:
             fields = doc['fields']
             gid = fields['id']
             if allowed is not None and gid not in allowed:
                 continue
             for position, tab in enumerate(doc['tabs']):
+                if duplicate_addresses is not None and duplicate_addresses[tab.get('url')] < 2:
+                    continue
                 if site:
                     hostname = (urlsplit(tab.get('url') or '').hostname or '').lower()
                     if hostname != site and not (site_subdomains and hostname.endswith('.' + site)):
@@ -973,6 +980,8 @@ class Raf:
         start = page * 200
         result = {'rows': [item[4] for item in rows[start:start + 200]],
                   'total': len(rows), 'next_page': page + 1 if start + 200 < len(rows) else None}
+        if duplicate_addresses is not None:
+            result['duplicates_only'] = True
         if len(json.dumps(result, ensure_ascii=False).encode('utf-8')) > LIMIT:
             raise ValueError(t('time_page_too_large'))
         return result

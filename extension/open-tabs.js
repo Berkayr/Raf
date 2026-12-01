@@ -15,7 +15,7 @@ export function updateOpenTabCount(status, windows, threshold) {
   if (status.textContent !== message) status.textContent = message;
 }
 
-export function filterOpenTabs(windows, query, locale, withNotesOnly = false) {
+export function filterOpenTabs(windows, query, locale, {withNotesOnly = false, onlyIds} = {}) {
   const term = query.trim().toLocaleLowerCase(locale);
   const firstWindowByUrl = new Map();
   const duplicates = new Set();
@@ -29,7 +29,7 @@ export function filterOpenTabs(windows, query, locale, withNotesOnly = false) {
   return windows.map(({id, tabs}, index) => ({
     id,
     number: index + 1,
-    tabs: tabs.filter(({title, url, note}) => (!withNotesOnly || note) &&
+    tabs: tabs.filter(({id, title, url, note}) => (!onlyIds || onlyIds.has(id)) && (!withNotesOnly || note) &&
       (!term || [title, url, note].some(value => value?.toLocaleLowerCase(locale).includes(term))))
       .map(tab => ({...tab, duplicate: duplicates.has(tab.url)}))
   })).filter(window => window.tabs.length);

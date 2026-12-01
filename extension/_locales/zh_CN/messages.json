@@ -1596,6 +1596,9 @@
  "starred": {
   "message": "已加星标"
  },
+ "duplicateFilterHelperUpdate": {
+  "message": "请更新 Raf 助手以使用重复地址筛选器。"
+ },
  "statDuplicates": {
   "message": "重复网址"
  },
