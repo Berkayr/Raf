@@ -81,7 +81,8 @@ How to use every feature: **[docs/USER-GUIDE.md](docs/USER-GUIDE.md)**.
   comes back with the group or its last tab. Optional snapshots record open windows, and the last
   save can be undone.
 - **Make it yours.** Light, dark or system theme, nine accent colours or your own, and a tinted,
-  coloured or picture background.
+  coloured or picture background. Controls update immediately when you switch themes, and
+  selected navigation labels use the theme's text colour on a tinted highlight.
 
 <p>
   <img src="docs/screenshots/sites.png" width="49%" alt="Sites view: every saved site with its tab count, across all groups">

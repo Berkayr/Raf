@@ -149,7 +149,10 @@ try {
     const dir = resolve(process.env.RAF_SCREENSHOTS);
     await mkdir(dir, {recursive:true});
     for (const theme of ['light','dark']) {
-      await page.evaluate(theme => { document.documentElement.dataset.theme = theme; }, theme);
+      await page.evaluate(async theme => {
+        const {applyAppearance} = await import(chrome.runtime.getURL('appearance.js'));
+        applyAppearance(document.documentElement, {theme});
+      }, theme);
       await page.screenshot({path:join(dir, `${label}-${theme}.png`)});
     }
   }
