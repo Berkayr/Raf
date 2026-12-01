@@ -15,6 +15,7 @@ import {groupExportFormats,markdownLinks,prepareImport} from './import-export.js
 import {libraryShortcut} from './library-shortcuts.js';
 import {filterOpenTabs,agentTabs,updateOpenTabCount,DEFAULT_OPEN_TABS_WARNING_THRESHOLD} from './open-tabs.js';
 import {openTabsReview} from './open-tabs-review.js';
+import {MAX_TEXT_LENGTH} from './plan.js';
 
 await initI18n(chrome);
 applyI18n(document);
@@ -215,6 +216,8 @@ function editFields(title, fields, confirmLabel=t('save')) {
         }
       } else if (!field.multiline) control.type = field.type || 'text';
       if(field.pattern){control.required=true;control.pattern=field.pattern;}
+      if(field.required)control.required=true;
+      if(field.maxLength!==undefined)control.maxLength=field.maxLength;
       control.value = field.value ?? '';
       label.append(control);
       if(field.suggestions?.length && control.tagName==='INPUT'){
@@ -237,6 +240,9 @@ function editFields(title, fields, confirmLabel=t('save')) {
       return control;
     });
     const done = accepted => {
+      if(accepted)controls.forEach((control,index)=>{
+        if(fields[index].trim)control.value=control.value.trim();
+      });
       if(accepted && !controls.every(control=>control.reportValidity()))return;
       const values = accepted ? controls.map(control => control.value) : null;
       dialog.close();
@@ -903,7 +909,8 @@ function drawOpenTabs(){
   }
   if(!openWindows){root.append(text('p',t('loading'),'meta'));return;}
   const query=$('openTabsSearch').value;
-  const windows=filterOpenTabs(openWindows,query,LOCALE);
+  const withNotesOnly=$('openTabsWithNotes').checked;
+  const windows=filterOpenTabs(openWindows,query,LOCALE,withNotesOnly);
   const agents=agentTabs(openWindows,state.settings.agent_tab_groups?.split(',')||['Claude','Codex','Gemini','Agent'])
     .flatMap(window=>window.tabs.map(tab=>({...tab,windowId:window.id})));
   const agentIds=new Set(agents.map(tab=>tab.id));
@@ -915,7 +922,7 @@ function drawOpenTabs(){
     await message('close-agent-tabs',{tabIds:agents.map(tab=>tab.id)});
     await loadOpenTabs();
   }));
-  if(!windows.length)root.append(text('p',t(query.trim()?'emptySearch':'emptyOpenTabs'),'meta'));
+  if(!windows.length)root.append(text('p',t(query.trim()||withNotesOnly?'emptySearch':'emptyOpenTabs'),'meta'));
   for(const {id,number,tabs} of windows){
     const card=text('article','','group open-window');
     const head=text('div','','grouphead');
@@ -950,7 +957,7 @@ function openTabRow(tab){
   info.append(activate);
   if(tab.note){
     const note=text('span','','meta open-tab-note');
-    note.append(text('strong',t('aiNote')),' ',tab.note);
+    note.append(text('strong',t('tabNote')),' ',tab.note);
     info.append(note);
   }
   const close=iconButton('✕',t('closeOpenTab',title),async()=>{
@@ -961,6 +968,17 @@ function openTabRow(tab){
   row.append(icon,info);
   if(tab.duplicate)row.append(text('span',t('duplicateOpenTab'),'group-badge'));
   if(tab.agent)row.append(text('span',t('agentBadge'),'group-badge'));
+  if(savedUrl(tab.url,true)){
+    const edit=iconButton('✎',t('editNote'),async()=>{
+      const answer=await editFields(t('editNote'),[{label:t('tabNote'),value:tab.note,
+        multiline:true,required:true,trim:true,maxLength:MAX_TEXT_LENGTH}]);
+      if(!answer)return;
+      await message('edit-open-tab-note',{tabId:tab.id,url:tab.url,text:answer[0]});
+      await loadOpenTabs();
+    });
+    edit.id='edit-open-tab-note-'+tab.id;
+    row.append(edit);
+  }
   row.append(close);
   return row;
 }
@@ -2540,6 +2558,7 @@ document.querySelector('.filters').append(siteBadge,siteScope);
 
 $('search').value=state.query;
 $('openTabsSearch').addEventListener('input',drawOpenTabs);
+$('openTabsWithNotes').addEventListener('change',drawOpenTabs);
 let searchTimer;
 $('search').addEventListener('input',e=>{
   const match=e.target.value.match(/(?:^|\s)site:([^\s]+)/i);

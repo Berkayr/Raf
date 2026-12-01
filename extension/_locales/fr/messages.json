@@ -2278,6 +2278,9 @@
  "searchOpenTabs": {
   "message": "Rechercher dans les onglets ouverts…"
  },
+ "searchOpenTabsWithNotes": {
+  "message": "Rechercher des titres, des adresses ou des notes…"
+ },
  "emptyOpenTabs": {
   "message": "Aucun onglet ouvert."
  },
@@ -2494,6 +2497,12 @@
  },
  "aiPlanSnapshotRequired": {
   "message": "Copiez la liste des onglets avant d’examiner un plan."
+ },
+ "cleanupQuickReview": {
+  "message": "Vérifier les doublons exacts et les onglets vides"
+ },
+ "cleanupNoCopy": {
+  "message": "Il ne reste aucune autre copie exacte ouverte"
  },
  "cleanupNewList": {
   "message": "Actualiser la liste des onglets"

@@ -91,14 +91,17 @@ async function browser(t, tabs, {consent = true, settings = {}} = {}) {
     failClose: fn => { failClose = fn; }, cancelClose: fn => { cancelClose = fn; }};
 }
 
-test('explicit consent and the Raf library sender are required for tab reviews', async t => {
+test('tab reviews and note edits require consent and the Raf library sender', async t => {
   const mock = await browser(t, [tab(1, 'https://a.test/')], {consent: false});
   for (const type of ['cleanup-list', 'cleanup-preview', 'ai-tab-snapshot', 'ai-plan-preview', 'apply-tab-preview']) {
     assert.equal((await mock.send(type)).ok, false);
   }
+  const note = {tabId:1, url:'https://a.test/', text:'Review the page'};
+  assert.equal((await mock.send('edit-open-tab-note', note)).ok, false);
   assert.deepEqual(mock.calls, []);
   assert.equal((await mock.send('set-consent', {snapshots: false})).ok, true);
   assert.equal((await mock.send('cleanup-list', {}, {...mock.sender, url: 'chrome-extension://raf/other.html'})).ok, false);
+  assert.equal((await mock.send('edit-open-tab-note', note, {...mock.sender, url: 'chrome-extension://raf/other.html'})).ok, false);
   assert.equal((await mock.send('cleanup-list')).ok, true);
   assert.ok(mock.sessionData.rafTabReviews);
   assert.equal((await mock.send('set-consent', {snapshots: null})).ok, true);
@@ -153,6 +156,28 @@ test('a failed group save leaves addressed and blank tabs open', async t => {
   assert.match(response.error, /disk failure/);
   assert.deepEqual(mock.removed, []);
   assert.ok(mock.calls.includes('move_to_trash'));
+});
+
+test('quick cleanup leaves the last exact copy open if its keeper disappears', async t => {
+  const mock = await browser(t, [
+    tab(1, 'https://a.test/'), tab(2, 'https://a.test/', {windowId: 2}),
+    tab(3, 'https://b.test/'), tab(4, 'https://b.test/'),
+    tab(5, 'https://c.test/'), tab(6, 'https://c.test/'), tab(7, 'about:blank')
+  ]);
+  const {result: {listId}} = await mock.send('cleanup-list');
+  mock.open.get(4).url = 'https://b.test/?utm_source=test';
+  const {result: review} = await mock.send('cleanup-preview', {listId, tabIds:[1,3,5,7], quick:true});
+  assert.deepEqual(review.close.map(({tab}) => tab.id),[1,5,7]);
+  assert.deepEqual(review.rejected.map(({tab,reason}) => [tab.id,reason]),[[3,'no-copy']]);
+  assert.deepEqual(mock.removed,[]);
+
+  mock.beforeCreate(() => mock.open.delete(6));
+  const {result} = await mock.send('apply-tab-preview', {previewId: review.previewId});
+  assert.equal(result.closed,2);
+  assert.equal(result.skipped,2);
+  assert.deepEqual(mock.removed,[1,7]);
+  assert.deepEqual(mock.undo().tabs,[{url:'https://a.test/',opened:false}]);
+  assert.equal(mock.open.has(5),true);
 });
 
 test('AI plan uses the copied snapshot, discards stale actions and applies groups and ordering after confirmation', async t => {
@@ -270,4 +295,40 @@ test('AI note review skips blank pages and tabs navigating to a different addres
   assert.equal(copied.tabs.length, 2);
   assert.deepEqual(review.note, []);
   assert.deepEqual(review.rejected.map(({reason}) => reason), ['unavailable', 'unavailable']);
+});
+
+test('a note written in Open tabs is editable and follows the exact page across sessions', async t => {
+  const url = 'https://example.test/article';
+  const mock = await browser(t, [
+    tab(1, url), tab(2, url, {windowId: 2}), tab(3, url + '?edition=2')
+  ]);
+  const notes = async () => (await mock.send('list-open-tabs')).result
+    .flatMap(window => window.tabs).map(({note}) => note);
+  const edit = (id, text) => mock.send('edit-open-tab-note', {tabId:id, url, text});
+  assert.equal((await edit(1, '  Review the introduction  ')).ok, true);
+  assert.deepEqual(await notes(), ['Review the introduction', undefined, 'Review the introduction']);
+  assert.equal((await edit(2, 'Read the conclusion')).ok, true);
+  assert.equal((await edit(2, '   ')).ok, false);
+  mock.open.delete(1);
+  mock.open.delete(2);
+  mock.open.set(4, tab(4, url));
+  await mock.restart();
+  assert.deepEqual(await notes(), [undefined, 'Read the conclusion']);
+  assert.doesNotMatch(JSON.stringify((await mock.send('ai-tab-snapshot')).result), /Read the conclusion/);
+});
+
+test('an open-tab note is not saved for a stale page or a private tab', async t => {
+  const oldUrl = 'https://example.test/old';
+  const privateUrl = 'https://example.test/private';
+  const mock = await browser(t, [
+    tab(1, 'https://example.test/new'),
+    tab(2, oldUrl, {pendingUrl:'https://example.test/next'}),
+    tab(3, privateUrl, {windowId: 3, incognito: true}),
+    tab(4, oldUrl), tab(5, privateUrl)
+  ]);
+  for (const [tabId, url] of [[1, oldUrl], [2, oldUrl], [3, privateUrl]]) {
+    assert.equal((await mock.send('edit-open-tab-note', {tabId, url, text:'Stale note'})).ok, false);
+  }
+  const {result} = await mock.send('list-open-tabs');
+  assert.deepEqual(result.flatMap(window => window.tabs).filter(({note}) => note), []);
 });

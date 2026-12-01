@@ -2165,6 +2165,9 @@
  "searchOpenTabs": {
   "message": "ابحث في علامات التبويب المفتوحة…"
  },
+ "searchOpenTabsWithNotes": {
+  "message": "ابحث في العناوين أو الروابط أو الملاحظات…"
+ },
  "emptyOpenTabs": {
   "message": "لا توجد علامات تبويب مفتوحة."
  },
@@ -2381,6 +2384,12 @@
  },
  "aiPlanSnapshotRequired": {
   "message": "انسخ قائمة علامات التبويب قبل مراجعة الخطة."
+ },
+ "cleanupQuickReview": {
+  "message": "راجع النسخ المكررة المطابقة وعلامات التبويب الفارغة"
+ },
+ "cleanupNoCopy": {
+  "message": "لم تعد هناك نسخة أخرى مطابقة مفتوحة"
  },
  "cleanupNewList": {
   "message": "تحديث قائمة علامات التبويب"

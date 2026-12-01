@@ -2278,6 +2278,9 @@
  "searchOpenTabs": {
   "message": "खुले टैब में खोजें…"
  },
+ "searchOpenTabsWithNotes": {
+  "message": "शीर्षक, पते या नोट खोजें…"
+ },
  "emptyOpenTabs": {
   "message": "कोई टैब खुला नहीं है।"
  },
@@ -2494,6 +2497,12 @@
  },
  "aiPlanSnapshotRequired": {
   "message": "योजना की समीक्षा से पहले टैब सूची कॉपी करें।"
+ },
+ "cleanupQuickReview": {
+  "message": "बिल्कुल एक जैसे और खाली टैब की समीक्षा करें"
+ },
+ "cleanupNoCopy": {
+  "message": "अब कोई दूसरी हूबहू प्रति खुली नहीं है"
  },
  "cleanupNewList": {
   "message": "टैब सूची रीफ़्रेश करें"

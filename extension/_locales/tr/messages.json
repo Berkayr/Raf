@@ -2278,6 +2278,9 @@
  "searchOpenTabs": {
   "message": "Açık sekmelerde ara…"
  },
+ "searchOpenTabsWithNotes": {
+  "message": "Başlık, adres veya not ara…"
+ },
  "emptyOpenTabs": {
   "message": "Açık sekme yok."
  },
@@ -2494,6 +2497,12 @@
  },
  "aiPlanSnapshotRequired": {
   "message": "Planı incelemeden önce sekme listesini kopyalayın."
+ },
+ "cleanupQuickReview": {
+  "message": "Birebir kopyaları ve boş sekmeleri incele"
+ },
+ "cleanupNoCopy": {
+  "message": "Birebir aynı adresli başka bir sekme artık açık değil"
  },
  "cleanupNewList": {
   "message": "Sekme listesini yenile"

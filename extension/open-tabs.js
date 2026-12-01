@@ -15,7 +15,7 @@ export function updateOpenTabCount(status, windows, threshold) {
   if (status.textContent !== message) status.textContent = message;
 }
 
-export function filterOpenTabs(windows, query, locale) {
+export function filterOpenTabs(windows, query, locale, withNotesOnly = false) {
   const term = query.trim().toLocaleLowerCase(locale);
   const firstWindowByUrl = new Map();
   const duplicates = new Set();
@@ -29,8 +29,8 @@ export function filterOpenTabs(windows, query, locale) {
   return windows.map(({id, tabs}, index) => ({
     id,
     number: index + 1,
-    tabs: tabs.filter(({title, url}) => [title, url].some(value =>
-      value.toLocaleLowerCase(locale).includes(term)))
+    tabs: tabs.filter(({title, url, note}) => (!withNotesOnly || note) &&
+      (!term || [title, url, note].some(value => value?.toLocaleLowerCase(locale).includes(term))))
       .map(tab => ({...tab, duplicate: duplicates.has(tab.url)}))
   })).filter(window => window.tabs.length);
 }
@@ -46,6 +46,20 @@ export function cleanupChoices({domains, duplicates, blank}, query, locale) {
     duplicates: entries(duplicates.map(({key, keep, extras}) => ({key, keep, tabs: extras}))),
     blank: blank.filter(matches)
   };
+}
+
+export function quickCleanupIds({duplicates, blank}) {
+  const ids = blank.filter(tab => !tab.protectionReason).map(tab => tab.id);
+  for (const {keep, extras} of duplicates) {
+    const stable = [keep, ...extras].filter(tab => tab.url &&
+      (!tab.pendingUrl || tab.pendingUrl === tab.url));
+    const retained = new Set(stable.filter(tab => tab.protectionReason).map(tab => tab.url));
+    for (const tab of stable) {
+      if (retained.has(tab.url) && !tab.protectionReason) ids.push(tab.id);
+      retained.add(tab.url);
+    }
+  }
+  return ids;
 }
 
 export function agentTabs(windows, names = []) {

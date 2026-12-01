@@ -2278,6 +2278,9 @@
  "searchOpenTabs": {
   "message": "Search open tabs…"
  },
+ "searchOpenTabsWithNotes": {
+  "message": "Search titles, addresses or notes…"
+ },
  "emptyOpenTabs": {
   "message": "There are no open tabs."
  },
@@ -2494,6 +2497,12 @@
  },
  "aiPlanSnapshotRequired": {
   "message": "Copy the tab list before reviewing a plan."
+ },
+ "cleanupQuickReview": {
+  "message": "Review exact duplicates and blank tabs"
+ },
+ "cleanupNoCopy": {
+  "message": "No other exact copy is still open"
  },
  "cleanupNewList": {
   "message": "Refresh tab list"

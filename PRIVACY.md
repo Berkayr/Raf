@@ -9,7 +9,7 @@ Raf is a local-first tab and window manager for Chromium-based browsers and Fire
 Raf reads browser data only to provide local tab management features initiated or enabled by the user:
 
 - **Saved tabs and windows:** When the user saves all windows, a single window, selected tabs, a tab group, or tabs via context menus or keyboard shortcuts, Raf reads each eligible non-incognito tab's URL, title, window identifier, selection/highlight state, and tab group metadata (such as group membership, title, color, and collapsed state via `tabs` and `tabGroups`). If tracking-parameter cleaning is enabled in settings, Raf strips recognized tracking parameters locally when saving.
-- **Open tabs review:** Raf lists tabs in normal windows and uses their positions, group membership, last-access times and active, pinned and audible states to identify duplicates and protect tabs during cleanup. Review and clipboard actions keep temporary tab records in browser session storage so Raf can check a proposed change against the current tabs before applying it. Raf saves approved AI notes in the browser profile's local extension storage with a SHA-256 digest of the exact page address. The note appears whenever that address is open in that profile. Raf omits these notes from AI clipboard copies, library exports and Markdown sync.
+- **Open tabs review:** Raf lists tabs in normal windows and uses their positions, group membership, last-access times and active, pinned and audible states to identify duplicates and protect tabs during cleanup. Review and clipboard actions keep temporary tab records in browser session storage so Raf can check a proposed change against the current tabs before applying it. Raf saves notes you write in Open tabs or approve from AI plans in the browser profile's local extension storage with a SHA-256 digest of the exact page address. The note appears whenever that address is open in that profile. Raf omits these notes from AI clipboard copies, library exports and Markdown sync.
 - **Context-menu actions:** When the user chooses the context-menu action to save a link, Raf reads the target link URL (`linkUrl`). When the user chooses to exclude a domain, Raf reads the current tab's hostname and adds it to the local excluded-domains list.
 - **Live-bound windows (user-initiated):** When the user binds a saved group to an open normal browser window, Raf monitors tab creation, URL/title updates, moves, attachments, detachments, and removals in that bound window to keep the saved group synchronized locally.
 - **Automatic window snapshots (off by default):** Only if the user explicitly enables automatic window snapshots, Raf tracks eligible tab URLs and titles in open normal windows so it can save local recovery snapshots when a window closes and at the configured autosave interval.
@@ -59,7 +59,7 @@ If and only if the user grants the optional `scripting` and `https://www.youtube
 
 ## 7. Local Favicon Cache
 
-On Chromium-based browsers, Raf displays icons for saved tabs and sites by referencing the browser's built-in local favicon cache (`/_favicon/` extension endpoint and `chrome://favicon` within the extension Content Security Policy). Raf never fetches favicons from external websites or third-party icon services. On Firefox, where no local browser favicon endpoint is available to extensions, favicon images are hidden rather than fetched over the network.
+On Chromium-based browsers, Raf displays icons for saved tabs and sites through the browser's built-in local favicon cache (`/_favicon/` extension endpoint). Raf never fetches favicons from external websites or third-party icon services. On Firefox, Raf hides favicon images.
 
 ## 8. No Sharing, Sale, Analytics, or Telemetry
 
@@ -75,7 +75,7 @@ On Chromium-based browsers, Raf displays icons for saved tabs and sites by refer
 All data remains on the user's device under the user's control:
 
 - **Removing tabs and groups:** Removing a group moves it to the local Raf Trash. A daily local cleanup alarm (`daily-cleanup`) prunes Trash items older than the configured retention period (`trash_retention`, 30 days by default). Users can restore items or click **Empty trash** at any time to permanently delete trashed groups immediately.
-- **Deleting all Browser storage data:** In **Browser storage** mode, **Settings > Storage & sync > Delete all data** permanently erases all groups, folders, settings, trash entries, and snapshots stored in IndexedDB and clears approved notes for open pages after the user types `DELETE` to confirm.
+- **Deleting all Browser storage data:** In **Browser storage** mode, **Settings > Storage & sync > Delete all data** permanently erases all groups, folders, settings, trash entries, and snapshots stored in IndexedDB and clears notes for open pages after the user types `DELETE` to confirm.
 - **Deleting Local helper data:** In **Local helper** mode, all records live as files inside the user's chosen local data folder and can be deleted from the Raf interface or directly in the operating system file manager. Note that the helper protocol does not expose a single bulk-wipe command for all historical snapshots and ZIP backups; users who want to erase snapshot and backup history in helper mode can delete the corresponding subdirectories directly inside their local data folder.
 
 ## 10. Exporting Data
@@ -95,7 +95,7 @@ Both actions write to your system clipboard. Review the text before sharing. An 
 
 ## 11. Withdrawing Consent and Revoking Permissions
 
-- Users can withdraw consent at any time via **Settings > Privacy > Withdraw consent**. Withdrawing consent clears approved notes for open pages and immediately stops window tracking, live-window synchronization, and automatic snapshot alarms. Existing saved groups remain accessible in the library so the user can still view, export, or delete them, while new tab-saving actions pause until consent is granted again. The Markdown folder copy stops and Raf forgets the folder; files already written stay there.
+- Users can withdraw consent at any time via **Settings > Privacy > Withdraw consent**. Withdrawing consent clears notes for open pages and immediately stops window tracking, live-window synchronization, and automatic snapshot alarms. Existing saved groups remain accessible in the library so the user can still view, export, or delete them, while new tab-saving actions pause until consent is granted again. The Markdown folder copy stops and Raf forgets the folder; files already written stay there.
 - Users can toggle **Automatic window snapshots** off independently under **Settings > Privacy** without withdrawing consent for manual tab saving.
 - Optional permissions (`nativeMessaging`, `bookmarks`, `readingList`, `scripting`, and `https://www.youtube.com/*`) can be revoked at any time in the browser's extension management settings.
 

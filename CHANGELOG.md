@@ -7,6 +7,8 @@ All notable changes are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Write or edit a page note with the pencil beside a tab in **Open tabs**. Search and **With notes** work with both your notes and notes approved from AI plans.
+- Review exact duplicates and blank tabs across all normal windows in one step from **Open tabs → Clean up**.
 - Approved notes from pasted AI plans appear under matching addresses in **Open tabs**, including after reopening the page in a later browser session.
 - Live open tab count across normal windows, with an adjustable warning in **Open tabs**.
 - Light, dark and system themes, nine accent colours plus a custom colour, and tinted, coloured or

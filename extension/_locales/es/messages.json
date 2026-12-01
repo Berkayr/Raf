@@ -2278,6 +2278,9 @@
  "searchOpenTabs": {
   "message": "Buscar en las pestañas abiertas…"
  },
+ "searchOpenTabsWithNotes": {
+  "message": "Buscar títulos, direcciones o notas…"
+ },
  "emptyOpenTabs": {
   "message": "No hay pestañas abiertas."
  },
@@ -2494,6 +2497,12 @@
  },
  "aiPlanSnapshotRequired": {
   "message": "Copia la lista de pestañas antes de revisar el plan."
+ },
+ "cleanupQuickReview": {
+  "message": "Revisar duplicados exactos y pestañas en blanco"
+ },
+ "cleanupNoCopy": {
+  "message": "Ya no queda abierta otra copia exacta"
  },
  "cleanupNewList": {
   "message": "Actualizar la lista de pestañas"

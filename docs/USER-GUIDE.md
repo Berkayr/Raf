@@ -62,7 +62,7 @@ The library is the place to find and manage saved groups and tabs.
 ### Sidebar views
 
 - **All** shows active groups; **Starred** shows starred groups; **Sites** groups saved tabs by site; **Archive** shows archived groups.
-- **Open tabs** lists current tabs by browser window after you give Raf access. Search by title or address, click a tab to switch to it, or use its close button. **Save window** runs the usual save and close action for that window. Tabs with the same address in different windows are marked **Duplicate**. Private windows are excluded.
+- **Open tabs** lists current tabs by browser window after you give Raf access. Search by title, address or note. Select **With notes** to show only tabs that have a note, with or without a search term. Click a tab to switch to it or use its close button. **Save window** runs the usual save and close action for that window. Tabs with the same address in different windows are marked **Duplicate**. Private windows are excluded.
   The total covers every normal window, even while you search. The view warns when the total exceeds 30. To change it, open **Settings → General → Open tab warning threshold (0 = off)** and select **Save**. Raf keeps this preference in the current browser profile. With the warning off, the total still updates.
 - **Ready to delete** lists cleanup candidates, and **Empty groups** lists groups without tabs.
 - **Statistics** summarizes groups, tabs, sites, duplicates, unopened or stale tabs, imports without dates, and activity.
@@ -72,13 +72,19 @@ The library is the place to find and manage saved groups and tabs.
 
 ### Review open tabs
 
-In **Open tabs**, turn on **Clean up**. Select individual tabs or a group of duplicates, blank pages or tabs from one domain. Choose **Review** to see which tabs can close and why others will stay open. **Save and close** saves addressed tabs in one library group per window. **Undo last save** in the library toolbar reopens the addressed tabs Raf closed. Blank pages close without a saved copy.
+In **Open tabs**, turn on **Clean up**. Search by title or address, then select individual tabs or a group of duplicates, blank pages or tabs from one domain. Choose **Review** to see which tabs can close and why others will stay open. **Save and close** saves addressed tabs in one library group per window. **Undo last save** in the library toolbar reopens the addressed tabs Raf closed. Blank pages close without a saved copy.
+
+Choose **Review exact duplicates and blank tabs** to preview eligible tabs from all normal windows in one step, even while the list is filtered by search. Raf compares complete addresses, including query parameters and fragments, and checks that another exact copy is still open before closing a duplicate. Select **Save and close** to apply the preview.
 
 Set **Settings → General → Never close these sites** to protect a domain and its subdomains during cleanup. Active, pinned and audible tabs and Raf pages are also protected.
 
 To ask an AI for a plan, first set **Settings → AI → Hide from AI** for any domains you want to omit. In **Open tabs**, choose **Copy tab list for AI** and paste the list into the AI service of your choice. In the same Raf view, choose **Paste AI plan**, paste the reply and select **Review AI plan**. Check the proposed closures, groups, ordering and notes, then choose **Apply plan**.
 
-To see why a tab is open, ask for a `note` action with its `tabId`, `url` and a short `reason`. You can apply a plan containing only notes. Approved notes appear below the exact page address in the regular **Open tabs** list, including when you reopen the same address after restarting the browser. Approve another note for that address to replace it. Notes stay in this browser profile and are omitted from copied AI tab lists and library exports. **Settings → Privacy → Withdraw consent** clears these notes and pauses access to open tabs. Explanations attached to other actions stay in the preview.
+### Notes on open tabs
+
+In the regular **Open tabs** list, choose the pencil (**Add / edit note**) next to a page. Write why you kept it in **Tab note** (up to 300 characters) and choose **Save**. You can also ask for a `note` action with the tab's `tabId`, `url` and a short `reason`, then apply a plan containing only that note. Explanations attached to other actions stay in the preview.
+
+Raf shows one note per exact page address, including when you reopen the page after restarting the browser. Edit the note or approve a new one for that address to replace its text. Notes stay in this browser profile and are omitted from copied AI tab lists and library exports. **Settings → Privacy → Withdraw consent** clears these notes and pauses access to open tabs.
 
 ### Folders and tags
 

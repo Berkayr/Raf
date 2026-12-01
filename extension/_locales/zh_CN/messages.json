@@ -2278,6 +2278,9 @@
  "searchOpenTabs": {
   "message": "搜索打开的标签页…"
  },
+ "searchOpenTabsWithNotes": {
+  "message": "搜索标题、网址或备注…"
+ },
  "emptyOpenTabs": {
   "message": "没有打开的标签页。"
  },
@@ -2494,6 +2497,12 @@
  },
  "aiPlanSnapshotRequired": {
   "message": "请先复制标签页列表，再检查方案。"
+ },
+ "cleanupQuickReview": {
+  "message": "检查完全重复的标签页和空白标签页"
+ },
+ "cleanupNoCopy": {
+  "message": "已没有其他完全相同的标签页处于打开状态"
  },
  "cleanupNewList": {
   "message": "刷新标签页列表"

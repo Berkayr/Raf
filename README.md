@@ -59,7 +59,8 @@ How to use every feature: **[docs/USER-GUIDE.md](docs/USER-GUIDE.md)**.
   tab, a whole group or a selection later, as sleeping tabs that load only when you click them.
   **Open tabs** shows the total across normal browser windows and warns above 30 tabs by default.
   Change the threshold or disable the warning in **Settings → General → Open tab warning threshold (0 = off)**.
-  Apply a note from a pasted AI plan to see why a tab is open in **Open tabs**, even after opening the same address again in a later browser session.
+  In **Open tabs → Clean up**, review exact duplicates and blank tabs across all windows in one step.
+  Use the pencil beside an open tab to write why you kept it, or approve a note from an AI plan. Raf shows the note when you reopen the same address, even after restarting the browser. Search the note text or choose **With notes** to find those tabs.
 - **Find things again.** Folders, tags, colours, stars, notes and reminders; a search across
   titles, addresses and notes; a timeline; and a **Sites** view that lists every site you saved —
   for example every YouTube video, whichever group it is in.

@@ -7,6 +7,7 @@ import {t} from './i18n.js';
 class Node extends EventTarget {
   children = [];
   value = '';
+  checked = false;
   constructor(tag) { super(); this.tag = tag; }
   append(...nodes) { this.children.push(...nodes); }
   replaceChildren(...nodes) { this.children = nodes; }
@@ -16,6 +17,7 @@ class Node extends EventTarget {
     ]);
   }
   querySelector() { return this.error ??= new Node('div'); }
+  setAttribute(name,value) { this[name] = value; }
   showModal() { this.open = true; }
   close() { if (this.open) this.dispatchEvent(new Event('close')); this.open = false; }
   contains(node) { return this.children.includes(node); }
@@ -58,6 +60,27 @@ function setup(test, responses, clipboard = {}) {
 const tab = {id:1, title:'Article', url:'https://example.test/a'};
 const pinned = {id:2, title:'Reference', url:'https://example.test/b', protectionReason:'pinned'};
 
+test('the AI notes filter is available in the regular list and hides during cleanup', async test => {
+  const {get,ui,errors} = setup(test,{
+    'cleanup-list': {groups:{blank:[],duplicates:[],domains:[]}}
+  });
+  assert.equal(get('NotesFilter').hidden,false);
+  assert.equal(get('Search').placeholder,t('searchOpenTabsWithNotes'));
+  get('WithNotes').checked = true;
+  get('Cleanup').checked = true;
+  get('Cleanup').dispatchEvent(new Event('change'));
+  await settle();
+  assert.equal(get('NotesFilter').hidden,true);
+  assert.equal(get('Search')['aria-label'],t('searchOpenTabs'));
+  get('Cleanup').checked = false;
+  get('Cleanup').dispatchEvent(new Event('change'));
+  assert.equal(get('NotesFilter').hidden,false);
+  assert.equal(get('WithNotes').checked,true);
+  ui.setAvailable(false);
+  assert.equal(get('NotesFilter').hidden,true);
+  assert.deepEqual(errors,[]);
+});
+
 test('cleanup reviews the selected group, shows protected tabs and waits for confirmation', async test => {
   const {get,requests,errors} = setup(test,{
     'cleanup-list': {listId:'list-1',groups:{
@@ -91,6 +114,37 @@ test('cleanup reviews the selected group, shows protected tabs and waits for con
   assert.equal(requests[2][1].previewId,'preview-1');
   assert.equal(requests[2][1].scope,requests[0][1].scope);
   assert.equal(get('Result').textContent,t('cleanupResult',1,1));
+  assert.deepEqual(errors,[]);
+});
+
+test('quick cleanup opens a preview across the tab list without changing manual selections', async test => {
+  const extra = {...tab,id:3};
+  const blank = {id:4,url:'about:blank'};
+  const {get,requests,errors} = setup(test,{
+    'cleanup-list': {listId:'list-1',groups:{
+      blank:[blank],duplicates:[{key:tab.url,keep:tab,extras:[extra]}],
+      domains:[{domain:'example.test',tabs:[tab,extra,pinned]}]
+    }},
+    'cleanup-preview': {previewId:'preview-1',close:[{tab:extra},{tab:blank}],rejected:[]}
+  });
+  assert.equal(get('QuickReview').disabled,true);
+  get('Cleanup').checked = true;
+  get('Cleanup').dispatchEvent(new Event('change'));
+  await settle();
+  get('Search').value = 'Reference';
+  get('Search').dispatchEvent(new Event('input'));
+  const [,reference] = get('CleanupList').querySelectorAll('input');
+  reference.checked = true;
+  reference.dispatchEvent(new Event('change'));
+  get('QuickReview').click();
+  await settle();
+  assert.deepEqual(requests.map(([type]) => type),['cleanup-list','cleanup-preview']);
+  assert.deepEqual(requests[1][1].tabIds,[4,3]);
+  assert.equal(requests[1][1].quick,true);
+  assert.match(get('ReviewBody').text,/about:blank/);
+  assert.equal(get('ReviewApply').disabled,false);
+  get('ReviewCancel').click();
+  assert.equal(reference.checked,true);
   assert.deepEqual(errors,[]);
 });
 

@@ -610,10 +610,12 @@ async function control(request, sender) {
     case 'cleanup-preview':
     case 'ai-tab-snapshot':
     case 'ai-plan-preview':
+    case 'edit-open-tab-note':
     case 'apply-tab-preview': {
       if(!(await policy.read()).permitted)throw Error(t('reviewConsent'));
       const page=sender.url.split(/[?#]/,1)[0];
       if(page!==libraryUrl)throw Error(t('errInvalidRequest'));
+      if(request.type==='edit-open-tab-note')return tabActions.editNote(request);
       return tabActions.run(request,sender);
     }
     case 'focus-open-tab':

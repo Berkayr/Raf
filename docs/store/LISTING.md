@@ -18,17 +18,17 @@ Raf is a local-first tab and window manager for Chromium browsers and Firefox. S
 PROMINENT BROWSING DATA DISCLOSURE
 To function as a tab manager, Raf reads and processes browsing data from open non-incognito tabs: specifically tab URLs, tab titles, and tab group metadata. On first install, Raf presents a local consent screen before saving any tabs. Automatic window snapshots are turned off by default and only run if you opt in. Incognito windows are never saved or monitored. By default, all data stays on your device inside the browser's local IndexedDB storage. If you optionally install the local Python helper and grant permission, Raf writes plain Markdown files to a folder you choose on your own computer. Raf operates no servers and never transmits your browsing data over the network.
 
-Raf is free and MIT-licensed. Donations are optional. All features are included.
+Raf is free and MIT-licensed. All features are included.
 
 KEY FEATURES
-- Review open tabs by window, domain or duplicate address. Preview a cleanup before choosing Save and close. Raf saves addressed tabs by window. Undo last save reopens those closed tabs. Blank pages close without a saved copy.
+- Review open tabs by window or domain, or preview exact duplicates and blank tabs together. Choose Save and close to apply the preview. Raf saves addressed tabs by window. Undo last save reopens those closed tabs. Blank pages close without a saved copy.
 - Optionally copy a tab list to your clipboard for AI-assisted organization. Hide selected domains in Settings. Review the text before you paste it into an external service. A saved group copy can include its name, titles and URLs. The open-tab list also includes tab state and masks some sensitive text. Paste a returned plan into Raf to review proposed changes before applying them.
 - Save and close tabs: Save all open windows, the current window, selected tabs, a tab group, tabs to the left or right, or a single tab or link from the toolbar button, keyboard shortcuts, or context menus. Undo the last save in one click.
 - Reopen on your terms: Restore a single tab, selected tabs, or multiple groups in the background, in a new window, or as tab groups. Restored tabs can start discarded (sleeping) until clicked, with configurable confirmation thresholds and batch opening.
 - Organize and search: Group tabs into nested folders, add tags, colors, stars, locks, archives, priorities, statuses, due dates, and notes. Search titles, URLs, and notes, browse by timeline, or use the Sites view to list every saved tab from a domain across all groups. Type `raf` in the address bar to jump to saved groups.
 - Reminders and live windows: Set local snooze reminders on a group or tab, or bind a saved group to an open normal browser window so tab changes stay synchronized locally.
 - Safety and portability: Deleted groups go to a local Trash with configurable retention. Export and import your groups, folders, and settings as JSON, export visible groups as standalone HTML, or import from OneTab text exports, browser bookmarks, or the browser Reading List.
-- Optional local Markdown files: Use Browser storage out of the box with zero external setup, sync Markdown files with a folder you choose (where the browser supports it), or connect the optional open-source Python helper (`nativeMessaging`) to store every group as a plain Markdown file on your disk for local backup, `git`, or file-level sync tools such as Syncthing.
+- Optional local Markdown files: Use Browser storage out of the box with zero external setup, sync Markdown files with a folder you choose (where the browser supports it), or connect the optional open-source Python helper to store every group as a plain Markdown file on your disk for local backup, Git, or file-level sync tools such as Syncthing.
 - Customizable and multilingual: Light, dark, or system theme, accent colors, optional local background image, compact or comfortable density, and seven interface languages (English, Turkish, Spanish, French, Arabic with RTL layout, Hindi, and Simplified Chinese).
 
 ---
@@ -123,7 +123,7 @@ Raf transmits no data off the user's device. Because Chrome Web Store requires d
 | Personal communications | **No** | Raf never reads emails, messages, or chat content. |
 | Location | **No** | Raf never reads geolocation or IP address data. |
 | **Web history** | **Yes** | Raf reads and locally stores the URLs and titles of non-incognito tabs and windows that the user reviews for cleanup, copies to the clipboard, saves, binds as a live window, imports from bookmarks/reading list, or opts into snapshotting, solely to organize, search, and reopen them on the user's device. Nothing is sent over the network. |
-| User activity | **No** | Raf does not track clicks, keystrokes, scrolling, or browsing behavior across web pages. |
+| **User activity** | **Yes** | Raf processes browser-supplied tab state (such as active, pinned, and audible) during local tab review. The optional open-tab clipboard copy also includes tab last-access times when the browser provides them. |
 | **Website content** | **Yes** | Only with the optional `scripting` and `https://www.youtube.com/*` permissions: the playback position in seconds (`video.currentTime`) on `https://www.youtube.com/watch` tabs. Raf defines no content scripts and reads no page text, images, audio or video. |
 
 ---
@@ -163,7 +163,7 @@ No account, login credentials, API key, or external companion program is require
    - Search for a saved tab, assign a tag or folder, and click a saved tab or "Open all" to restore it.
 
 3. Review a cleanup and undo it:
-   - Open two tabs with the same HTTPS address, then return to the Raf library. Choose Open tabs -> Clean up. Select the duplicate set and click Review.
+   - Open two tabs with the same HTTPS address, then return to the Raf library. Choose Open tabs -> Clean up -> Review exact duplicates and blank tabs.
    - Verify the proposed closures, then click Save and close. The retained copy stays open. Choose Undo last save in the library toolbar and verify the closed addressed tab reopens.
 
 4. Clipboard review (a local text editor is sufficient):
