@@ -26,7 +26,7 @@ const SECRET_PARAM_RE =
 const PREVIEW_TEXT_KEYS = ['reason', 'note', 'why'];
 const TOP_KEYS = new Set(['schema', 'source', 'summary', 'actions', ...PREVIEW_TEXT_KEYS]);
 const SINGLE_TAB_ACTION_KEYS = new Set(['type', 'tabId', 'url', ...PREVIEW_TEXT_KEYS]);
-const GROUP_ACTION_KEYS = new Set(['type', 'title', 'color', 'tabs', ...PREVIEW_TEXT_KEYS]);
+const GROUP_ACTION_KEYS = new Set(['type', 'title', 'color', 'collapsed', 'tabs', ...PREVIEW_TEXT_KEYS]);
 const ORDER_ACTION_KEYS = new Set(['type', 'tabs', ...PREVIEW_TEXT_KEYS]);
 const GROUP_TAB_KEYS = new Set(['tabId', 'url']);
 
@@ -414,6 +414,9 @@ export function validatePlan(obj) {
       if (isGroup && !COLOR_SET.has(action.color)) {
         errors.push(`actions[${i}].color is invalid`);
       }
+      if (isGroup && 'collapsed' in action && typeof action.collapsed !== 'boolean') {
+        errors.push(`actions[${i}].collapsed must be boolean`);
+      }
       if (
         !Array.isArray(action.tabs) ||
         action.tabs.length === 0 ||
@@ -455,6 +458,7 @@ export function validatePlan(obj) {
         normalizedActions.push({
           type,
           ...(isGroup ? { title: action.title, color: action.color } : {}),
+          ...('collapsed' in action ? { collapsed: action.collapsed } : {}),
           tabs: normTabs,
           ...previewText,
           reason: previewText.reason ?? '',
@@ -604,6 +608,7 @@ export function resolvePlan(plan, tabs = [], settings = {}, context = {}) {
           actionIndex,
           title: action.title,
           color: action.color,
+          ...('collapsed' in action ? { collapsed: action.collapsed } : {}),
           ...previewTextForAction(action),
           tabs: validGroupTabs,
         });

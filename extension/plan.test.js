@@ -64,6 +64,42 @@ it('snapshot omits incognito tabs and opener IDs outside the exported set', () =
 });
 
 describe('validatePlan', () => {
+  it('accepts and resolves the collapsed group from the Sekme example plan', () => {
+    const tabs = ['/a1', '/a2', '/o1', '/o2', '/o3', '/why', '/junk', '/pin'].map((path, index) => ({
+      id: index + 1, url: `https://example.test${path}`, windowId: 1, groupId: -1,
+    }));
+    const ref = (index) => ({ tabId: tabs[index].id, url: tabs[index].url });
+    const example = { schema: PLAN_SCHEMA, source: 'e2e', summary: 's', actions: [
+      { type: 'group', title: 'Grup A', color: 'blue', collapsed: true, tabs: [ref(0), ref(1)], reason: 'research' },
+      { type: 'order', tabs: [ref(4), ref(2), ref(3)], reason: 'sort' },
+      { type: 'note', ...ref(5), reason: 'open because' },
+      { type: 'close', ...ref(6), reason: 'done' },
+      { type: 'close', ...ref(7), reason: 'bad idea' },
+    ] };
+    const result = validatePlan(JSON.stringify(example));
+    assert.equal(result.ok, true);
+    assert.deepEqual(result.plan.actions[0], example.actions[0]);
+    assert.equal(resolvePlan(result.plan, tabs).group[0].collapsed, true);
+  });
+
+  it('preserves explicit expansion and accepts only boolean collapsed values on groups', () => {
+    const tabs = [{ id: 1, url }];
+    const expanded = validatePlan(makePlan([{ ...group(1), collapsed: false }]));
+    assert.equal(expanded.plan.actions[0].collapsed, false);
+    assert.equal(resolvePlan(expanded.plan, tabs).group[0].collapsed, false);
+
+    const omitted = validatePlan(makePlan([group(1)]));
+    assert.ok(!('collapsed' in omitted.plan.actions[0]));
+    assert.ok(!('collapsed' in resolvePlan(omitted.plan, tabs).group[0]));
+
+    for (const collapsed of [0, 'false', null]) {
+      assert.match(validatePlan(makePlan([{ ...group(1), collapsed }])).errors[0], /collapsed must be boolean/);
+    }
+    for (const nonGroup of [action('keep', 1), { type: 'order', tabs: group(1, 2).tabs }]) {
+      assert.match(validatePlan(makePlan([{ ...nonGroup, collapsed: true }])).errors[0], /unknown field: collapsed/);
+    }
+  });
+
   it('accepts each declared action type and normalizes omitted text', () => {
     const plan = makePlan([
       action('close', 1), action('keep', 2),
