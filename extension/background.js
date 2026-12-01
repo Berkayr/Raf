@@ -11,6 +11,7 @@ import {focusBrowserTab} from './tab-opening.js';
 import {agentTabs,saveOrCloseAgentTabs} from './open-tabs.js';
 import {createTabActions} from './tab-actions.js';
 import {sameTabAddress} from './cleanup.js';
+import {devReloadCheck} from './dev-reload.js';
 
 // Handlers displaying text wait for the locale catalog.
 let i18nReady = initI18n(chrome);
@@ -527,6 +528,7 @@ chrome.runtime.onStartup.addListener(()=>{
   exclusive(scheduleAutosave).catch(()=>{});
 });
 chrome.alarms.clear('refresh').catch(()=>{});
+devReloadCheck(chrome).then(state=>state==='absent'?chrome.alarms.clear('dev-reload'):chrome.alarms.create('dev-reload',{periodInMinutes:1})).catch(()=>{});
 exclusive(()=>startTracking(false)).catch(()=>{});
 chrome.contextMenus.onClicked.addListener((info, tab) => {
   if(tab?.incognito)return;
@@ -709,6 +711,7 @@ chrome.runtime.onMessage.addListener((request, sender, reply) => {
   return true;
 });
 chrome.alarms.onAlarm.addListener(async alarm => {
+  if(alarm.name==='dev-reload'){await devReloadCheck(chrome).catch(()=>{});return}
   if(alarm.name.startsWith('reminder:')){
     const [,groupId,tabId]=alarm.name.split(':');
     const notificationId=reminderNotificationId(alarm.name);
