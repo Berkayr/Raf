@@ -1,13 +1,21 @@
 import {t} from './i18n.js';
 import {eligible} from './core.js';
+import {sha256} from './local-store.js';
 import {savedUrl} from './saved-url.js';
 import {groupTabs, isBlank, planClose, protectedReason, recheck, sameTabAddress} from './cleanup.js';
 import {isHiddenTab, resolveOrderMove, resolvePlan, snapshot, validatePlan, wholeGroupId} from './plan.js';
 
 const stateKey = 'rafTabReviews';
+const sessionNotesKey = 'rafOpenTabNotes';
+const pageNotesKey = 'rafOpenPageNotes';
 const validId = id => Number.isSafeInteger(id) && id >= 0;
 const splitSites = sites => typeof sites === 'string' ? sites.split(',') : undefined;
 const sameTab = (before, tab) => sameTabAddress(before, tab) && before.windowId === tab.windowId;
+
+function noteAddress(tab) {
+  if ((tab.pendingUrl && tab.pendingUrl !== tab.url) || isBlank({url: tab.url})) return null;
+  return tab.url;
+}
 const saveable = tab => eligible(tab) && savedUrl(tab.url, true) && (!tab.pendingUrl || tab.pendingUrl === tab.url);
 const closeReason = (tab, settings, context) => protectedReason(tab, settings, context) ||
   (isBlank(tab) || saveable(tab) ? null : 'unavailable');
@@ -46,6 +54,11 @@ function aiReview(plan, copied, fresh, settings, context, api) {
     if (reason) resolved.rejected.push({tab: item.tab, reason});
     return !reason;
   });
+  resolved.note = resolved.note.filter(item => {
+    if (noteAddress(item.tab)) return true;
+    resolved.rejected.push({...item, reason: 'unavailable'});
+    return false;
+  });
   if (!api.tabs.group || !api.tabGroups?.update) {
     resolved.rejected.push(...resolved.group.map(() => ({reason: 'unsupported'})));
     resolved.group = [];
@@ -69,6 +82,7 @@ function byWindow(tabs) {
 export function createTabActions({api, libraryUrl, listWindows, getGroupTitles, getSettings, save}) {
   let states = {};
   const storage = api.storage.session;
+  const local = api.storage.local;
   async function readStates() {
     return storage ? (await storage.get(stateKey))[stateKey] ?? {} : states;
   }
@@ -80,9 +94,44 @@ export function createTabActions({api, libraryUrl, listWindows, getGroupTitles, 
     if (storage) await storage.set({[stateKey]: recent});
     else states = recent;
   }
-  async function clear() {
+  async function clear({forgetNotes = false} = {}) {
     states = {};
     await storage?.remove(stateKey);
+    await storage?.remove(sessionNotesKey);
+    if (forgetNotes) await local.remove(pageNotesKey);
+  }
+  async function readNotes() {
+    return (await local.get(pageNotesKey))[pageNotesKey] ?? {};
+  }
+  async function notesFor(tabs) {
+    const [notes, session] = await Promise.all([readNotes(), storage?.get(sessionNotesKey)]);
+    const hasPageNotes = Object.keys(notes).length > 0;
+    const matched = await Promise.all(tabs.map(async tab => {
+      const address = noteAddress(tab);
+      const note = hasPageNotes && address ? notes[await sha256(address)] : undefined;
+      const legacy = session?.[sessionNotesKey]?.[tab.id];
+      return [tab.id, note ?? (sameTabAddress(legacy, tab) ? legacy.text : undefined)];
+    }));
+    return new Map(matched.filter(([, note]) => note !== undefined));
+  }
+  async function applyNotes(actions, visible) {
+    const current = new Map((await listTabs()).map(tab => [tab.id, tab]));
+    const notes = await readNotes();
+    const noted = new Set();
+    let skipped = 0;
+    for (const {tab, text} of actions) {
+      const fresh = current.get(tab.id);
+      const address = fresh && noteAddress(fresh);
+      if (!address || !sameTab(tab, fresh) || !visible(fresh)) {
+        skipped++;
+        continue;
+      }
+      const key = await sha256(address);
+      notes[key] = text;
+      noted.add(key);
+    }
+    if (noted.size) await local.set({[pageNotesKey]: notes});
+    return {noted: noted.size, skipped};
   }
   async function contextFor(sender) {
     const {never_close_sites, hide_from_ai} = await getSettings();
@@ -178,6 +227,16 @@ export function createTabActions({api, libraryUrl, listWindows, getGroupTitles, 
       if (fresh && visible(fresh)) result.kept++;
       else result.skipped++;
     }
+    if (review.note?.length) {
+      try {
+        const {noted, skipped} = await applyNotes(review.note, visible);
+        result.noted = noted;
+        result.skipped += skipped;
+      } catch (error) {
+        result.skipped += review.note.length;
+        console.warn('Raf tab notes:', error);
+      }
+    }
     return result;
   }
 
@@ -219,14 +278,15 @@ export function createTabActions({api, libraryUrl, listWindows, getGroupTitles, 
         if (!state.copied) return {snapshotRequired: true};
         const review = aiReview(parsed.plan, state.copied, await listTabs(), settings, context, api);
         const previewId = crypto.randomUUID();
-        // Notes and explanatory text belong only to the preview.
+        // Only explicit note actions need their text after approval.
         const close = review.close.map(({tab}) => ({tab}));
         const keep = review.keep.map(({tab}) => ({tab}));
+        const note = review.note.map(({tab, note, reason}) => ({tab, text: note?.trim() || reason.trim()}));
         const group = review.group.map(({title, color, tabs, actionIndex}) => ({
           title, color, tabs: tabs.map(({tab}) => ({tab})), originalSize: parsed.plan.actions[actionIndex].tabs.length
         }));
         const order = review.order.map(({tabs}) => ({tabs: tabs.map(({tabId, tab}) => ({tabId, tab}))}));
-        await writeState(owner, {...state, review: {close, keep, group, order, rejectedCount: review.rejected.length, previewId, ai: true}});
+        await writeState(owner, {...state, review: {close, keep, group, order, note, rejectedCount: review.rejected.length, previewId, ai: true}});
         return {...review, previewId};
       }
       case 'apply-tab-preview': {
@@ -236,5 +296,5 @@ export function createTabActions({api, libraryUrl, listWindows, getGroupTitles, 
       }
     }
   }
-  return {run, clear};
+  return {run, clear, notesFor};
 }

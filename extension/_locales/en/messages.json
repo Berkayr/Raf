@@ -2333,6 +2333,15 @@
  "supportRaf": {
   "message": "Support Raf"
  },
+ "openTabsWarningThreshold": {
+  "message": "Open tab warning threshold (0 = off)"
+ },
+ "openTabsTotal": {
+  "message": "Open tabs across all windows ($1)."
+ },
+ "openTabsAboveThreshold": {
+  "message": "Above your threshold of $1."
+ },
  "agentTabGroups": {
   "message": "Agent tab groups"
  },
@@ -2473,6 +2482,15 @@
  },
  "aiPlanResult": {
   "message": "$1 closed · $2 grouped · $3 reordered · $4 kept · $5 skipped"
+ },
+ "aiTabListNotePrompt": {
+  "message": "To explain why a tab is open, use a note action with tabId, url and reason."
+ },
+ "aiPlanNotesSaved": {
+  "message": "Notes saved: $1"
+ },
+ "aiPlanNoteStorage": {
+  "message": "Raf saves approved notes in this browser profile and shows them when you open the same page address again."
  },
  "aiPlanSnapshotRequired": {
   "message": "Copy the tab list before reviewing a plan."

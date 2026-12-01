@@ -2333,6 +2333,15 @@
  "supportRaf": {
   "message": "Apoyar a Raf"
  },
+ "openTabsWarningThreshold": {
+  "message": "Umbral de aviso de pestañas abiertas (0 = desactivado)"
+ },
+ "openTabsTotal": {
+  "message": "Pestañas abiertas en todas las ventanas ($1)."
+ },
+ "openTabsAboveThreshold": {
+  "message": "Se ha superado tu umbral de $1 pestañas."
+ },
  "agentTabGroups": {
   "message": "Grupos de pestañas de agentes"
  },
@@ -2473,6 +2482,15 @@
  },
  "aiPlanResult": {
   "message": "$1 cerradas · $2 agrupadas · $3 reordenadas · $4 conservadas · $5 omitidas"
+ },
+ "aiTabListNotePrompt": {
+  "message": "Para explicar por qué está abierta una pestaña, usa una acción note con tabId, url y reason."
+ },
+ "aiPlanNotesSaved": {
+  "message": "Notas guardadas: $1"
+ },
+ "aiPlanNoteStorage": {
+  "message": "Raf guarda las notas aprobadas en este perfil del navegador y las muestra cuando vuelves a abrir la misma dirección."
  },
  "aiPlanSnapshotRequired": {
   "message": "Copia la lista de pestañas antes de revisar el plan."

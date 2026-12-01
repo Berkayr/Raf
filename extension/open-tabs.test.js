@@ -1,6 +1,33 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {agentTabs,cleanupChoices,saveOrCloseAgentTabs} from './open-tabs.js';
+import {agentTabs,cleanupChoices,saveOrCloseAgentTabs,updateOpenTabCount,
+  DEFAULT_OPEN_TABS_WARNING_THRESHOLD} from './open-tabs.js';
+
+test('open tab count spans windows and warns only above the default threshold', () => {
+  const status = {textContent: ''};
+  const windows = [{tabs: Array(18).fill({})}, {tabs: Array(12).fill({})}];
+  updateOpenTabCount(status, windows, DEFAULT_OPEN_TABS_WARNING_THRESHOLD);
+  assert.equal(status.textContent, 'Open tabs across all windows (30).');
+  windows[1].tabs.push({});
+  updateOpenTabCount(status, windows, DEFAULT_OPEN_TABS_WARNING_THRESHOLD);
+  assert.equal(status.textContent, 'Open tabs across all windows (31). Above your threshold of 30.');
+  windows[1].tabs.pop();
+  updateOpenTabCount(status, windows, DEFAULT_OPEN_TABS_WARNING_THRESHOLD);
+  assert.equal(status.textContent, 'Open tabs across all windows (30).');
+});
+
+test('custom thresholds and a disabled warning use the same live count', () => {
+  const status = {textContent: ''};
+  const windows = [{tabs: [{}, {}]}];
+  updateOpenTabCount(status, windows, 1);
+  assert.equal(status.textContent, 'Open tabs across all windows (2). Above your threshold of 1.');
+  updateOpenTabCount(status, windows, 0);
+  assert.equal(status.textContent, 'Open tabs across all windows (2).');
+  updateOpenTabCount(status, [], 1);
+  assert.equal(status.textContent, 'Open tabs across all windows (0).');
+  updateOpenTabCount(status, null, 1);
+  assert.equal(status.textContent, '');
+});
 
 test('cleanup search includes pending addresses and displays only duplicate extras as choices', () => {
   const keep = {id:1,title:'Reference',url:'https://example.test/current'};

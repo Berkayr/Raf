@@ -13,7 +13,7 @@ import {helperTimeMatches,prioritizeMatchingTabs,searchHelperFolders,searchMatch
 import {syncMirror,mirrorHandle} from './folder-mirror.js';
 import {groupExportFormats,markdownLinks,prepareImport} from './import-export.js';
 import {libraryShortcut} from './library-shortcuts.js';
-import {filterOpenTabs,agentTabs} from './open-tabs.js';
+import {filterOpenTabs,agentTabs,updateOpenTabCount,DEFAULT_OPEN_TABS_WARNING_THRESHOLD} from './open-tabs.js';
 import {openTabsReview} from './open-tabs-review.js';
 
 await initI18n(chrome);
@@ -886,12 +886,14 @@ function emptyViewMessage(){
 }
 
 let openWindows;
+let openTabsWarningThreshold=DEFAULT_OPEN_TABS_WARNING_THRESHOLD;
 let loadingOpenTabs=false;
 const openTabsActive=()=>state.view==='open-tabs'&&!$('libraryShell').hidden;
 const activeSearch=()=>$(state.view==='open-tabs'?'openTabsSearch':'search');
 const tabReview=openTabsReview({message,report,refresh:loadOpenTabs});
 
 function drawOpenTabs(){
+  drawOpenTabCount();
   const root=$('openTabsList');
   const focused=root.contains(document.activeElement)?document.activeElement:undefined;
   root.replaceChildren();
@@ -930,6 +932,10 @@ function drawOpenTabs(){
   if(focused)($(focused.id)||activeSearch()).focus({preventScroll:true});
 }
 
+function drawOpenTabCount(){
+  updateOpenTabCount($('openTabsTotal'),storageState.permitted ? openWindows : null,openTabsWarningThreshold);
+}
+
 function openTabRow(tab){
   const row=text('li');
   const icon=document.createElement('img');icon.className='favicon';icon.alt='';
@@ -938,14 +944,21 @@ function openTabRow(tab){
   const title=tab.title||tab.url||t('untitledOpenTab');
   const activate=button('',()=>message('focus-open-tab',{tabId:tab.id}));
   activate.id='focus-open-tab-'+tab.id;
-  activate.className='tabinfo open-tab-link';
+  activate.className='open-tab-link';
   activate.append(text('span',title),text('span',tab.url,'address'));
+  const info=text('div','','tabinfo');
+  info.append(activate);
+  if(tab.note){
+    const note=text('span','','meta open-tab-note');
+    note.append(text('strong',t('aiNote')),' ',tab.note);
+    info.append(note);
+  }
   const close=iconButton('✕',t('closeOpenTab',title),async()=>{
     await message('close-open-tab',{tabId:tab.id});
     await loadOpenTabs();
   });
   close.id='close-open-tab-'+tab.id;
-  row.append(icon,activate);
+  row.append(icon,info);
   if(tab.duplicate)row.append(text('span',t('duplicateOpenTab'),'group-badge'));
   if(tab.agent)row.append(text('span',t('agentBadge'),'group-badge'));
   row.append(close);
@@ -980,6 +993,7 @@ function syncOpenTabsView(){
     loadOpenTabs().catch(report);
   }else if(changed){
     openWindows=undefined;
+    drawOpenTabCount();
     $('openTabsList').replaceChildren();
   }
   return active;
@@ -2104,7 +2118,15 @@ async function testHelper(){
   }
 }
 async function initializeLibrary(){
-  storageState=await message('storage-state');
+  const [nextStorageState,prefs]=await Promise.all([
+    message('storage-state'),
+    chrome.storage.local.get('openTabsWarningThreshold').catch(error=>{
+      console.warn('Raf open tab preference:',error);
+      return {};
+    })
+  ]);
+  storageState=nextStorageState;
+  openTabsWarningThreshold=prefs.openTabsWarningThreshold??DEFAULT_OPEN_TABS_WARNING_THRESHOLD;
   syncStorageSettings();
   syncYoutubePermission().catch(()=>{});
   if(!storageState.permitted&&(!storageState.revoked || new URLSearchParams(location.search).has('onboarding'))){
@@ -2269,6 +2291,10 @@ function setupStorageSettings(){
   const agentNames=text('input');agentNames.id='agentTabGroups';agentNames.type='text';
   panels.general.append(labeledControl('agentTabGroupsRow',t('agentTabGroups'),agentNames));
   agentNames.value='Claude, Codex, Gemini, Agent';
+  const tabThreshold=text('input');
+  tabThreshold.id='settingOpenTabsWarningThreshold';tabThreshold.type='number';tabThreshold.min='0';
+  tabThreshold.max=String(Number.MAX_SAFE_INTEGER);tabThreshold.required=true;
+  panels.general.append(labeledControl('openTabsWarningThresholdRow',t('openTabsWarningThreshold'),tabThreshold));
   panels.general.append(text('p',t('libraryKeyboardShortcuts'),'meta'));
   appendDonation(panels.general,t);
   moveSettings(panels.opening,['settingConfirmOpen','settingOpenThreshold','settingOpenTarget',
@@ -2580,6 +2606,8 @@ function openSettings(category){
   const s=state.settings;
   $('settingTracking').checked=!!s.clean_tracking;
   $('agentTabGroups').value=s.agent_tab_groups??'Claude, Codex, Gemini, Agent';
+  const tabThreshold=$('settingOpenTabsWarningThreshold');
+  tabThreshold.value=tabThreshold.defaultValue=String(openTabsWarningThreshold);
   $('neverCloseSites').value=s.never_close_sites??DEFAULT_ALLOWLIST.join(', ');
   $('hideFromAi').value=s.hide_from_ai??'';
   $('settingLegacy').checked=!!s.show_legacy_marks;
@@ -2624,6 +2652,14 @@ $('youtubePermission').addEventListener('click',guarded(async()=>{
   await syncYoutubePermission();
 }));
 async function saveSettings(){
+  const tabThreshold=$('settingOpenTabsWarningThreshold');
+  const thresholdChanged=tabThreshold.value!==tabThreshold.defaultValue;
+  if(thresholdChanged&&!tabThreshold.validity.valid){
+    settingsNav.select('general',false);
+    tabThreshold.reportValidity();
+    return;
+  }
+  const threshold=tabThreshold.valueAsNumber;
   const rules=$('settingRules').value.split('\n').filter(Boolean).map(line=>{
     const [domain,folder]=line.split(' | ');if(!domain?.trim()||!folder?.trim())throw Error(t('errRuleFormat'));
     return {domain:domain.trim(),folder:folder.trim()};
@@ -2660,6 +2696,11 @@ async function saveSettings(){
     color_meanings:Object.fromEntries($('settingColorMeanings').value.split('\n').filter(Boolean)
       .map(line=>{const [color,...rest]=line.split(':');return [color.trim(),rest.join(':').trim()];}))};
   state.settings=await ask({op:'write_settings',settings:settings});
+  if(thresholdChanged){
+    await chrome.storage.local.set({openTabsWarningThreshold:threshold});
+    openTabsWarningThreshold=threshold;
+    drawOpenTabCount();
+  }
   if(!settings.show_legacy_marks&&['quick','tasks'].includes(state.view))state.view='all';
   chrome.runtime.sendMessage({type:'settings-changed'}).catch(()=>{});
   $('settingsDialog').close();
@@ -2829,6 +2870,10 @@ chrome.storage.onChanged?.addListener((changes,area)=>{
   if(changes.lastExport){
     storageState.lastExport=changes.lastExport.newValue;
     syncExportReminder();
+  }
+  if(changes.openTabsWarningThreshold){
+    openTabsWarningThreshold=changes.openTabsWarningThreshold.newValue??DEFAULT_OPEN_TABS_WARNING_THRESHOLD;
+    drawOpenTabCount();
   }
   if(changes.consent){
     if(changes.consent.newValue===null){

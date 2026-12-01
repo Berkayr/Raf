@@ -585,7 +585,7 @@ async function control(request, sender) {
       const consent=request.snapshots===null ? null :
         {version:1,at:before.consent?.at ?? new Date().toISOString(),snapshots:request.snapshots};
       await chrome.storage.local.set({consent,consentNotice:false});
-      if(!consent)await tabActions.clear();
+      if(!consent)await tabActions.clear({forgetNotes:true});
       await resetTracking();
       await startTracking();
       return;
@@ -597,8 +597,10 @@ async function control(request, sender) {
     case 'list-open-tabs': {
       if(!(await policy.read()).permitted)return null;
       const windows=await normalWindows('normal');
+      const notes=await tabActions.notesFor(windows.flatMap(window=>window.tabs));
       return (await withGroupTitles(windows)).map(({id,tabs})=>({id,tabs:tabs.map(tab=>({
         id:tab.id,title:tab.title||'',url:tab.url||'',
+        ...(notes.has(tab.id) ? {note:notes.get(tab.id)} : {}),
         ...(tab.groupTitle ? {groupTitle:tab.groupTitle} : {}),
         pinned:!!tab.pinned,audible:!!tab.audible,
         ...(!supports.favicon && tab.favIconUrl?.startsWith('data:image/') ? {favicon:tab.favIconUrl} : {})
@@ -667,7 +669,7 @@ async function control(request, sender) {
         if(payload.confirmation!=='DELETE')throw Error(t('errInvalidRequest'));
         const result=await call(payload);
         lastSave=undefined;
-        await tabActions.clear();
+        await tabActions.clear({forgetNotes:true});
         await chrome.storage.session?.remove(liveKey('browser'));
         await resetTracking();
         await scheduleAutosave();

@@ -7,6 +7,8 @@ All notable changes are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Approved notes from pasted AI plans appear under matching addresses in **Open tabs**, including after reopening the page in a later browser session.
+- Live open tab count across normal windows, with an adjustable warning in **Open tabs**.
 - Light, dark and system themes, nine accent colours plus a custom colour, and tinted, coloured or
   picture backgrounds (Settings → Appearance).
 - Sites view: every saved site with its tab count; choosing one lists all of its tabs across groups.

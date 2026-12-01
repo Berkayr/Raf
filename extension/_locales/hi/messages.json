@@ -2333,6 +2333,15 @@
  "supportRaf": {
   "message": "Raf का समर्थन करें"
  },
+ "openTabsWarningThreshold": {
+  "message": "खुले टैब की चेतावनी की सीमा (0 = बंद)"
+ },
+ "openTabsTotal": {
+  "message": "सभी विंडो में खुले टैब ($1)।"
+ },
+ "openTabsAboveThreshold": {
+  "message": "यह आपकी $1 टैब की सीमा से ज़्यादा है।"
+ },
  "agentTabGroups": {
   "message": "एजेंट टैब समूह"
  },
@@ -2473,6 +2482,15 @@
  },
  "aiPlanResult": {
   "message": "$1 बंद · $2 समूहीकृत · $3 का क्रम बदला · $4 रखे · $5 छोड़े गए"
+ },
+ "aiTabListNotePrompt": {
+  "message": "कोई टैब क्यों खुला है, यह बताने के लिए tabId, url और reason के साथ note कार्रवाई का उपयोग करें।"
+ },
+ "aiPlanNotesSaved": {
+  "message": "सहेजे गए नोट: $1"
+ },
+ "aiPlanNoteStorage": {
+  "message": "Raf मंज़ूर किए गए नोट इस ब्राउज़र प्रोफ़ाइल में सहेजता है और वही पेज पता दोबारा खोलने पर उन्हें दिखाता है।"
  },
  "aiPlanSnapshotRequired": {
   "message": "योजना की समीक्षा से पहले टैब सूची कॉपी करें।"

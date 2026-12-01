@@ -2333,6 +2333,15 @@
  "supportRaf": {
   "message": "支持 Raf"
  },
+ "openTabsWarningThreshold": {
+  "message": "打开的标签页提醒阈值（0 = 关闭）"
+ },
+ "openTabsTotal": {
+  "message": "所有窗口中打开的标签页（$1 个）。"
+ },
+ "openTabsAboveThreshold": {
+  "message": "已超过你设置的 $1 个标签页的阈值。"
+ },
  "agentTabGroups": {
   "message": "代理标签组"
  },
@@ -2473,6 +2482,15 @@
  },
  "aiPlanResult": {
   "message": "关闭 $1 个 · 分组 $2 个 · 重排 $3 个 · 保留 $4 个 · 跳过 $5 个"
+ },
+ "aiTabListNotePrompt": {
+  "message": "要说明标签页为何保持打开，请使用包含 tabId、url 和 reason 的 note 操作。"
+ },
+ "aiPlanNotesSaved": {
+  "message": "已保存的备注数：$1"
+ },
+ "aiPlanNoteStorage": {
+  "message": "Raf 会将已批准的备注保存在此浏览器个人资料中，并在你再次打开同一页面地址时显示。"
  },
  "aiPlanSnapshotRequired": {
   "message": "请先复制标签页列表，再检查方案。"

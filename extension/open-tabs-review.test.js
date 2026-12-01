@@ -113,6 +113,7 @@ test('AI context copies only redacted tabs in the selected window and falls back
   assert.ok(get('ManualCopy').value.includes('sekme-snapshot/1'));
   assert.ok(get('ManualCopy').value.includes('"source": "AI"'));
   assert.ok(get('ManualCopy').value.includes('grey, blue'));
+  assert.ok(get('ManualCopy').value.includes(t('aiTabListNotePrompt')));
   assert.deepEqual(errors,[]);
 });
 
@@ -139,5 +140,26 @@ test('pasting AI text only requests a preview and displays annotations before ap
   assert.deepEqual(requests.map(([type]) => type),['ai-plan-preview','apply-tab-preview']);
   assert.equal(requests[1][1].previewId,'preview-ai');
   assert.equal(get('Result').textContent,t('aiPlanResult',0,0,0,1,0));
+  assert.deepEqual(errors,[]);
+});
+
+test('a note-only plan can be confirmed and reports the saved note', async test => {
+  const {get,requests,errors} = setup(test,{
+    'ai-plan-preview': {
+      previewId:'note-only',close:[],group:[],order:[],keep:[],
+      note:[{tab,reason:'Finish this article'}],rejected:[]
+    },
+    'apply-tab-preview': {closed:0,grouped:0,ordered:0,kept:0,skipped:0,noted:1}
+  });
+  get('PasteAi').click();
+  get('InspectPlan').click();
+  await settle();
+  assert.equal(get('ReviewApply').disabled,false);
+  assert.match(get('ReviewBody').text,/Finish this article/);
+  assert.ok(get('ReviewBody').text.includes(t('aiPlanNoteStorage')));
+  get('ReviewApply').click();
+  await settle();
+  assert.equal(requests[1][1].previewId,'note-only');
+  assert.ok(get('Result').textContent.includes(t('aiPlanNotesSaved',1)));
   assert.deepEqual(errors,[]);
 });

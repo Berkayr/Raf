@@ -1,3 +1,20 @@
+import {bcp47, t} from './i18n.js';
+
+export const DEFAULT_OPEN_TABS_WARNING_THRESHOLD = 30;
+
+export function updateOpenTabCount(status, windows, threshold) {
+  let message = '';
+  if (windows) {
+    const count = windows.reduce((total, window) => total + window.tabs.length, 0);
+    const format = new Intl.NumberFormat(bcp47());
+    message = t('openTabsTotal', format.format(count));
+    if (threshold > 0 && count > threshold) {
+      message += ' ' + t('openTabsAboveThreshold', format.format(threshold));
+    }
+  }
+  if (status.textContent !== message) status.textContent = message;
+}
+
 export function filterOpenTabs(windows, query, locale) {
   const term = query.trim().toLocaleLowerCase(locale);
   const firstWindowByUrl = new Map();

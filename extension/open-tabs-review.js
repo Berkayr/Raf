@@ -72,6 +72,7 @@ function drawPreview(root, preview, ai) {
       reviewRow(item,t('aiPlanGroup',item.title,t('color_'+item.color))));
     listSection(root,t('aiPlanOrder'),preview.order,item => reviewRow({...item,ordered:true}));
     listSection(root,t('aiPlanKeep'),preview.keep,item => reviewRow(item));
+    if (preview.note.length) root.append(element('p',t('aiPlanNoteStorage'),'meta'));
     listSection(root,t('aiPlanNote'),preview.note,item => reviewRow(item));
   }
   listSection(root,t('cleanupSkipped'),preview.rejected,rejectedRow);
@@ -207,7 +208,8 @@ export function openTabsReview({message,report,refresh}) {
     paste.hidden = true;
     inspect.hidden = true;
     apply.hidden = false;
-    const actionable = preview.close.length || (ai && (preview.group.length || preview.order.length || preview.keep.length));
+    const actionable = preview.close.length ||
+      (ai && (preview.group.length || preview.order.length || preview.keep.length || preview.note.length));
     apply.disabled = !actionable;
     apply.textContent = t(ai ? 'aiPlanApply' : 'cleanupConfirm');
     const help = $('openTabsReviewHelp');
@@ -276,7 +278,8 @@ export function openTabsReview({message,report,refresh}) {
   }));
   $('openTabsCopyAi').addEventListener('click',() => run(async () => {
     const tabList = await ask('ai-tab-snapshot');
-    await copy(t('aiTabListPrompt',TAB_GROUP_COLORS.join(', ')) + '\n\n' + JSON.stringify(tabList,null,2));
+    const prompt = t('aiTabListPrompt',TAB_GROUP_COLORS.join(', ')) + ' ' + t('aiTabListNotePrompt');
+    await copy(prompt + '\n\n' + JSON.stringify(tabList,null,2));
   }));
   $('openTabsPasteAi').addEventListener('click',openPaste);
   inspect.addEventListener('click',() => run(async () => {
@@ -298,9 +301,10 @@ export function openTabsReview({message,report,refresh}) {
     const outcome = await ask('apply-tab-preview',{previewId});
     dialog.close();
     if (!available) return;
-    const {closed,skipped,grouped,ordered,kept} = outcome;
+    const {closed,skipped,grouped,ordered,kept,noted} = outcome;
     resultLine.textContent = aiPreview ? t('aiPlanResult',closed,grouped,ordered,kept,skipped)
       : t('cleanupResult',closed,skipped);
+    if (noted) resultLine.textContent += ' · ' + t('aiPlanNotesSaved',noted);
     if (toggle.checked) await loadCleanup();
     await refresh();
   }));

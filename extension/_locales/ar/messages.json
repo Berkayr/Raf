@@ -2220,6 +2220,15 @@
  "supportRaf": {
   "message": "ادعم Raf"
  },
+ "openTabsWarningThreshold": {
+  "message": "حدّ التنبيه لعلامات التبويب المفتوحة (0 = إيقاف)"
+ },
+ "openTabsTotal": {
+  "message": "علامات التبويب المفتوحة في جميع النوافذ ($1)."
+ },
+ "openTabsAboveThreshold": {
+  "message": "تجاوز العدد الحد الذي حددته ($1)."
+ },
  "agentTabGroups": {
   "message": "مجموعات علامات تبويب الوكلاء"
  },
@@ -2360,6 +2369,15 @@
  },
  "aiPlanResult": {
   "message": "أُغلقت $1 · جُمّعت $2 · أُعيد ترتيب $3 · أُبقيت $4 · تم تخطي $5"
+ },
+ "aiTabListNotePrompt": {
+  "message": "لتوضيح سبب فتح علامة تبويب، استخدم إجراء note مع tabId وurl وreason."
+ },
+ "aiPlanNotesSaved": {
+  "message": "الملاحظات المحفوظة: $1"
+ },
+ "aiPlanNoteStorage": {
+  "message": "يحفظ Raf الملاحظات المعتمدة في ملف تعريف المتصفح هذا ويعرضها عند فتح عنوان الصفحة نفسه مجددًا."
  },
  "aiPlanSnapshotRequired": {
   "message": "انسخ قائمة علامات التبويب قبل مراجعة الخطة."

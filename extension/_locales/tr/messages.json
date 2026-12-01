@@ -2333,6 +2333,15 @@
  "supportRaf": {
   "message": "Raf’ı destekle"
  },
+ "openTabsWarningThreshold": {
+  "message": "Açık sekme uyarı eşiği (0 = kapalı)"
+ },
+ "openTabsTotal": {
+  "message": "Tüm pencerelerdeki açık sekme sayısı ($1)."
+ },
+ "openTabsAboveThreshold": {
+  "message": "Belirlediğiniz $1 sekme eşiği aşıldı."
+ },
  "agentTabGroups": {
   "message": "Ajan sekme grupları"
  },
@@ -2473,6 +2482,15 @@
  },
  "aiPlanResult": {
   "message": "$1 kapatıldı · $2 gruplandı · $3 sıralandı · $4 açık kaldı · $5 atlandı"
+ },
+ "aiTabListNotePrompt": {
+  "message": "Bir sekmenin neden açık olduğunu açıklamak için tabId, url ve reason içeren bir note eylemi kullan."
+ },
+ "aiPlanNotesSaved": {
+  "message": "Kaydedilen not sayısı: $1"
+ },
+ "aiPlanNoteStorage": {
+  "message": "Raf, onayladığınız notları bu tarayıcı profilinde saklar ve aynı sayfa adresini yeniden açtığınızda gösterir."
  },
  "aiPlanSnapshotRequired": {
   "message": "Planı incelemeden önce sekme listesini kopyalayın."

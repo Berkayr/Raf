@@ -57,6 +57,9 @@ How to use every feature: **[docs/USER-GUIDE.md](docs/USER-GUIDE.md)**.
   sync Markdown files with a folder you choose (share it between computers with any file sync tool), and every browser can export to JSON.
 - **Fewer open tabs.** One click saves the tabs of every window and closes them. Bring back one
   tab, a whole group or a selection later, as sleeping tabs that load only when you click them.
+  **Open tabs** shows the total across normal browser windows and warns above 30 tabs by default.
+  Change the threshold or disable the warning in **Settings → General → Open tab warning threshold (0 = off)**.
+  Apply a note from a pasted AI plan to see why a tab is open in **Open tabs**, even after opening the same address again in a later browser session.
 - **Find things again.** Folders, tags, colours, stars, notes and reminders; a search across
   titles, addresses and notes; a timeline; and a **Sites** view that lists every site you saved —
   for example every YouTube video, whichever group it is in.

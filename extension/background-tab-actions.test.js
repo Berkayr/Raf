@@ -218,3 +218,56 @@ test('AI confirmation saves and closes tabs, creates a new group and retains a k
   assert.deepEqual(mock.moved, [{ids: [6, 5], index: 5}]);
   assert.ok(mock.open.has(4));
 });
+
+test('approved AI notes follow the exact page address across browser sessions', async t => {
+  const mock = await browser(t, [
+    tab(1, 'https://example.test/article?token=first'), tab(2, 'https://example.test/reference'),
+    tab(3, 'https://example.test/article?token=second')
+  ]);
+  const notesInOpenTabs = async () => {
+    const {result} = await mock.send('list-open-tabs');
+    return result.flatMap(window => window.tabs).map(({note}) => note);
+  };
+  const {result: copied} = await mock.send('ai-tab-snapshot');
+  const {result: review} = await mock.send('ai-plan-preview', {text: plan([
+    {type: 'note', tabId: 1, url: copied.tabs[0].url, reason: 'Finish this article'},
+    {type: 'note', tabId: 2, url: copied.tabs[1].url, reason: 'Review the reference'}
+  ])});
+  assert.equal(review.note.length, 2);
+  assert.deepEqual(await notesInOpenTabs(), [undefined, undefined, undefined]);
+  mock.open.get(2).url = 'https://example.test/other';
+  await mock.restart();
+  const {result} = await mock.send('apply-tab-preview', {previewId: review.previewId});
+  assert.equal(result.noted, 1);
+  assert.equal(result.skipped, 1);
+  assert.deepEqual(mock.removed, []);
+  await mock.restart();
+  assert.deepEqual(await notesInOpenTabs(), ['Finish this article', undefined, undefined]);
+  const {result: nextSnapshot} = await mock.send('ai-tab-snapshot');
+  assert.doesNotMatch(JSON.stringify(nextSnapshot), /Finish this article/);
+
+  mock.open.get(1).pendingUrl = 'https://example.test/next';
+  assert.deepEqual(await notesInOpenTabs(), [undefined, undefined, undefined]);
+  for (const key of Object.keys(mock.sessionData)) delete mock.sessionData[key];
+  mock.open.delete(1);
+  mock.open.set(4, tab(4, 'https://example.test/article?token=first', {windowId: 2}));
+  await mock.restart();
+  assert.deepEqual(await notesInOpenTabs(), [undefined, undefined, 'Finish this article']);
+  assert.equal((await mock.send('set-storage-mode', {mode: 'browser'})).ok, true);
+  assert.deepEqual(await notesInOpenTabs(), [undefined, undefined, 'Finish this article']);
+  assert.equal((await mock.send('set-consent', {snapshots: null})).ok, true);
+  assert.equal((await mock.send('set-consent', {snapshots: false})).ok, true);
+  assert.deepEqual(await notesInOpenTabs(), [undefined, undefined, undefined]);
+});
+
+test('AI note review skips blank pages and tabs navigating to a different address', async t => {
+  const mock = await browser(t, [
+    tab(1, 'about:blank'), tab(2, 'https://example.test/old', {pendingUrl: 'https://example.test/new'})
+  ]);
+  const {result: copied} = await mock.send('ai-tab-snapshot');
+  const {result: review} = await mock.send('ai-plan-preview', {text: plan(copied.tabs.map(({tabId, url}) =>
+    ({type: 'note', tabId, url, reason: 'Finish this page'})))});
+  assert.equal(copied.tabs.length, 2);
+  assert.deepEqual(review.note, []);
+  assert.deepEqual(review.rejected.map(({reason}) => reason), ['unavailable', 'unavailable']);
+});

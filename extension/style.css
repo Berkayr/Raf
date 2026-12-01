@@ -522,6 +522,7 @@ dialog label select { margin-inline-start: 6px; }
 .group h2,.tabinfo a {white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
 
 .open-tabs-view > :is(.filters, .advanced, #searchLimit, #selectionBar, #groups) { display: none; }
+#openTabsTotal:not(:empty) { margin-bottom: var(--space-3); }
 .open-window .grouphead { align-items: center; }
 .open-tab-link {
   display: flex; flex-direction: column; align-items: stretch;
@@ -529,6 +530,7 @@ dialog label select { margin-inline-start: 6px; }
   text-align: start; overflow-wrap: anywhere;
 }
 .open-tab-link:hover { color: var(--accent); }
+.open-tab-note { overflow-wrap: anywhere; white-space: pre-wrap; }
 .open-window .tabs li { flex-wrap: nowrap; }
 .open-window .tabinfo { min-width: 0; }
 .open-window .group-badge, .open-window button.icon { flex: none; }

@@ -63,6 +63,7 @@ The library is the place to find and manage saved groups and tabs.
 
 - **All** shows active groups; **Starred** shows starred groups; **Sites** groups saved tabs by site; **Archive** shows archived groups.
 - **Open tabs** lists current tabs by browser window after you give Raf access. Search by title or address, click a tab to switch to it, or use its close button. **Save window** runs the usual save and close action for that window. Tabs with the same address in different windows are marked **Duplicate**. Private windows are excluded.
+  The total covers every normal window, even while you search. The view warns when the total exceeds 30. To change it, open **Settings → General → Open tab warning threshold (0 = off)** and select **Save**. Raf keeps this preference in the current browser profile. With the warning off, the total still updates.
 - **Ready to delete** lists cleanup candidates, and **Empty groups** lists groups without tabs.
 - **Statistics** summarizes groups, tabs, sites, duplicates, unopened or stale tabs, imports without dates, and activity.
 - **Snapshots** shows saved snapshots of open browser windows. **Trash** contains deleted groups and tabs that can be restored or permanently removed.
@@ -75,7 +76,9 @@ In **Open tabs**, turn on **Clean up**. Select individual tabs or a group of dup
 
 Set **Settings → General → Never close these sites** to protect a domain and its subdomains during cleanup. Active, pinned and audible tabs and Raf pages are also protected.
 
-To ask an AI for a plan, first set **Settings → AI → Hide from AI** for any domains you want to omit. In **Open tabs**, choose **Copy tab list for AI** and paste the list into the AI service of your choice. In the same Raf view, choose **Paste AI plan**, paste the reply and select **Review AI plan**. Check the proposed closures, groups and ordering, then choose **Apply plan**. Explanatory notes appear in the preview only.
+To ask an AI for a plan, first set **Settings → AI → Hide from AI** for any domains you want to omit. In **Open tabs**, choose **Copy tab list for AI** and paste the list into the AI service of your choice. In the same Raf view, choose **Paste AI plan**, paste the reply and select **Review AI plan**. Check the proposed closures, groups, ordering and notes, then choose **Apply plan**.
+
+To see why a tab is open, ask for a `note` action with its `tabId`, `url` and a short `reason`. You can apply a plan containing only notes. Approved notes appear below the exact page address in the regular **Open tabs** list, including when you reopen the same address after restarting the browser. Approve another note for that address to replace it. Notes stay in this browser profile and are omitted from copied AI tab lists and library exports. **Settings → Privacy → Withdraw consent** clears these notes and pauses access to open tabs. Explanations attached to other actions stay in the preview.
 
 ### Folders and tags
 

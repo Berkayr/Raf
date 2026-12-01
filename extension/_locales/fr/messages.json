@@ -2333,6 +2333,15 @@
  "supportRaf": {
   "message": "Soutenir Raf"
  },
+ "openTabsWarningThreshold": {
+  "message": "Seuil d’alerte pour les onglets ouverts (0 = désactivé)"
+ },
+ "openTabsTotal": {
+  "message": "Onglets ouverts dans toutes les fenêtres ($1)."
+ },
+ "openTabsAboveThreshold": {
+  "message": "Votre seuil de $1 onglets est dépassé."
+ },
  "agentTabGroups": {
   "message": "Groupes d’onglets des agents"
  },
@@ -2473,6 +2482,15 @@
  },
  "aiPlanResult": {
   "message": "$1 fermés · $2 regroupés · $3 réordonnés · $4 conservés · $5 ignorés"
+ },
+ "aiTabListNotePrompt": {
+  "message": "Pour expliquer pourquoi un onglet est ouvert, utilise une action note avec tabId, url et reason."
+ },
+ "aiPlanNotesSaved": {
+  "message": "Notes enregistrées : $1"
+ },
+ "aiPlanNoteStorage": {
+  "message": "Raf conserve les notes approuvées dans ce profil de navigateur et les affiche quand vous ouvrez à nouveau la même adresse."
  },
  "aiPlanSnapshotRequired": {
   "message": "Copiez la liste des onglets avant d’examiner un plan."
