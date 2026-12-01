@@ -514,6 +514,7 @@ async function doc(group) {
 }
 
 async function change(group, fields = {}, tabs = undefined, allowedRemoval = 0, snapshot) {
+  // Use the snapshot the replacement tab list was built from, even after a refresh.
   const current = snapshot ?? await doc(group);
   const payload = {op:'edit',id:group.id,expected_revision:current.fields.revision,expected_summary:current.summary,fields:fields};
   if (tabs !== undefined) payload.tabs = tabs;
@@ -678,7 +679,7 @@ async function snooze(group, tab=null){
   if(when<=Date.now())throw Error(t('errFutureDate'));
   const d=await doc(group);
   const iso=new Date(when).toISOString();
-  if(tab)await change(group,{},d.tabs.map(t=>t.id===tab.id?{...t,snooze_until:iso}:t));
+  if(tab)await change(group,{},d.tabs.map(t=>t.id===tab.id?{...t,snooze_until:iso}:t),0,d);
   else await change(group,{snooze_until:iso});
   const result=await chrome.runtime.sendMessage({type:'schedule-reminder',groupId:group.id,tabId:tab?.id,when});
   if(!result?.ok)throw Error(result?.error||t('errSnooze'));
@@ -1274,7 +1275,7 @@ function render(incremental = false, changed = new Set(), revealGroupId = null) 
           if(from<0||to<0)return;
           const reordered=[...latest.tabs];
           const [picked]=reordered.splice(from,1);reordered.splice(to,0,picked);
-          await change(group,{},reordered);
+          await change(group,{},reordered,0,latest);
         })));
         a.title=`${tab.title||tab.blocked_url||tab.url}\n${tab.blocked_url||tab.url}\n`+
           tp('lastOpenedTooltip',tab.open_count||0,tab.last_opened?fullDate(tab.last_opened):t('never'));
@@ -1322,28 +1323,23 @@ function render(incremental = false, changed = new Set(), revealGroupId = null) 
               priority:answer[2]?Number(answer[2]):null,kind:answer[3]||null,
               duration:answer[4]?Number(answer[4]):null,status:answer[5]||null,
               ai_note:includeAi?answer[6]:item.ai_note}:item);
-            await change(group,{},changed);
+            await change(group,{},changed,0,latest);
           }),
           iconButton('✎',t('editTitleAddress'),async()=>{
             const latest=await doc(group);
             const result=await editFields(t('editTab'),[{label:t('title'),value:tab.title},
               {label:t('address'),value:tab.url}]);if(!result)return;
             const tabs=latest.tabs.map(t=>t.id===tab.id?{...t,title:result[0],url:result[1]}:t);
-            await change(group,{},tabs);
+            await change(group,{},tabs,0,latest);
           }),
           iconButton('📝',t('note'),async()=>{
             const result=await editFields(t('tabNote'),[{label:t('note'),value:tab.note||'',multiline:true}]);if(!result)return;
             const latest=await doc(group);
-            await change(group,{},latest.tabs.map(t=>t.id===tab.id?{...t,note:result[0]}:t));
+            await change(group,{},latest.tabs.map(t=>t.id===tab.id?{...t,note:result[0]}:t),0,latest);
           }),
           iconButton('⏰',t('snooze'),()=>snooze(group,tab)),
           iconButton(group.special==='cleanup'?t('toTrash'):'✕',
-            group.special==='cleanup'?t('moveToTrash'):t('removeFromList'),async()=>{
-            if(group.locked)throw Error(t('errLockedDelete'));
-            const latest=await doc(group);
-            if(latest.tabs.length===1)await ask({op:'move_to_trash',id:group.id,expected_summary:latest.summary}).then(refresh);
-            else await change(group,{},latest.tabs.filter(t=>t.id!==tab.id),1);
-          }));
+            group.special==='cleanup'?t('moveToTrash'):t('removeFromList'),()=>removeSavedTab(group,tab)));
         li.append(tabSelector(group,tab),number,icon,info,tools);
         if(group.special==='cleanup'){
           tools.append(button(t('keep'),async()=>{
@@ -1430,6 +1426,20 @@ function revealSavedGroup(group){
   render(false,new Set(),group.id);
   $(group.id)?.querySelector('.toggle-title')?.focus();
 }
+async function removeSavedTab(group, selected){
+  if(group.locked)throw Error(t('errLockedDelete'));
+  const {documents}=await ask({op:'read_many',ids:[group.id]});
+  const current=documents[group.id];
+  if(current.fields.locked)throw Error(t('errLockedDelete'));
+  if(!selected.id||!current.tabs.some(tab=>tab.id===selected.id)){
+    await refresh();
+    throw Error(t('errTabMissing'));
+  }
+  if(current.tabs.length===1){
+    await ask({op:'move_to_trash',id:group.id,expected_summary:current.summary});
+    await refresh();
+  }else await change(group,{},current.tabs.filter(tab=>tab.id!==selected.id),1,current);
+}
 function timeRow(row){
   const group=state.groups.find(item=>item.id===row.group);
   if(!group)return text('div','');
@@ -1459,22 +1469,16 @@ function timeRow(row){
       const answer=await editFields(t('editTab'),[
         {label:t('title'),value:row.title},{label:t('address'),value:row.url}]);
       if(answer)await change(group,{},current.tabs.map(tab=>tab.id===row.id?
-        {...tab,title:answer[0],url:answer[1]}:tab));
+        {...tab,title:answer[0],url:answer[1]}:tab),0,current);
     }),
     iconButton('📝',t('note'),async()=>{
       const answer=await editFields(t('tabNote'),[{label:t('note'),value:row.note||'',multiline:true}]);
       if(!answer)return;
       const current=await doc(group);
-      await change(group,{},current.tabs.map(tab=>tab.id===row.id?{...tab,note:answer[0]}:tab));
+      await change(group,{},current.tabs.map(tab=>tab.id===row.id?{...tab,note:answer[0]}:tab),0,current);
     }),
     iconButton('⏰',t('snooze'),()=>snooze(group,row)),
-    iconButton('✕',t('removeFromList'),async()=>{
-      if(group.locked)throw Error(t('errLockedDelete'));
-      const current=await doc(group);
-      if(current.tabs.length===1)await ask({op:'move_to_trash',id:group.id,
-        expected_summary:current.summary}).then(refresh);
-      else await change(group,{},current.tabs.filter(tab=>tab.id!==row.id),1);
-    }));
+    iconButton('✕',t('removeFromList'),()=>removeSavedTab(group,row)));
   li.append(tabSelector(group,row),icon,info,actions);return li;
 }
 async function renderTime(root){

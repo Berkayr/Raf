@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
 import {t} from './i18n.js';
 import {createLocalStore, FILE_LIMIT, importFiles} from './local-store.js';
@@ -44,6 +45,49 @@ function fixture(initial = {}, settings = {}) {
 
 const expected = doc => ({id: doc.id, expected_revision: doc.revision, expected_summary: doc.summary});
 const groupPath = id => 'groups/' + id + '--fixture.md';
+
+test('editing a saved tab from By time preserves changes made while its dialog is open', async () => {
+  const {run} = fixture();
+  const group = await run('create', {name: 'Examples', tabs: [alpha, beta]});
+  const read = () => run('read', {id: group.id});
+  let visible = await read();
+  const [first, second] = visible.tabs;
+  const buttons = new Map();
+  const node = () => ({dataset: {}, append() {}});
+  const deps = {
+    state: {groups: [group]}, text: node, document: {createElement: node},
+    setFavicon() {}, savedLink: node, handleSavedLink() {}, fullDate() {},
+    t: key => key, button: node, folderName() {}, tabSelector() {},
+    iconButton: (icon, label, action) => buttons.set(label, action),
+    doc: async () => visible, refresh: async () => {visible = await read();},
+    ask: ({op, ...fields}) => run(op, fields),
+    async editFields() {
+      if (!visible.tabs[1].note) {
+        await run('edit', {id: group.id, expected_revision: visible.fields.revision,
+          expected_summary: visible.summary, fields: {},
+          tabs: [first, {...second, note: 'Written in another library page'}]});
+        visible = await read();
+      }
+      return ['Updated title', first.url];
+    }
+  };
+  const source = readFileSync(new URL('./library.js', import.meta.url), 'utf8');
+  const change = source.slice(source.indexOf('async function change('), source.indexOf('async function createTab('));
+  const timeRow = source.slice(source.indexOf('function timeRow('), source.indexOf('async function renderTime('));
+  const render = new Function(...Object.keys(deps), `${change}\n${timeRow}\nreturn timeRow;`)(...Object.values(deps));
+  render({...first, group: group.id});
+
+  await assert.rejects(buttons.get('editTitleAddress')(), /Revision conflict/);
+  const saved = await read();
+  assert.equal(saved.tabs[0].title, first.title);
+  assert.equal(saved.tabs[1].note, 'Written in another library page');
+
+  render({...saved.tabs[0], group: group.id});
+  await buttons.get('editTitleAddress')();
+  const retried = await read();
+  assert.equal(retried.tabs[0].title, 'Updated title');
+  assert.deepEqual(retried.tabs[1], saved.tabs[1]);
+});
 
 test('drag copies get independent saved tab identities even when copied twice into one group', async () => {
   const {run, failNextCommit} = fixture();

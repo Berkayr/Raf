@@ -71,9 +71,11 @@ How to use every feature: **[docs/USER-GUIDE.md](docs/USER-GUIDE.md)**.
   In **All → By time → Search filters**, choose **Duplicate addresses** to find saved copies of the same address.
   Choose **More → Commands** to jump to a saved group by name or folder.
   Drag a saved tab onto another group to move it, or hold Ctrl while dropping to make an independently editable copy.
+  When a group changes during a saved-tab edit, Raf preserves the newer change and reports the conflict.
+  If a saved tab has already moved out of its group, removing its old row refreshes the list and keeps the remaining tabs.
 - **Hard to lose data.** Writes are verified before they replace a file, every risky step makes a
-  backup first, deleted groups go to a trash, optional snapshots record open windows, and the last
-  save can be undone.
+  backup first, and **Trash** lets you restore a whole group or one tab at a time. Optional
+  snapshots record open windows, and the last save can be undone.
 - **Make it yours.** Light, dark or system theme, nine accent colours or your own, and a tinted,
   coloured or picture background.
 

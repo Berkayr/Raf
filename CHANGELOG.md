@@ -29,6 +29,9 @@ All notable changes are documented here. The format follows
 - Redesigned library page: simpler header, sidebar icons, lighter group cards.
 
 ### Fixed
+- Saved-tab edits in **By folder** and **By time** preserve changes made to the same group while an earlier edit is in progress.
+- **Restore tab** in **Trash** keeps the other copies in Markdown groups with older shared tab IDs.
+- Removing an outdated saved-tab row in **By folder** or **By time** keeps the tabs that remain in its group.
 - Ctrl-dragging the same saved tab into a group multiple times creates separately editable copies.
 - Dropping a saved tab on a tab in another group now moves it to that group. Hold Ctrl to copy.
 - **Save open tabs** leaves tabs pinned during the save open and leaves them out of **Undo last save**.

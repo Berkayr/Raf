@@ -1661,7 +1661,7 @@ class Raf:
             fields = {k:v for k,v in doc['fields'].items() if k not in ('id','schema','revision')}
             created = self.create({'name': fields.get('name', t('name_recovered_tab')),
                 'fields': fields, 'tabs': [picked], 'skip_duplicates': True})
-            remaining = [t for t in doc['tabs'] if t.get('id') != a['tab']]
+            remaining = [t for t in doc['tabs'] if t is not picked]
             if remaining:
                 extra = '\n'.join(line for line in doc['body'].splitlines()
                     if not LINK.match(line) and not line.startswith('  - meta:')

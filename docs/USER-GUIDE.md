@@ -143,6 +143,8 @@ Use **Star** or **Remove star** to mark priority groups. **Importance** can be s
 
 Add Markdown notes to a group with **Group note**, or to a tab with **Tab note** / **Add / edit note**. Use **Snooze** to set a reminder: **In 1 hour**, **Tomorrow 09:00**, **Monday 09:00**, or **Custom ISO date**. Raf shows a browser notification when it is due.
 
+If the group changes while you edit a saved tab, Raf can report a revision conflict. The newer changes stay in the group. Reopen the tab's edit dialog from the updated list and apply your edit again.
+
 ### Merge, split, and locks
 
 Select groups and choose **Merge**, then enter the merged group's name. Use **Split** on a group to divide it by **Topic**, **Tabs per part (default 12)**, or **Only these positions (comma-separated; empty = fixed-size parts)**. **Lock** prevents accidental removal, movement, or automatic modification; **Unlock** removes that protection. **AI lock** is separate and prevents external AI plans from changing the group.
@@ -160,6 +162,10 @@ Raf creates daily backups and backups before risky operations. Open **Backups** 
 ### Trash
 
 Deleted groups and tabs go to **Trash**. Restore a group with **Restore**, or an individual tab with **Restore tab**. **Empty trash** asks for confirmation. **Keep items in the trash** can be set to **Delete permanently after 30 days** or **Never delete**.
+
+If an older Markdown group contains copies with a shared tab ID, **Restore tab** recovers the first remaining copy with that ID. The other copies stay in **Trash** and can be restored in turn.
+
+If the tab you chose to remove has already moved out of its group, Raf refreshes the list and leaves the remaining tabs in that group.
 
 ### Snapshots
 

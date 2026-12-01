@@ -100,6 +100,27 @@ class RevisionSixTests(unittest.TestCase):
         self.assertEqual([t['title'] for t in remaining], ['Two'])
         self.assertEqual(self.raf.run({'op': 'list'})['total'], 1)
 
+    def test_restoring_one_trash_tab_keeps_other_records_with_the_same_id(self):
+        tab_id = '01ARZ3NDEKTSV4RRFFQ69G5FAV'
+        group = self.create('Legacy copies', [
+            {'id': tab_id, 'title': 'First copy', 'url': 'https://a.test/', 'note': 'First note'},
+            {'id': tab_id, 'title': 'Second copy', 'url': 'https://a.test/', 'note': 'Second note'}])
+        path = self.raf.run({'op': 'move_to_trash', 'id': group['id'],
+                             'expected_summary': group['summary']})['file']
+        self.assertEqual([tab['id'] for tab in self.raf.run({'op': 'read_trash', 'file': path})['tabs']],
+                         [tab_id, tab_id])
+
+        def restore_note():
+            restored = self.raf.run({'op': 'restore_trash_tab', 'file': path, 'tab': tab_id})
+            docs = self.raf.run({'op': 'read_many', 'ids': [restored['id']]})['documents']
+            return [tab['note'] for tab in docs[restored['id']]['tabs']]
+
+        self.assertEqual(restore_note(), ['First note'])
+        self.assertEqual([tab['title'] for tab in self.raf.run({'op': 'read_trash', 'file': path})['tabs']],
+                         ['Second copy'])
+        self.assertEqual(restore_note(), ['Second note'])
+        self.assertEqual(self.raf.run({'op': 'list_trash'})['total'], 0)
+
 
 if __name__ == '__main__':
     unittest.main()
