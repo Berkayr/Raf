@@ -29,6 +29,9 @@ All notable changes are documented here. The format follows
 - Redesigned library page: simpler header, sidebar icons, lighter group cards.
 
 ### Fixed
+- **Merge** preserves separately editable tabs and their notes when a group restored from **Trash** is merged with a group containing its copies.
+- Rescheduling **Snooze** to a later time preserves the new reminder when the previous alarm is already queued.
+- Editing a saved tab's **Note** preserves newer changes made while the note dialog is open in another library page.
 - Saved-tab edits in **By folder** and **By time** preserve changes made to the same group while an earlier edit is in progress.
 - **Restore tab** in **Trash** keeps the other copies in Markdown groups with older shared tab IDs.
 - Removing an outdated saved-tab row in **By folder** or **By time** keeps the tabs that remain in its group.

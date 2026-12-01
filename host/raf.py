@@ -1502,7 +1502,13 @@ class Raf:
             if len(set(ids)) < 2: raise ValueError(t('merge_needs_two'))
             originals = [(self.group_path(ident), self._run({'op':'read','id':ident})) for ident in ids]
             if any(doc['fields'].get('locked') for _, doc in originals): raise ValueError(t('merge_locked'))
-            tabs = [tab for _, doc in originals for tab in doc['tabs']]
+            seen = set()
+            tabs = []
+            for _, doc in originals:
+                for tab in doc['tabs']:
+                    tab_id = tab.get('id')
+                    tabs.append({**tab, 'id': None} if tab_id in seen else tab)
+                    seen.add(tab_id)
             created = self.create({'name':a.get('name') or originals[0][1]['fields']['name'],
                                    'tabs':tabs, 'fields':{'merged_from':ids}, 'skip_duplicates':True})
             moved = []

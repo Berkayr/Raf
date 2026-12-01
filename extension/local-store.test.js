@@ -89,6 +89,46 @@ test('editing a saved tab from By time preserves changes made while its dialog i
   assert.deepEqual(retried.tabs[1], saved.tabs[1]);
 });
 
+test('editing a saved note preserves a newer note written while the dialog is open', async () => {
+  const {run} = fixture();
+  const group = await run('create', {name: 'Examples', tabs: [{...alpha, note: 'Current note'}]});
+  const read = () => run('read', {id: group.id});
+  let visible = await read();
+  const [first] = visible.tabs;
+  const buttons = new Map();
+  const node = () => ({dataset: {}, append() {}});
+  const initialNotes = [];
+  const deps = {
+    state: {groups: [group]}, text: node, document: {createElement: node},
+    setFavicon() {}, savedLink: node, handleSavedLink() {}, fullDate() {},
+    t: key => key, button: node, folderName() {}, tabSelector() {},
+    iconButton: (icon, label, action) => buttons.set(label, action),
+    doc: async () => visible, refresh: async () => {visible = await read();},
+    ask: ({op, ...fields}) => run(op, fields),
+    async editFields(title, [field]) {
+      initialNotes.push(field.value);
+      if (initialNotes.length === 1) {
+        await run('edit', {id: group.id, expected_revision: visible.fields.revision,
+          expected_summary: visible.summary, fields: {}, tabs: [{...first, note: 'Newer note'}]});
+        visible = await read();
+      }
+      return ['My edit'];
+    }
+  };
+  const source = readFileSync(new URL('./library.js', import.meta.url), 'utf8');
+  const change = source.slice(source.indexOf('async function change('), source.indexOf('async function createTab('));
+  const timeRow = source.slice(source.indexOf('async function editSavedTabNote('), source.indexOf('async function renderTime('));
+  const render = new Function(...Object.keys(deps), `${change}\n${timeRow}\nreturn timeRow;`)(...Object.values(deps));
+  render({...first, note: 'Outdated row note', group: group.id});
+
+  await assert.rejects(buttons.get('note')(), /Revision conflict/);
+  assert.equal((await read()).tabs[0].note, 'Newer note');
+
+  await buttons.get('note')();
+  assert.deepEqual(initialNotes, ['Current note', 'Newer note']);
+  assert.equal((await read()).tabs[0].note, 'My edit');
+});
+
 test('drag copies get independent saved tab identities even when copied twice into one group', async () => {
   const {run, failNextCommit} = fixture();
   const source = await run('create', {name: 'Source', tabs: [{...alpha, note: 'Read later'}]});
@@ -254,6 +294,30 @@ test('nested folders, merge, trash recovery and retention', async () => {
   await run('write_settings', {settings: {trash_retention: '30'}});
   assert.deepEqual(await run('prune_trash'), {deleted: 2});
   assert.equal((await run('list_trash')).total, 0);
+});
+
+test('merging a restored source group keeps both saved copies independently editable', async () => {
+  const {run} = fixture();
+  const first = await run('create', {name: 'First', tabs: [{...alpha, note: 'Original'}]});
+  const second = await run('create', {name: 'Second', tabs: [beta]});
+  const merged = await run('merge', {ids: [first.id, second.id]});
+  const {groups} = await run('list_trash');
+  const restored = await run('restore_trash', {file: groups.find(group => group.id === first.id).file});
+  const restoredDoc = await run('read', {id: restored.id});
+  await run('edit', {...expected(restored), fields: {},
+    tabs: [{...restoredDoc.tabs[0], note: 'Restored copy'}]});
+
+  const combined = await run('merge', {ids: [merged.id, restored.id]});
+  const {tabs} = await run('read', {id: combined.id});
+  const [original, other, copy] = tabs;
+  assert.deepEqual(tabs.map(tab => tab.url), [alpha.url, beta.url, alpha.url]);
+  assert.equal(original.id, restoredDoc.tabs[0].id);
+  assert.equal(new Set(tabs.map(tab => tab.id)).size, 3);
+  assert.deepEqual(tabs.map(tab => tab.note), ['Original', other.note, 'Restored copy']);
+  await run('edit', {...expected(combined), fields: {},
+    tabs: tabs.map(tab => tab.id === copy.id ? {...tab, note: 'Edited copy'} : tab)});
+  assert.deepEqual((await run('read', {id: combined.id})).tabs.map(tab => tab.note),
+    ['Original', other.note, 'Edited copy']);
 });
 
 test('folder names match browser group searches and timeline rows',async()=>{

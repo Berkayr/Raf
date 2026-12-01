@@ -373,6 +373,31 @@ class RafTests(unittest.TestCase):
         self.assertEqual(doc['fields']['merged_from'],[a['id'],b['id']])
         self.assertEqual(len(self.raf.run({'op':'list_trash'})['groups']),2)
 
+    def test_merge_restored_source_keeps_both_copies_independently_editable(self):
+        run = self.raf.run
+        first = run({'op': 'create', 'name': 'First',
+                     'tabs': [{'title': 'A', 'url': 'https://a.test/', 'note': 'Original'}]})
+        second = run({'op': 'create', 'name': 'Second',
+                      'tabs': [{'title': 'B', 'url': 'https://b.test/'}]})
+        merged = run({'op': 'merge', 'ids': [first['id'], second['id']]})
+        source = next(group for group in run({'op': 'list_trash'})['groups'] if group['id'] == first['id'])
+        restored = run({'op': 'restore_trash', 'file': source['file']})
+        original_tab = run({'op': 'read', 'id': restored['id']})['tabs'][0]
+        run({'op': 'edit', 'id': restored['id'], 'expected_revision': restored['revision'],
+             'expected_summary': restored['summary'], 'tabs': [{**original_tab, 'note': 'Restored copy'}]})
+
+        combined = run({'op': 'merge', 'ids': [merged['id'], restored['id']]})
+        tabs = run({'op': 'read', 'id': combined['id']})['tabs']
+        self.assertEqual([tab['url'] for tab in tabs], ['https://a.test/', 'https://b.test/', 'https://a.test/'])
+        self.assertEqual(tabs[0]['id'], original_tab['id'])
+        self.assertEqual(len({tab['id'] for tab in tabs}), 3)
+        self.assertEqual([tab['note'] for tab in tabs], ['Original', '', 'Restored copy'])
+        run({'op': 'edit', 'id': combined['id'], 'expected_revision': combined['revision'],
+             'expected_summary': combined['summary'],
+             'tabs': [{**tab, 'note': 'Edited copy'} if tab['id'] == tabs[-1]['id'] else tab for tab in tabs]})
+        self.assertEqual([tab['note'] for tab in run({'op': 'read', 'id': combined['id']})['tabs']],
+                         ['Original', '', 'Edited copy'])
+
     def test_last_save_record_survives_host_restart(self):
         item=self.create()
         self.raf.run({'op':'write_last_save','groups':[{'id':item['id'],'summary':item['summary']}]})

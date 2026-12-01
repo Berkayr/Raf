@@ -723,8 +723,14 @@ class Operation {
     if (!Array.isArray(ids) || new Set(ids).size < 2) this.error('merge_needs_two');
     const originals = ids.map(id => this.group(id));
     if (originals.some(doc => doc.fields.locked)) this.error('merge_locked');
+    const seen = new Set();
+    const tabs = originals.flatMap(doc => doc.tabs).map(tab => {
+      if (seen.has(tab.id)) return {...tab, id: null};
+      seen.add(tab.id);
+      return tab;
+    });
     const group = await this.create({name: name || originals[0].fields.name,
-      tabs: originals.flatMap(doc => doc.tabs), fields: {merged_from: ids}, skip_duplicates: true});
+      tabs, fields: {merged_from: ids}, skip_duplicates: true});
     for (const record of originals) this.moveToTrash({id: record.fields.id, expected_summary: record.summary});
     return group;
   }

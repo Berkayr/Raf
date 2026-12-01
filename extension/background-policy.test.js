@@ -266,10 +266,45 @@ test('a removed tab reminder leaves the group reminder intact', async t => {
   Object.assign((await import('./platform.js')).api,mock.api);
   t.after(()=>{delete globalThis.chrome;});
   await import('./background.js?reminder');
-  await mock.events.alarm.listener({name:'reminder:g:removed'});
+  await mock.events.alarm.listener({name:'reminder:g:removed',scheduledTime:Date.parse(due)});
   assert.deepEqual(mock.notifications,[]);
   assert.equal(doc.fields.snooze_until,due);
-  await mock.events.alarm.listener({name:'reminder:g:all'});
+  await mock.events.alarm.listener({name:'reminder:g:all',scheduledTime:Date.parse(due)});
   assert.equal(mock.notifications.length,1);
   assert.equal(doc.fields.snooze_until,null);
+});
+
+test('an earlier Snooze alarm preserves the updated group or tab reminder', async t => {
+  const due='2026-12-01T10:00:00.000Z';
+  const doc={fields:{name:'Group',revision:1,snooze_until:due},
+    tabs:[{id:'tab',title:'Saved tab',url:'https://fixture.test/',snooze_until:due}],summary:'current'};
+  const mock=backgroundApi(request=>{
+    if(request.op==='read')return doc;
+    if(request.op==='edit'){
+      Object.assign(doc.fields,request.fields);
+      if(request.tabs)doc.tabs=request.tabs;
+      return {};
+    }
+  });
+  mock.grant();
+  mock.data.storageMode='helper';
+  globalThis.chrome=mock.api;
+  Object.assign((await import('./platform.js')).api,mock.api);
+  t.after(()=>{delete globalThis.chrome;});
+  await import('./background.js?rescheduled-reminder');
+
+  const scheduledTime=Date.parse(due);
+  const alarms=['reminder:g:all','reminder:g:tab'];
+  for(const name of alarms)await mock.events.alarm.listener({name,scheduledTime:scheduledTime-3600000});
+  assert.deepEqual(mock.notifications,[]);
+  assert.equal(doc.fields.snooze_until,due);
+  assert.equal(doc.tabs[0].snooze_until,due);
+
+  for(const name of alarms)await mock.events.alarm.listener({name,scheduledTime});
+  assert.equal(mock.notifications.length,2);
+  assert.equal(doc.fields.snooze_until,null);
+  assert.equal(doc.tabs[0].snooze_until,null);
+
+  await mock.events.alarm.listener({name:alarms[0],scheduledTime});
+  assert.equal(mock.notifications.length,2);
 });

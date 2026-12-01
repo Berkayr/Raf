@@ -710,6 +710,8 @@ chrome.alarms.onAlarm.addListener(async alarm => {
       const doc=await call({op:'read',id:groupId});
       const tab=tabId==='all'?null:doc.tabs.find(t=>t.id===tabId);
       if(tabId!=='all'&&!tab)return;
+      const due=Date.parse((tab??doc.fields).snooze_until);
+      if(!Number.isFinite(due)||due>alarm.scheduledTime)return;
       await notify(t('reminderDue',tab?tab.title:doc.fields.name),false,notificationId);
       const tabs=tab?doc.tabs.map(t=>t.id===tabId?{...t,snooze_until:null}:t):undefined;
       await call({op:'edit',id:groupId,expected_revision:doc.fields.revision,

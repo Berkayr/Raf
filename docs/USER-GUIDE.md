@@ -129,6 +129,8 @@ You can attach a group to a browser window with **Link live to a window**. Chang
 
 ## 6. Organising
 
+Select two or more saved groups and choose **Merge**. Raf keeps each tab in the merged group, including copies from a source group restored from **Trash**. Each copy keeps its own note and can be edited separately.
+
 ### Folders and rules
 
 Organize groups into folders. In Settings, **Automatic folder rules (domain | folder id)** can assign groups saved from specified domains to folders. The folder IDs are shown in Settings.
@@ -142,6 +144,10 @@ Use **Star** or **Remove star** to mark priority groups. **Importance** can be s
 ### Notes and reminders
 
 Add Markdown notes to a group with **Group note**, or to a tab with **Tab note** / **Add / edit note**. Use **Snooze** to set a reminder: **In 1 hour**, **Tomorrow 09:00**, **Monday 09:00**, or **Custom ISO date**. Raf shows a browser notification when it is due.
+
+Choose **Snooze** again on the same saved tab or group to postpone its reminder. If the previous alarm is still waiting to run, Raf keeps the new time and shows the notification when the postponed reminder is due.
+
+In **By folder** or **By time**, open a saved tab's **Note** button to edit its current note. If the group changes while **Tab note** is open, Raf reports a conflict. Reopen **Note** to see the latest text and apply your edit again.
 
 If the group changes while you edit a saved tab, Raf can report a revision conflict. The newer changes stay in the group. Reopen the tab's edit dialog from the updated list and apply your edit again.
 

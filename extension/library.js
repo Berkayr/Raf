@@ -1332,11 +1332,7 @@ function render(incremental = false, changed = new Set(), revealGroupId = null) 
             const tabs=latest.tabs.map(t=>t.id===tab.id?{...t,title:result[0],url:result[1]}:t);
             await change(group,{},tabs,0,latest);
           }),
-          iconButton('📝',t('note'),async()=>{
-            const result=await editFields(t('tabNote'),[{label:t('note'),value:tab.note||'',multiline:true}]);if(!result)return;
-            const latest=await doc(group);
-            await change(group,{},latest.tabs.map(t=>t.id===tab.id?{...t,note:result[0]}:t),0,latest);
-          }),
+          iconButton('📝',t('note'),()=>editSavedTabNote(group,tab)),
           iconButton('⏰',t('snooze'),()=>snooze(group,tab)),
           iconButton(group.special==='cleanup'?t('toTrash'):'✕',
             group.special==='cleanup'?t('moveToTrash'):t('removeFromList'),()=>removeSavedTab(group,tab)));
@@ -1426,6 +1422,18 @@ function revealSavedGroup(group){
   render(false,new Set(),group.id);
   $(group.id)?.querySelector('.toggle-title')?.focus();
 }
+async function editSavedTabNote(group, selected){
+  const {documents}=await ask({op:'read_many',ids:[group.id]});
+  const current=documents[group.id];
+  const tab=selected.id&&current.tabs.find(item=>item.id===selected.id);
+  if(!tab){
+    await refresh();
+    throw Error(t('errTabMissing'));
+  }
+  const answer=await editFields(t('tabNote'),[{label:t('note'),value:tab.note||'',multiline:true}]);
+  if(!answer)return;
+  await change(group,{},current.tabs.map(item=>item.id===tab.id?{...item,note:answer[0]}:item),0,current);
+}
 async function removeSavedTab(group, selected){
   if(group.locked)throw Error(t('errLockedDelete'));
   const {documents}=await ask({op:'read_many',ids:[group.id]});
@@ -1471,12 +1479,7 @@ function timeRow(row){
       if(answer)await change(group,{},current.tabs.map(tab=>tab.id===row.id?
         {...tab,title:answer[0],url:answer[1]}:tab),0,current);
     }),
-    iconButton('📝',t('note'),async()=>{
-      const answer=await editFields(t('tabNote'),[{label:t('note'),value:row.note||'',multiline:true}]);
-      if(!answer)return;
-      const current=await doc(group);
-      await change(group,{},current.tabs.map(tab=>tab.id===row.id?{...tab,note:answer[0]}:tab),0,current);
-    }),
+    iconButton('📝',t('note'),()=>editSavedTabNote(group,row)),
     iconButton('⏰',t('snooze'),()=>snooze(group,row)),
     iconButton('✕',t('removeFromList'),()=>removeSavedTab(group,row)));
   li.append(tabSelector(group,row),icon,info,actions);return li;
