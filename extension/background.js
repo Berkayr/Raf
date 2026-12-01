@@ -6,7 +6,7 @@ import {idbAdapter} from './local-store-idb.js';
 import {exportHelper, importHelper, readHelperGroup, readHelperGroups, readHelperRecord} from './helper-transfer.js';
 import {storagePolicy, trustedSender, validLocale} from './storage-policy.js';
 import {savedUrl} from './saved-url.js';
-import {migrateOpeningSettings} from './settings-migration.js';
+import {migrateOpeningSettings,migrateOpenTabsWarningThreshold} from './settings-migration.js';
 import {focusBrowserTab} from './tab-opening.js';
 import {agentTabs,saveOrCloseAgentTabs} from './open-tabs.js';
 import {createTabActions} from './tab-actions.js';
@@ -673,6 +673,8 @@ async function control(request, sender) {
       const payload=request.payload;
       if(!payload || typeof payload.op!=='string' || !localOperations.has(payload.op) ||
         !validLocale(payload._locale,LOCALES))throw Error(t('errInvalidRequest'));
+      const migrateThreshold=()=>migrateOpenTabsWarningThreshold(chrome.storage.local,
+        request=>call({...request,_locale:payload._locale}));
       if(payload.op==='save_snapshot')throw Error(t('errInvalidRequest'));
       if(payload.op==='apply_folder_changes'){
         const status=await policy.read();
@@ -680,6 +682,7 @@ async function control(request, sender) {
       }
       if(payload.op==='delete_all_data'){
         if(payload.confirmation!=='DELETE')throw Error(t('errInvalidRequest'));
+        if((await policy.read()).storageMode==='browser')await migrateThreshold();
         const result=await call(payload);
         lastSave=undefined;
         await tabActions.clear({forgetNotes:true});
@@ -688,6 +691,7 @@ async function control(request, sender) {
         await scheduleAutosave();
         return result;
       }
+      if(['startup','read_settings','write_settings','export_library'].includes(payload.op))await migrateThreshold();
       const result=await call(payload);
       if(['import_library','import_external','restore_backup'].includes(payload.op))await scheduleAutosave().catch(()=>{});
       return result;

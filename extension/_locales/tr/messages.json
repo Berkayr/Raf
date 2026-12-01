@@ -574,6 +574,15 @@
  "errSplitPick": {
   "message": "Yeni gruba taşınacak sekmeleri seçin."
  },
+ "errSavedGroupMissing": {
+  "message": "Bu kayıtlı grup artık kullanılamıyor."
+ },
+ "errSavedTabChanged": {
+  "message": "Seçili sekme değişti veya artık grupta yok. Taslağınız bu pencerede duruyor."
+ },
+ "errSavedEditConflict": {
+  "message": "Düzenlediğiniz alanlardan biri başka bir yerde değişti. Taslağınız bu pencerede duruyor. Pencereyi kapatmadan önce taslağı kopyalayın, ardından güncel değeri görmek için düzenlemeyi yeniden açın."
+ },
  "errTabMissing": {
   "message": "Sekme grupta bulunamadı; liste yenilendi."
  },

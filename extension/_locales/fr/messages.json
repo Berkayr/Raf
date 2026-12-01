@@ -574,6 +574,15 @@
  "errSplitPick": {
   "message": "Choisissez les onglets à déplacer dans le nouveau groupe."
  },
+ "errSavedGroupMissing": {
+  "message": "Ce groupe enregistré n’est plus disponible."
+ },
+ "errSavedTabChanged": {
+  "message": "L’onglet sélectionné a changé ou n’est plus disponible. Votre brouillon est toujours ici."
+ },
+ "errSavedEditConflict": {
+  "message": "Un champ que vous avez modifié a changé ailleurs. Votre brouillon est toujours ici. Copiez-le avant de fermer, puis rouvrez l’éditeur pour voir la valeur la plus récente."
+ },
  "errTabMissing": {
   "message": "L’onglet n’est plus dans le groupe ; la liste a été actualisée."
  },

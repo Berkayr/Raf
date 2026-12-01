@@ -100,15 +100,18 @@ class RevisionSixTests(unittest.TestCase):
         self.assertEqual([t['title'] for t in remaining], ['Two'])
         self.assertEqual(self.raf.run({'op': 'list'})['total'], 1)
 
-    def test_trash_restore_keeps_extra_markdown_with_the_group_or_its_last_tab(self):
+    def test_trash_restore_keeps_one_edited_title_and_preserves_extra_markdown(self):
         extra = '# Reading notes\n\nRead the introduction first.\n\n    Example code'
         urls = ['https://a.test/', 'https://b.test/']
         for mode in ('group', 'remaining group', 'last tab'):
             with self.subTest(mode=mode):
                 group = self.raf.run({'op': 'create', 'name': 'Reading', 'extra_body': extra,
                                       'tabs': [{'url': url} for url in urls]})
+                path = self.raf.root / group['file']
+                markdown = path.read_text(encoding='utf-8').replace('# Reading\n', '# Edited reading title\n', 1)
+                path.write_text(markdown, encoding='utf-8')
                 path = self.raf.run({'op': 'move_to_trash', 'id': group['id'],
-                                     'expected_summary': group['summary']})['file']
+                                     'expected_summary': self.raf.summary(path)['summary']})['file']
                 first, last = self.raf.run({'op': 'read_trash', 'file': path})['tabs']
                 if mode != 'group':
                     partial = self.raf.run({'op': 'restore_trash_tab', 'file': path, 'tab': first['id']})
@@ -118,6 +121,9 @@ class RevisionSixTests(unittest.TestCase):
                 restored = self.raf.run(request)
                 doc = self.raf.run({'op': 'read', 'id': restored['id']})
                 self.assertEqual([tab['url'] for tab in doc['tabs']], urls if mode == 'group' else urls[1:])
+                self.assertEqual(doc['fields']['name'], 'Reading')
+                self.assertEqual([line for line in doc['body'].splitlines() if line.startswith('# ')],
+                                 ['# Edited reading title', '# Reading notes'])
                 self.assertIn(extra, doc['body'])
                 self.assertEqual(self.raf.run({'op': 'list_trash'})['total'], 0)
 
@@ -126,6 +132,10 @@ class RevisionSixTests(unittest.TestCase):
         group = self.create('Legacy copies', [
             {'id': tab_id, 'title': 'First copy', 'url': 'https://a.test/', 'note': 'First note'},
             {'id': tab_id, 'title': 'Second copy', 'url': 'https://a.test/', 'note': 'Second note'}])
+        rows = self.raf.run({'op': 'time_list', 'sort': 'oldest'})['rows']
+        self.assertEqual([(row['title'], row['tab_position']) for row in rows],
+                         [('Second copy', 1), ('First copy', 0)])
+        self.assertTrue(all(row['group_summary'] == group['summary'] for row in rows))
         path = self.raf.run({'op': 'move_to_trash', 'id': group['id'],
                              'expected_summary': group['summary']})['file']
         self.assertEqual([tab['id'] for tab in self.raf.run({'op': 'read_trash', 'file': path})['tabs']],

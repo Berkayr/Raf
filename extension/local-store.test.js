@@ -46,164 +46,168 @@ function fixture(initial = {}, settings = {}) {
 const expected = doc => ({id: doc.id, expected_revision: doc.revision, expected_summary: doc.summary});
 const groupPath = id => 'groups/' + id + '--fixture.md';
 
-test('editing a saved tab from By time preserves changes made while its dialog is open', async () => {
+function savedEditor(run, group) {
+  const node = () => ({
+    dataset: {}, children: [], value: '', disabled: false,
+    append(...children) { this.children.push(...children); },
+    replaceChildren() { this.children = []; },
+    focus() {}, reportValidity() { return true; }
+  });
+  const error = node();
+  const dialog = {open: false, querySelector: () => error, close() { this.open = false; }};
+  const body = node(), confirm = node(), cancel = node();
+  const elements = {editDialog: dialog, editFields: body, editTitle: node(), confirmEdit: confirm, cancelEdit: cancel};
+  const buttons = new Map();
+  let showed;
+  const deps = {
+    $: id => elements[id], group, state: {groups: [group]}, text: node, document: {createElement: node},
+    setFavicon() {}, savedLink: node, handleSavedLink() {}, fullDate() {}, button: node, folderName() {}, tabSelector() {},
+    t: key => key, statusOptions: [['', 'None'], ['to_read', 'To read'], ['in_progress', 'In progress']],
+    iconButton: (icon, label, action) => buttons.set(label, action),
+    ask: ({op, ...fields}) => run(op, fields), async refresh() {},
+    clearDialogError() { error.textContent = ''; },
+    showDialog() { dialog.open = true; showed(); }
+  };
+  const source = readFileSync(new URL('./library.js', import.meta.url), 'utf8');
+  const controls = source.slice(source.indexOf('function editFields('), source.indexOf('const folderName'));
+  const editing = source.slice(source.indexOf('async function change('), source.indexOf('async function createTab('));
+  const rows = source.slice(source.indexOf('function editSavedTabTitle('), source.indexOf('async function renderTime('));
+  const note = source.slice(source.indexOf("[t('editNote'),"), source.indexOf("[t('color')+'…'"));
+  const details = source.slice(source.indexOf("[t('details')+'…'"), source.indexOf("[t('noteForAi')+'…'"));
+  const actions = new Function(...Object.keys(deps),
+    [controls, editing, rows, 'return {timeRow, note: [' + note + '][0][1], details: [' + details + '][0][1]};']
+      .join('\n'))(...Object.values(deps));
+  return {
+    ...actions, dialog, error,
+    row(row, label) { actions.timeRow({...row, group: group.id}); return buttons.get(label); },
+    async open(action) {
+      const shown = new Promise(resolve => { showed = resolve; });
+      const closed = action();
+      await Promise.race([shown, closed]);
+      return {closed, inputs: body.children.map(label => label.children[0])};
+    },
+    save: () => confirm.onclick(), cancel: () => cancel.onclick()
+  };
+}
+
+test('editing a saved tab from By time retries and preserves concurrent changes to other fields', async () => {
   const {run} = fixture();
   const group = await run('create', {name: 'Examples', tabs: [alpha, beta]});
   const read = () => run('read', {id: group.id});
-  let visible = await read();
-  const [first, second] = visible.tabs;
-  const buttons = new Map();
-  const node = () => ({dataset: {}, append() {}});
-  const deps = {
-    state: {groups: [group]}, text: node, document: {createElement: node},
-    setFavicon() {}, savedLink: node, handleSavedLink() {}, fullDate() {},
-    t: key => key, button: node, folderName() {}, tabSelector() {},
-    iconButton: (icon, label, action) => buttons.set(label, action),
-    doc: async () => visible, refresh: async () => {visible = await read();},
-    ask: ({op, ...fields}) => run(op, fields),
-    async editFields() {
-      if (!visible.tabs[1].note) {
-        await run('edit', {id: group.id, expected_revision: visible.fields.revision,
-          expected_summary: visible.summary, fields: {},
-          tabs: [first, {...second, note: 'Written in another library page'}]});
-        visible = await read();
-      }
-      return ['Updated title', first.url];
-    }
-  };
-  const source = readFileSync(new URL('./library.js', import.meta.url), 'utf8');
-  const change = source.slice(source.indexOf('async function change('), source.indexOf('async function createTab('));
-  const timeRow = source.slice(source.indexOf('function timeRow('), source.indexOf('async function renderTime('));
-  const render = new Function(...Object.keys(deps), `${change}\n${timeRow}\nreturn timeRow;`)(...Object.values(deps));
-  render({...first, group: group.id});
+  const [first, second] = (await read()).tabs;
+  const editor = savedEditor(run, group);
+  const {closed, inputs} = await editor.open(editor.row(first, 'editTitleAddress'));
+  inputs[0].value = 'Updated title';
+  const address = 'https://example.test/updated';
+  await run('edit', {...expected(group), fields: {},
+    tabs: [{...first, url: address}, {...second, note: 'Written in another library page'}]});
 
-  await assert.rejects(buttons.get('editTitleAddress')(), /Revision conflict/);
+  await editor.save();
+  assert.equal(editor.dialog.open, false);
+  await closed;
   const saved = await read();
-  assert.equal(saved.tabs[0].title, first.title);
+  assert.equal(saved.tabs[0].title, 'Updated title');
+  assert.equal(saved.tabs[0].url, address);
   assert.equal(saved.tabs[1].note, 'Written in another library page');
-
-  render({...saved.tabs[0], group: group.id});
-  await buttons.get('editTitleAddress')();
-  const retried = await read();
-  assert.equal(retried.tabs[0].title, 'Updated title');
-  assert.deepEqual(retried.tabs[1], saved.tabs[1]);
 });
 
-test('editing a saved note preserves a newer note written while the dialog is open', async () => {
+test('a concurrent saved tab note keeps the editor open with its draft', async () => {
   const {run} = fixture();
   const group = await run('create', {name: 'Examples', tabs: [{...alpha, note: 'Current note'}]});
   const read = () => run('read', {id: group.id});
-  let visible = await read();
-  const [first] = visible.tabs;
-  const buttons = new Map();
-  const node = () => ({dataset: {}, append() {}});
-  const initialNotes = [];
-  const deps = {
-    state: {groups: [group]}, text: node, document: {createElement: node},
-    setFavicon() {}, savedLink: node, handleSavedLink() {}, fullDate() {},
-    t: key => key, button: node, folderName() {}, tabSelector() {},
-    iconButton: (icon, label, action) => buttons.set(label, action),
-    doc: async () => visible, refresh: async () => {visible = await read();},
-    ask: ({op, ...fields}) => run(op, fields),
-    async editFields(title, [field]) {
-      initialNotes.push(field.value);
-      if (initialNotes.length === 1) {
-        await run('edit', {id: group.id, expected_revision: visible.fields.revision,
-          expected_summary: visible.summary, fields: {}, tabs: [{...first, note: 'Newer note'}]});
-        visible = await read();
-      }
-      return ['My edit'];
-    }
-  };
-  const source = readFileSync(new URL('./library.js', import.meta.url), 'utf8');
-  const change = source.slice(source.indexOf('async function change('), source.indexOf('async function createTab('));
-  const timeRow = source.slice(source.indexOf('async function editSavedTabNote('), source.indexOf('async function renderTime('));
-  const render = new Function(...Object.keys(deps), `${change}\n${timeRow}\nreturn timeRow;`)(...Object.values(deps));
-  render({...first, note: 'Outdated row note', group: group.id});
+  const [tab] = (await read()).tabs;
+  const editor = savedEditor(run, group);
+  const action = editor.row({...tab, note: 'Outdated row note'}, 'note');
+  const {closed, inputs: [note]} = await editor.open(action);
+  assert.equal(note.value, 'Current note');
+  note.value = 'My draft';
+  await run('edit', {...expected(group), fields: {}, tabs: [{...tab, note: 'Newer note'}]});
 
-  await assert.rejects(buttons.get('note')(), /Revision conflict/);
+  await editor.save();
+  assert.equal(editor.dialog.open, true);
+  assert.equal(editor.error.textContent, 'errSavedEditConflict');
+  assert.equal(note.value, 'My draft');
+  assert.equal(note.disabled, false);
   assert.equal((await read()).tabs[0].note, 'Newer note');
 
-  await buttons.get('note')();
-  assert.deepEqual(initialNotes, ['Current note', 'Newer note']);
-  assert.equal((await read()).tabs[0].note, 'My edit');
+  await editor.cancel();
+  await closed;
+  const reopened = await editor.open(action);
+  assert.equal(reopened.inputs[0].value, 'Newer note');
+  reopened.inputs[0].value = note.value;
+  await editor.save();
+  await reopened.closed;
+  assert.equal((await read()).tabs[0].note, 'My draft');
 });
 
-test('editing a group note preserves a newer note written while the dialog is open', async () => {
+test('a concurrent group note keeps the editor open with its draft', async () => {
   const {run} = fixture();
   const group = await run('create', {name: 'Examples', tabs: [alpha], fields: {note: 'Original'}});
-  const read = () => run('read', {id: group.id});
-  let cached = await read();
-  const initialNotes = [];
-  const deps = {
-    t: key => key, group, doc: async () => cached, refresh: async () => {cached = await read();},
-    ask: ({op, ...fields}) => run(op, fields),
-    async editFields(title, [field]) {
-      initialNotes.push(field.value);
-      if (initialNotes.length === 1) {
-        await run('edit', {id: group.id, expected_revision: cached.fields.revision,
-          expected_summary: cached.summary, fields: {note: 'Newer note'}});
-        cached = await read();
-      }
-      return ['My edit'];
-    }
-  };
-  const source = readFileSync(new URL('./library.js', import.meta.url), 'utf8');
-  const change = source.slice(source.indexOf('async function change('), source.indexOf('async function createTab('));
-  const menuItem = source.slice(source.indexOf("[t('editNote'),"), source.indexOf("[t('color')+'…'"));
-  const edit = new Function(...Object.keys(deps), `${change}\nreturn [${menuItem}][0][1];`)(...Object.values(deps));
+  const editor = savedEditor(run, group);
+  const {closed, inputs: [note]} = await editor.open(editor.note);
+  assert.equal(note.value, 'Original');
+  note.value = 'My group draft';
+  await run('edit', {...expected(group), fields: {note: 'Newer group note'}});
 
-  const original = cached;
-  await assert.rejects(edit(), /Revision conflict/);
-  assert.equal((await read()).fields.note, 'Newer note');
-
-  cached = original;
-  await edit();
-  assert.deepEqual(initialNotes, ['Original', 'Newer note']);
-  assert.equal((await read()).fields.note, 'My edit');
+  await editor.save();
+  assert.equal(editor.dialog.open, true);
+  assert.equal(editor.error.textContent, 'errSavedEditConflict');
+  assert.equal(note.value, 'My group draft');
+  assert.equal((await run('read', {id: group.id})).fields.note, 'Newer group note');
+  await editor.cancel();
+  await closed;
 });
 
-test('editing group details preserves newer status and due date changes', async () => {
+test('editing the group summary preserves newer status and due date changes', async () => {
   const {run} = fixture();
   const group = await run('create', {name: 'Examples', tabs: [alpha],
     fields: {summary: 'Original', status: 'to_read', due_date: '2026-12-10'}});
-  const read = () => run('read', {id: group.id});
-  const original = await read();
-  let cached = original;
-  const initialValues = [];
+  const editor = savedEditor(run, group);
+  const {closed, inputs} = await editor.open(editor.details);
+  assert.deepEqual(inputs.map(input => input.value), ['Original', 'to_read', '2026-12-10']);
+  inputs[0].value = 'Edited summary';
   const newer = {status: 'in_progress', due_date: '2026-12-20'};
-  const deps = {
-    t: key => key, group, statusOptions: [], doc: async () => cached,
-    refresh: async () => {cached = await read();},
-    ask: ({op, ...fields}) => run(op, fields),
-    async editFields(title, fields) {
-      const values = fields.map(field => field.value);
-      initialValues.push(values);
-      if (initialValues.length === 1) {
-        await run('edit', {...expected(group), fields: newer});
-        cached = await read();
-      }
-      return ['Edited summary', ...values.slice(1)];
-    }
-  };
-  const source = readFileSync(new URL('./library.js', import.meta.url), 'utf8');
-  const change = source.slice(source.indexOf('async function change('), source.indexOf('async function createTab('));
-  const menuItem = source.slice(source.indexOf("[t('details')+'…'"), source.indexOf("[t('noteForAi')+'…'"));
-  const edit = new Function(...Object.keys(deps), `${change}\nreturn [${menuItem}][0][1];`)(...Object.values(deps));
+  await run('edit', {...expected(group), fields: newer});
 
-  await assert.rejects(edit(), /Revision conflict/);
-  const saved = await read();
-  assert.equal(saved.fields.summary, 'Original');
+  await editor.save();
+  assert.equal(editor.dialog.open, false);
+  await closed;
+  const saved = await run('read', {id: group.id});
+  assert.equal(saved.fields.summary, 'Edited summary');
   assert.equal(saved.fields.status, newer.status);
   assert.equal(saved.fields.due_date, newer.due_date);
+});
 
-  cached = original;
-  await edit();
-  assert.deepEqual(initialValues, [['Original', 'to_read', '2026-12-10'], ['Original', newer.status, newer.due_date]]);
-  const retried = await read();
-  assert.equal(retried.fields.summary, 'Edited summary');
-  assert.equal(retried.fields.status, newer.status);
-  assert.equal(retried.fields.due_date, newer.due_date);
+test('editing and removing a legacy By time row affects only the selected copy', async () => {
+  const {run} = fixture();
+  const id = '01ARZ3NDEKTSV4RRFFQ69G5FAV';
+  const group = await run('create', {name: 'Examples', tabs: [
+    {...alpha, id, note: 'First'}, {...alpha, id, note: 'Second'}]});
+  const read = () => run('read', {id: group.id});
+  const editor = savedEditor(run, group);
+  const row = async () => (await run('time_list', {sort: 'oldest'})).rows[0];
+  const {closed, inputs: [note]} = await editor.open(editor.row(await row(), 'note'));
+  assert.equal(note.value, 'Second');
+  note.value = 'Edited second copy';
+  await editor.save();
+  assert.equal(editor.dialog.open, false);
+  await closed;
+  assert.deepEqual((await read()).tabs.map(tab => tab.note), ['First', 'Edited second copy']);
+
+  await editor.row(await row(), 'removeFromList')();
+  assert.deepEqual((await read()).tabs.map(tab => tab.note), ['First']);
+});
+
+test('a group trashed before opening the editor reports that it is no longer available', async () => {
+  const {run} = fixture();
+  const group = await run('create', {name: 'Examples', tabs: [alpha]});
+  const [row] = (await run('time_list')).rows;
+  const editor = savedEditor(run, group);
+  await run('move_to_trash', expected(group));
+  for (const action of [editor.note, editor.details, editor.row(row, 'note')]) {
+    await assert.rejects(action(), /errSavedGroupMissing/);
+  }
+  assert.equal(editor.dialog.open, false);
 });
 
 test('drag copies get independent saved tab identities even when copied twice into one group', async () => {
@@ -373,11 +377,15 @@ test('nested folders, merge, trash recovery and retention', async () => {
   assert.equal((await run('list_trash')).total, 0);
 });
 
-test('trash restore keeps extra Markdown with the group or its last tab', async () => {
-  const {run} = fixture();
+test('trash restore keeps one edited title and preserves extra Markdown', async () => {
   const extra = '# Reading notes\n\nRead the introduction first.\n\n    Example code';
   for (const mode of ['group', 'remaining group', 'last tab']) {
-    const group = await run('create', {name: 'Reading', tabs: [alpha, beta], extra_body: extra});
+    const {run} = fixture();
+    const original = await run('create', {name: 'Reading', tabs: [alpha, beta], extra_body: extra});
+    const {text} = await run('read', {id: original.id});
+    await run('import_library', {files: {[original.file]: text.replace('# Reading\n', '# Edited reading title\n')}});
+    const {groups} = await run('list');
+    const group = groups.find(group => group.id !== original.id);
     const {file} = await run('move_to_trash', expected(group));
     const {tabs: [first, last]} = await run('read_trash', {file});
     if (mode !== 'group') {
@@ -388,6 +396,8 @@ test('trash restore keeps extra Markdown with the group or its last tab', async 
       await run('restore_trash', {file});
     const doc = await run('read', {id: restored.id});
     assert.deepEqual(doc.tabs.map(tab => tab.url), mode === 'group' ? [alpha.url, beta.url] : [beta.url]);
+    assert.equal(doc.fields.name, 'Reading');
+    assert.deepEqual(doc.body.match(/^# .+$/gm), ['# Edited reading title', '# Reading notes']);
     assert.ok(doc.body.includes(extra), mode + '\n' + doc.body);
     assert.equal((await run('list_trash')).total, 0);
   }

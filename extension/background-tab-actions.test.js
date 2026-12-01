@@ -8,19 +8,22 @@ const tab = (id, url, options = {}) => ({id, url, title: `Tab ${id}`, windowId: 
 const event = () => ({listener: null, addListener(listener) { this.listener = listener; }});
 const plan = (actions, extras = {}) => JSON.stringify({schema: 'sekme-plan/1', source: 'test', actions, ...extras});
 
-async function browser(t, tabs, {consent = true, settings = {}} = {}) {
+async function browser(t, tabs, {consent = true, settings = {}, preferences = {}} = {}) {
   const open = new Map(tabs.map(entry => [entry.id, entry]));
   const windows = new Map([1, 2, 3].map(id => [id, {id, type: 'normal', incognito: id === 3}]));
   const calls = [], created = [], removed = [], grouped = [], moved = [], groupUpdates = [];
   const sessionData = {};
   let undo, failAt, beforeCreate = () => {}, failClose = () => false, cancelClose = () => false;
-  const data = {storageMode: 'helper', settingsSchema: 'raf/v2', consent: consent
-    ? {version: 1, at: '2026-11-30', snapshots: false} : null};
+  const data = {storageMode: 'helper', settingsSchema: 'raf/v2', ...preferences,
+    consent: consent ? {version: 1, at: '2026-11-30', snapshots: false} : null};
   const memory = stored => ({get: async () => structuredClone(stored), set: async patch => {
     Object.assign(stored, JSON.parse(JSON.stringify(patch)));
   }, remove: async key => { delete stored[key]; }});
   const responses = {
     read_settings: () => settings,
+    write_settings: ({settings: patch}) => Object.assign(settings, patch),
+    list_folders: () => ({folders: []}),
+    list: () => ({groups: [], next_page: null}),
     status: () => ({platform: 'linux'}),
     create: request => {
       beforeCreate(request);
@@ -94,6 +97,19 @@ async function browser(t, tabs, {consent = true, settings = {}} = {}) {
     undo: () => undo, failCreate: index => { failAt = index; }, beforeCreate: fn => { beforeCreate = fn; },
     failClose: fn => { failClose = fn; }, cancelClose: fn => { cancelClose = fn; }};
 }
+
+test('the first helper export migrates the tab warning setting once', async t => {
+  const mock = await browser(t, [], {preferences: {openTabsWarningThreshold: 42}});
+  const exportSettings = async () => {
+    const response = await mock.send('native', {payload: {op: 'export_library', _locale: 'en'}});
+    assert.equal(response.ok, true, response.error);
+    return JSON.parse(response.result.files['settings.json']);
+  };
+  assert.equal((await exportSettings()).open_tabs_warning_threshold, 42);
+  await mock.restart();
+  assert.equal((await exportSettings()).open_tabs_warning_threshold, 42);
+  assert.equal(mock.calls.filter(op => op === 'write_settings').length, 1);
+});
 
 test('tab reviews and note edits require consent and the Raf library sender', async t => {
   const mock = await browser(t, [tab(1, 'https://a.test/')], {consent: false});
@@ -376,13 +392,18 @@ test('a note written in Open tabs is editable and follows the exact page across 
   assert.equal((await edit(1, '  Review the introduction  ')).ok, true);
   assert.deepEqual(await notes(), ['Review the introduction', undefined, 'Review the introduction']);
   assert.equal((await edit(2, 'Read the conclusion')).ok, true);
-  assert.equal((await edit(2, '   ')).ok, false);
+  assert.equal((await mock.send('edit-open-tab-note', {
+    tabId: 3, url: url + '?edition=2', text: 'Alternate edition'
+  })).ok, true);
+  assert.deepEqual(await notes(), ['Read the conclusion', 'Alternate edition', 'Read the conclusion']);
+  assert.equal((await edit(2, '   ')).ok, true);
+  assert.deepEqual(await notes(), [undefined, 'Alternate edition', undefined]);
   mock.open.delete(1);
   mock.open.delete(2);
   mock.open.set(4, tab(4, url));
   await mock.restart();
-  assert.deepEqual(await notes(), [undefined, 'Read the conclusion']);
-  assert.doesNotMatch(JSON.stringify((await mock.send('ai-tab-snapshot')).result), /Read the conclusion/);
+  assert.deepEqual(await notes(), ['Alternate edition', undefined]);
+  assert.doesNotMatch(JSON.stringify((await mock.send('ai-tab-snapshot')).result), /Alternate edition/);
 });
 
 test('an open-tab note is not saved for a stale page or a private tab', async t => {

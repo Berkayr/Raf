@@ -46,12 +46,13 @@ const part = (file, prefix) => file.slice(prefix.length + 1);
 const fieldObject = (fields, keys) => Object.fromEntries(keys.map(key => [key, fields[key] ?? null]));
 const extras = body => body.split('\n').filter(line =>
   line.trim() && !line.startsWith('# ') && !LINK.test(line) && !line.startsWith('  - meta: ')).join('\n');
-function trashExtraBody({body, fields}) {
+function trashBody({body}) {
   const lines = body.split('\n');
-  const heading = lines.findIndex(line => line.trim());
-  if (lines[heading] === '# ' + plainLine(fields.name)) lines.splice(heading, 1);
-  return lines.filter(line => !LINK.test(line) && !line.startsWith('  - meta: '))
+  const first = lines.findIndex(line => line.trim());
+  const heading = lines[first]?.startsWith('# ') ? lines.splice(first, 1)[0] : undefined;
+  const extra = lines.filter(line => !LINK.test(line) && !line.startsWith('  - meta: '))
     .join('\n').replace(/^\n+|\n+$/gu, '');
+  return {heading, extra};
 }
 const withoutFixed = ({id, schema, revision, ...fields}) => fields;
 const normalizedScheme = url => url.replace(/^[\x00-\x20]+|[\t\r\n]/g, '');
@@ -228,8 +229,8 @@ function headerField(key, value) {
   return key + ': ' + json(value);
 }
 
-function renderBody(fields, tabs, extra, uid) {
-  const lines = ['', '# ' + plainLine(fields.name), '', ...tabs.flatMap(tab => renderTab(tab, uid))];
+function renderBody(fields, tabs, extra, uid, heading = '# ' + plainLine(fields.name)) {
+  const lines = ['', heading, '', ...tabs.flatMap(tab => renderTab(tab, uid))];
   if (extra) {
     const body = extra.replace(/\r\n/g, '\n').replace(/\n+$/u, '');
     if (body.split('\n').some(line => /^- \[|^  - meta: /u.test(line))) fail('Invalid extra Markdown body');
@@ -283,8 +284,13 @@ function timeList(groups, folderNames, request, error) {
     }
   }
   const matches = searchMatcher(filter.query, filter);
-  for (const {fields: f, tabs} of groups) {
+  for (const {fields: f, tabs, summary} of groups) {
     if (allowed && !allowed.has(f.id)) continue;
+    const seenIds = new Set(), duplicateIds = new Set();
+    for (const {id} of tabs) {
+      if (seenIds.has(id)) duplicateIds.add(id);
+      seenIds.add(id);
+    }
     const groupMatch = matches([f.name, f.note, f.folder, folderNames.get(f.folder)]);
     for (const [position, tab] of tabs.entries()) {
       if (duplicateAddresses && !(duplicateAddresses.get(tab.blocked_url ?? tab.url) > 1)) continue;
@@ -300,7 +306,8 @@ function timeList(groups, folderNames, request, error) {
         row: {id: tab.id, group: f.id, group_name: f.name, folder: f.folder ?? null,
           group_color: f.color ?? null, ...fieldObject(tab, ['title', 'url', 'added', 'source_order',
             'source_order_source', 'note', 'color']), imported: tab.imported || f.imported || null,
-          tags: tab.tags || []}});
+          tags: tab.tags || [], ...(!tab.id || duplicateIds.has(tab.id)
+            ? {tab_position: position, group_summary: summary} : {})}});
     }
   }
   const stamp = ({row, stamp}) => (!row.added && Number.isInteger(row.source_order)
@@ -619,14 +626,14 @@ class Operation {
     return updated;
   }
 
-  async putGroup(fields, tabs, extra = '', file = groupFile(fields.id, fields.name)) {
-    const text = header(fields) + renderBody(fields, tabs, extra, this.uid);
+  async putGroup(fields, tabs, extra = '', file = groupFile(fields.id, fields.name), heading) {
+    const text = header(fields) + renderBody(fields, tabs, extra, this.uid, heading);
     const record = await makeRecord(file, text, tabs.length);
     this.data['group:' + fields.id] = record;
     return record;
   }
 
-  async create(request) {
+  async create(request, heading) {
     const {source = 'raf', author = 'brave', system = null} = request;
     const id = this.newId('group');
     const name = request.name || this.label('name_new_group', 'New group');
@@ -672,7 +679,7 @@ class Operation {
       } : {}),
       open_count: tab.open_count ?? 0, system: tab.system || fields.system
     }));
-    return summarize(await this.putGroup(fields, prepared, request.extra_body, groupFile(id, name)));
+    return summarize(await this.putGroup(fields, prepared, request.extra_body, groupFile(id, name), heading));
   }
 
   async edit(request) {
@@ -748,13 +755,13 @@ class Operation {
     const picked = single ? old.tabs.find(tab => tab.id === request.tab) : null;
     if (single && !picked) this.error('tab_not_found');
     const remaining = single ? old.tabs.filter(tab => tab !== picked) : [];
-    const extra = trashExtraBody(old);
+    const {heading, extra} = trashBody(old);
     const created = await this.create({name: old.fields.name, fields: withoutFixed(old.fields),
       extra_body: remaining.length ? '' : extra,
-      tabs: single ? [picked] : old.tabs, skip_duplicates: true});
+      tabs: single ? [picked] : old.tabs, skip_duplicates: true}, remaining.length ? undefined : heading);
     const key = 'trash:' + request.file;
     if (remaining.length) {
-      const text = header(old.fields) + renderBody(old.fields, remaining, extra, this.uid);
+      const text = header(old.fields) + renderBody(old.fields, remaining, extra, this.uid, heading);
       this.data[key] = {...await makeRecord(old.file, text, remaining.length), trashed_at: old.trashed_at};
     } else delete this.data[key];
     return created;

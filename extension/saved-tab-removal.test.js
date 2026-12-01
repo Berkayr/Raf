@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
 
 const source = readFileSync(new URL('./library.js', import.meta.url), 'utf8');
+const readSource = source.slice(source.indexOf('async function readSavedGroup('), source.indexOf('async function editSavedFields('));
 const timeRowSource = source.slice(source.indexOf('async function removeSavedTab('), source.indexOf('async function renderTime('));
 
 function removalFromTimeRow(tabs, fields = {}) {
@@ -26,7 +27,7 @@ function removalFromTimeRow(tabs, fields = {}) {
     }
   };
   const render = new Function(...Object.keys(dependencies),
-    `${timeRowSource}\nreturn timeRow;`)(...Object.values(dependencies));
+    `${readSource}\n${timeRowSource}\nreturn timeRow;`)(...Object.values(dependencies));
   render({group: group.id, id: 'selected', url: 'https://selected.test/', added: '2026-01-01'});
   return {remove: buttons.get('removeFromList'), calls, group, current,
     read: {op: 'read_many', ids: [group.id]}};

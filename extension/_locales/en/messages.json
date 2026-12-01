@@ -574,6 +574,15 @@
  "errSplitPick": {
   "message": "Choose the tabs to move to the new group."
  },
+ "errSavedGroupMissing": {
+  "message": "This saved group is no longer available."
+ },
+ "errSavedTabChanged": {
+  "message": "The selected tab changed or is no longer available. Your draft is still here."
+ },
+ "errSavedEditConflict": {
+  "message": "A field you edited changed elsewhere. Your draft is still here. Copy it before closing, then reopen the editor to see the latest value."
+ },
  "errTabMissing": {
   "message": "The tab is no longer in the group; the list was refreshed."
  },

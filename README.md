@@ -59,12 +59,12 @@ How to use every feature: **[docs/USER-GUIDE.md](docs/USER-GUIDE.md)**.
   tab, a whole group or a selection later, as sleeping tabs that load only when you click them.
   Tabs pinned before the save are skipped, and tabs pinned while it is running stay open.
   **Open tabs** shows the total across normal browser windows and warns above 30 tabs by default.
-  Change the threshold or disable the warning in **Settings → General → Open tab warning threshold (0 = off)**.
+  Change the threshold or disable the warning in **Settings → General → Open tab warning threshold (0 = off)**. Library exports include this setting.
   The close button checks the displayed page address before closing an open tab.
   In **Open tabs → Clean up**, review exact duplicates and blank tabs across all windows in one step.
   Select **Agent tabs** in the regular **Open tabs** list to show only tabs marked **Agent**. **Close agent tabs** skips tabs that are loading.
   Use **Undo last save** to reopen the addressed agent tabs closed in that action across all windows.
-  Use the pencil beside an open tab to write why you kept it, or approve a note from an AI plan. Raf shows the note when you reopen the same address, even after restarting the browser. Search the note text or choose **With notes** to find those tabs.
+  Use the pencil beside an open tab to write why you kept it, or approve a note from an AI plan. Raf shows the note when you reopen the same address, even after restarting the browser. Search the note text or choose **With notes** to find those tabs. Clear the note and click **Save** to remove it from that address.
 - **Find things again.** Folders, tags, colours, stars, notes and reminders; a search across
   titles, addresses and notes; a timeline; and a **Sites** view that lists every site you saved —
   for example every YouTube video, whichever group it is in.
@@ -72,7 +72,7 @@ How to use every feature: **[docs/USER-GUIDE.md](docs/USER-GUIDE.md)**.
   Choose **More → Commands** to jump to a saved group by name or folder.
   Drag a saved tab onto another group to move it, or hold Ctrl while dropping to make an independently editable copy.
   **Merge** keeps each saved copy independently editable, even when a source group was restored from **Trash**.
-  When a group changes during a group details, group note or saved-tab edit, Raf preserves the newer change and reports the conflict.
+  When a group changes during an edit, Raf saves your changes alongside updates to other fields. If someone changed the field you edited, Raf keeps your draft in the editor and shows a conflict message.
   If a saved tab has already moved out of its group, removing its old row refreshes the list and keeps the remaining tabs.
   Use **Snooze** again to postpone a saved tab or group reminder, even if the previous alarm has already been queued.
 - **Hard to lose data.** Writes are verified before they replace a file, every risky step makes a

@@ -574,6 +574,15 @@
  "errSplitPick": {
   "message": "Elige las pestañas que pasarán al grupo nuevo."
  },
+ "errSavedGroupMissing": {
+  "message": "Este grupo guardado ya no está disponible."
+ },
+ "errSavedTabChanged": {
+  "message": "La pestaña seleccionada cambió o ya no está disponible. Tu borrador sigue aquí."
+ },
+ "errSavedEditConflict": {
+  "message": "Uno de los campos que editaste cambió en otro lugar. Tu borrador sigue aquí. Cópialo antes de cerrar y vuelve a abrir el editor para ver el valor más reciente."
+ },
  "errTabMissing": {
   "message": "La pestaña ya no está en el grupo; se actualizó la lista."
  },

@@ -6,7 +6,6 @@ import {groupTabs, isBlank, planClose, protectedReason, recheck, sameTabAddress}
 import {isHiddenTab, MAX_TEXT_LENGTH, resolveOrderMove, resolvePlan, snapshot, validatePlan, wholeGroupId} from './plan.js';
 
 const stateKey = 'rafTabReviews';
-const sessionNotesKey = 'rafOpenTabNotes';
 const pageNotesKey = 'rafOpenPageNotes';
 const validId = id => Number.isSafeInteger(id) && id >= 0;
 const splitSites = sites => typeof sites === 'string' ? sites.split(',') : undefined;
@@ -107,25 +106,26 @@ export function createTabActions({api, libraryUrl, listWindows, getGroupTitles, 
   async function clear({forgetNotes = false} = {}) {
     states = {};
     await storage?.remove(stateKey);
-    await storage?.remove(sessionNotesKey);
     if (forgetNotes) await local.remove(pageNotesKey);
   }
   async function readNotes() {
     return (await local.get(pageNotesKey))[pageNotesKey] ?? {};
   }
   async function writeNotes(updates) {
-    if (updates.size) {
-      await local.set({[pageNotesKey]: {...await readNotes(), ...Object.fromEntries(updates)}});
+    if (!updates.size) return;
+    const notes = await readNotes();
+    for (const [hash, note] of updates) {
+      if (note) notes[hash] = note;
+      else delete notes[hash];
     }
+    await local.set({[pageNotesKey]: notes});
   }
   async function notesFor(tabs) {
-    const [notes, session] = await Promise.all([readNotes(), storage?.get(sessionNotesKey)]);
-    const hasPageNotes = Object.keys(notes).length > 0;
+    const notes = await readNotes();
+    if (!Object.keys(notes).length) return new Map();
     const matched = await Promise.all(tabs.map(async tab => {
       const address = stablePageAddress(tab);
-      const note = hasPageNotes && address ? notes[await sha256(address)] : undefined;
-      const legacy = session?.[sessionNotesKey]?.[tab.id];
-      return [tab.id, note ?? (sameTabAddress(legacy, tab) ? legacy.text : undefined)];
+      return [tab.id, address ? notes[await sha256(address)] : undefined];
     }));
     return new Map(matched.filter(([, note]) => note !== undefined));
   }
@@ -147,7 +147,7 @@ export function createTabActions({api, libraryUrl, listWindows, getGroupTitles, 
   }
   async function editNote({tabId, url, text}) {
     if (!validId(tabId) || !savedUrl(url, true) ||
-        typeof text !== 'string' || text.length > MAX_TEXT_LENGTH || !text.trim())
+        typeof text !== 'string' || text.length > MAX_TEXT_LENGTH)
       throw Error(t('errInvalidRequest'));
     const tab = await api.tabs.get(tabId).catch(() => null);
     const window = tab && !tab.incognito && await api.windows.get(tab.windowId).catch(() => null);

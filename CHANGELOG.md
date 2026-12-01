@@ -9,8 +9,8 @@ All notable changes are documented here. The format follows
 ### Added
 - Open **Commands** from the library's **More** menu to jump to a saved group by name or folder, or switch to **Open tabs**, **Sites**, or **Statistics**.
 - Find saved tabs with the same full address in **All → By time → Search filters → Duplicate addresses**.
-- Filter **Open tabs** to the tabs marked **Agent**, with optional search and **With notes**.
-- Write or edit a page note with the pencil beside a tab in **Open tabs**. Search and **With notes** work with both your notes and notes approved from AI plans.
+- Select **Agent tabs** in **Open tabs**, with optional search and **With notes**.
+- Write, edit, or clear a page note with the pencil beside a tab in **Open tabs**. Search and **With notes** work with both your notes and notes approved from AI plans.
 - Review exact duplicates and blank tabs across all normal windows in one step from **Open tabs → Clean up**.
 - Approved notes from pasted AI plans appear under matching addresses in **Open tabs**, including after reopening the page in a later browser session.
 - Live open tab count across normal windows, with an adjustable warning in **Open tabs**.
@@ -21,6 +21,7 @@ All notable changes are documented here. The format follows
 - Installers for Microsoft Edge and Vivaldi, and macOS paths in `install-linux.sh` (untested).
 
 ### Changed
+- Library exports include the **Open tab warning threshold** setting. **Delete all data** resets it in browser storage.
 - **Breaking:** code, native messaging protocol and data format are now in English (`raf/v2`).
   Existing v1 libraries are migrated automatically after a verified backup; v1 files stay in
   `backups/v1-<timestamp>/`.
@@ -29,14 +30,12 @@ All notable changes are documented here. The format follows
 - Redesigned library page: simpler header, sidebar icons, lighter group cards.
 
 ### Fixed
-- **Group details** preserves newer changes to the summary, status and due date while its editor is open.
-- **Group note** preserves newer changes made while its editor is open in another library page.
+- **Group details**, **Group note**, and saved-tab editors retry after unrelated changes. When an edited field changes elsewhere, the dialog keeps the draft and displays a conflict message.
 - **Merge** preserves separately editable tabs and their notes when a group restored from **Trash** is merged with a group containing its copies.
 - Rescheduling **Snooze** to a later time preserves the new reminder when the previous alarm is already queued.
-- Editing a saved tab's **Note** preserves newer changes made while the note dialog is open in another library page.
-- Saved-tab edits in **By folder** and **By time** preserve changes made to the same group while an earlier edit is in progress.
+- Editing or removing a saved tab in **By folder** or **By time** affects only the selected row when older copies share a tab ID.
 - **Restore tab** in **Trash** keeps the other copies in Markdown groups with older shared tab IDs.
-- **Trash** keeps extra Markdown text when you restore a group or its last tab.
+- **Trash** keeps the edited Markdown title and extra text when you restore a group or its last tab.
 - Removing an outdated saved-tab row in **By folder** or **By time** keeps the tabs that remain in its group.
 - Ctrl-dragging the same saved tab into a group multiple times creates separately editable copies.
 - Dropping a saved tab on a tab in another group now moves it to that group. Hold Ctrl to copy.

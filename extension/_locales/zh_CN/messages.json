@@ -574,6 +574,15 @@
  "errSplitPick": {
   "message": "请选择要移到新分组的标签页。"
  },
+ "errSavedGroupMissing": {
+  "message": "此已保存的分组已不可用。"
+ },
+ "errSavedTabChanged": {
+  "message": "选中的标签页已更改或不可用。您的草稿仍在此处。"
+ },
+ "errSavedEditConflict": {
+  "message": "您编辑的某个字段已在其他地方更改。您的草稿仍在此处。关闭前请复制草稿，然后重新打开编辑器查看最新值。"
+ },
  "errTabMissing": {
   "message": "该标签页已不在分组中；列表已刷新。"
  },

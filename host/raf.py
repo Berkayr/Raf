@@ -178,13 +178,13 @@ def parse(text):
     return legacy.normalize({'fields': fields, 'tabs': tabs, 'body': text[pos + 5:]})
 
 
-def trash_extra_body(doc, name):
+def trash_body(doc):
     lines = doc['body'].split('\n')
-    heading = next((index for index, line in enumerate(lines) if line.strip()), None)
-    if heading is not None and lines[heading] == '# ' + str(name):
-        del lines[heading]
-    return '\n'.join(line for line in lines if not LINK.match(line)
-                     and not line.startswith('  - meta: ')).strip('\n')
+    first = next((index for index, line in enumerate(lines) if line.strip()), None)
+    heading = lines.pop(first) if first is not None and lines[first].startswith('# ') else None
+    extra = '\n'.join(line for line in lines if not LINK.match(line)
+                      and not line.startswith('  - meta: ')).strip('\n')
+    return heading, extra
 
 
 def update_header(old, updates):
@@ -214,8 +214,10 @@ def scalar(v):
     return json.dumps(v, ensure_ascii=False, separators=(',', ':'))
 
 
-def render(fields, tabs, body_extra=''):
-    lines = ['---'] + [f'{k}: {scalar(v)}' for k, v in fields.items()] + ['---', '', '# ' + str(fields.get('name', t('name_new_group'))), '']
+def render(fields, tabs, body_extra='', heading=None):
+    if heading is None:
+        heading = '# ' + str(fields.get('name', t('name_new_group')))
+    lines = ['---'] + [f'{k}: {scalar(v)}' for k, v in fields.items()] + ['---', '', heading, '']
     for tab in tabs:
         title = re.sub(r'([\[\]\\])', r'\\\1', str(tab.get('title') or tab.get('url') or '').replace('\n', ' '))
         url = str(tab.get('url') or '').replace('>', '%3E')
@@ -776,7 +778,7 @@ class Raf:
                 result['trashed_at'] = None
         return result
 
-    def create(self, a):
+    def create(self, a, heading=None):
         ident = uid()
         name = a.get('name') or t('name_new_group')
         settings = self.settings()
@@ -829,7 +831,7 @@ class Raf:
                  'open_count': tab.get('open_count', 0),
                  'system': tab.get('system') or fields.get('system')}
                 for index, tab in enumerate(tabs_in)]
-        data = render(fields, tabs, a.get('extra_body', ''))
+        data = render(fields, tabs, a.get('extra_body', ''), heading)
         self.atomic(p, data)
         return self.summary(p)
 
@@ -935,6 +937,7 @@ class Raf:
             gid = fields['id']
             if allowed is not None and gid not in allowed:
                 continue
+            tab_ids = Counter(tab.get('id') for tab in doc['tabs'])
             for position, tab in enumerate(doc['tabs']):
                 if duplicate_addresses is not None and duplicate_addresses[tab.get('url')] < 2:
                     continue
@@ -965,6 +968,8 @@ class Raf:
                        'source_order_source': tab.get('source_order_source'),
                        'note': tab.get('note'), 'color': tab.get('color'),
                        'tags': tab.get('tags') or []}
+                if not row['id'] or tab_ids[row['id']] > 1:
+                    row.update(tab_position=position, group_summary=doc['summary'])
                 rows.append((stamp, source_order, gid, position, row))
         # An import can span several seconds; undated tabs from one source share an instant.
         # Otherwise timestamp differences would override the original source order.
@@ -1675,12 +1680,12 @@ class Raf:
                 raise ValueError(t('tab_not_found'))
             fields = {k:v for k,v in doc['fields'].items() if k not in ('id','schema','revision')}
             remaining = [t for t in doc['tabs'] if t is not picked]
-            extra = trash_extra_body(doc, fields.get('name', t('name_new_group')))
+            heading, extra = trash_body(doc)
             created = self.create({'name': fields.get('name', t('name_recovered_tab')),
                 'extra_body': '' if remaining else extra,
-                'fields': fields, 'tabs': [picked], 'skip_duplicates': True})
+                'fields': fields, 'tabs': [picked], 'skip_duplicates': True}, None if remaining else heading)
             if remaining:
-                self.atomic(p, render(doc['fields'], remaining, extra))
+                self.atomic(p, render(doc['fields'], remaining, extra, heading))
             else:
                 p.unlink()
                 p.with_suffix('.trash.json').unlink(missing_ok=True)
@@ -1692,9 +1697,9 @@ class Raf:
             p = self.path(relative)
             doc = parse(p.read_text(encoding='utf-8'))
             fields = {k:v for k,v in doc['fields'].items() if k not in ('id','schema','revision')}
+            heading, extra = trash_body(doc)
             created = self.create({'name':fields.get('name',t('name_recovered_group')),'fields':fields,
-                                   'extra_body': trash_extra_body(doc, fields.get('name', t('name_new_group'))),
-                                   'tabs':doc['tabs'],'skip_duplicates':True})
+                                   'extra_body':extra, 'tabs':doc['tabs'],'skip_duplicates':True}, heading)
             p.unlink()
             p.with_suffix('.trash.json').unlink(missing_ok=True)
             return created

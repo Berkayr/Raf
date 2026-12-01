@@ -8,11 +8,13 @@ import {buildLiveTabs, eligible, saveWindows} from './core.js';
 import {LOCALES} from './i18n.js';
 import {exportHelper, importHelper, readHelperGroups} from './helper-transfer.js';
 import {createLocalStore} from './local-store.js';
+import {migrateOpenTabsWarningThreshold} from './settings-migration.js';
 
 function storage(initial={}) {
   const state = {...initial};
   return {state, async get() { return structuredClone(state); },
-    async set(patch) { Object.assign(state,patch); }};
+    async set(patch) { Object.assign(state,patch); },
+    async remove(key) { delete state[key]; }};
 }
 
 test('mode defaults to helper until install is classified, and pending calls see the installed mode', async () => {
@@ -135,15 +137,22 @@ function memoryStore(){
   }});
 }
 
-test('browser export, import and permanent deletion preserve group data across round trip', async () => {
+test('browser export and import preserve a migrated warning threshold and deletion resets it', async () => {
   const source=memoryStore(), destination=memoryStore();
+  const legacy=storage({openTabsWarningThreshold:0});
+  await migrateOpenTabsWarningThreshold(legacy,source.run);
+  assert.deepEqual(legacy.state,{});
   await source.run({op:'create',name:'Library',tabs:[{url:'https://example.test'}]});
   await source.run({op:'save_snapshot',windows:[{tabs:[{url:'https://snapshot.test'}]}]});
   const {files}=await source.run({op:'export_library'});
   await destination.run({op:'import_library',files});
-  assert.equal((await destination.run({op:'startup'})).total,1);
+  const imported=await destination.run({op:'startup'});
+  assert.equal(imported.total,1);
+  assert.equal(imported.settings.open_tabs_warning_threshold,0);
   await source.run({op:'delete_all_data'});
-  assert.equal((await source.run({op:'startup'})).total,0);
+  const deleted=await source.run({op:'startup'});
+  assert.equal(deleted.total,0);
+  assert.equal(deleted.settings.open_tabs_warning_threshold,undefined);
   assert.deepEqual((await source.run({op:'list_snapshots'})).records,[]);
   assert.deepEqual((await source.run({op:'list_backups'})).backups,[]);
 });
