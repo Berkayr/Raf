@@ -93,7 +93,8 @@ async function browser(t, tabs, {consent = true, settings = {}, preferences = {}
     const listed = await send('cleanup-list');
     return send('cleanup-preview', {listId: listed.result.listId, tabIds: ids});
   };
-  return {open, calls, created, removed, grouped, moved, groupUpdates, sessionData, sender, send, cleanupPreview, restart,
+  return {open, calls, created, removed, grouped, moved, groupUpdates, sessionData, local: chrome.storage.local,
+    sender, send, cleanupPreview, restart,
     undo: () => undo, failCreate: index => { failAt = index; }, beforeCreate: fn => { beforeCreate = fn; },
     failClose: fn => { failClose = fn; }, cancelClose: fn => { cancelClose = fn; }};
 }
@@ -109,6 +110,24 @@ test('the first helper export migrates the tab warning setting once', async t =>
   await mock.restart();
   assert.equal((await exportSettings()).open_tabs_warning_threshold, 42);
   assert.equal(mock.calls.filter(op => op === 'write_settings').length, 1);
+});
+
+test('Delete all data reports a threshold migration failure and the queue still answers', {timeout: 2000}, async t => {
+  const mock = await browser(t, [tab(1, 'https://a.test/')], {
+    preferences: {storageMode: 'browser', openTabsWarningThreshold: 42}
+  });
+  const note = {tabId: 1, url: 'https://a.test/', text: 'Keep until deletion succeeds'};
+  assert.equal((await mock.send('edit-open-tab-note', note)).ok, true);
+  const get = mock.local.get;
+  mock.local.get = async key => {
+    if (key === 'openTabsWarningThreshold') throw Error('storage unavailable');
+    return get(key);
+  };
+  const response = await mock.send('native', {payload: {op: 'delete_all_data', confirmation: 'DELETE', _locale: 'en'}});
+  assert.deepEqual(response, {ok: false, error: 'Could not prepare to delete all data: storage unavailable'});
+  const listed = await mock.send('list-open-tabs');
+  assert.equal(listed.ok, true);
+  assert.equal(listed.result[0].tabs[0].note, note.text);
 });
 
 test('tab reviews and note edits require consent and the Raf library sender', async t => {
@@ -379,6 +398,21 @@ test('AI note review skips blank pages and tabs navigating to a different addres
   assert.equal(copied.tabs.length, 2);
   assert.deepEqual(review.note, []);
   assert.deepEqual(review.rejected.map(({reason}) => reason), ['unavailable', 'unavailable']);
+});
+
+test('concurrent note edits from two library documents both persist', async t => {
+  const first = tab(1, 'https://example.test/first');
+  const second = tab(2, 'https://example.test/second');
+  const mock = await browser(t, [first, second]);
+  const edit = ({id, url}, text, sender) => mock.send('edit-open-tab-note', {tabId: id, url, text}, sender);
+  const secondary = {...mock.sender, documentId: 'library-2'};
+  const replies = await Promise.all([
+    edit(first, 'First note', mock.sender),
+    edit(second, 'Second note', secondary)
+  ]);
+  assert.deepEqual(replies, [{ok: true}, {ok: true}]);
+  const {result: [window]} = await mock.send('list-open-tabs');
+  assert.deepEqual(window.tabs.map(({id, note}) => [id, note]), [[1, 'First note'], [2, 'Second note']]);
 });
 
 test('a note written in Open tabs is editable and follows the exact page across sessions', async t => {

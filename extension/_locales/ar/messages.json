@@ -561,6 +561,12 @@
  "errTabMissing": {
   "message": "لم تعد علامة التبويب في المجموعة؛ تم تحديث القائمة."
  },
+ "errMovedTabStillInSource": {
+  "message": "لا تزال علامة التبويب المنقولة في المجموعة المصدر."
+ },
+ "errDeleteDataMigration": {
+  "message": "تعذّر التحضير لحذف جميع البيانات: $1"
+ },
  "errTabNotFound": {
   "message": "لم يُعثر على علامة التبويب."
  },

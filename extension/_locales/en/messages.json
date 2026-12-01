@@ -586,6 +586,12 @@
  "errTabMissing": {
   "message": "The tab is no longer in the group; the list was refreshed."
  },
+ "errMovedTabStillInSource": {
+  "message": "Moved tab is still in the source group."
+ },
+ "errDeleteDataMigration": {
+  "message": "Could not prepare to delete all data: $1"
+ },
  "errTabNotFound": {
   "message": "Tab not found."
  },

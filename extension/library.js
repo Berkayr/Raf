@@ -1222,7 +1222,11 @@ function render(incremental = false, changed = new Set(), revealGroupId = null) 
     card.addEventListener('drop',guarded(e=>savedTabDrop(e,group.id,null,async (moved,copy)=>{
       const source=state.groups.find(g=>g.id===moved.group);
       if(!source || source.locked)throw Error(t('errLockedMove'));
-      await transferSavedTab(source,group,moved.tab,copy,{read:doc,write:change});
+      try{
+        await transferSavedTab(source,group,moved.tab,copy,{read:readSavedGroup,write:writeGroup});
+      }finally{
+        await refresh().catch(report);
+      }
     })));
     const head=text('div','', 'grouphead');
     const titleBox=text('div','', 'titlebox');

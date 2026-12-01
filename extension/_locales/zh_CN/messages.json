@@ -586,6 +586,12 @@
  "errTabMissing": {
   "message": "该标签页已不在分组中；列表已刷新。"
  },
+ "errMovedTabStillInSource": {
+  "message": "已移动的标签页仍在源分组中。"
+ },
+ "errDeleteDataMigration": {
+  "message": "无法为删除所有数据做好准备：$1"
+ },
  "errTabNotFound": {
   "message": "找不到标签页。"
  },

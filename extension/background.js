@@ -682,7 +682,9 @@ async function control(request, sender) {
       }
       if(payload.op==='delete_all_data'){
         if(payload.confirmation!=='DELETE')throw Error(t('errInvalidRequest'));
-        if((await policy.read()).storageMode==='browser')await migrateThreshold();
+        if((await policy.read()).storageMode==='browser')await migrateThreshold().catch(error=>{
+          throw Error(t('errDeleteDataMigration',error?.message||String(error)),{cause:error});
+        });
         const result=await call(payload);
         lastSave=undefined;
         await tabActions.clear({forgetNotes:true});

@@ -8,8 +8,22 @@ export async function transferSavedTab(source, target, tabId, copy, {read, write
   const [tab] = matches;
   const appended = copy || to.tabs.some(item => item.id === tabId) ? {...tab, id: null} : tab;
   await write(target, {}, [...to.tabs, appended], 0, to);
-  if (!copy) {
+  if (copy) return;
+  try {
     await write(source, {}, from.tabs.filter(item => item !== tab), 1, from);
+  } catch {
+    try {
+      const current = await read(source);
+      const matches = current.tabs.filter(item => item.id === tabId);
+      if (!matches.length) return;
+      if (current.fields.locked) throw Error(t('errLockedMove'));
+      // The target has the original snapshot, so keep any edits made to this tab in the source.
+      if (matches.length !== 1 || JSON.stringify(matches[0]) !== JSON.stringify(tab))
+        throw Error(t('errSavedTabChanged'));
+      await write(source, {}, current.tabs.filter(item => item !== matches[0]), 1, current);
+    } catch (error) {
+      throw Error(t('errMovedTabStillInSource'), {cause: error});
+    }
   }
 }
 

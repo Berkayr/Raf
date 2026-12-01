@@ -65,6 +65,7 @@ How to use every feature: **[docs/USER-GUIDE.md](docs/USER-GUIDE.md)**.
   Select **Agent tabs** in the regular **Open tabs** list to show only tabs marked **Agent**. **Close agent tabs** skips tabs that are loading.
   Use **Undo last save** to reopen the addressed agent tabs closed in that action across all windows.
   Use the pencil beside an open tab to write why you kept it, or approve a note from an AI plan. Raf shows the note when you reopen the same address, even after restarting the browser. Search the note text or choose **With notes** to find those tabs. Clear the note and click **Save** to remove it from that address.
+  Open tab notes are stored in the browser and are not included in library backups or **Export library**.
 - **Find things again.** Folders, tags, colours, stars, notes and reminders; a search across
   titles, addresses and notes; a timeline; and a **Sites** view that lists every site you saved —
   for example every YouTube video, whichever group it is in.

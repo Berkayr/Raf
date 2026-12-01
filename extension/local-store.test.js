@@ -247,6 +247,52 @@ test('drag copies get independent saved tab identities even when copied twice in
   assert.deepEqual((await read(target)).tabs.map(tab => tab.id), [existing.id, first.id, second.id]);
 });
 
+test('a saved tab move retries a stale source revision or warns that the source copy remains', async t => {
+  const cases = [
+    {name: 'retries and preserves edits to other source tabs'},
+    {name: 'warns after a second source write rejection', failRetry: true},
+    {name: 'warns and preserves edits to the moved tab', editedMovedTab: true}
+  ];
+  for (const {name, failRetry, editedMovedTab} of cases) {
+    await t.test(name, async () => {
+      const {run, failNextCommit} = fixture();
+      const source = await run('create', {name: 'Source', tabs: [alpha, beta]});
+      const target = await run('create', {name: 'Target', tabs: [beta]});
+      const read = ({id}) => run('read', {id});
+      const edit = ({id}, fields, tabs, allowed_decrease, current) => run('edit', {
+        id, expected_revision: current.fields.revision, expected_summary: current.summary, fields, tabs, allowed_decrease
+      });
+      const initial = await read(source);
+      const [moved, kept] = initial.tabs;
+      const revisions = [];
+      const move = transferSavedTab(source, target, moved.id, false, {
+        read,
+        async write(group, fields, tabs, allowed, current) {
+          if (group.id === source.id) {
+            revisions.push(current.fields.revision);
+            if (revisions.length === 1) {
+              const changedId = editedMovedTab ? moved.id : kept.id;
+              const edited = current.tabs.map(tab => tab.id === changedId ? {...tab, note: 'Edited during the move'} : tab);
+              await edit(source, {}, edited, 0, current);
+            } else if (failRetry) {
+              failNextCommit(Error('source write failed'));
+            }
+          }
+          return edit(group, fields, tabs, allowed, current);
+        }
+      });
+      if (failRetry || editedMovedTab) await assert.rejects(move, /Moved tab is still in the source group/);
+      else await move;
+      assert.deepEqual(revisions, editedMovedTab
+        ? [initial.fields.revision] : [initial.fields.revision, initial.fields.revision + 1]);
+      assert.deepEqual((await read(target)).tabs.map(({url}) => url), [beta.url, moved.url]);
+      const remaining = (await read(source)).tabs;
+      assert.deepEqual(remaining.map(({id}) => id), failRetry || editedMovedTab ? [moved.id, kept.id] : [kept.id]);
+      assert.equal((editedMovedTab ? remaining[0] : remaining.at(-1)).note, 'Edited during the move');
+    });
+  }
+});
+
 test('Session Buddy v3 and v4 preserve names, dates and window order', () => {
   const v3 = prepareImport(JSON.stringify({sessions: [{name: 'Research', date: '2024-02-03 11:12:13',
     windows: [{tabs: [alpha, {}, null]}, {tabs: [beta]}]}]}));

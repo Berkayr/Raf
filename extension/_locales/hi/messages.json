@@ -586,6 +586,12 @@
  "errTabMissing": {
   "message": "टैब अब समूह में नहीं है; सूची ताज़ा की गई।"
  },
+ "errMovedTabStillInSource": {
+  "message": "स्थानांतरित टैब अभी भी स्रोत समूह में है।"
+ },
+ "errDeleteDataMigration": {
+  "message": "सभी डेटा मिटाने की तैयारी नहीं हो सकी: $1"
+ },
  "errTabNotFound": {
   "message": "टैब नहीं मिला।"
  },

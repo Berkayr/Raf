@@ -586,6 +586,12 @@
  "errTabMissing": {
   "message": "L’onglet n’est plus dans le groupe ; la liste a été actualisée."
  },
+ "errMovedTabStillInSource": {
+  "message": "L’onglet déplacé se trouve toujours dans le groupe source."
+ },
+ "errDeleteDataMigration": {
+  "message": "Impossible de préparer la suppression de toutes les données : $1"
+ },
  "errTabNotFound": {
   "message": "Onglet introuvable."
  },

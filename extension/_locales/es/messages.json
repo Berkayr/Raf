@@ -586,6 +586,12 @@
  "errTabMissing": {
   "message": "La pestaña ya no está en el grupo; se actualizó la lista."
  },
+ "errMovedTabStillInSource": {
+  "message": "La pestaña movida sigue en el grupo de origen."
+ },
+ "errDeleteDataMigration": {
+  "message": "No se pudo preparar la eliminación de todos los datos: $1"
+ },
  "errTabNotFound": {
   "message": "No se encontró la pestaña."
  },

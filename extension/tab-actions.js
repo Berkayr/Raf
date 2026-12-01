@@ -111,6 +111,7 @@ export function createTabActions({api, libraryUrl, listWindows, getGroupTitles, 
   async function readNotes() {
     return (await local.get(pageNotesKey))[pageNotesKey] ?? {};
   }
+  // The background's exclusive queue covers both note edits and review approval.
   async function writeNotes(updates) {
     if (!updates.size) return;
     const notes = await readNotes();

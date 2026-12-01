@@ -586,6 +586,12 @@
  "errTabMissing": {
   "message": "Sekme grupta bulunamadı; liste yenilendi."
  },
+ "errMovedTabStillInSource": {
+  "message": "Taşınan sekme kaynak grupta hâlâ duruyor."
+ },
+ "errDeleteDataMigration": {
+  "message": "Verileri silme hazırlığı tamamlanamadı: $1"
+ },
  "errTabNotFound": {
   "message": "Sekme bulunamadı."
  },
