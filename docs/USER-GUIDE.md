@@ -147,7 +147,9 @@ Add Markdown notes to a group with **Group note**, or to a tab with **Tab note**
 
 Choose **Snooze** again on the same saved tab or group to postpone its reminder. If the previous alarm is still waiting to run, Raf keeps the new time and shows the notification when the postponed reminder is due.
 
-In **By folder** or **By time**, open a saved tab's **Note** button to edit its current note. If the group changes while **Tab note** is open, Raf reports a conflict. Reopen **Note** to see the latest text and apply your edit again.
+In **By folder**, open the group's **More options (⋯) → Add / edit note** to edit its current **Group note**. In **By folder** or **By time**, use a saved tab's **Note** button to edit its current **Tab note**. If the group changes while either editor is open, Raf reports a conflict. Reopen the editor to see the latest text and apply your edit again.
+
+Open the group's **More options (⋯) → Details…** to edit its **Summary**, **Status** and **Due date**. If Raf reports a revision conflict on save, reopen **Details…** to load the latest values before applying your edit again.
 
 If the group changes while you edit a saved tab, Raf can report a revision conflict. The newer changes stay in the group. Reopen the tab's edit dialog from the updated list and apply your edit again.
 
@@ -168,6 +170,8 @@ Raf creates daily backups and backups before risky operations. Open **Backups** 
 ### Trash
 
 Deleted groups and tabs go to **Trash**. Restore a group with **Restore**, or an individual tab with **Restore tab**. **Empty trash** asks for confirmation. **Keep items in the trash** can be set to **Delete permanently after 30 days** or **Never delete**.
+
+Extra text in a group's Markdown file comes back with **Restore**. When you use **Restore tab**, that text stays with the group in **Trash** until you restore its last tab.
 
 If an older Markdown group contains copies with a shared tab ID, **Restore tab** recovers the first remaining copy with that ID. The other copies stay in **Trash** and can be restored in turn.
 

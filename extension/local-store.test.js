@@ -129,6 +129,83 @@ test('editing a saved note preserves a newer note written while the dialog is op
   assert.equal((await read()).tabs[0].note, 'My edit');
 });
 
+test('editing a group note preserves a newer note written while the dialog is open', async () => {
+  const {run} = fixture();
+  const group = await run('create', {name: 'Examples', tabs: [alpha], fields: {note: 'Original'}});
+  const read = () => run('read', {id: group.id});
+  let cached = await read();
+  const initialNotes = [];
+  const deps = {
+    t: key => key, group, doc: async () => cached, refresh: async () => {cached = await read();},
+    ask: ({op, ...fields}) => run(op, fields),
+    async editFields(title, [field]) {
+      initialNotes.push(field.value);
+      if (initialNotes.length === 1) {
+        await run('edit', {id: group.id, expected_revision: cached.fields.revision,
+          expected_summary: cached.summary, fields: {note: 'Newer note'}});
+        cached = await read();
+      }
+      return ['My edit'];
+    }
+  };
+  const source = readFileSync(new URL('./library.js', import.meta.url), 'utf8');
+  const change = source.slice(source.indexOf('async function change('), source.indexOf('async function createTab('));
+  const menuItem = source.slice(source.indexOf("[t('editNote'),"), source.indexOf("[t('color')+'…'"));
+  const edit = new Function(...Object.keys(deps), `${change}\nreturn [${menuItem}][0][1];`)(...Object.values(deps));
+
+  const original = cached;
+  await assert.rejects(edit(), /Revision conflict/);
+  assert.equal((await read()).fields.note, 'Newer note');
+
+  cached = original;
+  await edit();
+  assert.deepEqual(initialNotes, ['Original', 'Newer note']);
+  assert.equal((await read()).fields.note, 'My edit');
+});
+
+test('editing group details preserves newer status and due date changes', async () => {
+  const {run} = fixture();
+  const group = await run('create', {name: 'Examples', tabs: [alpha],
+    fields: {summary: 'Original', status: 'to_read', due_date: '2026-12-10'}});
+  const read = () => run('read', {id: group.id});
+  const original = await read();
+  let cached = original;
+  const initialValues = [];
+  const newer = {status: 'in_progress', due_date: '2026-12-20'};
+  const deps = {
+    t: key => key, group, statusOptions: [], doc: async () => cached,
+    refresh: async () => {cached = await read();},
+    ask: ({op, ...fields}) => run(op, fields),
+    async editFields(title, fields) {
+      const values = fields.map(field => field.value);
+      initialValues.push(values);
+      if (initialValues.length === 1) {
+        await run('edit', {...expected(group), fields: newer});
+        cached = await read();
+      }
+      return ['Edited summary', ...values.slice(1)];
+    }
+  };
+  const source = readFileSync(new URL('./library.js', import.meta.url), 'utf8');
+  const change = source.slice(source.indexOf('async function change('), source.indexOf('async function createTab('));
+  const menuItem = source.slice(source.indexOf("[t('details')+'…'"), source.indexOf("[t('noteForAi')+'…'"));
+  const edit = new Function(...Object.keys(deps), `${change}\nreturn [${menuItem}][0][1];`)(...Object.values(deps));
+
+  await assert.rejects(edit(), /Revision conflict/);
+  const saved = await read();
+  assert.equal(saved.fields.summary, 'Original');
+  assert.equal(saved.fields.status, newer.status);
+  assert.equal(saved.fields.due_date, newer.due_date);
+
+  cached = original;
+  await edit();
+  assert.deepEqual(initialValues, [['Original', 'to_read', '2026-12-10'], ['Original', newer.status, newer.due_date]]);
+  const retried = await read();
+  assert.equal(retried.fields.summary, 'Edited summary');
+  assert.equal(retried.fields.status, newer.status);
+  assert.equal(retried.fields.due_date, newer.due_date);
+});
+
 test('drag copies get independent saved tab identities even when copied twice into one group', async () => {
   const {run, failNextCommit} = fixture();
   const source = await run('create', {name: 'Source', tabs: [{...alpha, note: 'Read later'}]});
@@ -294,6 +371,26 @@ test('nested folders, merge, trash recovery and retention', async () => {
   await run('write_settings', {settings: {trash_retention: '30'}});
   assert.deepEqual(await run('prune_trash'), {deleted: 2});
   assert.equal((await run('list_trash')).total, 0);
+});
+
+test('trash restore keeps extra Markdown with the group or its last tab', async () => {
+  const {run} = fixture();
+  const extra = '# Reading notes\n\nRead the introduction first.\n\n    Example code';
+  for (const mode of ['group', 'remaining group', 'last tab']) {
+    const group = await run('create', {name: 'Reading', tabs: [alpha, beta], extra_body: extra});
+    const {file} = await run('move_to_trash', expected(group));
+    const {tabs: [first, last]} = await run('read_trash', {file});
+    if (mode !== 'group') {
+      const partial = await run('restore_trash_tab', {file, tab: first.id});
+      assert.doesNotMatch((await run('read', {id: partial.id})).body, /Reading notes/);
+    }
+    const restored = mode === 'last tab' ? await run('restore_trash_tab', {file, tab: last.id}) :
+      await run('restore_trash', {file});
+    const doc = await run('read', {id: restored.id});
+    assert.deepEqual(doc.tabs.map(tab => tab.url), mode === 'group' ? [alpha.url, beta.url] : [beta.url]);
+    assert.ok(doc.body.includes(extra), mode + '\n' + doc.body);
+    assert.equal((await run('list_trash')).total, 0);
+  }
 });
 
 test('merging a restored source group keeps both saved copies independently editable', async () => {

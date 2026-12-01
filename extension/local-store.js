@@ -46,6 +46,13 @@ const part = (file, prefix) => file.slice(prefix.length + 1);
 const fieldObject = (fields, keys) => Object.fromEntries(keys.map(key => [key, fields[key] ?? null]));
 const extras = body => body.split('\n').filter(line =>
   line.trim() && !line.startsWith('# ') && !LINK.test(line) && !line.startsWith('  - meta: ')).join('\n');
+function trashExtraBody({body, fields}) {
+  const lines = body.split('\n');
+  const heading = lines.findIndex(line => line.trim());
+  if (lines[heading] === '# ' + plainLine(fields.name)) lines.splice(heading, 1);
+  return lines.filter(line => !LINK.test(line) && !line.startsWith('  - meta: '))
+    .join('\n').replace(/^\n+|\n+$/gu, '');
+}
 const withoutFixed = ({id, schema, revision, ...fields}) => fields;
 const normalizedScheme = url => url.replace(/^[\x00-\x20]+|[\t\r\n]/g, '');
 const unsafe = url => /^(?:javascript|data|vbscript):/i.test(normalizedScheme(url));
@@ -740,12 +747,13 @@ class Operation {
     const single = request.op === 'restore_trash_tab';
     const picked = single ? old.tabs.find(tab => tab.id === request.tab) : null;
     if (single && !picked) this.error('tab_not_found');
-    const created = await this.create({name: old.fields.name, fields: withoutFixed(old.fields),
-      tabs: single ? [picked] : old.tabs, skip_duplicates: true});
     const remaining = single ? old.tabs.filter(tab => tab !== picked) : [];
+    const extra = trashExtraBody(old);
+    const created = await this.create({name: old.fields.name, fields: withoutFixed(old.fields),
+      extra_body: remaining.length ? '' : extra,
+      tabs: single ? [picked] : old.tabs, skip_duplicates: true});
     const key = 'trash:' + request.file;
     if (remaining.length) {
-      const extra = extras(old.body);
       const text = header(old.fields) + renderBody(old.fields, remaining, extra, this.uid);
       this.data[key] = {...await makeRecord(old.file, text, remaining.length), trashed_at: old.trashed_at};
     } else delete this.data[key];

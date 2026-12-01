@@ -29,11 +29,14 @@ All notable changes are documented here. The format follows
 - Redesigned library page: simpler header, sidebar icons, lighter group cards.
 
 ### Fixed
+- **Group details** preserves newer changes to the summary, status and due date while its editor is open.
+- **Group note** preserves newer changes made while its editor is open in another library page.
 - **Merge** preserves separately editable tabs and their notes when a group restored from **Trash** is merged with a group containing its copies.
 - Rescheduling **Snooze** to a later time preserves the new reminder when the previous alarm is already queued.
 - Editing a saved tab's **Note** preserves newer changes made while the note dialog is open in another library page.
 - Saved-tab edits in **By folder** and **By time** preserve changes made to the same group while an earlier edit is in progress.
 - **Restore tab** in **Trash** keeps the other copies in Markdown groups with older shared tab IDs.
+- **Trash** keeps extra Markdown text when you restore a group or its last tab.
 - Removing an outdated saved-tab row in **By folder** or **By time** keeps the tabs that remain in its group.
 - Ctrl-dragging the same saved tab into a group multiple times creates separately editable copies.
 - Dropping a saved tab on a tab in another group now moves it to that group. Hold Ctrl to copy.

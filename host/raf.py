@@ -178,6 +178,15 @@ def parse(text):
     return legacy.normalize({'fields': fields, 'tabs': tabs, 'body': text[pos + 5:]})
 
 
+def trash_extra_body(doc, name):
+    lines = doc['body'].split('\n')
+    heading = next((index for index, line in enumerate(lines) if line.strip()), None)
+    if heading is not None and lines[heading] == '# ' + str(name):
+        del lines[heading]
+    return '\n'.join(line for line in lines if not LINK.match(line)
+                     and not line.startswith('  - meta: ')).strip('\n')
+
+
 def update_header(old, updates):
     old = legacy.markdown(old)
     pos = old.find('\n---\n', 4)
@@ -1660,18 +1669,17 @@ class Raf:
             if not relative.startswith('trash/') or not relative.endswith('.md'):
                 raise ValueError(t('trash_path_invalid'))
             p = self.path(relative)
-            doc = self.group_document(p)
+            doc = self.group_document(p, full=True)
             picked = next((t for t in doc['tabs'] if t.get('id') == a['tab']), None)
             if picked is None:
                 raise ValueError(t('tab_not_found'))
             fields = {k:v for k,v in doc['fields'].items() if k not in ('id','schema','revision')}
-            created = self.create({'name': fields.get('name', t('name_recovered_tab')),
-                'fields': fields, 'tabs': [picked], 'skip_duplicates': True})
             remaining = [t for t in doc['tabs'] if t is not picked]
+            extra = trash_extra_body(doc, fields.get('name', t('name_new_group')))
+            created = self.create({'name': fields.get('name', t('name_recovered_tab')),
+                'extra_body': '' if remaining else extra,
+                'fields': fields, 'tabs': [picked], 'skip_duplicates': True})
             if remaining:
-                extra = '\n'.join(line for line in doc['body'].splitlines()
-                    if not LINK.match(line) and not line.startswith('  - meta:')
-                    and line != '# ' + str(doc['fields'].get('name', t('name_new_group')))).strip()
                 self.atomic(p, render(doc['fields'], remaining, extra))
             else:
                 p.unlink()
@@ -1685,6 +1693,7 @@ class Raf:
             doc = parse(p.read_text(encoding='utf-8'))
             fields = {k:v for k,v in doc['fields'].items() if k not in ('id','schema','revision')}
             created = self.create({'name':fields.get('name',t('name_recovered_group')),'fields':fields,
+                                   'extra_body': trash_extra_body(doc, fields.get('name', t('name_new_group'))),
                                    'tabs':doc['tabs'],'skip_duplicates':True})
             p.unlink()
             p.with_suffix('.trash.json').unlink(missing_ok=True)

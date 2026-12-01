@@ -72,12 +72,13 @@ How to use every feature: **[docs/USER-GUIDE.md](docs/USER-GUIDE.md)**.
   Choose **More → Commands** to jump to a saved group by name or folder.
   Drag a saved tab onto another group to move it, or hold Ctrl while dropping to make an independently editable copy.
   **Merge** keeps each saved copy independently editable, even when a source group was restored from **Trash**.
-  When a group changes during a saved-tab title, address or note edit, Raf preserves the newer change and reports the conflict.
+  When a group changes during a group details, group note or saved-tab edit, Raf preserves the newer change and reports the conflict.
   If a saved tab has already moved out of its group, removing its old row refreshes the list and keeps the remaining tabs.
   Use **Snooze** again to postpone a saved tab or group reminder, even if the previous alarm has already been queued.
 - **Hard to lose data.** Writes are verified before they replace a file, every risky step makes a
-  backup first, and **Trash** lets you restore a whole group or one tab at a time. Optional
-  snapshots record open windows, and the last save can be undone.
+  backup first, and **Trash** lets you restore a whole group or one tab at a time. Extra Markdown
+  comes back with the group or its last tab. Optional snapshots record open windows, and the last
+  save can be undone.
 - **Make it yours.** Light, dark or system theme, nine accent colours or your own, and a tinted,
   coloured or picture background.
 

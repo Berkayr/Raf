@@ -100,6 +100,27 @@ class RevisionSixTests(unittest.TestCase):
         self.assertEqual([t['title'] for t in remaining], ['Two'])
         self.assertEqual(self.raf.run({'op': 'list'})['total'], 1)
 
+    def test_trash_restore_keeps_extra_markdown_with_the_group_or_its_last_tab(self):
+        extra = '# Reading notes\n\nRead the introduction first.\n\n    Example code'
+        urls = ['https://a.test/', 'https://b.test/']
+        for mode in ('group', 'remaining group', 'last tab'):
+            with self.subTest(mode=mode):
+                group = self.raf.run({'op': 'create', 'name': 'Reading', 'extra_body': extra,
+                                      'tabs': [{'url': url} for url in urls]})
+                path = self.raf.run({'op': 'move_to_trash', 'id': group['id'],
+                                     'expected_summary': group['summary']})['file']
+                first, last = self.raf.run({'op': 'read_trash', 'file': path})['tabs']
+                if mode != 'group':
+                    partial = self.raf.run({'op': 'restore_trash_tab', 'file': path, 'tab': first['id']})
+                    self.assertNotIn('Reading notes', self.raf.run({'op': 'read', 'id': partial['id']})['body'])
+                request = {'op': 'restore_trash_tab', 'file': path, 'tab': last['id']} if mode == 'last tab' else {
+                    'op': 'restore_trash', 'file': path}
+                restored = self.raf.run(request)
+                doc = self.raf.run({'op': 'read', 'id': restored['id']})
+                self.assertEqual([tab['url'] for tab in doc['tabs']], urls if mode == 'group' else urls[1:])
+                self.assertIn(extra, doc['body'])
+                self.assertEqual(self.raf.run({'op': 'list_trash'})['total'], 0)
+
     def test_restoring_one_trash_tab_keeps_other_records_with_the_same_id(self):
         tab_id = '01ARZ3NDEKTSV4RRFFQ69G5FAV'
         group = self.create('Legacy copies', [

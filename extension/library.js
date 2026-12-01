@@ -1186,19 +1186,23 @@ function render(incremental = false, changed = new Set(), revealGroupId = null) 
         [t('openInNewWindow'),()=>open(group,null,{shiftKey:true})],
         [t('rename'),async()=>{const result=await editFields(t('groupName'),[{label:t('name'),value:group.name}]);
           if(result?.[0]?.trim())return change(group,{name:result[0].trim()});}],
-        [t('editNote'),async()=>{const d=await doc(group);
-          const result=await editFields(t('groupNote'),[{label:t('note'),value:d.fields.note||'',multiline:true}]);
-          if(result)return change(group,{note:result[0]});}],
+        [t('editNote'),async()=>{
+          const {documents}=await ask({op:'read_many',ids:[group.id]});
+          const current=documents[group.id];
+          const result=await editFields(t('groupNote'),[{label:t('note'),value:current.fields.note||'',multiline:true}]);
+          if(result)return change(group,{note:result[0]},undefined,0,current);}],
         [t('color')+'…',()=>editColor([group])],
         [t('importance')+'…',()=>editImportance(group)],
         [t('tags')+'…',()=>editTags([group])],
         [t('details')+'…',async()=>{
+          const {documents}=await ask({op:'read_many',ids:[group.id]});
+          const current=documents[group.id];
           const answer=await editFields(t('groupDetails'),[
-            {label:t('summary'),value:group.description||''},
-            {label:t('status'),value:group.status||'',options:statusOptions},
-            {label:t('dueDate'),value:group.due_date||'',type:'date'}]);
+            {label:t('summary'),value:current.fields.summary||''},
+            {label:t('status'),value:current.fields.status||'',options:statusOptions},
+            {label:t('dueDate'),value:current.fields.due_date||'',type:'date'}]);
           if(answer)await change(group,{summary:answer[0],status:answer[1]||null,
-            due_date:answer[2]||null});
+            due_date:answer[2]||null},undefined,0,current);
         }],
         [t('noteForAi')+'…',async()=>{
           const answer=await editFields(t('noteForAi'),[{label:t('aiInstruction'),value:group.ai_note||'',multiline:true}]);
