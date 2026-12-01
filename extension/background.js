@@ -691,7 +691,7 @@ async function control(request, sender) {
         await scheduleAutosave();
         return result;
       }
-      if(['startup','read_settings','write_settings','export_library'].includes(payload.op))await migrateThreshold();
+      if(['startup','read_settings','write_settings','export_library'].includes(payload.op))await migrateThreshold().catch(error=>console.warn('Raf threshold migration:',error));
       const result=await call(payload);
       if(['import_library','import_external','restore_backup'].includes(payload.op))await scheduleAutosave().catch(()=>{});
       return result;
