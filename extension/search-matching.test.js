@@ -1,15 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {helperTimeMatches,prioritizeMatchingTabs,searchHelperFolders,searchMatcher} from './search-matching.js';
+import {helperTimeMatches,searchedTabs,searchHelperFolders,searchMatcher} from './search-matching.js';
 
-test('matching titles, addresses and notes appear before the first 50 tabs in stable order',()=>{
+test('a search shows only matching titles, addresses and notes, in stable order',()=>{
   const otherTabs=Array.from({length:51},(_,index)=>({title:`Tab ${index}`}));
   const matches=[{title:'Bug report'}, {url:'https://example.test/report'},
     {note:'REPORT'}, {blocked_url:'about:report'}];
   const tabs=[...otherTabs,...matches,{title:'Reporting'}];
-  const ranked=prioritizeMatchingTabs(tabs,searchMatcher('report',{whole_word:true}));
-  assert.deepEqual(ranked,[...matches,...otherTabs,{title:'Reporting'}]);
+  assert.deepEqual(searchedTabs(tabs,searchMatcher('report',{whole_word:true})),matches);
   assert.equal(tabs[0],otherTabs[0]);
+});
+
+test('a group found only by its name keeps all its tabs',()=>{
+  const tabs=[{title:'Kiprun shoes'},{title:'Running socks'}];
+  assert.deepEqual(searchedTabs(tabs,searchMatcher('decathlon',{})),tabs);
 });
 
 test('helper folder search retains filters, deduplicates matches and reports truncation',async()=>{

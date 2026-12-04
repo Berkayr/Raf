@@ -9,7 +9,7 @@ import {ACCENTS,THEME_PRESETS,applyAppearance,loadAppearance,saveAppearance,imag
 import {savedUrl,consumeErrorQuery} from './saved-url.js';
 import {DEFAULT_ALLOWLIST} from './cleanup.js';
 import {parseSiteList,appendDonation,settingsTabs,showDialog} from './settings-dialog.js';
-import {helperTimeMatches,prioritizeMatchingTabs,searchHelperFolders,searchMatcher} from './search-matching.js';
+import {helperTimeMatches,searchedTabs,searchHelperFolders,searchMatcher} from './search-matching.js';
 import {syncMirror,mirrorHandle} from './folder-mirror.js';
 import {groupExportFormats,markdownLinks,prepareImport} from './import-export.js';
 import {libraryShortcut} from './library-shortcuts.js';
@@ -1346,7 +1346,7 @@ function render(incremental = false, changed = new Set(), revealGroupId = null) 
       }
       let shown=group.special==='cleanup' ? [...d.tabs].sort((a,b)=>
         String(a.cleanup_reason).localeCompare(String(b.cleanup_reason))) : d.tabs;
-      if(matchesTab)shown=prioritizeMatchingTabs(shown,matchesTab);
+      if(matchesTab)shown=searchedTabs(shown,matchesTab);
       const newest=d.tabs.filter(tab=>Number.isInteger(tab.source_order)&&
         String(tab.source_order_source||'').startsWith('onetab'))
         .reduce((best,tab)=>!best||tab.source_order<best.source_order?tab:best,null);
