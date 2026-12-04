@@ -969,7 +969,8 @@ function visible(group, skipSearch = false) {
   }
   if (state.view === 'all' && group.archived && !$('filterArchive').checked) return false;
   const q=state.query.toLocaleLowerCase(LOCALE);
-  if(skipSearch)return true;
+  // Array.filter passes the index as the second argument; only an explicit true skips the search.
+  if(skipSearch===true)return true;
   const folderName=group.folder && state.folders.find(folder=>folder.id===group.folder)?.name;
   return state.searchIds ? state.searchIds.has(group.id) : (!q || [group.name,group.note,group.folder,folderName].some(v => String(v||'').toLocaleLowerCase(LOCALE).includes(q)));
 }
