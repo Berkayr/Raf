@@ -67,6 +67,7 @@ from pathlib import Path
 HOST = 'raf_host'
 CHROMIUM_ID = 'cmaeobgbijmgkiplaoleppfheiggdkmn'   # Derived from the stable manifest key.
 CWS_ID = 'ebaomeoikfoobbmoehibkippljgjieni'       # Chrome Web Store install.
+EDGE_ID = 'hhbnalmljdcanahnhdmacgkjngkebkpa'      # Microsoft Edge Add-ons install.
 FIREFOX_ID = 'raf@raf.local'                       # browser_specific_settings.gecko.id
 env = os.environ
 project, install = Path(env['RAF_PROJECT']), Path(env['RAF_INSTALL'])
@@ -92,7 +93,7 @@ launcher.write_text('#!/usr/bin/env bash\nexec ' + shlex.quote(env['RAF_PYTHON']
 launcher.chmod(0o755)
 manifest = {'name': HOST, 'description': 'Raf Markdown native host', 'path': str(launcher), 'type': 'stdio'}
 if env['RAF_KIND'] == 'chromium':
-    manifest['allowed_origins'] = [f'chrome-extension://{i}/' for i in (CHROMIUM_ID, CWS_ID)]
+    manifest['allowed_origins'] = [f'chrome-extension://{i}/' for i in (CHROMIUM_ID, CWS_ID, EDGE_ID)]
 else:
     manifest['allowed_extensions'] = [FIREFOX_ID]
 manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding='utf-8')
