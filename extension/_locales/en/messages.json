@@ -613,7 +613,7 @@
   "message": "Export HTML"
  },
  "extDescription": {
-  "message": "Save open tabs to a private library in your browser, find them later and reopen them asleep. No account, no server."
+  "message": "Put your tabs on a shelf: save them in one click, find them in seconds, reopen them asleep. No account, no server, no telemetry."
  },
  "extName": {
   "message": "Raf"

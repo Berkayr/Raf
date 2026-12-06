@@ -10,10 +10,23 @@ This document contains the store metadata, permission justifications, data-usage
 `Raf`
 
 ### Short Description (taken from `extDescription` in the manifest locales, at most 132 characters)
-`Save open tabs to a private library in your browser, find them later and reopen them asleep. No account, no server.`
+`Put your tabs on a shelf: save them in one click, find them in seconds, reopen them asleep. No account, no server, no telemetry.`
 
 ### Detailed Description
-Raf is a local-first tab and window manager for Chromium browsers and Firefox. Save open tabs to clear your browser window, organize them with folders and tags, search across everything you saved, and reopen tabs later without accounts, cloud sync, or telemetry.
+Put your tabs on a shelf.
+
+Too many tabs open? Raf ("shelf" in Turkish) puts them away in one click, so your browser is clean again and nothing gets lost. Find any tab later in seconds and bring it back the moment you need it.
+
+No account. No server. No telemetry. Your tabs never leave your device.
+
+WHY RAF
+- One click, clean browser: save every window, just this window, or only the tabs you pick, and close them.
+- Find anything: search titles, addresses and notes across everything you have ever saved.
+- Comes back asleep: reopen a whole group without slowing your computer down. Each tab loads only when you click it.
+- Yours, not ours: free and open source (MIT). No ads, no sign-up, nothing to pay.
+- Plain files if you want them: keep your shelf as Markdown files on your own disk and sync them with any tool you like.
+
+Raf is a local-first tab and window manager for Chromium browsers and Firefox.
 
 PROMINENT BROWSING DATA DISCLOSURE
 To function as a tab manager, Raf reads and processes browsing data from open non-incognito tabs: specifically tab URLs, tab titles, and tab group metadata. On first install, Raf presents a local consent screen before saving any tabs. Automatic window snapshots are turned off by default and only run if you opt in. Incognito windows are never saved or monitored. By default, all data stays on your device inside the browser's local IndexedDB storage. If you optionally install the local Python helper and grant permission, Raf writes plain Markdown files to a folder you choose on your own computer. Raf operates no servers and never transmits your browsing data over the network.

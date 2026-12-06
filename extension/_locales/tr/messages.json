@@ -613,7 +613,7 @@
   "message": "HTML dışa aktar"
  },
  "extDescription": {
-  "message": "Açık sekmeleri tarayıcındaki özel kitaplığa kaydet, sonra bul ve uykuda geri aç. Hesap yok, sunucu yok."
+  "message": "Sekmelerini rafa kaldır: tek tıkla kaydet, saniyede bul, uykuda geri aç. Hesap yok, sunucu yok, izleme yok."
  },
  "extName": {
   "message": "Raf"
