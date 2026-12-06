@@ -21,6 +21,8 @@
   <img src="docs/assets/promo/hero.png" alt="Your tabs, on a shelf. Save every open tab to plain Markdown files you own and reopen them anytime.">
 </p>
 
+<p align="center"><a href="https://youtu.be/oFbXh-52SfY">▶ Watch the 20-second demo</a></p>
+
 ## Install
 
 <p align="center">
