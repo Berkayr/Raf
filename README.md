@@ -10,6 +10,12 @@
 </p>
 
 <p align="center">
+  <a href="https://chromewebstore.google.com/detail/ebaomeoikfoobbmoehibkippljgjieni"><img src="https://img.shields.io/chrome-web-store/v/ebaomeoikfoobbmoehibkippljgjieni?style=for-the-badge&logo=googlechrome&logoColor=white&label=Chrome%20Web%20Store&color=4285F4" alt="Get Raf on the Chrome Web Store"></a>
+  <img src="https://img.shields.io/badge/Firefox%20Add--ons-in%20review-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white" alt="Firefox Add-ons: in review">
+  <img src="https://img.shields.io/badge/Edge%20Add--ons-in%20review-0078D7?style=for-the-badge&logo=microsoftedge&logoColor=white" alt="Microsoft Edge Add-ons: in review">
+</p>
+
+<p align="center">
   <a href="../../actions/workflows/tests.yml"><img src="../../actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
   <img src="https://img.shields.io/badge/browsers-Chromium%20%7C%20Firefox-5b5bd6" alt="Chromium and Firefox">
@@ -24,11 +30,6 @@
 <p align="center"><a href="https://youtu.be/oFbXh-52SfY">▶ Watch the 20-second demo</a></p>
 
 ## Install
-
-<p align="center">
-  <a href="https://chromewebstore.google.com/detail/ebaomeoikfoobbmoehibkippljgjieni"><img src="https://img.shields.io/chrome-web-store/v/ebaomeoikfoobbmoehibkippljgjieni?style=for-the-badge&logo=googlechrome&logoColor=white&label=Chrome%20Web%20Store&color=4285F4" alt="Get Raf on the Chrome Web Store"></a>
-  <img src="https://img.shields.io/badge/Firefox%20Add--ons-in%20review-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white" alt="Firefox Add-ons: in review">
-</p>
 
 - **Chrome, Brave, Vivaldi, Opera, Edge and other Chromium browsers:** install Raf from the
   [Chrome Web Store](https://chromewebstore.google.com/detail/ebaomeoikfoobbmoehibkippljgjieni).
