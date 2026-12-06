@@ -5,11 +5,11 @@ import {migrateStoredSettings} from './settings-migration.js';
 // Users can choose a Raf language independently of the browser.
 // The browser resolves manifest messages using chrome.i18n.
 
-export const LOCALES = ['en', 'tr', 'zh_CN', 'hi', 'es', 'fr', 'ar'];
+export const LOCALES = ['en', 'tr', 'zh_CN', 'hi', 'es', 'fr', 'ar', 'pl'];
 export const DEFAULT_LOCALE = 'en';
 // Display language names in their own language.
 export const NATIVE_NAMES = {en: 'English', tr: 'Türkçe', zh_CN: '中文（简体）', hi: 'हिन्दी',
-  es: 'Español', fr: 'Français', ar: 'العربية'};
+  es: 'Español', fr: 'Français', ar: 'العربية', pl: 'Polski'};
 const RTL = new Set(['ar']);
 
 let messages = {};

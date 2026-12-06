@@ -1,0 +1,2549 @@
+{
+ "accentColor": {
+  "message": "Kolor wyróżnienia"
+ },
+ "accept": {
+  "message": "Zaakceptuj"
+ },
+ "action": {
+  "message": "Akcja"
+ },
+ "actionTitle": {
+  "message": "Zapisz karty w Raf"
+ },
+ "addToQuick": {
+  "message": "Dodaj do szybkiej listy"
+ },
+ "address": {
+  "message": "Adres"
+ },
+ "addressDomain": {
+  "message": "Domena"
+ },
+ "addressFull": {
+  "message": "Pełny"
+ },
+ "addressShort": {
+  "message": "Krótki"
+ },
+ "aiEdits": {
+  "message": "Zmiany AI"
+ },
+ "aiInstruction": {
+  "message": "Instrukcje dla AI"
+ },
+ "aiLock": {
+  "message": "Blokada AI"
+ },
+ "aiLockHint": {
+  "message": "AI nie może zmieniać tej grupy"
+ },
+ "aiLocked": {
+  "message": "Zablokowane dla AI"
+ },
+ "aiMode": {
+  "message": "Tryb AI"
+ },
+ "aiModeApproval": {
+  "message": "Wymaga zatwierdzenia"
+ },
+ "aiModeFree": {
+  "message": "Swobodny"
+ },
+ "aiNote": {
+  "message": "Notatka AI"
+ },
+ "aiSuggestions": {
+  "message": "Sugestie AI"
+ },
+ "all": {
+  "message": "Wszystkie"
+ },
+ "allow": {
+  "message": "Zezwól"
+ },
+ "appearance": {
+  "message": "Wygląd"
+ },
+ "archive": {
+  "message": "Archiwum"
+ },
+ "archiveAction": {
+  "message": "Archiwizuj"
+ },
+ "autoNameTabs": {
+  "message": "Karty $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "autoNameWindow": {
+  "message": "Okno $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "background": {
+  "message": "Tło"
+ },
+ "backgroundColor": {
+  "message": "Kolor"
+ },
+ "backgroundImage": {
+  "message": "Obraz"
+ },
+ "backgroundTint": {
+  "message": "Odcień"
+ },
+ "backupNow": {
+  "message": "Utwórz kopię zapasową teraz"
+ },
+ "backup_accept_suggestion": {
+  "message": "zaakceptowana sugestia"
+ },
+ "backup_before_restore": {
+  "message": "przed przywróceniem"
+ },
+ "backup_bookmarks_imported": {
+  "message": "import zakładek"
+ },
+ "backup_bulk_move_to_trash": {
+  "message": "przed zbiorczym przeniesieniem do kosza"
+ },
+ "backup_cleanup_by_rules": {
+  "message": "czyszczenie według reguł"
+ },
+ "backup_daily": {
+  "message": "codzienna"
+ },
+ "backup_delete_empty_groups": {
+  "message": "czyszczenie pustych grup"
+ },
+ "backup_empty_trash": {
+  "message": "opróżnienie kosza"
+ },
+ "backup_import_onetab": {
+  "message": "import z OneTab"
+ },
+ "backup_manual": {
+  "message": "ręczna"
+ },
+ "backup_merge": {
+  "message": "scalenie"
+ },
+ "backup_move_to_trash": {
+  "message": "przeniesienie do kosza"
+ },
+ "backup_organize": {
+  "message": "zmiana AI"
+ },
+ "backup_readingList_imported": {
+  "message": "import listy czytelniczej"
+ },
+ "backup_resolve_conflict": {
+  "message": "rozwiązanie konfliktu"
+ },
+ "backup_restore_trash_tab": {
+  "message": "karta przywrócona z kosza"
+ },
+ "backup_undo_organize": {
+  "message": "cofnięcie zmiany AI"
+ },
+ "backups": {
+  "message": "Kopie zapasowe"
+ },
+ "batchDelay": {
+  "message": "Przerwa między partiami (ms)"
+ },
+ "batchSize": {
+  "message": "Rozmiar partii"
+ },
+ "bookmarks": {
+  "message": "Zakładki"
+ },
+ "bulkOpen": {
+  "message": "Otwórz wiele kart"
+ },
+ "byFolder": {
+  "message": "Grupy w folderze"
+ },
+ "cancel": {
+  "message": "Anuluj"
+ },
+ "chartLegend": {
+  "message": "Zapisane · Otwarte · Zaimportowane bez daty: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "chooseImage": {
+  "message": "Wybierz obraz…"
+ },
+ "cleanEmptyGroups": {
+  "message": "Usuń puste grupy"
+ },
+ "cleanup": {
+  "message": "Wyczyść"
+ },
+ "clearFilters": {
+  "message": "Wyczyść filtry"
+ },
+ "clearSelection": {
+  "message": "Wyczyść zaznaczenie"
+ },
+ "closePanel": {
+  "message": "Zamknij panel"
+ },
+ "close": {
+  "message": "Zamknij"
+ },
+ "cmdOpenLibrary": {
+  "message": "Otwórz bibliotekę Raf"
+ },
+ "cmdSaveWindow": {
+  "message": "Zapisz to okno"
+ },
+ "color": {
+  "message": "Kolor"
+ },
+ "colorHint": {
+  "message": "Kolor grupy kart w przeglądarce"
+ },
+ "color_blue": {
+  "message": "Niebieski"
+ },
+ "color_cyan": {
+  "message": "Turkusowy"
+ },
+ "color_green": {
+  "message": "Zielony"
+ },
+ "color_grey": {
+  "message": "Szary"
+ },
+ "color_orange": {
+  "message": "Pomarańczowy"
+ },
+ "color_pink": {
+  "message": "Różowy"
+ },
+ "color_purple": {
+  "message": "Fioletowy"
+ },
+ "color_red": {
+  "message": "Czerwony"
+ },
+ "color_yellow": {
+  "message": "Żółty"
+ },
+ "colors": {
+  "message": "Kolory"
+ },
+ "commands": {
+  "message": "Polecenia"
+ },
+ "compact": {
+  "message": "Zwarty"
+ },
+ "confirmCleanup": {
+  "message": "Czyszczenie: $P1$ pustych stron, $P2$ duplikatów. Zastosować?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "confirmConflict": {
+  "message": "Zastosować „$P1$”? Kopia konfliktu zostanie zachowana w conflicts/.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmDeleteEmpty_one": {
+  "message": "Trwale usunąć $P1$ pustą grupę po utworzeniu kopii zapasowej?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmDeleteEmpty_other": {
+  "message": "Trwale usunąć puste grupy po utworzeniu kopii zapasowej? Liczba grup: $P1$.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmDeleteFolder": {
+  "message": "Usunąć folder „$P1$”?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmEmptyTrash": {
+  "message": "Trwale usunąć pliki z kosza?"
+ },
+ "confirmImportLinks": {
+  "message": "Linki (liczba: $P1$) zostaną zaimportowane do „$P2$”. Kontynuować?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "confirmOpenTabs_one": {
+  "message": "Zostanie otwarta $P1$ karta. Kontynuować?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmOpenTabs_other": {
+  "message": "Liczba kart do otwarcia: $P1$. Kontynuować?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmRestoreBackup": {
+  "message": "Bieżący stan zostanie najpierw zapisany w kopii zapasowej. Przywrócić tę kopię?"
+ },
+ "confirmTrashGroup": {
+  "message": "Przenieść tę grupę do kosza?"
+ },
+ "confirmTrashGroups_one": {
+  "message": "Przenieść $P1$ grupę do kosza?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmTrashGroups_other": {
+  "message": "Przenieść zaznaczone grupy do kosza? Liczba grup: $P1$.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmTrashNamed": {
+  "message": "Przenieść „$P1$” do kosza?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmTrashTabs_one": {
+  "message": "Przenieść $P1$ kartę do kosza?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmTrashTabs_other": {
+  "message": "Przenieść zaznaczone karty do kosza? Liczba kart: $P1$.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmUndoEdit": {
+  "message": "Cofnąć tę zmianę?"
+ },
+ "conflictCopy": {
+  "message": "Kopia konfliktu"
+ },
+ "conflictKeepBoth": {
+  "message": "Zachowaj obie"
+ },
+ "conflictKeepLeft": {
+  "message": "Zachowaj lewą"
+ },
+ "conflictKeepRight": {
+  "message": "Zachowaj prawą"
+ },
+ "conflictMerge": {
+  "message": "Scal według kart"
+ },
+ "conflictOriginal": {
+  "message": "Plik oryginalny"
+ },
+ "convertToGroup": {
+  "message": "Zamień na grupę"
+ },
+ "copyLinks": {
+  "message": "Kopiuj linki"
+ },
+ "customColor": {
+  "message": "Własny kolor"
+ },
+ "delete": {
+  "message": "Usuń"
+ },
+ "deleteAll": {
+  "message": "Usuń wszystko"
+ },
+ "deletedEmpty_one": {
+  "message": "Trwale usunięto $P1$ pustą grupę.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "deletedEmpty_other": {
+  "message": "Trwale usunięto puste grupy. Liczba grup: $P1$.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "details": {
+  "message": "Szczegóły"
+ },
+ "domainExcluded": {
+  "message": "$P1$ jest teraz wykluczona z Raf.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "downloadHtml": {
+  "message": "Pobierz jako HTML"
+ },
+ "dueDate": {
+  "message": "Termin"
+ },
+ "durationMinutes": {
+  "message": "Czas trwania (minuty)"
+ },
+ "editNote": {
+  "message": "Dodaj / edytuj notatkę"
+ },
+ "editTab": {
+  "message": "Edytuj kartę"
+ },
+ "editTitleAddress": {
+  "message": "Edytuj tytuł / adres"
+ },
+ "emptyGroupsCount": {
+  "message": "Puste grupy ($P1$)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "emptyTrash": {
+  "message": "Opróżnij kosz"
+ },
+ "errAction": {
+  "message": "Nieznana akcja"
+ },
+ "errFormat": {
+  "message": "Nieznany format"
+ },
+ "errFutureDate": {
+  "message": "Wybierz datę z przyszłości."
+ },
+ "errGroupEmpty": {
+  "message": "Ta grupa jest pusta; nie ma czego otworzyć."
+ },
+ "errHelper": {
+  "message": "Błąd programu pomocniczego"
+ },
+ "errHelperDisconnected": {
+  "message": "Utracono połączenie z programem pomocniczym"
+ },
+ "errHelperNoResponse": {
+  "message": "Program pomocniczy nie odpowiedział"
+ },
+ "errInvalidDate": {
+  "message": "Nieprawidłowa data"
+ },
+ "errLive": {
+  "message": "Nie udało się połączyć okna"
+ },
+ "errLockedDelete": {
+  "message": "Nie można usuwać kart z zablokowanej grupy."
+ },
+ "errLockedMove": {
+  "message": "Nie można przenosić kart z zablokowanej grupy."
+ },
+ "errMaxTabs": {
+  "message": "Jednocześnie można otworzyć co najwyżej $P1$ kart.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errNoDomain": {
+  "message": "Ta strona nie ma nazwy domeny."
+ },
+ "errNotVerified": {
+  "message": "Nie udało się zweryfikować pliku; karty pozostawiono otwarte."
+ },
+ "errNothingToImport": {
+  "message": "Nie znaleziono niczego do zaimportowania."
+ },
+ "errNothingToUndo": {
+  "message": "Brak zapisu do cofnięcia."
+ },
+ "errOpenLimit": {
+  "message": "Przekroczono maksymalną liczbę kart do otwarcia."
+ },
+ "errReminder": {
+  "message": "Nie udało się odczytać przypomnienia: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errRuleFormat": {
+  "message": "Format reguły: domena | identyfikator folderu"
+ },
+ "errSavePartial": {
+  "message": "Zapis się nie powiódł; niekompletne grupy: $P1$. $P2$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "errSaveRollbackFailed": {
+  "message": "Zapis się nie powiódł, a wycofanie zmian również: $P1$. $P2$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "errSaveRolledBack": {
+  "message": "Niekompletny zapis został wycofany. $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errSelectTwo": {
+  "message": "Zaznacz co najmniej dwie grupy."
+ },
+ "errSnooze": {
+  "message": "Nie udało się ustawić przypomnienia"
+ },
+ "errSplitNeedsTwo": {
+  "message": "Aby podzielić grupę, musi mieć co najmniej dwie karty."
+ },
+ "errSplitNoSecond": {
+  "message": "Nie ma drugiej części do wydzielenia."
+ },
+ "errSplitPick": {
+  "message": "Wybierz karty do przeniesienia do nowej grupy."
+ },
+ "errSavedGroupMissing": {
+  "message": "Ta zapisana grupa nie jest już dostępna."
+ },
+ "errSavedTabChanged": {
+  "message": "Wybrana karta została zmieniona lub nie jest już dostępna. Twój szkic nadal tu jest."
+ },
+ "errSavedEditConflict": {
+  "message": "Pole, które edytowałeś, zostało zmienione gdzie indziej. Twój szkic nadal tu jest. Skopiuj go przed zamknięciem, a potem otwórz edytor ponownie, aby zobaczyć najnowszą wartość."
+ },
+ "errTabMissing": {
+  "message": "Karty nie ma już w grupie; lista została odświeżona."
+ },
+ "errMovedTabStillInSource": {
+  "message": "Przeniesiona karta nadal jest w grupie źródłowej."
+ },
+ "errDeleteDataMigration": {
+  "message": "Nie udało się przygotować usunięcia wszystkich danych: $1"
+ },
+ "errTabNotFound": {
+  "message": "Nie znaleziono karty."
+ },
+ "errTabNotOpened": {
+  "message": "Nie udało się otworzyć karty; wpis zachowano."
+ },
+ "errUnopenable": {
+  "message": "Przeglądarka nie może otworzyć tego adresu: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errWindowNotFound": {
+  "message": "Nie znaleziono okna"
+ },
+ "exportHtml": {
+  "message": "Eksportuj HTML"
+ },
+ "extDescription": {
+  "message": "Odłóż karty na półkę: zapisz je jednym kliknięciem, znajdź w kilka sekund, otwórz ponownie uśpione. Bez konta, serwera i telemetrii."
+ },
+ "extName": {
+  "message": "Raf"
+ },
+ "folder": {
+  "message": "Folder"
+ },
+ "folderAction": {
+  "message": "Akcja folderu"
+ },
+ "folderName": {
+  "message": "Nazwa folderu"
+ },
+ "folderOrder": {
+  "message": "Kolejność folderów"
+ },
+ "folders": {
+  "message": "Foldery"
+ },
+ "format": {
+  "message": "Format"
+ },
+ "from": {
+  "message": "Od"
+ },
+ "groupDetails": {
+  "message": "Szczegóły grupy"
+ },
+ "groupMarks": {
+  "message": "Oznaczenia grupy"
+ },
+ "groupName": {
+  "message": "Nazwa grupy"
+ },
+ "groupNote": {
+  "message": "Notatka grupy"
+ },
+ "imageDim": {
+  "message": "Przyciemnij obraz"
+ },
+ "import": {
+  "message": "Importuj"
+ },
+ "importHelp": {
+  "message": "Wybierz eksport JSON z Raf, Session Buddy lub Toby albo plik tekstowy OneTab. Możesz też wkleić eksport, zaimportować zakładki lub listę czytelniczą."
+ },
+ "errImportFileLimit": {
+  "message": "Pliki importu są ograniczone do 10 MB na plik i 100 MB łącznie."
+ },
+ "errImportHelperLimit": {
+  "message": "Ten import przekracza limit rozmiaru wiadomości programu pomocniczego."
+ },
+ "libraryKeyboardShortcuts": {
+  "message": "Skróty klawiszowe w bibliotece. / ustawia fokus na wyszukiwaniu, Esc je czyści, j/k lub ↓/↑ przechodzi między grupami, Enter rozwija lub zwija wybraną grupę, a o otwiera jej karty."
+ },
+ "importOneTab": {
+  "message": "Importuj z OneTab"
+ },
+ "importPlaceholder": {
+  "message": "ADRES | TYTUŁ"
+ },
+ "importSection": {
+  "message": "Import"
+ },
+ "importTitle": {
+  "message": "Importuj dane"
+ },
+ "importance": {
+  "message": "Ważność"
+ },
+ "importanceHint": {
+  "message": "1–5 (5 to najważniejsze)"
+ },
+ "importedOn": {
+  "message": "zaimportowano $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "inTrash": {
+  "message": "Czeka w koszu: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "justNow": {
+  "message": "przed chwilą"
+ },
+ "keep": {
+  "message": "Zachowaj"
+ },
+ "kind": {
+  "message": "Rodzaj"
+ },
+ "kind_article": {
+  "message": "Artykuł"
+ },
+ "kind_document": {
+  "message": "Dokument"
+ },
+ "kind_other": {
+  "message": "Inne"
+ },
+ "kind_shopping": {
+  "message": "Zakupy"
+ },
+ "kind_social": {
+  "message": "Społecznościowe"
+ },
+ "kind_tool": {
+  "message": "Narzędzie"
+ },
+ "kind_video": {
+  "message": "Wideo"
+ },
+ "language": {
+  "message": "Język"
+ },
+ "languageAuto": {
+  "message": "Język przeglądarki"
+ },
+ "lastBackup": {
+  "message": "Ostatnia kopia zapasowa: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "lastOpenedTooltip_one": {
+  "message": "Ostatnio otwarta: $P2$ · otwarta $P1$ raz",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "lastOpenedTooltip_other": {
+  "message": "Ostatnio otwarta: $P2$ · liczba otwarć: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "layoutFolders": {
+  "message": "Według folderów"
+ },
+ "layoutTime": {
+  "message": "Według czasu"
+ },
+ "less": {
+  "message": "Mniej"
+ },
+ "librarySummary": {
+  "message": "Podsumowanie biblioteki"
+ },
+ "liveBind": {
+  "message": "Połącz na żywo z oknem"
+ },
+ "liveUnbind": {
+  "message": "Zakończ połączenie na żywo"
+ },
+ "liveWindow": {
+  "message": "Okno na żywo"
+ },
+ "loading": {
+  "message": "Ładowanie…"
+ },
+ "localFile": {
+  "message": "(plik lokalny)"
+ },
+ "lock": {
+  "message": "Zablokuj"
+ },
+ "locked": {
+  "message": "Zablokowane"
+ },
+ "matchCase": {
+  "message": "Uwzględnij wielkość liter"
+ },
+ "menu_exclude": {
+  "message": "Wyklucz tę witrynę z Raf"
+ },
+ "menu_group": {
+  "message": "Zapisz tę grupę kart"
+ },
+ "menu_left": {
+  "message": "Zapisz karty po lewej"
+ },
+ "menu_library": {
+  "message": "Otwórz bibliotekę Raf"
+ },
+ "menu_link": {
+  "message": "Dodaj link do Raf"
+ },
+ "menu_other": {
+  "message": "Zapisz wszystkie oprócz tej karty"
+ },
+ "menu_panel": {
+  "message": "Otwórz w panelu bocznym"
+ },
+ "menu_right": {
+  "message": "Zapisz karty po prawej"
+ },
+ "menu_selected": {
+  "message": "Zapisz zaznaczone karty"
+ },
+ "menu_tab": {
+  "message": "Zapisz tę kartę"
+ },
+ "menu_window": {
+  "message": "Zapisz to okno"
+ },
+ "merge": {
+  "message": "Scal"
+ },
+ "mergeGroups": {
+  "message": "Scal grupy"
+ },
+ "mergedDefault": {
+  "message": "Scalona grupa"
+ },
+ "mergedName": {
+  "message": "Nazwa scalonej grupy"
+ },
+ "more": {
+  "message": "Więcej"
+ },
+ "moreCount": {
+  "message": "Więcej ($P1$)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "moreOptions": {
+  "message": "Więcej opcji"
+ },
+ "mostOpenedSites": {
+  "message": "Najczęściej otwierane witryny"
+ },
+ "mostOpenedTabs": {
+  "message": "Najczęściej otwierane karty"
+ },
+ "moveSelectedToFolder": {
+  "message": "Przenieś zaznaczone grupy do folderu"
+ },
+ "moveToFolder": {
+  "message": "Przenieś do folderu"
+ },
+ "moveToTrash": {
+  "message": "Przenieś do kosza"
+ },
+ "nGroups_few": {
+  "message": "$P1$ grupy",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_many": {
+  "message": "$P1$ grup",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_one": {
+  "message": "$P1$ grupa",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_other": {
+  "message": "$P1$ grupy",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_two": {
+  "message": "$P1$ grupy",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_zero": {
+  "message": "$P1$ grup",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nInvalid_one": {
+  "message": "$P1$ nieprawidłowy adres",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nInvalid_other": {
+  "message": "Nieprawidłowe adresy: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nOpens_one": {
+  "message": "$P1$ otwarcie",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nOpens_other": {
+  "message": "Otwarcia: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nOps_one": {
+  "message": "$P1$ operacja",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nOps_other": {
+  "message": "Operacje: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_few": {
+  "message": "$P1$ witryny",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_many": {
+  "message": "$P1$ witryn",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_one": {
+  "message": "$P1$ witryna",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_other": {
+  "message": "$P1$ witryny",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_two": {
+  "message": "$P1$ witryny",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_zero": {
+  "message": "$P1$ witryn",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_few": {
+  "message": "$P1$ karty",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_many": {
+  "message": "$P1$ kart",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_one": {
+  "message": "$P1$ karta",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_other": {
+  "message": "$P1$ karty",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_two": {
+  "message": "$P1$ karty",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_zero": {
+  "message": "$P1$ kart",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTimes_one": {
+  "message": "$P1$ raz",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTimes_other": {
+  "message": "$P1$ razy",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "name": {
+  "message": "Nazwa"
+ },
+ "named": {
+  "message": "Tylko nazwane"
+ },
+ "never": {
+  "message": "nigdy"
+ },
+ "newFolder": {
+  "message": "Nowy folder"
+ },
+ "newestFirst": {
+  "message": "Najnowsze na początku"
+ },
+ "newestOneTab": {
+  "message": "najnowsza: OneTab nr $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "noColor": {
+  "message": "Bez koloru"
+ },
+ "noData": {
+  "message": "Brak danych."
+ },
+ "noDate": {
+  "message": "bez daty"
+ },
+ "noDateHeading": {
+  "message": "Bez daty"
+ },
+ "noDateImported": {
+  "message": "bez daty (zaimportowano $P1$)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "noEmptyGroups": {
+  "message": "Brak pustych grup."
+ },
+ "noFolder": {
+  "message": "Bez folderu"
+ },
+ "none": {
+  "message": "Brak"
+ },
+ "note": {
+  "message": "Notatka"
+ },
+ "noteForAi": {
+  "message": "Notatka dla AI"
+ },
+ "nothingToClean": {
+  "message": "Brak pustych stron i duplikatów do wyczyszczenia."
+ },
+ "noticeSaveFailed": {
+  "message": "Zapis się nie powiódł: $P1$. Jeśli nie można połączyć się z programem pomocniczym, wykonaj krok diagnostyczny (doctor) opisany w przewodniku instalacji.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "noticeWelcome": {
+  "message": "Witamy w Raf. Przycisk na pasku narzędzi zapisuje otwarte karty; bibliotekę otworzysz, klikając ikonę prawym przyciskiem myszy lub skrótem Alt+Shift+K."
+ },
+ "oldest": {
+  "message": "Najstarsze: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "oldestFirst": {
+  "message": "Najstarsze na początku"
+ },
+ "oldestPending": {
+  "message": "Najdłużej oczekujące: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "oneTabImport": {
+  "message": "Import z OneTab"
+ },
+ "oneTabOrder": {
+  "message": "Pozycja w OneTab: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "open": {
+  "message": "Otwórz"
+ },
+ "openAll": {
+  "message": "Otwórz wszystkie"
+ },
+ "openCountNote": {
+  "message": "Liczba otwarć jest zapisywana tylko dla kart otwartych przez Raf."
+ },
+ "openDiscarded": {
+  "message": "Otwórz jako uśpione karty (ładowanie po kliknięciu)"
+ },
+ "openInNewWindow": {
+  "message": "Otwórz w nowym oknie"
+ },
+ "openSelected": {
+  "message": "Otwórz zaznaczone"
+ },
+ "openingProgress_other": {
+  "message": "Otwieranie $P1$ / $P2$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "opsApplied_one": {
+  "message": "Zastosowano $P1$ operację",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "opsApplied_other": {
+  "message": "Zastosowano operacje: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "order": {
+  "message": "Kolejność"
+ },
+ "otherSite": {
+  "message": "(inne)"
+ },
+ "pageTitle": {
+  "message": "Raf · Biblioteka"
+ },
+ "paletteGroup": {
+  "message": "Grupa: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "paletteSearch": {
+  "message": "Szukaj poleceń lub grup"
+ },
+ "partNumber": {
+  "message": "Numer części"
+ },
+ "partTotal": {
+  "message": "Liczba części"
+ },
+ "pendingCleanup": {
+  "message": "Oczekuje na wyczyszczenie: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "permissionDenied": {
+  "message": "Nie udzielono uprawnienia"
+ },
+ "pin": {
+  "message": "Przypnij"
+ },
+ "plainList": {
+  "message": "Zwykła lista"
+ },
+ "preview": {
+  "message": "Podgląd"
+ },
+ "quick": {
+  "message": "Szybkie"
+ },
+ "range12m": {
+  "message": "12 miesięcy"
+ },
+ "range30d": {
+  "message": "30 dni"
+ },
+ "range7d": {
+  "message": "7 dni"
+ },
+ "readingList": {
+  "message": "Lista czytelnicza"
+ },
+ "readingListUnsupported": {
+  "message": "Ta przeglądarka nie ma listy czytelniczej."
+ },
+ "reason_blank_page": {
+  "message": "Pusta strona"
+ },
+ "reason_dead_link": {
+  "message": "Martwy link"
+ },
+ "reason_duplicates": {
+  "message": "Duplikat"
+ },
+ "reason_other": {
+  "message": "Inne"
+ },
+ "reason_stale": {
+  "message": "Nieaktualne"
+ },
+ "recentlyOpened": {
+  "message": "Ostatnio otwarte"
+ },
+ "refuse": {
+  "message": "Odmów"
+ },
+ "reject": {
+  "message": "Odrzuć"
+ },
+ "reminderDue": {
+  "message": "Przypomnienie: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "removeFromList": {
+  "message": "Usuń z listy"
+ },
+ "removeFromQuick": {
+  "message": "Usuń z szybkiej listy"
+ },
+ "rename": {
+  "message": "Zmień nazwę"
+ },
+ "resizeSidebar": {
+  "message": "Przeciągnij, aby zmienić rozmiar menu"
+ },
+ "restore": {
+  "message": "Przywróć"
+ },
+ "restoreBackup": {
+  "message": "Przywróć tę kopię zapasową"
+ },
+ "restoreTab": {
+  "message": "Przywróć kartę"
+ },
+ "richText": {
+  "message": "Tekst sformatowany"
+ },
+ "root": {
+  "message": "Katalog główny"
+ },
+ "rowsShown": {
+  "message": "Liczba wyświetlanych wierszy"
+ },
+ "save": {
+  "message": "Zapisz"
+ },
+ "saveFailed": {
+  "message": "Zapis się nie powiódł: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "saveOpenTabs": {
+  "message": "Zapisz otwarte karty"
+ },
+ "savedLast": {
+  "message": "Zapisane · ostatnie $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "noTabsSaved": {
+  "message": "Nie zapisano żadnych kart."
+ },
+ "savedSummary": {
+  "message": "Zapisano: $P1$. Pominięto: $P2$ (przypięte lub nie do ponownego otwarcia).",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "savedThisWeek": {
+  "message": "Zapisane w tym tygodniu: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "search": {
+  "message": "Szukaj"
+ },
+ "searchFilters": {
+  "message": "Filtry wyszukiwania"
+ },
+ "searchPlaceholder": {
+  "message": "Szukaj w tytułach, adresach, notatkach lub folderach…"
+ },
+ "selectAbove": {
+  "message": "Powyżej"
+ },
+ "selectAll": {
+  "message": "Wszystkie"
+ },
+ "selectBelow": {
+  "message": "Poniżej"
+ },
+ "selectInvert": {
+  "message": "Odwróć"
+ },
+ "selectItem": {
+  "message": "Zaznacz: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "selectedGroups": {
+  "message": "Zaznaczono: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "selectedGroupsTabs": {
+  "message": "Zaznaczono: $P1$, $P2$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "settingAddress": {
+  "message": "Wyświetlanie adresu"
+ },
+ "settingBackground": {
+  "message": "Otwieraj karty w tle (Raf zachowuje fokus)"
+ },
+ "settingCleanupRules": {
+  "message": "Adresy pustych stron (domena/ścieżka, po jednym w wierszu)"
+ },
+ "settingColorMeanings": {
+  "message": "Znaczenia kolorów (kolor: znaczenie, po jednym w wierszu)"
+ },
+ "settingConfirmOpen": {
+  "message": "Pytaj przed otwarciem wielu kart"
+ },
+ "settingCount": {
+  "message": "Liczba przechowywanych migawek"
+ },
+ "settingDays": {
+  "message": "Liczba dni przechowywania migawek"
+ },
+ "settingDiscard": {
+  "message": "Otwieraj jako uśpione karty"
+ },
+ "settingDuplicate": {
+  "message": "Duplikaty"
+ },
+ "settingExcluded": {
+  "message": "Wykluczone domeny (po jednej w wierszu)"
+ },
+ "settingLegacy": {
+  "message": "Pokaż starsze oznaczenia (szybka lista, zadanie)"
+ },
+ "settingLimit": {
+  "message": "Maksymalna liczba kart otwieranych naraz"
+ },
+ "settingMinutes": {
+  "message": "Automatyczna migawka (minuty; 0 = wyłączona)"
+ },
+ "settingOpenAfterSave": {
+  "message": "Otwórz bibliotekę po zapisaniu"
+ },
+ "settingOpenTarget": {
+  "message": "Domyślne miejsce otwierania"
+ },
+ "settingOpenThreshold": {
+  "message": "Próg potwierdzenia"
+ },
+ "settingRules": {
+  "message": "Automatyczne reguły folderów (domena | identyfikator folderu)"
+ },
+ "settingTabDate": {
+  "message": "Pokaż, kiedy dodano każdą kartę"
+ },
+ "settingTracking": {
+  "message": "Usuń parametry śledzące (oryginalny adres zostanie zachowany)"
+ },
+ "settingTrashRetention": {
+  "message": "Przechowuj elementy w koszu"
+ },
+ "settings": {
+  "message": "Ustawienia"
+ },
+ "shareTitle": {
+  "message": "Udostępniono z Raf"
+ },
+ "showMoreTabs_one": {
+  "message": "Pokaż jeszcze $P1$ kartę",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "showMoreTabs_other": {
+  "message": "Pokaż więcej kart: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "siteExactOnly": {
+  "message": "Tylko dokładna domena"
+ },
+ "siteWithSubdomains": {
+  "message": "Z subdomenami"
+ },
+ "snooze": {
+  "message": "Odłóż"
+ },
+ "snoozeCustom": {
+  "message": "Własna data ISO"
+ },
+ "snoozeCustomDate": {
+  "message": "Własna data (w razie potrzeby)"
+ },
+ "snoozeHour": {
+  "message": "Za 1 godzinę"
+ },
+ "snoozeMonday": {
+  "message": "Poniedziałek 09:00"
+ },
+ "snoozeTomorrow": {
+  "message": "Jutro 09:00"
+ },
+ "sortLastOpened": {
+  "message": "Ostatnio otwarte"
+ },
+ "sortName": {
+  "message": "A–Z"
+ },
+ "sortNew": {
+  "message": "Najnowsze"
+ },
+ "sortNewestTab": {
+  "message": "Najnowsza karta"
+ },
+ "sortOld": {
+  "message": "Najstarsze"
+ },
+ "sortOrder": {
+  "message": "Kolejność sortowania"
+ },
+ "sortTabCount": {
+  "message": "Liczba kart (najwięcej na początku)"
+ },
+ "sortTopicTag": {
+  "message": "Temat/tag"
+ },
+ "sortUpdated": {
+  "message": "Ostatnio zmienione"
+ },
+ "sourceOrder": {
+  "message": "Pozycja źródłowa: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "split": {
+  "message": "Podziel"
+ },
+ "splitGroup": {
+  "message": "Podziel grupę"
+ },
+ "splitPicked": {
+  "message": "Tylko te pozycje (oddzielone przecinkami; puste = części o stałym rozmiarze)"
+ },
+ "splitSize": {
+  "message": "Kart na część (domyślnie 12)"
+ },
+ "star": {
+  "message": "Oznacz gwiazdką"
+ },
+ "starred": {
+  "message": "Z gwiazdką"
+ },
+ "duplicateFilterHelperUpdate": {
+  "message": "Zaktualizuj program pomocniczy Raf, aby używać filtra Zduplikowane adresy."
+ },
+ "statDuplicates": {
+  "message": "Zduplikowane adresy"
+ },
+ "statGroups": {
+  "message": "Grupy"
+ },
+ "statNeverOpened": {
+  "message": "Nigdy nieotwarte"
+ },
+ "statSites": {
+  "message": "Witryny"
+ },
+ "statStale90": {
+  "message": "Nieotwierane od 90 dni"
+ },
+ "statTabs": {
+  "message": "Karty"
+ },
+ "statistics": {
+  "message": "Statystyki"
+ },
+ "status": {
+  "message": "Stan"
+ },
+ "statusDone": {
+  "message": "Gotowe"
+ },
+ "statusInProgress": {
+  "message": "W toku"
+ },
+ "statusToRead": {
+  "message": "Do przeczytania"
+ },
+ "summary": {
+  "message": "Podsumowanie"
+ },
+ "syncConflict": {
+  "message": "Konflikt Syncthing"
+ },
+ "syncConflicts_one": {
+  "message": "$P1$ konflikt Syncthing. ",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "syncConflicts_other": {
+  "message": "Konflikty Syncthing: $P1$. ",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tabFields": {
+  "message": "Pola karty"
+ },
+ "tabNote": {
+  "message": "Notatka karty"
+ },
+ "tabsSavedTitle_one": {
+  "message": "Zapisano $P1$ kartę",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tabsSavedTitle_other": {
+  "message": "Zapisane karty: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tag": {
+  "message": "Tag"
+ },
+ "tags": {
+  "message": "Tagi"
+ },
+ "tagsComma": {
+  "message": "Tagi (oddzielone przecinkami)"
+ },
+ "tagsHint": {
+  "message": "Oddziel przecinkami. Istniejące: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "target": {
+  "message": "Miejsce docelowe"
+ },
+ "targetCollapsed": {
+  "message": "Zwinięta grupa kart"
+ },
+ "targetCurrent": {
+  "message": "To okno"
+ },
+ "targetGroup": {
+  "message": "Grupa kart"
+ },
+ "targetNew": {
+  "message": "Nowe okno"
+ },
+ "targetPinned": {
+  "message": "Przypięte"
+ },
+ "task": {
+  "message": "Zadanie"
+ },
+ "taskDone": {
+  "message": "wykonane"
+ },
+ "taskMake": {
+  "message": "Utwórz zadanie"
+ },
+ "taskMarkDone": {
+  "message": "Oznacz zadanie jako wykonane"
+ },
+ "taskPending": {
+  "message": "oczekujące"
+ },
+ "taskRemove": {
+  "message": "Usuń zadanie"
+ },
+ "theme": {
+  "message": "Motyw"
+ },
+ "themeAuto": {
+  "message": "Automatyczny"
+ },
+ "themeDark": {
+  "message": "Ciemny"
+ },
+ "themeLight": {
+  "message": "Jasny"
+ },
+ "thisWeek": {
+  "message": "W tym tygodniu"
+ },
+ "time": {
+  "message": "Czas"
+ },
+ "timeChart": {
+  "message": "Wykres czasu"
+ },
+ "timeRange": {
+  "message": "Zakres czasu"
+ },
+ "title": {
+  "message": "Tytuł"
+ },
+ "titleKeep": {
+  "message": "Zachowaj"
+ },
+ "titleToggleHint": {
+  "message": "Kliknij, aby pokazać lub ukryć karty. Użyj „Otwórz wszystkie”, aby je otworzyć."
+ },
+ "titleUpdate": {
+  "message": "Aktualizuj"
+ },
+ "to": {
+  "message": "Do"
+ },
+ "toTrash": {
+  "message": "Kosz"
+ },
+ "topSavedSitesFirst": {
+  "message": "Najczęściej zapisywane witryny · pierwsze $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "topSavedSitesN": {
+  "message": "Najczęściej zapisywane witryny: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "topic": {
+  "message": "Temat"
+ },
+ "topicAndPart": {
+  "message": "Temat i część"
+ },
+ "topics": {
+  "message": "Tematy"
+ },
+ "totalSize": {
+  "message": "Łączny rozmiar: $P1$ KB",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "totalTabsLast": {
+  "message": "Wszystkie karty · ostatnie $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "trash30": {
+  "message": "Usuń trwale po 30 dniach"
+ },
+ "trashAll": {
+  "message": "Przenieś wszystko do kosza"
+ },
+ "trashNever": {
+  "message": "Nigdy nie usuwaj"
+ },
+ "trashSearch": {
+  "message": "Szukaj w tytułach lub adresach w koszu…"
+ },
+ "unarchive": {
+  "message": "Usuń z archiwum"
+ },
+ "undo": {
+  "message": "Cofnij"
+ },
+ "undoDone": {
+  "message": "Ostatni zapis został cofnięty; jego karty otwarto ponownie."
+ },
+ "undoLastSave": {
+  "message": "Cofnij ostatni zapis"
+ },
+ "undoneAt": {
+  "message": "Cofnięto: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "unlock": {
+  "message": "Odblokuj"
+ },
+ "unnamedGroup": {
+  "message": "Grupa bez nazwy: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "unstar": {
+  "message": "Usuń gwiazdkę"
+ },
+ "upcomingReminders": {
+  "message": "Nadchodzące przypomnienia: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "view": {
+  "message": "Widok"
+ },
+ "viewAll": {
+  "message": "Wszystkie"
+ },
+ "viewArchive": {
+  "message": "Archiwum"
+ },
+ "viewCleanup": {
+  "message": "Do usunięcia"
+ },
+ "viewEmpty": {
+  "message": "Puste grupy"
+ },
+ "viewQuick": {
+  "message": "Szybka lista"
+ },
+ "viewSites": {
+  "message": "Witryny"
+ },
+ "viewStarred": {
+  "message": "Z gwiazdką"
+ },
+ "viewTasks": {
+  "message": "Zadania"
+ },
+ "viewTimeline": {
+  "message": "Migawki"
+ },
+ "viewTrash": {
+  "message": "Kosz"
+ },
+ "wholeWord": {
+  "message": "Całe słowa"
+ },
+ "willOpenTabs_one": {
+  "message": "Zostanie otwarta $P1$ karta.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "willOpenTabs_other": {
+  "message": "Liczba kart do otwarcia: $P1$.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "window": {
+  "message": "Okno"
+ },
+ "withNotes": {
+  "message": "Z notatkami"
+ },
+ "youtubeGranted": {
+  "message": "Przyznano uprawnienie YouTube"
+ },
+ "youtubePermission": {
+  "message": "Zezwól na zapisywanie pozycji odtwarzania YouTube"
+ },
+ "collapseAll": {
+  "message": "Zwiń wszystko"
+ },
+ "expandAll": {
+  "message": "Rozwiń wszystko"
+ },
+ "density": {
+  "message": "Gęstość"
+ },
+ "comfortable": {
+  "message": "Wygodny"
+ },
+ "aiAgentTools": {
+  "message": "Narzędzia agenta AI"
+ },
+ "searchFolders": {
+  "message": "Szukaj folderów"
+ },
+ "toggleFolder": {
+  "message": "Rozwiń lub zwiń folder"
+ },
+ "searchTags": {
+  "message": "Szukaj tagów"
+ },
+ "showAll": {
+  "message": "Pokaż wszystko"
+ },
+ "showLess": {
+  "message": "Pokaż mniej"
+ },
+ "backupBroken": {
+  "message": "Uszkodzona kopia zapasowa ($1). Przywracanie jest niedostępne."
+ },
+ "undoIncomplete": {
+  "message": "Cofanie niepełne: otwarto $1, pozostało $2. Naciśnij Cofnij ponownie, aby spróbować jeszcze raz."
+ },
+ "menu_sleepOther": {
+  "message": "Uśpij pozostałe karty"
+ },
+ "sleepResult": {
+  "message": "Uśpione karty: $1."
+ },
+ "errHelperPermission": {
+  "message": "Raf potrzebuje uprawnienia do połączenia z lokalnym programem pomocniczym."
+ },
+ "errInvalidRequest": {
+  "message": "Nieprawidłowe żądanie Raf."
+ },
+ "browserDataOnly": {
+  "message": "Ta akcja jest dostępna dla pamięci przeglądarki."
+ },
+ "settingsGeneral": {
+  "message": "Ogólne"
+ },
+ "settingsOpening": {
+  "message": "Otwieranie kart"
+ },
+ "settingsStorage": {
+  "message": "Pamięć i synchronizacja"
+ },
+ "settingsAi": {
+  "message": "AI"
+ },
+ "settingsPrivacy": {
+  "message": "Prywatność"
+ },
+ "settingsAdvanced": {
+  "message": "Zaawansowane"
+ },
+ "storageMode": {
+  "message": "Przechowuj dane w"
+ },
+ "browserStorage": {
+  "message": "Ta przeglądarka"
+ },
+ "helperStorage": {
+  "message": "Lokalny program pomocniczy"
+ },
+ "storageModeHelp": {
+  "message": "Zmiana miejsca przechowywania nie przenosi bibliotek. Aby przenieść bibliotekę, wyeksportuj ją, zmień miejsce przechowywania, a następnie zaimportuj plik."
+ },
+ "persistenceGranted": {
+  "message": "Przeglądarka przyznała trwałą pamięć."
+ },
+ "persistenceUnavailable": {
+  "message": "Przeglądarka nie przyznała trwałej pamięci."
+ },
+ "browserUninstall": {
+  "message": "Usunięcie Raf kasuje jego dane w przeglądarce. Wyeksportuj bibliotekę przed usunięciem Raf lub danych."
+ },
+ "exportReminder": {
+  "message": "Od ostatniego eksportu minęły co najmniej dwa tygodnie albo jeszcze nic nie eksportowano."
+ },
+ "exportData": {
+  "message": "Eksportuj bibliotekę (JSON)"
+ },
+ "importData": {
+  "message": "Importuj plik"
+ },
+ "deleteAllData": {
+  "message": "Usuń wszystkie dane"
+ },
+ "typeDelete": {
+  "message": "To trwale usunie bibliotekę w przeglądarce, jej migawki, kosz i kopie zapasowe. Jeśli chcesz zachować kopię, najpierw wyeksportuj bibliotekę. Aby potwierdzić, wpisz DELETE."
+ },
+ "reconnectHelper": {
+  "message": "Połącz ponownie program pomocniczy"
+ },
+ "testConnection": {
+  "message": "Przetestuj połączenie"
+ },
+ "helperConnected": {
+  "message": "Lokalny program pomocniczy jest połączony."
+ },
+ "helperInstallWhere": {
+  "message": "Uruchom to polecenie w folderze projektu Raf."
+ },
+ "operatingSystem": {
+  "message": "System operacyjny"
+ },
+ "copyCommand": {
+  "message": "Kopiuj polecenie"
+ },
+ "consentTitle": {
+  "message": "Jak Raf zapisuje Twoje karty"
+ },
+ "consentClosesTabs": {
+  "message": "Zapisanie otwartych kart zamyka je, a ostatni zapis można cofnąć."
+ },
+ "consentSavedTabs": {
+  "message": "Gdy zapisujesz karty, Raf zapisuje ich adresy, tytuły i grupy kart."
+ },
+ "consentSnapshots": {
+  "message": "Automatyczne migawki okien są opcjonalne. Po włączeniu Raf zapisuje też adresy i tytuły kart otwartych w zwykłych oknach."
+ },
+ "consentBrowserLocation": {
+  "message": "Twoja biblioteka pozostaje w tej przeglądarce. Usunięcie Raf ją kasuje. Wyeksportuj bibliotekę, aby zachować kopię."
+ },
+ "consentHelperLocation": {
+  "message": "Lokalny program pomocniczy zapisuje bibliotekę w folderze na tym urządzeniu. Możesz wyeksportować bibliotekę, aby zachować kopię."
+ },
+ "consentLocalOnly": {
+  "message": "Raf nigdy nie wysyła tych danych przez internet."
+ },
+ "automaticSnapshots": {
+  "message": "Automatyczne migawki okien"
+ },
+ "agreeAndStart": {
+  "message": "Zgadzam się i zaczynam"
+ },
+ "withdrawConsent": {
+  "message": "Wycofaj zgodę"
+ },
+ "reviewConsent": {
+  "message": "Przejrzyj i wyraź zgodę"
+ },
+ "existingConsentNotice": {
+  "message": "Raf zachowuje Twoją istniejącą bibliotekę i ustawienia migawek. Dostępem do kart możesz zarządzać w Ustawienia → Prywatność."
+ },
+ "backToLibrary": {
+  "message": "Wróć do biblioteki"
+ },
+ "emptyLibrary": {
+  "message": "Twoja biblioteka jest pusta."
+ },
+ "saveThisWindow": {
+  "message": "Zapisz to okno"
+ },
+ "importFromOneTab": {
+  "message": "Importuj z OneTab"
+ },
+ "invalidRafExport": {
+  "message": "Ten plik nie jest prawidłowym eksportem Raf."
+ },
+ "rafExportReady": {
+  "message": "Wybrano plik eksportu Raf."
+ },
+ "errStorageChanged": {
+  "message": "Zmieniono miejsce przechowywania. Otwórz bibliotekę ponownie i spróbuj jeszcze raz."
+ },
+ "helperBrowser": {
+  "message": "Przeglądarka"
+ },
+ "exportScope": {
+  "message": "Plik JSON zawiera grupy, foldery i ustawienia biblioteki. Migawki, kosz i historia kopii zapasowych pozostają w dotychczasowym miejscu przechowywania."
+ },
+ "errHelperNotFound": {
+  "message": "Program pomocniczy nie jest zainstalowany dla tej przeglądarki. Zobacz Ustawienia, Pamięć i synchronizacja."
+ },
+ "errHelperForbidden": {
+  "message": "Program pomocniczy nie akceptuje tego rozszerzenia. Zarejestruj go ponownie dla tej przeglądarki."
+ },
+ "errHelperOnly": {
+  "message": "Ta akcja wymaga lokalnego programu pomocniczego."
+ },
+ "errImportTooLarge": {
+  "message": "Plik jest większy niż 150 MB."
+ },
+ "importTextLabel": {
+  "message": "Tekst do zaimportowania"
+ },
+ "sidebarFilters": {
+  "message": "Foldery i filtry"
+ },
+ "youtubeRevoke": {
+  "message": "Cofnij uprawnienie YouTube"
+ },
+ "searchLimited": {
+  "message": "Wyświetlono tylko pierwsze 500 pasujących grup."
+ },
+ "emptySearch": {
+  "message": "Nic nie pasuje do wyszukiwania ani filtrów."
+ },
+ "emptyStarred": {
+  "message": "Nie ma jeszcze grup z gwiazdką."
+ },
+ "emptyArchive": {
+  "message": "Archiwum jest puste."
+ },
+ "emptyTopics": {
+  "message": "Nie ma jeszcze tematów."
+ },
+ "emptyFolder": {
+  "message": "Ten folder jest pusty."
+ },
+ "emptyView": {
+  "message": "Nic tu jeszcze nie ma."
+ },
+ "mirrorTitle": {
+  "message": "Synchronizacja folderu Markdown"
+ },
+ "mirrorHelp": {
+  "message": "Raf synchronizuje grupy i foldery w obu kierunkach z wybranym folderem. Ten folder możesz udostępniać między urządzeniami."
+ },
+ "mirrorChoose": {
+  "message": "Wybierz folder"
+ },
+ "mirrorSync": {
+  "message": "Synchronizuj teraz"
+ },
+ "mirrorReconnect": {
+  "message": "Połącz folder ponownie"
+ },
+ "mirrorStop": {
+  "message": "Zatrzymaj synchronizację"
+ },
+ "mirrorUnsupported": {
+  "message": "Ta przeglądarka nie obsługuje zapisu do folderu. Użyj zamiast tego eksportu. W Brave włącz brave://flags/#file-system-access-api i uruchom przeglądarkę ponownie."
+ },
+ "mirrorNeedsPermission": {
+  "message": "Przeglądarka ponownie potrzebuje Twojej zgody dla „$P1$”.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorFolder": {
+  "message": "Folder: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorSynced": {
+  "message": "Zsynchronizowano z „$P1$” o $P2$.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "mirrorConflicts": {
+  "message": "Konflikty: $P1$ ($P2$).",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "mirrorCorrupt": {
+  "message": "Plik stanu synchronizacji w tym folderze jest uszkodzony. Nic nie zostało zmienione."
+ },
+ "mirrorEmpty": {
+  "message": "Nie znaleziono żadnych grup w bibliotece ani w folderze. Synchronizację zatrzymano, aby chronić Twoje dane."
+ },
+ "mirrorIncomingTrashed": {
+  "message": "Zaimportowano lub zaktualizowano: $P1$. Przeniesiono do kosza: $P2$.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "mirrorConflictCount": {
+  "message": "Konflikty: $P1$.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorSkipped": {
+  "message": "Pominięte pliki: $P1$ ($P2$).",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "mirrorMassDelete": {
+  "message": "Grupy usunięte z folderu: $P1$. Potwierdź, aby przenieść je do kosza w Raf.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorAllowDeletes": {
+  "message": "Potwierdź usunięcia"
+ },
+ "conflictCopyName": {
+  "message": "$P1$ (kopia konfliktu)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorChanged": {
+  "message": "Biblioteka lub folder zmieniły się podczas synchronizacji. Uruchom synchronizację ponownie."
+ },
+ "viewOpenTabs": {
+  "message": "Otwarte karty"
+ },
+ "searchOpenTabs": {
+  "message": "Szukaj otwartych kart…"
+ },
+ "searchOpenTabsWithNotes": {
+  "message": "Szukaj w tytułach, adresach lub notatkach…"
+ },
+ "emptyOpenTabs": {
+  "message": "Brak otwartych kart."
+ },
+ "openWindowNumber": {
+  "message": "Okno $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "saveWindow": {
+  "message": "Zapisz okno"
+ },
+ "duplicateOpenTab": {
+  "message": "Duplikat"
+ },
+ "closeOpenTab": {
+  "message": "Zamknij kartę: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "untitledOpenTab": {
+  "message": "Karta bez tytułu"
+ },
+ "copyAs": {
+  "message": "Kopiuj jako…"
+ },
+ "downloadAs": {
+  "message": "Pobierz jako…"
+ },
+ "copyExport": {
+  "message": "Kopiuj"
+ },
+ "downloadExport": {
+  "message": "Pobierz"
+ },
+ "formatMarkdown": {
+  "message": "Markdown"
+ },
+ "formatCsv": {
+  "message": "CSV"
+ },
+ "formatPlainText": {
+  "message": "Zwykły tekst"
+ },
+ "donationMessage": {
+  "message": "Raf jest darmowy i ma otwarte źródła. Jeśli Ci pomaga, możesz wesprzeć jego rozwój."
+ },
+ "supportRaf": {
+  "message": "Wesprzyj Raf"
+ },
+ "openTabsWarningThreshold": {
+  "message": "Próg ostrzeżenia o liczbie otwartych kart (0 = wyłączone)"
+ },
+ "openTabsTotal": {
+  "message": "Otwarte karty we wszystkich oknach ($1)."
+ },
+ "openTabsAboveThreshold": {
+  "message": "Powyżej Twojego progu: $1."
+ },
+ "agentTabGroups": {
+  "message": "Grupy kart agenta"
+ },
+ "agentBadge": {
+  "message": "Agent"
+ },
+ "agentTabs": {
+  "message": "Karty agenta"
+ },
+ "closeAgentTabs": {
+  "message": "Zamknij karty agenta ($1)"
+ },
+ "agentCloseConfirm": {
+  "message": "Zapisano w Raf i zamknięto: $1. Zamknięto bez zapisu (puste): $2."
+ },
+ "copyAiContext": {
+  "message": "Kopiuj jako kontekst AI"
+ },
+ "aiContext": {
+  "message": "Kontekst AI"
+ },
+ "neverCloseSites": {
+  "message": "Nigdy nie zamykaj tych witryn (oddzielone przecinkami)"
+ },
+ "hideFromAi": {
+  "message": "Ukryj przed AI (witryny oddzielone przecinkami)"
+ },
+ "invalidSite": {
+  "message": "Wpisz prawidłową domenę dla „$1”."
+ },
+ "openTabsCleanUp": {
+  "message": "Wyczyść"
+ },
+ "cleanupByDomain": {
+  "message": "Według domeny"
+ },
+ "cleanupDuplicates": {
+  "message": "Duplikaty"
+ },
+ "cleanupBlank": {
+  "message": "Puste karty"
+ },
+ "cleanupBrowserPages": {
+  "message": "Strony przeglądarki"
+ },
+ "cleanupReview_one": {
+  "message": "Przejrzyj $1 kartę"
+ },
+ "cleanupReview_other": {
+  "message": "Przejrzyj karty: $1"
+ },
+ "cleanupReviewTitle": {
+  "message": "Przejrzyj karty do zamknięcia"
+ },
+ "cleanupConfirm": {
+  "message": "Zapisz i zamknij"
+ },
+ "cleanupPreviewHelp": {
+  "message": "Karty z adresami trafią do Twojej biblioteki Raf. Puste karty zostaną zamknięte bez zapisu."
+ },
+ "cleanupNothingSelected": {
+  "message": "Żadnej z zaznaczonych kart nie można zamknąć."
+ },
+ "cleanupClose": {
+  "message": "Karty do zamknięcia"
+ },
+ "cleanupSkipped": {
+  "message": "Pominięte"
+ },
+ "cleanupProtectedOwn": {
+  "message": "Strona Raf"
+ },
+ "cleanupProtectedIncognito": {
+  "message": "Karta prywatna"
+ },
+ "cleanupProtectedPinned": {
+  "message": "Karta przypięta"
+ },
+ "cleanupProtectedAudible": {
+  "message": "Odtwarza dźwięk"
+ },
+ "cleanupProtectedActive": {
+  "message": "Aktywna karta"
+ },
+ "cleanupProtectedAllowlist": {
+  "message": "Nigdy nie zamykaj tych witryn"
+ },
+ "cleanupProtectedGone": {
+  "message": "Karta nie jest już otwarta"
+ },
+ "cleanupProtectedChanged": {
+  "message": "Adres karty uległ zmianie"
+ },
+ "cleanupProtectedHidden": {
+  "message": "Ukryta przed AI"
+ },
+ "cleanupActionSkipped": {
+  "message": "Akcja niedostępna"
+ },
+ "cleanupResult": {
+  "message": "Zamknięto: $1 · pominięto: $2"
+ },
+ "copyTabListForAi": {
+  "message": "Kopiuj listę kart dla AI"
+ },
+ "aiTabListCopied": {
+  "message": "Skopiowano listę kart."
+ },
+ "aiTabListCopyFallback": {
+  "message": "Zaznacz i skopiuj tę listę kart."
+ },
+ "pasteAiPlan": {
+  "message": "Wklej plan AI"
+ },
+ "aiPlanReview": {
+  "message": "Przejrzyj plan AI"
+ },
+ "aiPlanApply": {
+  "message": "Zastosuj plan"
+ },
+ "aiPlanInvalid": {
+  "message": "Raf nie mógł odczytać tego planu kart."
+ },
+ "aiPlanEmpty": {
+  "message": "Nie można zastosować żadnych akcji."
+ },
+ "aiPlanGroup": {
+  "message": "Grupuj karty w $1 ($2)"
+ },
+ "aiPlanOrder": {
+  "message": "Zmień kolejność kart"
+ },
+ "aiPlanKeep": {
+  "message": "Pozostaw otwarte"
+ },
+ "aiPlanNote": {
+  "message": "Notatka"
+ },
+ "aiPlanResult": {
+  "message": "Zamknięto: $1 · zgrupowano: $2 · zmieniono kolejność: $3 · zachowano: $4 · pominięto: $5"
+ },
+ "aiTabListNotePrompt": {
+  "message": "Aby wyjaśnić, dlaczego karta jest otwarta, użyj akcji note z tabId, url i reason."
+ },
+ "aiPlanNotesSaved": {
+  "message": "Zapisane notatki: $1"
+ },
+ "aiPlanNoteStorage": {
+  "message": "Raf zapisuje zatwierdzone notatki w tym profilu przeglądarki i pokazuje je po ponownym otwarciu tego samego adresu strony."
+ },
+ "aiPlanSnapshotRequired": {
+  "message": "Przed przejrzeniem planu skopiuj listę kart."
+ },
+ "cleanupQuickReview": {
+  "message": "Przejrzyj dokładne duplikaty i puste karty"
+ },
+ "cleanupNoCopy": {
+  "message": "Nie jest już otwarta żadna inna dokładna kopia"
+ },
+ "cleanupNewList": {
+  "message": "Odśwież listę kart"
+ },
+ "cleanupProtectedUnavailable": {
+  "message": "Tego adresu nie można bezpiecznie zapisać"
+ },
+ "cleanupProtectedUnsupported": {
+  "message": "Ta przeglądarka nie obsługuje tej akcji"
+ },
+ "aiTabListPrompt": {
+  "message": "Zwróć JSON ze schematem \"sekme-plan/1\" i tablicą actions. Użyj tabId każdej karty i skopiuj jej url dokładnie. Dla close lub keep podaj tabId i url. Dla group podaj title, color i tabs. Dla order wypisz karty w żądanej kolejności. Każdy wpis tabs wymaga tabId i url. Podgląd pokazuje opcjonalne pola reason, note i why. Dodaj \"source\": \"AI\" i użyj jednego z tych kolorów grup: $1. Zmieniaj kolejność tylko kart nieprzypiętych w tym samym oknie i tej samej grupie."
+ },
+ "appearancePresets": {
+  "message": "Motywy gotowe"
+ },
+ "presetRose": {
+  "message": "Róża"
+ },
+ "presetMidnight": {
+  "message": "Północ"
+ },
+ "cleanupByGroup": {
+  "message": "Grupy kart"
+ }
+}

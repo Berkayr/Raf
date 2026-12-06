@@ -11,7 +11,7 @@ from host.raf import Raf, parse
 
 PROJECT = Path(__file__).resolve().parent.parent
 EXTENSION = PROJECT / 'extension'
-LOCALES = ('en', 'tr', 'zh_CN', 'hi', 'es', 'fr', 'ar')
+LOCALES = ('en', 'tr', 'zh_CN', 'hi', 'es', 'fr', 'ar', 'pl')
 PLURAL = re.compile(r'_(zero|one|two|few|many|other)$')
 SOURCES = ('library.js', 'background.js', 'core.js', 'tab-opening.js', 'open-tabs-review.js', 'settings-dialog.js', 'tab-actions.js')
 

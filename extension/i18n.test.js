@@ -19,7 +19,7 @@ test('language tags normalize to supported locales',()=>{
   assert.equal(normalizeLocale('zh-TW'),'zh_CN');
   assert.equal(normalizeLocale('ar-EG'),'ar');
   assert.equal(normalizeLocale('de-DE'),null);
-  assert.deepEqual(LOCALES,['en','tr','zh_CN','hi','es','fr','ar']);
+  assert.deepEqual(LOCALES,['en','tr','zh_CN','hi','es','fr','ar','pl']);
 });
 
 test('all keys resolve and missing translations fall back to English',()=>{

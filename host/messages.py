@@ -11,7 +11,7 @@ import os
 from contextlib import contextmanager
 from pathlib import Path
 
-LOCALES = ('en', 'tr', 'zh_CN', 'hi', 'es', 'fr', 'ar')
+LOCALES = ('en', 'tr', 'zh_CN', 'hi', 'es', 'fr', 'ar', 'pl')
 DEFAULT = 'en'
 DIRECTORY = Path(__file__).with_name('locales')
 _catalogs = {}

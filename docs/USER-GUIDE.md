@@ -236,7 +236,7 @@ Yes. Sync the data folder with a file synchronization tool such as Syncthing. Ra
 See [DATA-FORMAT.md](DATA-FORMAT.md) for the `raf/v2` format.
 
 **Which languages does Raf support?**  
-English, Turkish, Spanish, French, Arabic, Hindi, and Simplified Chinese are included. The README notes that translations other than English and Turkish have not been reviewed by native speakers.
+English, Turkish, Spanish, French, Arabic, Hindi, Simplified Chinese, and Polish are included. The README notes that translations other than English and Turkish have not been reviewed by native speakers.
 
 **Is telemetry or tracking included?**  
 No. Raf has no account, server, analytics, or telemetry. The README describes the browser data Raf reads and confirms that it stays in the browser or goes only to the local helper. See [PRIVACY.md](../PRIVACY.md).
