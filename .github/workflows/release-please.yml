@@ -12,8 +12,99 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
     steps:
-      - uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+      - id: release
+        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
         with:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+
+  # Uploads the released version to each store whose credentials are configured.
+  # A store without credentials is skipped, so the release itself never depends on it.
+  stores:
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      CWS_EXTENSION_ID: ebaomeoikfoobbmoehibkippljgjieni
+      CWS_PUBLISHER_ID: 8d1aba93-3bce-4f10-a2f0-6149533a7f95
+      CWS_CLIENT_ID: ${{ secrets.CWS_CLIENT_ID }}
+      CWS_CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET }}
+      CWS_REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
+      AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+      AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+      EDGE_PRODUCT_ID: ${{ vars.EDGE_PRODUCT_ID }}
+      EDGE_CLIENT_ID: ${{ secrets.EDGE_CLIENT_ID }}
+      EDGE_API_KEY: ${{ secrets.EDGE_API_KEY }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.release-please.outputs.tag_name }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+      - name: Tests
+        run: |
+          python -m unittest discover -s tests -t .
+          cd extension && npm test
+      - name: Build store packages
+        run: |
+          python tools/package.py
+          echo "VERSION=$(cat version.txt)" >> "$GITHUB_ENV"
+
+      - name: Chrome Web Store
+        if: env.CWS_REFRESH_TOKEN != ''
+        env:
+          CLIENT_ID: ${{ env.CWS_CLIENT_ID }}
+          CLIENT_SECRET: ${{ env.CWS_CLIENT_SECRET }}
+          REFRESH_TOKEN: ${{ env.CWS_REFRESH_TOKEN }}
+          PUBLISHER_ID: ${{ env.CWS_PUBLISHER_ID }}
+          EXTENSION_ID: ${{ env.CWS_EXTENSION_ID }}
+        run: npx --yes chrome-webstore-upload-cli@4.0.2 --source "dist/raf-chrome-$VERSION.zip"
+
+      - name: Firefox Add-ons
+        if: env.AMO_JWT_SECRET != ''
+        env:
+          WEB_EXT_API_KEY: ${{ env.AMO_JWT_ISSUER }}
+          WEB_EXT_API_SECRET: ${{ env.AMO_JWT_SECRET }}
+        run: |
+          mkdir -p build/firefox
+          unzip -q "dist/raf-firefox-$VERSION.zip" -d build/firefox
+          npx --yes web-ext@10.8.0 sign --source-dir build/firefox --artifacts-dir build/web-ext \
+            --channel listed --approval-timeout 0
+
+      - name: Microsoft Edge Add-ons
+        if: env.EDGE_API_KEY != '' && env.EDGE_PRODUCT_ID != ''
+        run: |
+          set -euo pipefail
+          api="https://api.addons.microsoftedge.microsoft.com/v1/products/$EDGE_PRODUCT_ID/submissions"
+          auth=(-H "Authorization: ApiKey $EDGE_API_KEY" -H "X-ClientID: $EDGE_CLIENT_ID")
+          operation() {  # prints the operation id from the Location header of a 202 response
+            curl -sS --fail-with-body -D - -o /dev/null "$@" | tr -d '\r' \
+              | awk 'tolower($1)=="location:"{print $2}' | xargs basename
+          }
+          wait_for() {  # polls an operation until it leaves InProgress; fails unless it succeeded
+            for _ in $(seq 60); do
+              body=$(curl -sS --fail-with-body "${auth[@]}" "$1")
+              status=$(jq -r .status <<<"$body")
+              [ "$status" != "InProgress" ] && break
+              sleep 10
+            done
+            echo "$body"
+            [ "$status" = "Succeeded" ]
+          }
+          id=$(operation -X POST "${auth[@]}" -H 'Content-Type: application/zip' \
+            --data-binary "@dist/raf-chrome-$VERSION.zip" "$api/draft/package")
+          wait_for "$api/draft/package/operations/$id"
+          id=$(operation -X POST "${auth[@]}" -H 'Content-Type: application/json' \
+            -d "{\"notes\":\"Raf $VERSION. Changes: https://github.com/${GITHUB_REPOSITORY}/blob/main/CHANGELOG.md\"}" "$api")
+          wait_for "$api/operations/$id"

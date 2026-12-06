@@ -79,3 +79,17 @@ When users install Raf from a browser store and later opt into Local helper mode
 - [ ] **Complete Data Usage checkboxes and all 3 Certifications:** Check **Web history = Yes** and **Website content = Yes** (optional YouTube position), and make sure all other categories match `docs/store/LISTING.md`, and check all three Developer Data Usage Certification boxes.
 - [ ] **Paste Reviewer Test Instructions:** Copy the step-by-step reviewer instructions from `docs/store/LISTING.md` so reviewers know Raf works immediately in Browser storage mode without installing Python or creating an account.
 - [ ] **Manual clean-profile test before clicking Submit for Review:** Load the exact release build into a fresh browser profile, verify onboarding opens with automatic snapshots off, review duplicates in Open tabs, verify Save and close and Undo last save, inspect the filtered AI clipboard copy locally, test JSON export and `DELETE` erasure, and confirm zero console or Content Security Policy errors.
+
+---
+
+## Automatic store uploads (after the first listing in each store)
+
+When release-please creates a release, `.github/workflows/release-please.yml` runs the tests, builds both packages and uploads them to every store whose credentials are configured. A store without credentials is skipped.
+
+| Store | Repository secret / variable | Where to create it |
+|---|---|---|
+| Chrome Web Store | secrets `CWS_CLIENT_ID`, `CWS_CLIENT_SECRET`, `CWS_REFRESH_TOKEN` | Google Cloud OAuth client with the Chrome Web Store API enabled |
+| Firefox Add-ons | secrets `AMO_JWT_ISSUER`, `AMO_JWT_SECRET` | https://addons.mozilla.org/developers/addon/api/key/ |
+| Microsoft Edge Add-ons | variable `EDGE_PRODUCT_ID`, secrets `EDGE_CLIENT_ID`, `EDGE_API_KEY` | Partner Center → Microsoft Edge → Publish API |
+
+Each store still reviews every version before it reaches users.
