@@ -1,1 +1,4 @@
-extension/manifest.json:generic-api-key:6
+# Generic Windows example path (user name 'User') in the first import; not personal data.
+5e052e1cf8885b2a673b2b7b982cb98501d63de7:KURULUM.md:kisisel-ev-dizini-windows:7
+# The manifest "key" is the public half of the unpacked-extension ID key, not a secret.
+5e052e1cf8885b2a673b2b7b982cb98501d63de7:extension/manifest.json:generic-api-key:6
