@@ -23,9 +23,19 @@
 
 ## Install
 
-Raf is not in the extension stores yet. Load the `extension/` folder from source (*Load unpacked*
-in Chromium browsers, *Load Temporary Add-on* in Firefox 128+). The library is kept in the browser
-and works right away.
+<p align="center">
+  <a href="https://chromewebstore.google.com/detail/ebaomeoikfoobbmoehibkippljgjieni"><img src="https://img.shields.io/chrome-web-store/v/ebaomeoikfoobbmoehibkippljgjieni?style=for-the-badge&logo=googlechrome&logoColor=white&label=Chrome%20Web%20Store&color=4285F4" alt="Get Raf on the Chrome Web Store"></a>
+  <img src="https://img.shields.io/badge/Firefox%20Add--ons-in%20review-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white" alt="Firefox Add-ons: in review">
+</p>
+
+- **Chrome, Brave, Vivaldi, Opera, Edge and other Chromium browsers:** install Raf from the
+  [Chrome Web Store](https://chromewebstore.google.com/detail/ebaomeoikfoobbmoehibkippljgjieni).
+  In Edge, allow extensions from other stores when it asks.
+- **Firefox 128+:** the Firefox Add-ons listing is in review. Until then, load it from source.
+- **From source:** load the `extension/` folder (*Load unpacked* in Chromium browsers, *Load
+  Temporary Add-on* in Firefox). See [docs/INSTALL.md](docs/INSTALL.md).
+
+The library is kept in the browser and works right away.
 
 ### Optional: Markdown files on your disk
 
