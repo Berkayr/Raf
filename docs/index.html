@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raf: put your tabs on a shelf</title>
+<meta name="description" content="Raf is a free, open-source tab manager for Chromium browsers and Firefox. One click saves every open tab into a group; search finds them in seconds. No account, no server, no telemetry.">
+<meta property="og:title" content="Raf: put your tabs on a shelf">
+<meta property="og:description" content="One click saves every open tab into a group. Search finds them in seconds. No account, no server, no telemetry.">
+<meta property="og:image" content="https://berkayr.github.io/Raf/assets/social-preview.png">
+<meta property="og:url" content="https://berkayr.github.io/Raf/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<style>
+  :root { --bg:#ECE9FF; --ink:#241F6B; --accent:#5B5BD6; --muted:#5E5A96; --line:#D9D4FB; --card:#fff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+    font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; }
+  a { color:var(--accent); }
+  .wrap { max-width:1100px; margin:0 auto; padding:0 24px; }
+  header { display:flex; align-items:center; justify-content:space-between; padding:20px 0; }
+  .brand { display:flex; align-items:center; gap:10px; font-weight:800; font-size:22px; text-decoration:none; color:var(--ink); }
+  .brand img { width:36px; height:36px; }
+  nav a { margin-left:22px; text-decoration:none; color:var(--muted); font-weight:600; }
+  nav a:hover { color:var(--ink); }
+  .hero { text-align:center; padding:48px 0 28px; }
+  h1 { font-size:clamp(40px,7vw,76px); line-height:1.02; letter-spacing:-0.03em; margin:0 0 18px; font-weight:850; }
+  .lead { font-size:clamp(18px,2.2vw,22px); color:var(--muted); max-width:720px; margin:0 auto 30px; }
+  .stores { display:flex; flex-wrap:wrap; justify-content:center; gap:12px; }
+  .btn { display:inline-flex; align-items:center; gap:8px; padding:13px 20px; border-radius:12px; font-weight:700;
+    text-decoration:none; border:2px solid var(--accent); min-height:48px; }
+  .btn.primary { background:var(--accent); color:#fff; }
+  .btn.secondary { background:transparent; color:var(--accent); }
+  .btn .note { font-weight:500; opacity:.8; font-size:14px; }
+  .small { color:var(--muted); font-size:15px; margin-top:14px; }
+  .demo { margin:40px auto 10px; max-width:960px; border-radius:16px; overflow:hidden;
+    box-shadow:0 24px 60px rgba(36,31,107,.18); background:#fff; }
+  .demo img { display:block; width:100%; height:auto; }
+  section { padding:56px 0 8px; }
+  h2 { font-size:clamp(28px,4vw,40px); letter-spacing:-0.02em; margin:0 0 24px; text-align:center; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr)); gap:22px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; overflow:hidden; }
+  .card img { display:block; width:100%; height:auto; border-bottom:1px solid var(--line); }
+  .card p { margin:0; padding:16px 18px 18px; color:var(--muted); }
+  .card strong { color:var(--ink); display:block; margin-bottom:4px; }
+  table { width:100%; border-collapse:collapse; background:var(--card); border-radius:16px; overflow:hidden; border:1px solid var(--line); }
+  th, td { padding:13px 16px; text-align:left; border-bottom:1px solid var(--line); }
+  thead th { background:#F6F4FF; }
+  tbody tr:last-child td { border-bottom:0; }
+  td.raf, th.raf { background:#F1EFFF; font-weight:700; }
+  .tablewrap { overflow-x:auto; }
+  .fine { color:var(--muted); font-size:14px; text-align:center; margin-top:12px; }
+  .points { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:18px; }
+  .point { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:20px; }
+  .point h3 { margin:0 0 6px; font-size:19px; }
+  .point p { margin:0; color:var(--muted); }
+  footer { padding:56px 0 40px; text-align:center; color:var(--muted); font-size:15px; }
+  @media (max-width:640px) { nav a:not(:last-child) { display:none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="./"><img src="assets/logo.svg" alt="">Raf</a>
+    <nav>
+      <a href="#features">Features</a>
+      <a href="#compare">Compare</a>
+      <a href="https://github.com/Berkayr/Raf">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <h1>Put your tabs<br>on a shelf.</h1>
+    <p class="lead">One click saves every open tab into a group and closes it. Search finds it again in seconds,
+      and it comes back asleep. Free and open source. No account, no server, no telemetry.</p>
+    <div class="stores">
+      <a class="btn primary" href="https://chromewebstore.google.com/detail/ebaomeoikfoobbmoehibkippljgjieni">Add to Chrome, Brave, Edge</a>
+      <a class="btn secondary" href="https://github.com/Berkayr/Raf/releases/latest">Firefox <span class="note">· store listing in review, zip available</span></a>
+    </div>
+    <p class="small">Works in Chrome, Brave, Vivaldi, Opera, Edge and Firefox 128+.</p>
+  </div>
+
+  <div class="demo">
+    <img src="assets/promo/demo.gif" width="960" height="540" alt="Demo: one click saves every open tab into a group on the shelf, search finds them again and they come back asleep">
+  </div>
+  <p class="fine"><a href="https://youtu.be/oFbXh-52SfY">Watch it with sound on YouTube</a></p>
+
+  <section id="features">
+    <h2>What it does</h2>
+    <div class="grid">
+      <div class="card"><img src="assets/site/slide-2.webp" alt="One click, clean browser" loading="lazy"><p><strong>One click, clean browser.</strong>Every tab in every window goes into a group. Pinned tabs stay.</p></div>
+      <div class="card"><img src="assets/site/slide-3.webp" alt="Find anything in seconds" loading="lazy"><p><strong>Find anything in seconds.</strong>Search titles, addresses and notes. Folders, tags, colours and stars.</p></div>
+      <div class="card"><img src="assets/site/slide-4.webp" alt="Comes back asleep" loading="lazy"><p><strong>Comes back asleep.</strong>Reopened tabs load only when you click them.</p></div>
+      <div class="card"><img src="assets/site/slide-5.webp" alt="No account, no server, no telemetry" loading="lazy"><p><strong>Yours, not ours.</strong>Everything stays in your browser, or in Markdown files on your own disk.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Your tabs can be files you own</h2>
+    <div class="points">
+      <div class="point"><h3>Plain Markdown</h3><p>With the optional helper, every group is a readable <code>.md</code> file in a folder you choose.</p></div>
+      <div class="point"><h3>Your tools</h3><p>Search it with grep, keep it in git, sync it with Syncthing or any file sync.</p></div>
+      <div class="point"><h3>Hard to lose</h3><p>Writes are verified, risky steps make a backup first, and Trash restores a group or one tab.</p></div>
+    </div>
+  </section>
+
+  <section id="compare">
+    <h2>How Raf compares</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th></th><th class="raf">Raf</th><th>OneTab</th><th>Session Buddy</th><th>Tab Session Manager</th></tr></thead>
+        <tbody>
+          <tr><td>Public source code</td><td class="raf">✅ MIT</td><td>❌</td><td>❌</td><td>✅ MPL-2.0</td></tr>
+          <tr><td>No account needed</td><td class="raf">✅</td><td>✅</td><td>✅</td><td>✅</td></tr>
+          <tr><td>Chromium browsers and Firefox</td><td class="raf">✅</td><td>✅</td><td>Chromium only</td><td>✅</td></tr>
+          <tr><td>Saved tabs as plain Markdown files on your disk</td><td class="raf">✅ optional helper</td><td>❌</td><td>❌</td><td>❌</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="fine">Checked in December 2026 from each project's website and repository. Out of date? <a href="https://github.com/Berkayr/Raf/issues">Open an issue</a>.</p>
+  </section>
+
+  <footer>
+    <p><a href="https://github.com/Berkayr/Raf">Source on GitHub</a> · <a href="https://github.com/Berkayr/Raf/blob/main/PRIVACY.md">Privacy</a> · <a href="https://github.com/Berkayr/Raf/blob/main/docs/USER-GUIDE.md">User guide</a> · MIT license</p>
+    <p>This page loads no fonts, scripts or trackers from other sites.</p>
+  </footer>
+</div>
+</body>
+</html>

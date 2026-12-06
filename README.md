@@ -24,10 +24,10 @@
 </p>
 
 <p align="center">
-  <img src="docs/assets/promo/hero.png" alt="Your tabs, on a shelf. Save every open tab to plain Markdown files you own and reopen them anytime.">
+  <a href="https://youtu.be/oFbXh-52SfY"><img src="docs/assets/promo/demo.gif" width="960" alt="Demo: one click saves every open tab into a group on the shelf, search finds them again and they come back asleep"></a>
 </p>
 
-<p align="center"><a href="https://youtu.be/oFbXh-52SfY">▶ Watch the 20-second demo</a></p>
+<p align="center"><a href="https://berkayr.github.io/Raf/">Website</a> · <a href="https://youtu.be/oFbXh-52SfY">Demo with sound</a> · <a href="../../releases/latest">Download</a></p>
 
 ## Install
 
@@ -35,6 +35,8 @@
   [Chrome Web Store](https://chromewebstore.google.com/detail/ebaomeoikfoobbmoehibkippljgjieni).
   In Edge, allow extensions from other stores when it asks.
 - **Firefox 128+:** the Firefox Add-ons listing is in review. Until then, load it from source.
+- **Download:** every [release](../../releases/latest) has `raf-chrome-<version>.zip` and
+  `raf-firefox-<version>.zip`. Unzip and load the folder as below.
 - **From source:** load the `extension/` folder (*Load unpacked* in Chromium browsers, *Load
   Temporary Add-on* in Firefox). See [docs/INSTALL.md](docs/INSTALL.md).
 
@@ -100,6 +102,18 @@ How to use every feature: **[docs/USER-GUIDE.md](docs/USER-GUIDE.md)**.
   <img src="docs/screenshots/sites.png" width="49%" alt="Sites view: every saved site with its tab count, across all groups">
   <img src="docs/screenshots/appearance.png" width="49%" alt="Appearance settings with a pink accent and background">
 </p>
+
+## How Raf compares
+
+| | Raf | OneTab | Session Buddy | Tab Session Manager |
+|---|---|---|---|---|
+| Public source code | ✅ MIT | ❌ | ❌ | ✅ MPL-2.0 |
+| No account needed | ✅ | ✅ | ✅ | ✅ |
+| Chromium browsers and Firefox | ✅ | ✅ | Chromium only | ✅ |
+| Saved tabs as plain Markdown files on your disk | ✅ (optional helper) | ❌ | ❌ | ❌ |
+
+Checked in December 2026 from each project's website and repository. If something here is out of date,
+[open an issue](../../issues).
 
 ## Supported browsers
 
