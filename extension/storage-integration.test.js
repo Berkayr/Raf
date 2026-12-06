@@ -50,7 +50,9 @@ test('mode defaults to helper until install is classified, and pending calls see
 test('reading during a pending install write waits instead of choosing the helper', async () => {
   const saved=storage();
   const set=saved.set;
-  const gate=Promise.withResolvers();
+  // Promise.withResolvers needs Node 22; the test matrix also runs Node 20.
+  const gate={};
+  gate.promise=new Promise(resolve=>{gate.resolve=resolve;});
   saved.set=async patch=>{await gate.promise;await set(patch);};
   const policy=storagePolicy(saved);
   const installing=policy.install('install');

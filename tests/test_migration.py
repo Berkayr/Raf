@@ -210,7 +210,8 @@ class MigrationTests(unittest.TestCase):
 
     def test_concurrent_v1_update_of_existing_group_preserves_both_versions(self):
         migration.migrate(self.root)
-        original = next((self.root/'groups').glob(self.gid+'--*.md'))
+        # The fixture's old sync-conflict copy also matches the glob; glob order differs per filesystem.
+        original = next(p for p in sorted((self.root/'groups').glob(self.gid+'--*.md')) if '.sync-conflict-' not in p.name)
         original_bytes = original.read_bytes()
         incoming = self.fixture(self.gid, uid())
         incoming_bytes = incoming.read_bytes()
