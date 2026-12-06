@@ -11,6 +11,8 @@ $hostName = 'raf_host'
 # Historical registration identifier, retained solely for cleanup.
 $legacyHost = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('dHIuYmVya2F5LnJhZg=='))
 $extensionId = 'cmaeobgbijmgkiplaoleppfheiggdkmn'
+# Chrome Web Store install.
+$storeId = 'ebaomeoikfoobbmoehibkippljgjieni'
 $firefoxId = 'raf@raf.local'
 $installDir = Join-Path $env:LOCALAPPDATA 'Raf'
 $launcher = Join-Path $installDir 'raf-host.bat'
@@ -31,7 +33,7 @@ if ($gecko) {
 if ($Browser -in @('librewolf', 'all')) {
     $registry += @{Key = "HKCU:\Software\LibreWolf\NativeMessagingHosts\$hostName"; Manifest = $firefoxManifestPath}
 }
-$manifest = @{name=$hostName; description='Raf Markdown native host'; path=$launcher; type='stdio'; allowed_origins=@("chrome-extension://$extensionId/")} | ConvertTo-Json -Depth 4
+$manifest = @{name=$hostName; description='Raf Markdown native host'; path=$launcher; type='stdio'; allowed_origins=@("chrome-extension://$extensionId/", "chrome-extension://$storeId/")} | ConvertTo-Json -Depth 4
 $firefoxManifest = @{name=$hostName; description='Raf Markdown native host'; path=$launcher; type='stdio'; allowed_extensions=@($firefoxId)} | ConvertTo-Json -Depth 4
 $config = [ordered]@{}
 # v1 configuration filename and key-mapping table.

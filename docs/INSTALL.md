@@ -48,8 +48,10 @@ not tested. Native packages from your distribution or the vendor work.
 ## 2. Load the extension
 
 **Brave / Chrome / Chromium / Edge / Vivaldi**: open `brave://extensions` (or `chrome://extensions`, `edge://extensions`, `vivaldi:extensions`), enable
-*Developer mode*, choose *Load unpacked* and select the `extension/` folder. The extension id must
-be `cmaeobgbijmgkiplaoleppfheiggdkmn` (it is fixed by the `key` in `manifest.json`).
+*Developer mode*, choose *Load unpacked* and select the `extension/` folder. The extension id is
+`cmaeobgbijmgkiplaoleppfheiggdkmn` (it is fixed by the `key` in `manifest.json`). The helper also
+accepts the Chrome Web Store install (`ebaomeoikfoobbmoehibkippljgjieni`), so you can
+[install Raf from the store](https://chromewebstore.google.com/detail/ebaomeoikfoobbmoehibkippljgjieni) instead.
 
 **Firefox / LibreWolf**: open `about:debugging#/runtime/this-firefox`, choose *Load Temporary
 Add-on…* and select `extension/manifest.json`. A temporary add-on is removed when the browser
