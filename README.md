@@ -20,7 +20,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
   <img src="https://img.shields.io/badge/browsers-Chromium%20%7C%20Firefox-5b5bd6" alt="Chromium and Firefox">
   <img src="https://img.shields.io/badge/telemetry-none-16a34a" alt="No telemetry">
-  <img src="https://img.shields.io/badge/languages-8-d97706" alt="Eight languages">
+  <img src="https://img.shields.io/badge/languages-18-d97706" alt="Eighteen languages">
 </p>
 
 <p align="center">
@@ -176,7 +176,8 @@ In [docs/DATA-FORMAT.md](docs/DATA-FORMAT.md). It is the public interface of Raf
 `raf/v2` group files, folder files and settings.
 
 **Which languages are included?**
-English, Türkçe, Español, Français, العربية (right-to-left), हिन्दी, 中文（简体） and Polski.
+English, Türkçe, Español, Français, العربية (right-to-left), हिन्दी, 中文（简体）, Polski, Deutsch, Português (Brasil), 日本語, Русский, Italiano, 한국어,
+Bahasa Indonesia, Nederlands, Українська and Tiếng Việt.
 Translations other than English and Turkish have not been reviewed by native speakers yet —
 corrections are welcome.
 

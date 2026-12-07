@@ -1,0 +1,2549 @@
+{
+ "accentColor": {
+  "message": "アクセントカラー"
+ },
+ "accept": {
+  "message": "承認"
+ },
+ "action": {
+  "message": "操作"
+ },
+ "actionTitle": {
+  "message": "タブを Raf に保存"
+ },
+ "addToQuick": {
+  "message": "クイックリストに追加"
+ },
+ "address": {
+  "message": "アドレス"
+ },
+ "addressDomain": {
+  "message": "ドメイン"
+ },
+ "addressFull": {
+  "message": "完全"
+ },
+ "addressShort": {
+  "message": "短縮"
+ },
+ "aiEdits": {
+  "message": "AI による編集"
+ },
+ "aiInstruction": {
+  "message": "AI への指示"
+ },
+ "aiLock": {
+  "message": "AI ロック"
+ },
+ "aiLockHint": {
+  "message": "AI はこのグループを変更できません"
+ },
+ "aiLocked": {
+  "message": "AI ロック中"
+ },
+ "aiMode": {
+  "message": "AI モード"
+ },
+ "aiModeApproval": {
+  "message": "承認が必要"
+ },
+ "aiModeFree": {
+  "message": "自由"
+ },
+ "aiNote": {
+  "message": "AI メモ"
+ },
+ "aiSuggestions": {
+  "message": "AI の提案"
+ },
+ "all": {
+  "message": "すべて"
+ },
+ "allow": {
+  "message": "許可"
+ },
+ "appearance": {
+  "message": "外観"
+ },
+ "archive": {
+  "message": "アーカイブ"
+ },
+ "archiveAction": {
+  "message": "アーカイブ"
+ },
+ "autoNameTabs": {
+  "message": "タブ $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "autoNameWindow": {
+  "message": "ウィンドウ $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "background": {
+  "message": "背景"
+ },
+ "backgroundColor": {
+  "message": "色"
+ },
+ "backgroundImage": {
+  "message": "画像"
+ },
+ "backgroundTint": {
+  "message": "色味"
+ },
+ "backupNow": {
+  "message": "今すぐバックアップ"
+ },
+ "backup_accept_suggestion": {
+  "message": "提案の承認"
+ },
+ "backup_before_restore": {
+  "message": "復元前"
+ },
+ "backup_bookmarks_imported": {
+  "message": "ブックマークのインポート"
+ },
+ "backup_bulk_move_to_trash": {
+  "message": "一括ゴミ箱移動の前"
+ },
+ "backup_cleanup_by_rules": {
+  "message": "ルールによる整理"
+ },
+ "backup_daily": {
+  "message": "毎日"
+ },
+ "backup_delete_empty_groups": {
+  "message": "空のグループの整理"
+ },
+ "backup_empty_trash": {
+  "message": "ゴミ箱を空にする"
+ },
+ "backup_import_onetab": {
+  "message": "OneTab のインポート"
+ },
+ "backup_manual": {
+  "message": "手動"
+ },
+ "backup_merge": {
+  "message": "統合"
+ },
+ "backup_move_to_trash": {
+  "message": "ゴミ箱へ移動"
+ },
+ "backup_organize": {
+  "message": "AI による編集"
+ },
+ "backup_readingList_imported": {
+  "message": "リーディングリストのインポート"
+ },
+ "backup_resolve_conflict": {
+  "message": "競合の解決"
+ },
+ "backup_restore_trash_tab": {
+  "message": "ゴミ箱からのタブの復元"
+ },
+ "backup_undo_organize": {
+  "message": "AI 編集の取り消し"
+ },
+ "backups": {
+  "message": "バックアップ"
+ },
+ "batchDelay": {
+  "message": "バッチ間の待機時間 (ミリ秒)"
+ },
+ "batchSize": {
+  "message": "バッチサイズ"
+ },
+ "bookmarks": {
+  "message": "ブックマーク"
+ },
+ "bulkOpen": {
+  "message": "多数のタブを開く"
+ },
+ "byFolder": {
+  "message": "フォルダごとのグループ数"
+ },
+ "cancel": {
+  "message": "キャンセル"
+ },
+ "chartLegend": {
+  "message": "保存 · 開いた · 日付なしでインポート: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "chooseImage": {
+  "message": "画像を選択…"
+ },
+ "cleanEmptyGroups": {
+  "message": "空のグループを削除"
+ },
+ "cleanup": {
+  "message": "整理"
+ },
+ "clearFilters": {
+  "message": "フィルターをクリア"
+ },
+ "clearSelection": {
+  "message": "選択を解除"
+ },
+ "closePanel": {
+  "message": "パネルを閉じる"
+ },
+ "close": {
+  "message": "閉じる"
+ },
+ "cmdOpenLibrary": {
+  "message": "Raf ライブラリを開く"
+ },
+ "cmdSaveWindow": {
+  "message": "このウィンドウを保存"
+ },
+ "color": {
+  "message": "色"
+ },
+ "colorHint": {
+  "message": "ブラウザのタブグループの色"
+ },
+ "color_blue": {
+  "message": "青"
+ },
+ "color_cyan": {
+  "message": "水色"
+ },
+ "color_green": {
+  "message": "緑"
+ },
+ "color_grey": {
+  "message": "グレー"
+ },
+ "color_orange": {
+  "message": "オレンジ"
+ },
+ "color_pink": {
+  "message": "ピンク"
+ },
+ "color_purple": {
+  "message": "紫"
+ },
+ "color_red": {
+  "message": "赤"
+ },
+ "color_yellow": {
+  "message": "黄"
+ },
+ "colors": {
+  "message": "色"
+ },
+ "commands": {
+  "message": "コマンド"
+ },
+ "compact": {
+  "message": "コンパクト"
+ },
+ "confirmCleanup": {
+  "message": "整理します: 空白ページ $P1$ 件、重複 $P2$ 件。実行しますか?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "confirmConflict": {
+  "message": "「$P1$」を適用しますか? 競合コピーは conflicts/ に残ります。",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmDeleteEmpty_one": {
+  "message": "バックアップを作成してから、空のグループ $P1$ 件を完全に削除しますか?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmDeleteEmpty_other": {
+  "message": "バックアップを作成してから、空のグループ $P1$ 件を完全に削除しますか?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmDeleteFolder": {
+  "message": "フォルダ「$P1$」を削除しますか?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmEmptyTrash": {
+  "message": "ゴミ箱内のファイルを完全に削除しますか?"
+ },
+ "confirmImportLinks": {
+  "message": "$P1$ 件のリンクを「$P2$」にインポートします。続行しますか?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "confirmOpenTabs_one": {
+  "message": "$P1$ 個のタブを開きます。続行しますか?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmOpenTabs_other": {
+  "message": "$P1$ 個のタブを開きます。続行しますか?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmRestoreBackup": {
+  "message": "現在の状態を先にバックアップします。このバックアップを復元しますか?"
+ },
+ "confirmTrashGroup": {
+  "message": "このグループをゴミ箱に移動しますか?"
+ },
+ "confirmTrashGroups_one": {
+  "message": "$P1$ 個のグループをゴミ箱に移動しますか?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmTrashGroups_other": {
+  "message": "$P1$ 個のグループをゴミ箱に移動しますか?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmTrashNamed": {
+  "message": "「$P1$」をゴミ箱に移動しますか?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmTrashTabs_one": {
+  "message": "$P1$ 個のタブをゴミ箱に移動しますか?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmTrashTabs_other": {
+  "message": "$P1$ 個のタブをゴミ箱に移動しますか?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmUndoEdit": {
+  "message": "この編集を取り消しますか?"
+ },
+ "conflictCopy": {
+  "message": "競合コピー"
+ },
+ "conflictKeepBoth": {
+  "message": "両方を残す"
+ },
+ "conflictKeepLeft": {
+  "message": "左を残す"
+ },
+ "conflictKeepRight": {
+  "message": "右を残す"
+ },
+ "conflictMerge": {
+  "message": "タブ単位で統合"
+ },
+ "conflictOriginal": {
+  "message": "元のファイル"
+ },
+ "convertToGroup": {
+  "message": "グループに変換"
+ },
+ "copyLinks": {
+  "message": "リンクをコピー"
+ },
+ "customColor": {
+  "message": "カスタムカラー"
+ },
+ "delete": {
+  "message": "削除"
+ },
+ "deleteAll": {
+  "message": "すべて削除"
+ },
+ "deletedEmpty_one": {
+  "message": "空のグループ $P1$ 個を完全に削除しました。",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "deletedEmpty_other": {
+  "message": "空のグループ $P1$ 個を完全に削除しました。",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "details": {
+  "message": "詳細"
+ },
+ "domainExcluded": {
+  "message": "$P1$ を Raf の対象から除外しました。",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "downloadHtml": {
+  "message": "HTML としてダウンロード"
+ },
+ "dueDate": {
+  "message": "期限"
+ },
+ "durationMinutes": {
+  "message": "所要時間 (分)"
+ },
+ "editNote": {
+  "message": "メモを追加 / 編集"
+ },
+ "editTab": {
+  "message": "タブを編集"
+ },
+ "editTitleAddress": {
+  "message": "タイトル / アドレスを編集"
+ },
+ "emptyGroupsCount": {
+  "message": "空のグループ ($P1$)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "emptyTrash": {
+  "message": "ゴミ箱を空にする"
+ },
+ "errAction": {
+  "message": "不明な操作です"
+ },
+ "errFormat": {
+  "message": "不明な形式です"
+ },
+ "errFutureDate": {
+  "message": "未来の日付を選んでください。"
+ },
+ "errGroupEmpty": {
+  "message": "このグループは空です。開くものがありません。"
+ },
+ "errHelper": {
+  "message": "ヘルパーのエラー"
+ },
+ "errHelperDisconnected": {
+  "message": "ヘルパーとの接続が切断されました"
+ },
+ "errHelperNoResponse": {
+  "message": "ヘルパーが応答しませんでした"
+ },
+ "errInvalidDate": {
+  "message": "無効な日付です"
+ },
+ "errLive": {
+  "message": "ウィンドウをリンクできませんでした"
+ },
+ "errLockedDelete": {
+  "message": "ロックされたグループからはタブを削除できません。"
+ },
+ "errLockedMove": {
+  "message": "ロックされたグループからタブを移動できません。"
+ },
+ "errMaxTabs": {
+  "message": "一度に開けるタブは最大 $P1$ 個です。",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errNoDomain": {
+  "message": "このページにはドメイン名がありません。"
+ },
+ "errNotVerified": {
+  "message": "ファイルを検証できませんでした。タブは開いたままです。"
+ },
+ "errNothingToImport": {
+  "message": "インポートできるものが見つかりませんでした。"
+ },
+ "errNothingToUndo": {
+  "message": "取り消せる保存がありません。"
+ },
+ "errOpenLimit": {
+  "message": "一度に開けるタブの上限を超えました。"
+ },
+ "errReminder": {
+  "message": "リマインダーを読み取れませんでした: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errRuleFormat": {
+  "message": "ルールの形式: ドメイン | フォルダ ID"
+ },
+ "errSavePartial": {
+  "message": "保存に失敗しました。不完全なグループが $P1$ 個残っています。$P2$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "errSaveRollbackFailed": {
+  "message": "保存に失敗し、ロールバックにも失敗しました: $P1$。$P2$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "errSaveRolledBack": {
+  "message": "不完全な保存をロールバックしました。$P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errSelectTwo": {
+  "message": "グループを 2 個以上選択してください。"
+ },
+ "errSnooze": {
+  "message": "リマインダーを設定できませんでした"
+ },
+ "errSplitNeedsTwo": {
+  "message": "分割するには、グループに 2 個以上のタブが必要です。"
+ },
+ "errSplitNoSecond": {
+  "message": "分割できる 2 つ目の部分がありません。"
+ },
+ "errSplitPick": {
+  "message": "新しいグループに移動するタブを選んでください。"
+ },
+ "errSavedGroupMissing": {
+  "message": "この保存済みグループはもう利用できません。"
+ },
+ "errSavedTabChanged": {
+  "message": "選択したタブが変更されたか、利用できなくなりました。下書きはそのまま残っています。"
+ },
+ "errSavedEditConflict": {
+  "message": "編集した項目が別の場所で変更されました。下書きはそのまま残っています。閉じる前にコピーし、エディタを開き直して最新の値を確認してください。"
+ },
+ "errTabMissing": {
+  "message": "タブがグループ内にありません。一覧を更新しました。"
+ },
+ "errMovedTabStillInSource": {
+  "message": "移動したタブが元のグループに残っています。"
+ },
+ "errDeleteDataMigration": {
+  "message": "すべてのデータを削除する準備ができませんでした: $1"
+ },
+ "errTabNotFound": {
+  "message": "タブが見つかりません。"
+ },
+ "errTabNotOpened": {
+  "message": "タブを開けませんでした。項目は残してあります。"
+ },
+ "errUnopenable": {
+  "message": "ブラウザでこのアドレスを開けません: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errWindowNotFound": {
+  "message": "ウィンドウが見つかりません"
+ },
+ "exportHtml": {
+  "message": "HTML をエクスポート"
+ },
+ "extDescription": {
+  "message": "タブを棚にしまおう。ワンクリックで保存、すぐに検索、スリープ状態で再び開けます。アカウント不要、サーバーなし、テレメトリーなし。"
+ },
+ "extName": {
+  "message": "Raf"
+ },
+ "folder": {
+  "message": "フォルダ"
+ },
+ "folderAction": {
+  "message": "フォルダの操作"
+ },
+ "folderName": {
+  "message": "フォルダ名"
+ },
+ "folderOrder": {
+  "message": "フォルダの順序"
+ },
+ "folders": {
+  "message": "フォルダ"
+ },
+ "format": {
+  "message": "形式"
+ },
+ "from": {
+  "message": "開始"
+ },
+ "groupDetails": {
+  "message": "グループの詳細"
+ },
+ "groupMarks": {
+  "message": "グループのマーク"
+ },
+ "groupName": {
+  "message": "グループ名"
+ },
+ "groupNote": {
+  "message": "グループのメモ"
+ },
+ "imageDim": {
+  "message": "画像を暗くする"
+ },
+ "import": {
+  "message": "インポート"
+ },
+ "importHelp": {
+  "message": "Raf、Session Buddy、Toby の JSON エクスポート、または OneTab のテキストファイルを選択してください。エクスポートの貼り付け、ブックマークやリーディングリストのインポートもできます。"
+ },
+ "errImportFileLimit": {
+  "message": "インポートできるファイルは 1 件あたり 10 MB、合計 100 MB までです。"
+ },
+ "errImportHelperLimit": {
+  "message": "このインポートはヘルパーのメッセージサイズの上限を超えています。"
+ },
+ "libraryKeyboardShortcuts": {
+  "message": "ライブラリのキーボードショートカット。/ で検索にフォーカス、Esc で検索をクリア、j/k または ↓/↑ でグループ間を移動、Enter でフォーカス中のグループを展開/折りたたみ、o でそのタブを開きます。"
+ },
+ "importOneTab": {
+  "message": "OneTab をインポート"
+ },
+ "importPlaceholder": {
+  "message": "アドレス | タイトル"
+ },
+ "importSection": {
+  "message": "インポート"
+ },
+ "importTitle": {
+  "message": "データのインポート"
+ },
+ "importance": {
+  "message": "重要度"
+ },
+ "importanceHint": {
+  "message": "1~5 (5 が最も重要)"
+ },
+ "importedOn": {
+  "message": "$P1$ にインポート",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "inTrash": {
+  "message": "ゴミ箱で待機中: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "justNow": {
+  "message": "たった今"
+ },
+ "keep": {
+  "message": "残す"
+ },
+ "kind": {
+  "message": "種類"
+ },
+ "kind_article": {
+  "message": "記事"
+ },
+ "kind_document": {
+  "message": "ドキュメント"
+ },
+ "kind_other": {
+  "message": "その他"
+ },
+ "kind_shopping": {
+  "message": "ショッピング"
+ },
+ "kind_social": {
+  "message": "SNS"
+ },
+ "kind_tool": {
+  "message": "ツール"
+ },
+ "kind_video": {
+  "message": "動画"
+ },
+ "language": {
+  "message": "言語"
+ },
+ "languageAuto": {
+  "message": "ブラウザの言語"
+ },
+ "lastBackup": {
+  "message": "前回のバックアップ: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "lastOpenedTooltip_one": {
+  "message": "最終オープン: $P2$ · $P1$ 回開きました",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "lastOpenedTooltip_other": {
+  "message": "最終オープン: $P2$ · $P1$ 回開きました",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "layoutFolders": {
+  "message": "フォルダ別"
+ },
+ "layoutTime": {
+  "message": "時間別"
+ },
+ "less": {
+  "message": "少なく"
+ },
+ "librarySummary": {
+  "message": "ライブラリの概要"
+ },
+ "liveBind": {
+  "message": "ウィンドウとライブリンク"
+ },
+ "liveUnbind": {
+  "message": "ライブリンクを解除"
+ },
+ "liveWindow": {
+  "message": "ライブウィンドウ"
+ },
+ "loading": {
+  "message": "読み込み中…"
+ },
+ "localFile": {
+  "message": "(ローカルファイル)"
+ },
+ "lock": {
+  "message": "ロック"
+ },
+ "locked": {
+  "message": "ロック中"
+ },
+ "matchCase": {
+  "message": "大文字と小文字を区別"
+ },
+ "menu_exclude": {
+  "message": "このサイトを Raf の対象から除外"
+ },
+ "menu_group": {
+  "message": "このタブグループを保存"
+ },
+ "menu_left": {
+  "message": "左側のタブを保存"
+ },
+ "menu_library": {
+  "message": "Raf ライブラリを開く"
+ },
+ "menu_link": {
+  "message": "リンクを Raf に追加"
+ },
+ "menu_other": {
+  "message": "このタブ以外をすべて保存"
+ },
+ "menu_panel": {
+  "message": "サイドパネルで開く"
+ },
+ "menu_right": {
+  "message": "右側のタブを保存"
+ },
+ "menu_selected": {
+  "message": "選択したタブを保存"
+ },
+ "menu_tab": {
+  "message": "このタブを保存"
+ },
+ "menu_window": {
+  "message": "このウィンドウを保存"
+ },
+ "merge": {
+  "message": "統合"
+ },
+ "mergeGroups": {
+  "message": "グループを統合"
+ },
+ "mergedDefault": {
+  "message": "統合したグループ"
+ },
+ "mergedName": {
+  "message": "統合後のグループ名"
+ },
+ "more": {
+  "message": "もっと見る"
+ },
+ "moreCount": {
+  "message": "もっと見る ($P1$)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "moreOptions": {
+  "message": "その他のオプション"
+ },
+ "mostOpenedSites": {
+  "message": "よく開くサイト"
+ },
+ "mostOpenedTabs": {
+  "message": "よく開くタブ"
+ },
+ "moveSelectedToFolder": {
+  "message": "選択したグループをフォルダに移動"
+ },
+ "moveToFolder": {
+  "message": "フォルダに移動"
+ },
+ "moveToTrash": {
+  "message": "ゴミ箱に移動"
+ },
+ "nGroups_few": {
+  "message": "$P1$ 個のグループ",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_many": {
+  "message": "$P1$ 個のグループ",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_one": {
+  "message": "$P1$ 個のグループ",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_other": {
+  "message": "$P1$ 個のグループ",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_two": {
+  "message": "$P1$ 個のグループ",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_zero": {
+  "message": "$P1$ 個のグループ",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nInvalid_one": {
+  "message": "無効なアドレス $P1$ 件",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nInvalid_other": {
+  "message": "無効なアドレス $P1$ 件",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nOpens_one": {
+  "message": "$P1$ 回オープン",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nOpens_other": {
+  "message": "$P1$ 回オープン",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nOps_one": {
+  "message": "$P1$ 件の操作",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nOps_other": {
+  "message": "$P1$ 件の操作",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_few": {
+  "message": "$P1$ 件のサイト",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_many": {
+  "message": "$P1$ 件のサイト",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_one": {
+  "message": "$P1$ 件のサイト",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_other": {
+  "message": "$P1$ 件のサイト",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_two": {
+  "message": "$P1$ 件のサイト",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_zero": {
+  "message": "$P1$ 件のサイト",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_few": {
+  "message": "$P1$ 個のタブ",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_many": {
+  "message": "$P1$ 個のタブ",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_one": {
+  "message": "$P1$ 個のタブ",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_other": {
+  "message": "$P1$ 個のタブ",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_two": {
+  "message": "$P1$ 個のタブ",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_zero": {
+  "message": "$P1$ 個のタブ",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTimes_one": {
+  "message": "$P1$ 回",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTimes_other": {
+  "message": "$P1$ 回",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "name": {
+  "message": "名前"
+ },
+ "named": {
+  "message": "名前付きのみ"
+ },
+ "never": {
+  "message": "なし"
+ },
+ "newFolder": {
+  "message": "新しいフォルダ"
+ },
+ "newestFirst": {
+  "message": "新しい順"
+ },
+ "newestOneTab": {
+  "message": "最新: OneTab #$P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "noColor": {
+  "message": "色なし"
+ },
+ "noData": {
+  "message": "データはまだありません。"
+ },
+ "noDate": {
+  "message": "日付なし"
+ },
+ "noDateHeading": {
+  "message": "日付なし"
+ },
+ "noDateImported": {
+  "message": "日付なし ($P1$ にインポート)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "noEmptyGroups": {
+  "message": "空のグループはありません。"
+ },
+ "noFolder": {
+  "message": "フォルダなし"
+ },
+ "none": {
+  "message": "なし"
+ },
+ "note": {
+  "message": "メモ"
+ },
+ "noteForAi": {
+  "message": "AI へのメモ"
+ },
+ "nothingToClean": {
+  "message": "整理する空白ページや重複はありません。"
+ },
+ "noticeSaveFailed": {
+  "message": "保存に失敗しました: $P1$。ヘルパープログラムに接続できない場合は、インストールガイドに記載の doctor の手順を実行してください。",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "noticeWelcome": {
+  "message": "Raf へようこそ。ツールバーのボタンで開いているタブを保存できます。ライブラリはアイコンを右クリックするか、Alt+Shift+K で開きます。"
+ },
+ "oldest": {
+  "message": "最古: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "oldestFirst": {
+  "message": "古い順"
+ },
+ "oldestPending": {
+  "message": "最も古い待機中: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "oneTabImport": {
+  "message": "OneTab のインポート"
+ },
+ "oneTabOrder": {
+  "message": "OneTab の位置 $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "open": {
+  "message": "開く"
+ },
+ "openAll": {
+  "message": "すべて開く"
+ },
+ "openCountNote": {
+  "message": "オープン回数は、Raf から開いたタブのみ記録されます。"
+ },
+ "openDiscarded": {
+  "message": "スリープ状態で開く (クリック時に読み込み)"
+ },
+ "openInNewWindow": {
+  "message": "新しいウィンドウで開く"
+ },
+ "openSelected": {
+  "message": "選択を開く"
+ },
+ "openingProgress_other": {
+  "message": "$P1$ / $P2$ を開いています",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "opsApplied_one": {
+  "message": "$P1$ 件の操作を適用しました",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "opsApplied_other": {
+  "message": "$P1$ 件の操作を適用しました",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "order": {
+  "message": "順序"
+ },
+ "otherSite": {
+  "message": "(その他)"
+ },
+ "pageTitle": {
+  "message": "Raf · ライブラリ"
+ },
+ "paletteGroup": {
+  "message": "グループ: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "paletteSearch": {
+  "message": "コマンドやグループを検索"
+ },
+ "partNumber": {
+  "message": "パート番号"
+ },
+ "partTotal": {
+  "message": "パート総数"
+ },
+ "pendingCleanup": {
+  "message": "整理待ち: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "permissionDenied": {
+  "message": "権限が許可されていません"
+ },
+ "pin": {
+  "message": "固定"
+ },
+ "plainList": {
+  "message": "シンプルなリスト"
+ },
+ "preview": {
+  "message": "プレビュー"
+ },
+ "quick": {
+  "message": "クイック"
+ },
+ "range12m": {
+  "message": "12 か月"
+ },
+ "range30d": {
+  "message": "30 日間"
+ },
+ "range7d": {
+  "message": "7 日間"
+ },
+ "readingList": {
+  "message": "リーディングリスト"
+ },
+ "readingListUnsupported": {
+  "message": "このブラウザにはリーディングリストがありません。"
+ },
+ "reason_blank_page": {
+  "message": "空白ページ"
+ },
+ "reason_dead_link": {
+  "message": "リンク切れ"
+ },
+ "reason_duplicates": {
+  "message": "重複"
+ },
+ "reason_other": {
+  "message": "その他"
+ },
+ "reason_stale": {
+  "message": "長期未使用"
+ },
+ "recentlyOpened": {
+  "message": "最近開いた項目"
+ },
+ "refuse": {
+  "message": "拒否"
+ },
+ "reject": {
+  "message": "却下"
+ },
+ "reminderDue": {
+  "message": "リマインダー: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "removeFromList": {
+  "message": "リストから削除"
+ },
+ "removeFromQuick": {
+  "message": "クイックリストから削除"
+ },
+ "rename": {
+  "message": "名前を変更"
+ },
+ "resizeSidebar": {
+  "message": "ドラッグしてメニューの幅を変更"
+ },
+ "restore": {
+  "message": "復元"
+ },
+ "restoreBackup": {
+  "message": "このバックアップを復元"
+ },
+ "restoreTab": {
+  "message": "タブを復元"
+ },
+ "richText": {
+  "message": "リッチテキスト"
+ },
+ "root": {
+  "message": "ルート"
+ },
+ "rowsShown": {
+  "message": "表示する行数"
+ },
+ "save": {
+  "message": "保存"
+ },
+ "saveFailed": {
+  "message": "保存に失敗しました: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "saveOpenTabs": {
+  "message": "開いているタブを保存"
+ },
+ "savedLast": {
+  "message": "保存 · 過去 $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "noTabsSaved": {
+  "message": "保存されたタブはありません。"
+ },
+ "savedSummary": {
+  "message": "$P1$ 件を保存しました。$P2$ 件をスキップしました (固定タブ、または再度開けないもの)。",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "savedThisWeek": {
+  "message": "今週の保存: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "search": {
+  "message": "検索"
+ },
+ "searchFilters": {
+  "message": "検索フィルター"
+ },
+ "searchPlaceholder": {
+  "message": "タイトル、アドレス、メモ、フォルダを検索…"
+ },
+ "selectAbove": {
+  "message": "上すべて"
+ },
+ "selectAll": {
+  "message": "すべて"
+ },
+ "selectBelow": {
+  "message": "下すべて"
+ },
+ "selectInvert": {
+  "message": "選択を反転"
+ },
+ "selectItem": {
+  "message": "$P1$ を選択",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "selectedGroups": {
+  "message": "$P1$ 選択中",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "selectedGroupsTabs": {
+  "message": "$P1$、$P2$ 選択中",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "settingAddress": {
+  "message": "アドレスの表示"
+ },
+ "settingBackground": {
+  "message": "タブをバックグラウンドで開く (Raf がフォーカスを維持)"
+ },
+ "settingCleanupRules": {
+  "message": "空白ページのアドレス (ドメイン/パス、1 行に 1 件)"
+ },
+ "settingColorMeanings": {
+  "message": "色の意味 (色: 意味、1 行に 1 件)"
+ },
+ "settingConfirmOpen": {
+  "message": "多数のタブを開く前に確認する"
+ },
+ "settingCount": {
+  "message": "保持するスナップショット数"
+ },
+ "settingDays": {
+  "message": "スナップショットの保持日数"
+ },
+ "settingDiscard": {
+  "message": "スリープ状態で開く"
+ },
+ "settingDuplicate": {
+  "message": "重複"
+ },
+ "settingExcluded": {
+  "message": "除外するドメイン (1 行に 1 件)"
+ },
+ "settingLegacy": {
+  "message": "従来のマークを表示 (クイックリスト、タスク)"
+ },
+ "settingLimit": {
+  "message": "一度に開くタブの最大数"
+ },
+ "settingMinutes": {
+  "message": "自動スナップショット (分、0 = オフ)"
+ },
+ "settingOpenAfterSave": {
+  "message": "保存後にライブラリを開く"
+ },
+ "settingOpenTarget": {
+  "message": "開くときの既定の場所"
+ },
+ "settingOpenThreshold": {
+  "message": "確認するしきい値"
+ },
+ "settingRules": {
+  "message": "フォルダの自動振り分けルール (ドメイン | フォルダ ID)"
+ },
+ "settingTabDate": {
+  "message": "各タブの追加日時を表示"
+ },
+ "settingTracking": {
+  "message": "トラッキングパラメーターを削除 (元のアドレスは保持)"
+ },
+ "settingTrashRetention": {
+  "message": "ゴミ箱の保持期間"
+ },
+ "settings": {
+  "message": "設定"
+ },
+ "shareTitle": {
+  "message": "Raf から共有"
+ },
+ "showMoreTabs_one": {
+  "message": "さらに $P1$ 個のタブを表示",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "showMoreTabs_other": {
+  "message": "さらに $P1$ 個のタブを表示",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "siteExactOnly": {
+  "message": "完全一致のドメインのみ"
+ },
+ "siteWithSubdomains": {
+  "message": "サブドメインを含む"
+ },
+ "snooze": {
+  "message": "スヌーズ"
+ },
+ "snoozeCustom": {
+  "message": "ISO 形式の日付を指定"
+ },
+ "snoozeCustomDate": {
+  "message": "日付を指定 (必要な場合)"
+ },
+ "snoozeHour": {
+  "message": "1 時間後"
+ },
+ "snoozeMonday": {
+  "message": "月曜 9:00"
+ },
+ "snoozeTomorrow": {
+  "message": "明日 9:00"
+ },
+ "sortLastOpened": {
+  "message": "最終オープン順"
+ },
+ "sortName": {
+  "message": "名前順 (A–Z)"
+ },
+ "sortNew": {
+  "message": "新しい順"
+ },
+ "sortNewestTab": {
+  "message": "最新のタブ順"
+ },
+ "sortOld": {
+  "message": "古い順"
+ },
+ "sortOrder": {
+  "message": "並べ替え"
+ },
+ "sortTabCount": {
+  "message": "タブ数順 (多い順)"
+ },
+ "sortTopicTag": {
+  "message": "トピック/タグ順"
+ },
+ "sortUpdated": {
+  "message": "更新順"
+ },
+ "sourceOrder": {
+  "message": "元の位置 $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "split": {
+  "message": "分割"
+ },
+ "splitGroup": {
+  "message": "グループを分割"
+ },
+ "splitPicked": {
+  "message": "この位置のみ (カンマ区切り、空欄 = 固定サイズで分割)"
+ },
+ "splitSize": {
+  "message": "1 パートあたりのタブ数 (既定 12)"
+ },
+ "star": {
+  "message": "スターを付ける"
+ },
+ "starred": {
+  "message": "スター付き"
+ },
+ "duplicateFilterHelperUpdate": {
+  "message": "「重複アドレス」フィルターを使うには、Raf ヘルパーを更新してください。"
+ },
+ "statDuplicates": {
+  "message": "重複アドレス"
+ },
+ "statGroups": {
+  "message": "グループ"
+ },
+ "statNeverOpened": {
+  "message": "未オープン"
+ },
+ "statSites": {
+  "message": "サイト"
+ },
+ "statStale90": {
+  "message": "90 日間未オープン"
+ },
+ "statTabs": {
+  "message": "タブ"
+ },
+ "statistics": {
+  "message": "統計"
+ },
+ "status": {
+  "message": "ステータス"
+ },
+ "statusDone": {
+  "message": "完了"
+ },
+ "statusInProgress": {
+  "message": "進行中"
+ },
+ "statusToRead": {
+  "message": "未読"
+ },
+ "summary": {
+  "message": "概要"
+ },
+ "syncConflict": {
+  "message": "Syncthing の競合"
+ },
+ "syncConflicts_one": {
+  "message": "Syncthing の競合が $P1$ 件あります。",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "syncConflicts_other": {
+  "message": "Syncthing の競合が $P1$ 件あります。",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tabFields": {
+  "message": "タブの項目"
+ },
+ "tabNote": {
+  "message": "タブのメモ"
+ },
+ "tabsSavedTitle_one": {
+  "message": "$P1$ 個のタブを保存しました",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tabsSavedTitle_other": {
+  "message": "$P1$ 個のタブを保存しました",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tag": {
+  "message": "タグ"
+ },
+ "tags": {
+  "message": "タグ"
+ },
+ "tagsComma": {
+  "message": "タグ (カンマ区切り)"
+ },
+ "tagsHint": {
+  "message": "カンマで区切ります。既存のタグ: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "target": {
+  "message": "開く場所"
+ },
+ "targetCollapsed": {
+  "message": "折りたたんだタブグループ"
+ },
+ "targetCurrent": {
+  "message": "このウィンドウ"
+ },
+ "targetGroup": {
+  "message": "タブグループ"
+ },
+ "targetNew": {
+  "message": "新しいウィンドウ"
+ },
+ "targetPinned": {
+  "message": "固定タブ"
+ },
+ "task": {
+  "message": "タスク"
+ },
+ "taskDone": {
+  "message": "完了"
+ },
+ "taskMake": {
+  "message": "タスクにする"
+ },
+ "taskMarkDone": {
+  "message": "タスクを完了にする"
+ },
+ "taskPending": {
+  "message": "未完了"
+ },
+ "taskRemove": {
+  "message": "タスクを解除"
+ },
+ "theme": {
+  "message": "テーマ"
+ },
+ "themeAuto": {
+  "message": "自動"
+ },
+ "themeDark": {
+  "message": "ダーク"
+ },
+ "themeLight": {
+  "message": "ライト"
+ },
+ "thisWeek": {
+  "message": "今週"
+ },
+ "time": {
+  "message": "時間"
+ },
+ "timeChart": {
+  "message": "タイムラインチャート"
+ },
+ "timeRange": {
+  "message": "期間"
+ },
+ "title": {
+  "message": "タイトル"
+ },
+ "titleKeep": {
+  "message": "残す"
+ },
+ "titleToggleHint": {
+  "message": "クリックするとタブの表示/非表示を切り替えます。開くには「すべて開く」を使います。"
+ },
+ "titleUpdate": {
+  "message": "更新"
+ },
+ "to": {
+  "message": "終了"
+ },
+ "toTrash": {
+  "message": "ゴミ箱"
+ },
+ "topSavedSitesFirst": {
+  "message": "保存数の多いサイト · 上位 $P1$ 件",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "topSavedSitesN": {
+  "message": "保存数の多いサイト上位 $P1$ 件",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "topic": {
+  "message": "トピック"
+ },
+ "topicAndPart": {
+  "message": "トピックとパート"
+ },
+ "topics": {
+  "message": "トピック"
+ },
+ "totalSize": {
+  "message": "合計サイズ: $P1$ KB",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "totalTabsLast": {
+  "message": "タブの合計 · 過去 $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "trash30": {
+  "message": "30 日後に完全に削除"
+ },
+ "trashAll": {
+  "message": "すべてゴミ箱に移動"
+ },
+ "trashNever": {
+  "message": "削除しない"
+ },
+ "trashSearch": {
+  "message": "ゴミ箱内のタイトルやアドレスを検索…"
+ },
+ "unarchive": {
+  "message": "アーカイブから戻す"
+ },
+ "undo": {
+  "message": "元に戻す"
+ },
+ "undoDone": {
+  "message": "直前の保存を取り消しました。タブを再度開きました。"
+ },
+ "undoLastSave": {
+  "message": "直前の保存を取り消す"
+ },
+ "undoneAt": {
+  "message": "取り消し日時: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "unlock": {
+  "message": "ロック解除"
+ },
+ "unnamedGroup": {
+  "message": "名前のないグループ: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "unstar": {
+  "message": "スターを外す"
+ },
+ "upcomingReminders": {
+  "message": "今後のリマインダー: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "view": {
+  "message": "表示"
+ },
+ "viewAll": {
+  "message": "すべて"
+ },
+ "viewArchive": {
+  "message": "アーカイブ"
+ },
+ "viewCleanup": {
+  "message": "削除待ち"
+ },
+ "viewEmpty": {
+  "message": "空のグループ"
+ },
+ "viewQuick": {
+  "message": "クイックリスト"
+ },
+ "viewSites": {
+  "message": "サイト"
+ },
+ "viewStarred": {
+  "message": "スター付き"
+ },
+ "viewTasks": {
+  "message": "タスク"
+ },
+ "viewTimeline": {
+  "message": "スナップショット"
+ },
+ "viewTrash": {
+  "message": "ゴミ箱"
+ },
+ "wholeWord": {
+  "message": "単語単位で検索"
+ },
+ "willOpenTabs_one": {
+  "message": "$P1$ 個のタブを開きます。",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "willOpenTabs_other": {
+  "message": "$P1$ 個のタブを開きます。",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "window": {
+  "message": "ウィンドウ"
+ },
+ "withNotes": {
+  "message": "メモあり"
+ },
+ "youtubeGranted": {
+  "message": "YouTube の権限を許可しました"
+ },
+ "youtubePermission": {
+  "message": "YouTube の再生位置の保存を許可"
+ },
+ "collapseAll": {
+  "message": "すべて折りたたむ"
+ },
+ "expandAll": {
+  "message": "すべて展開"
+ },
+ "density": {
+  "message": "表示密度"
+ },
+ "comfortable": {
+  "message": "ゆったり"
+ },
+ "aiAgentTools": {
+  "message": "AI エージェントツール"
+ },
+ "searchFolders": {
+  "message": "フォルダを検索"
+ },
+ "toggleFolder": {
+  "message": "フォルダを展開/折りたたむ"
+ },
+ "searchTags": {
+  "message": "タグを検索"
+ },
+ "showAll": {
+  "message": "すべて表示"
+ },
+ "showLess": {
+  "message": "表示を減らす"
+ },
+ "backupBroken": {
+  "message": "バックアップが破損しています ($1)。復元できません。"
+ },
+ "undoIncomplete": {
+  "message": "取り消しが未完了です: $1 個を開きました、残り $2 個。もう一度「元に戻す」を押すと再試行します。"
+ },
+ "menu_sleepOther": {
+  "message": "他のタブをスリープにする"
+ },
+ "sleepResult": {
+  "message": "$1 個のタブをスリープにしました。"
+ },
+ "errHelperPermission": {
+  "message": "Raf がローカルヘルパーに接続する権限が必要です。"
+ },
+ "errInvalidRequest": {
+  "message": "無効な Raf リクエストです。"
+ },
+ "browserDataOnly": {
+  "message": "この操作はブラウザのストレージでのみ利用できます。"
+ },
+ "settingsGeneral": {
+  "message": "一般"
+ },
+ "settingsOpening": {
+  "message": "タブを開く"
+ },
+ "settingsStorage": {
+  "message": "ストレージと同期"
+ },
+ "settingsAi": {
+  "message": "AI"
+ },
+ "settingsPrivacy": {
+  "message": "プライバシー"
+ },
+ "settingsAdvanced": {
+  "message": "詳細設定"
+ },
+ "storageMode": {
+  "message": "データの保存先"
+ },
+ "browserStorage": {
+  "message": "このブラウザ"
+ },
+ "helperStorage": {
+  "message": "ローカルヘルパー"
+ },
+ "storageModeHelp": {
+  "message": "保存先を切り替えても、各ライブラリはそのまま残ります。ライブラリを移すには、エクスポートして保存先を切り替え、そのファイルをインポートしてください。"
+ },
+ "persistenceGranted": {
+  "message": "ブラウザが永続ストレージを許可しています。"
+ },
+ "persistenceUnavailable": {
+  "message": "ブラウザが永続ストレージを許可していません。"
+ },
+ "browserUninstall": {
+  "message": "Raf を削除すると、ブラウザ内のデータも消去されます。Raf の削除やデータの削除の前に、ライブラリをエクスポートしてください。"
+ },
+ "exportReminder": {
+  "message": "前回のエクスポートから 2 週間以上経過しているか、まだエクスポートしていません。"
+ },
+ "exportData": {
+  "message": "ライブラリをエクスポート (JSON)"
+ },
+ "importData": {
+  "message": "ファイルをインポート"
+ },
+ "deleteAllData": {
+  "message": "すべてのデータを削除"
+ },
+ "typeDelete": {
+  "message": "ブラウザ内のライブラリ、スナップショット、ゴミ箱、バックアップが完全に削除されます。コピーを残したい場合は、先にライブラリをエクスポートしてください。確認のため DELETE と入力してください。"
+ },
+ "reconnectHelper": {
+  "message": "ヘルパーに再接続"
+ },
+ "testConnection": {
+  "message": "接続をテスト"
+ },
+ "helperConnected": {
+  "message": "ローカルヘルパーに接続されています。"
+ },
+ "helperInstallWhere": {
+  "message": "このコマンドは Raf のプロジェクトフォルダで実行してください。"
+ },
+ "operatingSystem": {
+  "message": "オペレーティングシステム"
+ },
+ "copyCommand": {
+  "message": "コマンドをコピー"
+ },
+ "consentTitle": {
+  "message": "Raf によるタブの保存について"
+ },
+ "consentClosesTabs": {
+  "message": "開いているタブを保存すると、そのタブは閉じられます。直前の保存は取り消せます。"
+ },
+ "consentSavedTabs": {
+  "message": "タブを保存すると、Raf はそのアドレス、タイトル、タブグループを記録します。"
+ },
+ "consentSnapshots": {
+  "message": "ウィンドウの自動スナップショットは任意です。有効にすると、Raf は通常のウィンドウで開いているタブのアドレスとタイトルも記録します。"
+ },
+ "consentBrowserLocation": {
+  "message": "ライブラリはこのブラウザ内に保存されます。Raf を削除するとライブラリも削除されます。コピーを残すにはライブラリをエクスポートしてください。"
+ },
+ "consentHelperLocation": {
+  "message": "ローカルヘルパーは、このデバイス上のフォルダにライブラリを保存します。コピーを残すにはライブラリをエクスポートできます。"
+ },
+ "consentLocalOnly": {
+  "message": "Raf がこのデータをインターネットに送信することはありません。"
+ },
+ "automaticSnapshots": {
+  "message": "ウィンドウの自動スナップショット"
+ },
+ "agreeAndStart": {
+  "message": "同意して開始"
+ },
+ "withdrawConsent": {
+  "message": "同意を撤回"
+ },
+ "reviewConsent": {
+  "message": "確認して同意する"
+ },
+ "existingConsentNotice": {
+  "message": "Raf は既存のライブラリとスナップショットの設定を引き継ぎます。タブへのアクセスは「設定」→「プライバシー」で管理できます。"
+ },
+ "backToLibrary": {
+  "message": "ライブラリに戻る"
+ },
+ "emptyLibrary": {
+  "message": "ライブラリは空です。"
+ },
+ "saveThisWindow": {
+  "message": "このウィンドウを保存"
+ },
+ "importFromOneTab": {
+  "message": "OneTab からインポート"
+ },
+ "invalidRafExport": {
+  "message": "このファイルは有効な Raf のエクスポートではありません。"
+ },
+ "rafExportReady": {
+  "message": "Raf のエクスポートファイルを選択しました。"
+ },
+ "errStorageChanged": {
+  "message": "保存先が変更されました。ライブラリを開き直して、もう一度お試しください。"
+ },
+ "helperBrowser": {
+  "message": "ブラウザ"
+ },
+ "exportScope": {
+  "message": "JSON ファイルには、ライブラリのグループ、フォルダ、設定が含まれます。スナップショット、ゴミ箱、バックアップ履歴は元のストレージに残ります。"
+ },
+ "errHelperNotFound": {
+  "message": "このブラウザ用のヘルパーがインストールされていません。「設定」の「ストレージと同期」を確認してください。"
+ },
+ "errHelperForbidden": {
+  "message": "ヘルパーがこの拡張機能を受け付けません。このブラウザ用に登録し直してください。"
+ },
+ "errHelperOnly": {
+  "message": "この操作にはローカルヘルパーが必要です。"
+ },
+ "errImportTooLarge": {
+  "message": "ファイルが 150 MB を超えています。"
+ },
+ "importTextLabel": {
+  "message": "インポートするテキスト"
+ },
+ "sidebarFilters": {
+  "message": "フォルダとフィルター"
+ },
+ "youtubeRevoke": {
+  "message": "YouTube の権限を削除"
+ },
+ "searchLimited": {
+  "message": "一致する最初の 500 グループのみ表示しています。"
+ },
+ "emptySearch": {
+  "message": "検索条件やフィルターに一致するものはありません。"
+ },
+ "emptyStarred": {
+  "message": "スター付きのグループはまだありません。"
+ },
+ "emptyArchive": {
+  "message": "アーカイブは空です。"
+ },
+ "emptyTopics": {
+  "message": "トピックはまだありません。"
+ },
+ "emptyFolder": {
+  "message": "このフォルダは空です。"
+ },
+ "emptyView": {
+  "message": "まだ何もありません。"
+ },
+ "mirrorTitle": {
+  "message": "Markdown フォルダの同期"
+ },
+ "mirrorHelp": {
+  "message": "Raf は、選択したフォルダとグループやフォルダを双方向に同期します。このフォルダは複数のデバイスで共有できます。"
+ },
+ "mirrorChoose": {
+  "message": "フォルダを選択"
+ },
+ "mirrorSync": {
+  "message": "今すぐ同期"
+ },
+ "mirrorReconnect": {
+  "message": "フォルダに再接続"
+ },
+ "mirrorStop": {
+  "message": "同期を停止"
+ },
+ "mirrorUnsupported": {
+  "message": "このブラウザはフォルダへの書き込みに対応していません。代わりにエクスポートを使ってください。Brave では brave://flags/#file-system-access-api を有効にして再起動してください。"
+ },
+ "mirrorNeedsPermission": {
+  "message": "「$P1$」へのアクセス許可が再度必要です。",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorFolder": {
+  "message": "フォルダ: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorSynced": {
+  "message": "$P2$ に「$P1$」と同期しました。",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "mirrorConflicts": {
+  "message": "競合: $P1$ ($P2$)。",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "mirrorCorrupt": {
+  "message": "このフォルダ内の同期状態ファイルが破損しています。変更は行われていません。"
+ },
+ "mirrorEmpty": {
+  "message": "ライブラリにもフォルダにもグループが見つかりませんでした。データ保護のため同期を停止しました。"
+ },
+ "mirrorIncomingTrashed": {
+  "message": "インポートまたは更新: $P1$。ゴミ箱へ移動: $P2$。",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "mirrorConflictCount": {
+  "message": "競合: $P1$。",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorSkipped": {
+  "message": "スキップしたファイル: $P1$ ($P2$)。",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "mirrorMassDelete": {
+  "message": "フォルダから $P1$ 個のグループが削除されました。Raf でゴミ箱に移動するには確認してください。",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorAllowDeletes": {
+  "message": "削除を確認"
+ },
+ "conflictCopyName": {
+  "message": "$P1$ (競合コピー)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorChanged": {
+  "message": "同期中にライブラリまたはフォルダが変更されました。もう一度同期してください。"
+ },
+ "viewOpenTabs": {
+  "message": "開いているタブ"
+ },
+ "searchOpenTabs": {
+  "message": "開いているタブを検索…"
+ },
+ "searchOpenTabsWithNotes": {
+  "message": "タイトル、アドレス、メモを検索…"
+ },
+ "emptyOpenTabs": {
+  "message": "開いているタブはありません。"
+ },
+ "openWindowNumber": {
+  "message": "ウィンドウ $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "saveWindow": {
+  "message": "ウィンドウを保存"
+ },
+ "duplicateOpenTab": {
+  "message": "複製"
+ },
+ "closeOpenTab": {
+  "message": "タブを閉じる: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "untitledOpenTab": {
+  "message": "無題のタブ"
+ },
+ "copyAs": {
+  "message": "形式を指定してコピー…"
+ },
+ "downloadAs": {
+  "message": "形式を指定してダウンロード…"
+ },
+ "copyExport": {
+  "message": "コピー"
+ },
+ "downloadExport": {
+  "message": "ダウンロード"
+ },
+ "formatMarkdown": {
+  "message": "Markdown"
+ },
+ "formatCsv": {
+  "message": "CSV"
+ },
+ "formatPlainText": {
+  "message": "プレーンテキスト"
+ },
+ "donationMessage": {
+  "message": "Raf は無料のオープンソースです。役に立ったら、開発を支援していただけます。"
+ },
+ "supportRaf": {
+  "message": "Raf を支援"
+ },
+ "openTabsWarningThreshold": {
+  "message": "開いているタブの警告しきい値 (0 = オフ)"
+ },
+ "openTabsTotal": {
+  "message": "全ウィンドウで開いているタブ ($1)。"
+ },
+ "openTabsAboveThreshold": {
+  "message": "設定したしきい値 $1 を超えています。"
+ },
+ "agentTabGroups": {
+  "message": "エージェントのタブグループ"
+ },
+ "agentBadge": {
+  "message": "エージェント"
+ },
+ "agentTabs": {
+  "message": "エージェントのタブ"
+ },
+ "closeAgentTabs": {
+  "message": "エージェントのタブを閉じる ($1)"
+ },
+ "agentCloseConfirm": {
+  "message": "Raf に保存して閉じた数: $1。保存せずに閉じた数 (空白): $2。"
+ },
+ "copyAiContext": {
+  "message": "AI 用コンテキストとしてコピー"
+ },
+ "aiContext": {
+  "message": "AI コンテキスト"
+ },
+ "neverCloseSites": {
+  "message": "閉じないサイト (カンマ区切り)"
+ },
+ "hideFromAi": {
+  "message": "AI に見せないサイト (カンマ区切り)"
+ },
+ "invalidSite": {
+  "message": "「$1」に有効なドメインを入力してください。"
+ },
+ "openTabsCleanUp": {
+  "message": "整理"
+ },
+ "cleanupByDomain": {
+  "message": "ドメイン別"
+ },
+ "cleanupDuplicates": {
+  "message": "重複"
+ },
+ "cleanupBlank": {
+  "message": "空白のタブ"
+ },
+ "cleanupBrowserPages": {
+  "message": "ブラウザのページ"
+ },
+ "cleanupReview_one": {
+  "message": "$1 個のタブを確認"
+ },
+ "cleanupReview_other": {
+  "message": "$1 個のタブを確認"
+ },
+ "cleanupReviewTitle": {
+  "message": "閉じるタブの確認"
+ },
+ "cleanupConfirm": {
+  "message": "保存して閉じる"
+ },
+ "cleanupPreviewHelp": {
+  "message": "アドレスのあるタブは Raf ライブラリに保存されます。空白のタブは保存せずに閉じます。"
+ },
+ "cleanupNothingSelected": {
+  "message": "閉じられる選択済みのタブがありません。"
+ },
+ "cleanupClose": {
+  "message": "閉じるタブ"
+ },
+ "cleanupSkipped": {
+  "message": "スキップ"
+ },
+ "cleanupProtectedOwn": {
+  "message": "Raf のページ"
+ },
+ "cleanupProtectedIncognito": {
+  "message": "プライベートタブ"
+ },
+ "cleanupProtectedPinned": {
+  "message": "固定タブ"
+ },
+ "cleanupProtectedAudible": {
+  "message": "音声を再生中"
+ },
+ "cleanupProtectedActive": {
+  "message": "アクティブなタブ"
+ },
+ "cleanupProtectedAllowlist": {
+  "message": "閉じないサイト"
+ },
+ "cleanupProtectedGone": {
+  "message": "タブはすでに閉じられています"
+ },
+ "cleanupProtectedChanged": {
+  "message": "タブのアドレスが変更されました"
+ },
+ "cleanupProtectedHidden": {
+  "message": "AI に非表示"
+ },
+ "cleanupActionSkipped": {
+  "message": "操作を利用できません"
+ },
+ "cleanupResult": {
+  "message": "$1 個を閉じました · $2 個をスキップ"
+ },
+ "copyTabListForAi": {
+  "message": "AI 用にタブ一覧をコピー"
+ },
+ "aiTabListCopied": {
+  "message": "タブ一覧をコピーしました。"
+ },
+ "aiTabListCopyFallback": {
+  "message": "このタブ一覧を選択してコピーしてください。"
+ },
+ "pasteAiPlan": {
+  "message": "AI のプランを貼り付け"
+ },
+ "aiPlanReview": {
+  "message": "AI のプランを確認"
+ },
+ "aiPlanApply": {
+  "message": "プランを適用"
+ },
+ "aiPlanInvalid": {
+  "message": "Raf はこのタブプランを読み取れませんでした。"
+ },
+ "aiPlanEmpty": {
+  "message": "適用できる操作がありません。"
+ },
+ "aiPlanGroup": {
+  "message": "$1 にタブをグループ化 ($2)"
+ },
+ "aiPlanOrder": {
+  "message": "タブを並べ替え"
+ },
+ "aiPlanKeep": {
+  "message": "開いたままにする"
+ },
+ "aiPlanNote": {
+  "message": "メモ"
+ },
+ "aiPlanResult": {
+  "message": "$1 個を閉じました · $2 個をグループ化 · $3 個を並べ替え · $4 個を保持 · $5 個をスキップ"
+ },
+ "aiTabListNotePrompt": {
+  "message": "タブを開いている理由を説明するには、tabId、url、reason を指定した note アクションを使ってください。"
+ },
+ "aiPlanNotesSaved": {
+  "message": "保存したメモ: $1"
+ },
+ "aiPlanNoteStorage": {
+  "message": "Raf は承認されたメモをこのブラウザプロファイルに保存し、同じページのアドレスを再び開いたときに表示します。"
+ },
+ "aiPlanSnapshotRequired": {
+  "message": "プランを確認する前に、タブ一覧をコピーしてください。"
+ },
+ "cleanupQuickReview": {
+  "message": "完全に重複するタブと空白のタブを確認"
+ },
+ "cleanupNoCopy": {
+  "message": "完全に同じコピーは他に開かれていません"
+ },
+ "cleanupNewList": {
+  "message": "タブ一覧を更新"
+ },
+ "cleanupProtectedUnavailable": {
+  "message": "このアドレスは安全に保存できません"
+ },
+ "cleanupProtectedUnsupported": {
+  "message": "このブラウザはこの操作に対応していません"
+ },
+ "aiTabListPrompt": {
+  "message": "スキーマ \"sekme-plan/1\" と actions 配列を持つ JSON を返してください。各タブの tabId を使い、url は一字一句そのままコピーしてください。close または keep には tabId と url を指定します。group には title、color、tabs を指定します。order には、希望する順序でタブを列挙します。tabs の各要素には tabId と url が必要です。プレビューには、省略可能な reason、note、why の各項目が表示されます。\"source\": \"AI\" を含め、グループの色は次のいずれかを使ってください: $1。並べ替えできるのは、同じウィンドウかつ同じグループ内の固定されていないタブのみです。"
+ },
+ "appearancePresets": {
+  "message": "テーマのプリセット"
+ },
+ "presetRose": {
+  "message": "ローズ"
+ },
+ "presetMidnight": {
+  "message": "ミッドナイト"
+ },
+ "cleanupByGroup": {
+  "message": "タブグループ"
+ }
+}

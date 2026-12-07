@@ -1,0 +1,2549 @@
+{
+ "accentColor": {
+  "message": "Cor de destaque"
+ },
+ "accept": {
+  "message": "Aceitar"
+ },
+ "action": {
+  "message": "Ação"
+ },
+ "actionTitle": {
+  "message": "Salvar abas no Raf"
+ },
+ "addToQuick": {
+  "message": "Adicionar à lista rápida"
+ },
+ "address": {
+  "message": "Endereço"
+ },
+ "addressDomain": {
+  "message": "Domínio"
+ },
+ "addressFull": {
+  "message": "Completo"
+ },
+ "addressShort": {
+  "message": "Curto"
+ },
+ "aiEdits": {
+  "message": "Edições da IA"
+ },
+ "aiInstruction": {
+  "message": "Instruções para a IA"
+ },
+ "aiLock": {
+  "message": "Bloqueio para IA"
+ },
+ "aiLockHint": {
+  "message": "A IA não pode alterar este grupo"
+ },
+ "aiLocked": {
+  "message": "Bloqueado para IA"
+ },
+ "aiMode": {
+  "message": "Modo IA"
+ },
+ "aiModeApproval": {
+  "message": "Exige aprovação"
+ },
+ "aiModeFree": {
+  "message": "Livre"
+ },
+ "aiNote": {
+  "message": "Nota da IA"
+ },
+ "aiSuggestions": {
+  "message": "Sugestões da IA"
+ },
+ "all": {
+  "message": "Todos"
+ },
+ "allow": {
+  "message": "Permitir"
+ },
+ "appearance": {
+  "message": "Aparência"
+ },
+ "archive": {
+  "message": "Arquivados"
+ },
+ "archiveAction": {
+  "message": "Arquivar"
+ },
+ "autoNameTabs": {
+  "message": "Abas $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "autoNameWindow": {
+  "message": "Janela $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "background": {
+  "message": "Plano de fundo"
+ },
+ "backgroundColor": {
+  "message": "Cor"
+ },
+ "backgroundImage": {
+  "message": "Imagem"
+ },
+ "backgroundTint": {
+  "message": "Matiz"
+ },
+ "backupNow": {
+  "message": "Fazer backup agora"
+ },
+ "backup_accept_suggestion": {
+  "message": "sugestão aceita"
+ },
+ "backup_before_restore": {
+  "message": "antes da restauração"
+ },
+ "backup_bookmarks_imported": {
+  "message": "importação de favoritos"
+ },
+ "backup_bulk_move_to_trash": {
+  "message": "antes de enviar em massa à lixeira"
+ },
+ "backup_cleanup_by_rules": {
+  "message": "limpeza por regras"
+ },
+ "backup_daily": {
+  "message": "diário"
+ },
+ "backup_delete_empty_groups": {
+  "message": "limpeza de grupos vazios"
+ },
+ "backup_empty_trash": {
+  "message": "esvaziar lixeira"
+ },
+ "backup_import_onetab": {
+  "message": "importação do OneTab"
+ },
+ "backup_manual": {
+  "message": "manual"
+ },
+ "backup_merge": {
+  "message": "mesclagem"
+ },
+ "backup_move_to_trash": {
+  "message": "envio à lixeira"
+ },
+ "backup_organize": {
+  "message": "edição da IA"
+ },
+ "backup_readingList_imported": {
+  "message": "importação da lista de leitura"
+ },
+ "backup_resolve_conflict": {
+  "message": "resolução de conflito"
+ },
+ "backup_restore_trash_tab": {
+  "message": "aba restaurada da lixeira"
+ },
+ "backup_undo_organize": {
+  "message": "desfazer edição da IA"
+ },
+ "backups": {
+  "message": "Backups"
+ },
+ "batchDelay": {
+  "message": "Pausa entre lotes (ms)"
+ },
+ "batchSize": {
+  "message": "Tamanho do lote"
+ },
+ "bookmarks": {
+  "message": "Favoritos"
+ },
+ "bulkOpen": {
+  "message": "Abrir muitas abas"
+ },
+ "byFolder": {
+  "message": "Grupos por pasta"
+ },
+ "cancel": {
+  "message": "Cancelar"
+ },
+ "chartLegend": {
+  "message": "Salvas · Abertas · Importadas sem data: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "chooseImage": {
+  "message": "Escolher imagem…"
+ },
+ "cleanEmptyGroups": {
+  "message": "Excluir grupos vazios"
+ },
+ "cleanup": {
+  "message": "Limpar"
+ },
+ "clearFilters": {
+  "message": "Limpar filtros"
+ },
+ "clearSelection": {
+  "message": "Limpar seleção"
+ },
+ "closePanel": {
+  "message": "Fechar painel"
+ },
+ "close": {
+  "message": "Fechar"
+ },
+ "cmdOpenLibrary": {
+  "message": "Abrir a biblioteca do Raf"
+ },
+ "cmdSaveWindow": {
+  "message": "Salvar esta janela"
+ },
+ "color": {
+  "message": "Cor"
+ },
+ "colorHint": {
+  "message": "Cor do grupo de abas do navegador"
+ },
+ "color_blue": {
+  "message": "Azul"
+ },
+ "color_cyan": {
+  "message": "Ciano"
+ },
+ "color_green": {
+  "message": "Verde"
+ },
+ "color_grey": {
+  "message": "Cinza"
+ },
+ "color_orange": {
+  "message": "Laranja"
+ },
+ "color_pink": {
+  "message": "Rosa"
+ },
+ "color_purple": {
+  "message": "Roxo"
+ },
+ "color_red": {
+  "message": "Vermelho"
+ },
+ "color_yellow": {
+  "message": "Amarelo"
+ },
+ "colors": {
+  "message": "Cores"
+ },
+ "commands": {
+  "message": "Comandos"
+ },
+ "compact": {
+  "message": "Compacto"
+ },
+ "confirmCleanup": {
+  "message": "Limpeza: $P1$ páginas vazias, $P2$ duplicatas. Aplicar?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "confirmConflict": {
+  "message": "Aplicar “$P1$”? A cópia do conflito será mantida em conflicts/.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmDeleteEmpty_one": {
+  "message": "Excluir permanentemente $P1$ grupo vazio após fazer um backup?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmDeleteEmpty_other": {
+  "message": "Excluir permanentemente $P1$ grupos vazios após fazer um backup?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmDeleteFolder": {
+  "message": "Excluir a pasta “$P1$”?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmEmptyTrash": {
+  "message": "Excluir permanentemente os arquivos da lixeira?"
+ },
+ "confirmImportLinks": {
+  "message": "$P1$ links serão importados para “$P2$”. Continuar?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "confirmOpenTabs_one": {
+  "message": "$P1$ aba será aberta. Continuar?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmOpenTabs_other": {
+  "message": "$P1$ abas serão abertas. Continuar?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmRestoreBackup": {
+  "message": "O estado atual passará por backup antes. Restaurar este backup?"
+ },
+ "confirmTrashGroup": {
+  "message": "Enviar este grupo à lixeira?"
+ },
+ "confirmTrashGroups_one": {
+  "message": "Enviar $P1$ grupo à lixeira?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmTrashGroups_other": {
+  "message": "Enviar $P1$ grupos à lixeira?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmTrashNamed": {
+  "message": "Enviar “$P1$” à lixeira?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmTrashTabs_one": {
+  "message": "Enviar $P1$ aba à lixeira?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmTrashTabs_other": {
+  "message": "Enviar $P1$ abas à lixeira?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmUndoEdit": {
+  "message": "Desfazer esta edição?"
+ },
+ "conflictCopy": {
+  "message": "Cópia do conflito"
+ },
+ "conflictKeepBoth": {
+  "message": "Manter ambos"
+ },
+ "conflictKeepLeft": {
+  "message": "Manter o da esquerda"
+ },
+ "conflictKeepRight": {
+  "message": "Manter o da direita"
+ },
+ "conflictMerge": {
+  "message": "Mesclar por abas"
+ },
+ "conflictOriginal": {
+  "message": "Arquivo original"
+ },
+ "convertToGroup": {
+  "message": "Converter em grupo"
+ },
+ "copyLinks": {
+  "message": "Copiar links"
+ },
+ "customColor": {
+  "message": "Cor personalizada"
+ },
+ "delete": {
+  "message": "Excluir"
+ },
+ "deleteAll": {
+  "message": "Excluir tudo"
+ },
+ "deletedEmpty_one": {
+  "message": "$P1$ grupo vazio foi excluído permanentemente.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "deletedEmpty_other": {
+  "message": "$P1$ grupos vazios foram excluídos permanentemente.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "details": {
+  "message": "Detalhes"
+ },
+ "domainExcluded": {
+  "message": "$P1$ agora está excluído do Raf.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "downloadHtml": {
+  "message": "Baixar como HTML"
+ },
+ "dueDate": {
+  "message": "Data de vencimento"
+ },
+ "durationMinutes": {
+  "message": "Duração (minutos)"
+ },
+ "editNote": {
+  "message": "Adicionar / editar nota"
+ },
+ "editTab": {
+  "message": "Editar aba"
+ },
+ "editTitleAddress": {
+  "message": "Editar título / endereço"
+ },
+ "emptyGroupsCount": {
+  "message": "Grupos vazios ($P1$)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "emptyTrash": {
+  "message": "Esvaziar lixeira"
+ },
+ "errAction": {
+  "message": "Ação desconhecida"
+ },
+ "errFormat": {
+  "message": "Formato desconhecido"
+ },
+ "errFutureDate": {
+  "message": "Escolha uma data futura."
+ },
+ "errGroupEmpty": {
+  "message": "Este grupo está vazio; não há nada para abrir."
+ },
+ "errHelper": {
+  "message": "Erro do auxiliar"
+ },
+ "errHelperDisconnected": {
+  "message": "A conexão com o auxiliar foi perdida"
+ },
+ "errHelperNoResponse": {
+  "message": "O auxiliar não respondeu"
+ },
+ "errInvalidDate": {
+  "message": "Data inválida"
+ },
+ "errLive": {
+  "message": "Não foi possível vincular a janela"
+ },
+ "errLockedDelete": {
+  "message": "Não é possível remover abas de um grupo bloqueado."
+ },
+ "errLockedMove": {
+  "message": "Não é possível mover abas para fora de um grupo bloqueado."
+ },
+ "errMaxTabs": {
+  "message": "É possível abrir no máximo $P1$ abas de uma vez.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errNoDomain": {
+  "message": "Esta página não tem nome de domínio."
+ },
+ "errNotVerified": {
+  "message": "Não foi possível verificar o arquivo; as abas foram deixadas abertas."
+ },
+ "errNothingToImport": {
+  "message": "Nada para importar foi encontrado."
+ },
+ "errNothingToUndo": {
+  "message": "Não há salvamento para desfazer."
+ },
+ "errOpenLimit": {
+  "message": "O número máximo de abas a abrir foi excedido."
+ },
+ "errReminder": {
+  "message": "Não foi possível ler o lembrete: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errRuleFormat": {
+  "message": "Formato da regra: domínio | id da pasta"
+ },
+ "errSavePartial": {
+  "message": "Falha ao salvar; restam $P1$ grupo(s) incompleto(s). $P2$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "errSaveRollbackFailed": {
+  "message": "Falha ao salvar e a reversão também falhou: $P1$. $P2$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "errSaveRolledBack": {
+  "message": "O salvamento incompleto foi revertido. $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errSelectTwo": {
+  "message": "Selecione pelo menos dois grupos."
+ },
+ "errSnooze": {
+  "message": "Não foi possível definir o lembrete"
+ },
+ "errSplitNeedsTwo": {
+  "message": "Um grupo precisa de pelo menos duas abas para ser dividido."
+ },
+ "errSplitNoSecond": {
+  "message": "Não há segunda parte para separar."
+ },
+ "errSplitPick": {
+  "message": "Escolha as abas que vão para o novo grupo."
+ },
+ "errSavedGroupMissing": {
+  "message": "Este grupo salvo não está mais disponível."
+ },
+ "errSavedTabChanged": {
+  "message": "A aba selecionada mudou ou não está mais disponível. Seu rascunho continua aqui."
+ },
+ "errSavedEditConflict": {
+  "message": "Um campo que você editou foi alterado em outro lugar. Seu rascunho continua aqui. Copie-o antes de fechar e reabra o editor para ver o valor mais recente."
+ },
+ "errTabMissing": {
+  "message": "A aba não está mais no grupo; a lista foi atualizada."
+ },
+ "errMovedTabStillInSource": {
+  "message": "A aba movida ainda está no grupo de origem."
+ },
+ "errDeleteDataMigration": {
+  "message": "Não foi possível preparar a exclusão de todos os dados: $1"
+ },
+ "errTabNotFound": {
+  "message": "Aba não encontrada."
+ },
+ "errTabNotOpened": {
+  "message": "Não foi possível abrir a aba; a entrada foi mantida."
+ },
+ "errUnopenable": {
+  "message": "O navegador não consegue abrir este endereço: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errWindowNotFound": {
+  "message": "Janela não encontrada"
+ },
+ "exportHtml": {
+  "message": "Exportar HTML"
+ },
+ "extDescription": {
+  "message": "Guarde suas abas na prateleira: salve com um clique, ache em segundos, reabra adormecidas. Sem conta, sem servidor, sem telemetria."
+ },
+ "extName": {
+  "message": "Raf"
+ },
+ "folder": {
+  "message": "Pasta"
+ },
+ "folderAction": {
+  "message": "Ação da pasta"
+ },
+ "folderName": {
+  "message": "Nome da pasta"
+ },
+ "folderOrder": {
+  "message": "Ordem das pastas"
+ },
+ "folders": {
+  "message": "Pastas"
+ },
+ "format": {
+  "message": "Formato"
+ },
+ "from": {
+  "message": "De"
+ },
+ "groupDetails": {
+  "message": "Detalhes do grupo"
+ },
+ "groupMarks": {
+  "message": "Marcas do grupo"
+ },
+ "groupName": {
+  "message": "Nome do grupo"
+ },
+ "groupNote": {
+  "message": "Nota do grupo"
+ },
+ "imageDim": {
+  "message": "Escurecer imagem"
+ },
+ "import": {
+  "message": "Importar"
+ },
+ "importHelp": {
+  "message": "Escolha uma exportação JSON do Raf, Session Buddy ou Toby, ou um arquivo de texto do OneTab. Você também pode colar a exportação, importar favoritos ou importar sua lista de leitura."
+ },
+ "errImportFileLimit": {
+  "message": "Os arquivos de importação são limitados a 10 MB por arquivo e 100 MB no total."
+ },
+ "errImportHelperLimit": {
+  "message": "Esta importação excede o limite de tamanho de mensagem do auxiliar."
+ },
+ "libraryKeyboardShortcuts": {
+  "message": "Atalhos de teclado na biblioteca. / foca a busca, Esc a limpa, j/k ou ↓/↑ move entre os grupos, Enter expande ou recolhe o grupo em foco e o abre as abas dele."
+ },
+ "importOneTab": {
+  "message": "Importar do OneTab"
+ },
+ "importPlaceholder": {
+  "message": "ENDEREÇO | TÍTULO"
+ },
+ "importSection": {
+  "message": "Importar"
+ },
+ "importTitle": {
+  "message": "Importar dados"
+ },
+ "importance": {
+  "message": "Importância"
+ },
+ "importanceHint": {
+  "message": "1–5 (5 é a mais importante)"
+ },
+ "importedOn": {
+  "message": "importado em $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "inTrash": {
+  "message": "Aguardando na lixeira: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "justNow": {
+  "message": "agora há pouco"
+ },
+ "keep": {
+  "message": "Manter"
+ },
+ "kind": {
+  "message": "Tipo"
+ },
+ "kind_article": {
+  "message": "Artigo"
+ },
+ "kind_document": {
+  "message": "Documento"
+ },
+ "kind_other": {
+  "message": "Outro"
+ },
+ "kind_shopping": {
+  "message": "Compras"
+ },
+ "kind_social": {
+  "message": "Social"
+ },
+ "kind_tool": {
+  "message": "Ferramenta"
+ },
+ "kind_video": {
+  "message": "Vídeo"
+ },
+ "language": {
+  "message": "Idioma"
+ },
+ "languageAuto": {
+  "message": "Idioma do navegador"
+ },
+ "lastBackup": {
+  "message": "Último backup: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "lastOpenedTooltip_one": {
+  "message": "Última abertura: $P2$ · aberto $P1$ vez",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "lastOpenedTooltip_other": {
+  "message": "Última abertura: $P2$ · aberto $P1$ vezes",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "layoutFolders": {
+  "message": "Por pasta"
+ },
+ "layoutTime": {
+  "message": "Por data"
+ },
+ "less": {
+  "message": "Menos"
+ },
+ "librarySummary": {
+  "message": "Resumo da biblioteca"
+ },
+ "liveBind": {
+  "message": "Vincular a uma janela ao vivo"
+ },
+ "liveUnbind": {
+  "message": "Parar vínculo ao vivo"
+ },
+ "liveWindow": {
+  "message": "Janela ao vivo"
+ },
+ "loading": {
+  "message": "Carregando…"
+ },
+ "localFile": {
+  "message": "(arquivo local)"
+ },
+ "lock": {
+  "message": "Bloquear"
+ },
+ "locked": {
+  "message": "Bloqueado"
+ },
+ "matchCase": {
+  "message": "Diferenciar maiúsculas"
+ },
+ "menu_exclude": {
+  "message": "Excluir este site do Raf"
+ },
+ "menu_group": {
+  "message": "Salvar este grupo de abas"
+ },
+ "menu_left": {
+  "message": "Salvar abas à esquerda"
+ },
+ "menu_library": {
+  "message": "Abrir biblioteca do Raf"
+ },
+ "menu_link": {
+  "message": "Adicionar link ao Raf"
+ },
+ "menu_other": {
+  "message": "Salvar todas, exceto esta aba"
+ },
+ "menu_panel": {
+  "message": "Abrir no painel lateral"
+ },
+ "menu_right": {
+  "message": "Salvar abas à direita"
+ },
+ "menu_selected": {
+  "message": "Salvar abas selecionadas"
+ },
+ "menu_tab": {
+  "message": "Salvar esta aba"
+ },
+ "menu_window": {
+  "message": "Salvar esta janela"
+ },
+ "merge": {
+  "message": "Mesclar"
+ },
+ "mergeGroups": {
+  "message": "Mesclar grupos"
+ },
+ "mergedDefault": {
+  "message": "Grupo mesclado"
+ },
+ "mergedName": {
+  "message": "Nome do grupo mesclado"
+ },
+ "more": {
+  "message": "Mais"
+ },
+ "moreCount": {
+  "message": "Mais ($P1$)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "moreOptions": {
+  "message": "Mais opções"
+ },
+ "mostOpenedSites": {
+  "message": "Sites mais abertos"
+ },
+ "mostOpenedTabs": {
+  "message": "Abas mais abertas"
+ },
+ "moveSelectedToFolder": {
+  "message": "Mover grupos selecionados para uma pasta"
+ },
+ "moveToFolder": {
+  "message": "Mover para a pasta"
+ },
+ "moveToTrash": {
+  "message": "Enviar à lixeira"
+ },
+ "nGroups_few": {
+  "message": "$P1$ grupos",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_many": {
+  "message": "$P1$ de grupos",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_one": {
+  "message": "$P1$ grupo",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_other": {
+  "message": "$P1$ grupos",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_two": {
+  "message": "$P1$ grupos",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_zero": {
+  "message": "$P1$ grupos",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nInvalid_one": {
+  "message": "$P1$ endereço inválido",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nInvalid_other": {
+  "message": "$P1$ endereços inválidos",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nOpens_one": {
+  "message": "$P1$ abertura",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nOpens_other": {
+  "message": "$P1$ aberturas",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nOps_one": {
+  "message": "$P1$ operação",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nOps_other": {
+  "message": "$P1$ operações",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_few": {
+  "message": "$P1$ sites",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_many": {
+  "message": "$P1$ de sites",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_one": {
+  "message": "$P1$ site",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_other": {
+  "message": "$P1$ sites",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_two": {
+  "message": "$P1$ sites",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_zero": {
+  "message": "$P1$ sites",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_few": {
+  "message": "$P1$ abas",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_many": {
+  "message": "$P1$ de abas",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_one": {
+  "message": "$P1$ aba",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_other": {
+  "message": "$P1$ abas",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_two": {
+  "message": "$P1$ abas",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_zero": {
+  "message": "$P1$ abas",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTimes_one": {
+  "message": "$P1$ vez",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTimes_other": {
+  "message": "$P1$ vezes",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "name": {
+  "message": "Nome"
+ },
+ "named": {
+  "message": "Somente com nome"
+ },
+ "never": {
+  "message": "nunca"
+ },
+ "newFolder": {
+  "message": "Nova pasta"
+ },
+ "newestFirst": {
+  "message": "Mais recentes primeiro"
+ },
+ "newestOneTab": {
+  "message": "mais recente: OneTab nº $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "noColor": {
+  "message": "Sem cor"
+ },
+ "noData": {
+  "message": "Ainda não há dados."
+ },
+ "noDate": {
+  "message": "sem data"
+ },
+ "noDateHeading": {
+  "message": "Sem data"
+ },
+ "noDateImported": {
+  "message": "sem data (importado em $P1$)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "noEmptyGroups": {
+  "message": "Não há grupos vazios."
+ },
+ "noFolder": {
+  "message": "Sem pasta"
+ },
+ "none": {
+  "message": "Nenhum"
+ },
+ "note": {
+  "message": "Nota"
+ },
+ "noteForAi": {
+  "message": "Nota para a IA"
+ },
+ "nothingToClean": {
+  "message": "Não há páginas vazias nem duplicatas para limpar."
+ },
+ "noticeSaveFailed": {
+  "message": "Falha ao salvar: $P1$. Se o programa auxiliar não puder ser acessado, execute a etapa de diagnóstico descrita no guia de instalação.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "noticeWelcome": {
+  "message": "Boas-vindas ao Raf. O botão da barra de ferramentas salva suas abas abertas; abra a biblioteca clicando com o botão direito no ícone ou com Alt+Shift+K."
+ },
+ "oldest": {
+  "message": "Mais antigo: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "oldestFirst": {
+  "message": "Mais antigos primeiro"
+ },
+ "oldestPending": {
+  "message": "Espera mais antiga: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "oneTabImport": {
+  "message": "Importação do OneTab"
+ },
+ "oneTabOrder": {
+  "message": "Posição no OneTab $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "open": {
+  "message": "Abrir"
+ },
+ "openAll": {
+  "message": "Abrir todas"
+ },
+ "openCountNote": {
+  "message": "As contagens de abertura são registradas apenas para abas abertas pelo Raf."
+ },
+ "openDiscarded": {
+  "message": "Abrir como abas adormecidas (carregam ao clicar)"
+ },
+ "openInNewWindow": {
+  "message": "Abrir em nova janela"
+ },
+ "openSelected": {
+  "message": "Abrir selecionadas"
+ },
+ "openingProgress_other": {
+  "message": "Abrindo $P1$ / $P2$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "opsApplied_one": {
+  "message": "$P1$ operação aplicada",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "opsApplied_other": {
+  "message": "$P1$ operações aplicadas",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "order": {
+  "message": "Ordem"
+ },
+ "otherSite": {
+  "message": "(outros)"
+ },
+ "pageTitle": {
+  "message": "Raf · Biblioteca"
+ },
+ "paletteGroup": {
+  "message": "Grupo: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "paletteSearch": {
+  "message": "Buscar comandos ou grupos"
+ },
+ "partNumber": {
+  "message": "Número da parte"
+ },
+ "partTotal": {
+  "message": "Total de partes"
+ },
+ "pendingCleanup": {
+  "message": "Aguardando limpeza: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "permissionDenied": {
+  "message": "Permissão não concedida"
+ },
+ "pin": {
+  "message": "Fixar"
+ },
+ "plainList": {
+  "message": "Lista simples"
+ },
+ "preview": {
+  "message": "Pré-visualizar"
+ },
+ "quick": {
+  "message": "Rápida"
+ },
+ "range12m": {
+  "message": "12 meses"
+ },
+ "range30d": {
+  "message": "30 dias"
+ },
+ "range7d": {
+  "message": "7 dias"
+ },
+ "readingList": {
+  "message": "Lista de leitura"
+ },
+ "readingListUnsupported": {
+  "message": "Este navegador não tem lista de leitura."
+ },
+ "reason_blank_page": {
+  "message": "Página em branco"
+ },
+ "reason_dead_link": {
+  "message": "Link quebrado"
+ },
+ "reason_duplicates": {
+  "message": "Duplicata"
+ },
+ "reason_other": {
+  "message": "Outro"
+ },
+ "reason_stale": {
+  "message": "Inativa"
+ },
+ "recentlyOpened": {
+  "message": "Abertas recentemente"
+ },
+ "refuse": {
+  "message": "Recusar"
+ },
+ "reject": {
+  "message": "Rejeitar"
+ },
+ "reminderDue": {
+  "message": "Lembrete: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "removeFromList": {
+  "message": "Remover da lista"
+ },
+ "removeFromQuick": {
+  "message": "Remover da lista rápida"
+ },
+ "rename": {
+  "message": "Renomear"
+ },
+ "resizeSidebar": {
+  "message": "Arraste para redimensionar o menu"
+ },
+ "restore": {
+  "message": "Restaurar"
+ },
+ "restoreBackup": {
+  "message": "Restaurar este backup"
+ },
+ "restoreTab": {
+  "message": "Restaurar aba"
+ },
+ "richText": {
+  "message": "Texto formatado"
+ },
+ "root": {
+  "message": "Raiz"
+ },
+ "rowsShown": {
+  "message": "Linhas exibidas"
+ },
+ "save": {
+  "message": "Salvar"
+ },
+ "saveFailed": {
+  "message": "Falha ao salvar: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "saveOpenTabs": {
+  "message": "Salvar abas abertas"
+ },
+ "savedLast": {
+  "message": "Salvas · últimos $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "noTabsSaved": {
+  "message": "Nenhuma aba foi salva."
+ },
+ "savedSummary": {
+  "message": "$P1$ salvas. $P2$ ignoradas (fixadas ou impossíveis de reabrir).",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "savedThisWeek": {
+  "message": "Salvas nesta semana: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "search": {
+  "message": "Buscar"
+ },
+ "searchFilters": {
+  "message": "Filtros de busca"
+ },
+ "searchPlaceholder": {
+  "message": "Buscar títulos, endereços, notas ou pastas…"
+ },
+ "selectAbove": {
+  "message": "Acima"
+ },
+ "selectAll": {
+  "message": "Todas"
+ },
+ "selectBelow": {
+  "message": "Abaixo"
+ },
+ "selectInvert": {
+  "message": "Inverter"
+ },
+ "selectItem": {
+  "message": "Selecionar $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "selectedGroups": {
+  "message": "$P1$ selecionados",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "selectedGroupsTabs": {
+  "message": "$P1$, $P2$ selecionadas",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "settingAddress": {
+  "message": "Exibição do endereço"
+ },
+ "settingBackground": {
+  "message": "Abrir abas em segundo plano (o Raf mantém o foco)"
+ },
+ "settingCleanupRules": {
+  "message": "Endereços de páginas vazias (domínio/caminho, um por linha)"
+ },
+ "settingColorMeanings": {
+  "message": "Significado das cores (cor: significado, um por linha)"
+ },
+ "settingConfirmOpen": {
+  "message": "Perguntar antes de abrir muitas abas"
+ },
+ "settingCount": {
+  "message": "Instantâneos a manter"
+ },
+ "settingDays": {
+  "message": "Dias para manter instantâneos"
+ },
+ "settingDiscard": {
+  "message": "Abrir como abas adormecidas"
+ },
+ "settingDuplicate": {
+  "message": "Duplicatas"
+ },
+ "settingExcluded": {
+  "message": "Domínios excluídos (um por linha)"
+ },
+ "settingLegacy": {
+  "message": "Mostrar marcas antigas (lista rápida, tarefa)"
+ },
+ "settingLimit": {
+  "message": "Máximo de abas abertas de uma vez"
+ },
+ "settingMinutes": {
+  "message": "Instantâneo automático (minutos; 0 = desligado)"
+ },
+ "settingOpenAfterSave": {
+  "message": "Abrir a biblioteca após salvar"
+ },
+ "settingOpenTarget": {
+  "message": "Destino padrão ao abrir"
+ },
+ "settingOpenThreshold": {
+  "message": "Limite para confirmação"
+ },
+ "settingRules": {
+  "message": "Regras automáticas de pasta (domínio | id da pasta)"
+ },
+ "settingTabDate": {
+  "message": "Mostrar quando cada aba foi adicionada"
+ },
+ "settingTracking": {
+  "message": "Remover parâmetros de rastreamento (o endereço original é mantido)"
+ },
+ "settingTrashRetention": {
+  "message": "Manter itens na lixeira"
+ },
+ "settings": {
+  "message": "Configurações"
+ },
+ "shareTitle": {
+  "message": "Compartilhado pelo Raf"
+ },
+ "showMoreTabs_one": {
+  "message": "Mostrar mais $P1$ aba",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "showMoreTabs_other": {
+  "message": "Mostrar mais $P1$ abas",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "siteExactOnly": {
+  "message": "Somente o domínio exato"
+ },
+ "siteWithSubdomains": {
+  "message": "Com subdomínios"
+ },
+ "snooze": {
+  "message": "Adiar"
+ },
+ "snoozeCustom": {
+  "message": "Data ISO personalizada"
+ },
+ "snoozeCustomDate": {
+  "message": "Data personalizada (se necessário)"
+ },
+ "snoozeHour": {
+  "message": "Em 1 hora"
+ },
+ "snoozeMonday": {
+  "message": "Segunda, 09:00"
+ },
+ "snoozeTomorrow": {
+  "message": "Amanhã, 09:00"
+ },
+ "sortLastOpened": {
+  "message": "Última abertura"
+ },
+ "sortName": {
+  "message": "A–Z"
+ },
+ "sortNew": {
+  "message": "Mais recentes"
+ },
+ "sortNewestTab": {
+  "message": "Aba mais recente"
+ },
+ "sortOld": {
+  "message": "Mais antigos"
+ },
+ "sortOrder": {
+  "message": "Ordenação"
+ },
+ "sortTabCount": {
+  "message": "Nº de abas (mais primeiro)"
+ },
+ "sortTopicTag": {
+  "message": "Tópico/tag"
+ },
+ "sortUpdated": {
+  "message": "Alterados recentemente"
+ },
+ "sourceOrder": {
+  "message": "Posição na origem $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "split": {
+  "message": "Dividir"
+ },
+ "splitGroup": {
+  "message": "Dividir grupo"
+ },
+ "splitPicked": {
+  "message": "Somente estas posições (separadas por vírgula; vazio = partes de tamanho fixo)"
+ },
+ "splitSize": {
+  "message": "Abas por parte (padrão 12)"
+ },
+ "star": {
+  "message": "Favoritar"
+ },
+ "starred": {
+  "message": "Favoritos"
+ },
+ "duplicateFilterHelperUpdate": {
+  "message": "Atualize o auxiliar do Raf para usar o filtro de endereços duplicados."
+ },
+ "statDuplicates": {
+  "message": "Endereços duplicados"
+ },
+ "statGroups": {
+  "message": "Grupos"
+ },
+ "statNeverOpened": {
+  "message": "Nunca abertas"
+ },
+ "statSites": {
+  "message": "Sites"
+ },
+ "statStale90": {
+  "message": "Sem abrir há 90 dias"
+ },
+ "statTabs": {
+  "message": "Abas"
+ },
+ "statistics": {
+  "message": "Estatísticas"
+ },
+ "status": {
+  "message": "Status"
+ },
+ "statusDone": {
+  "message": "Concluído"
+ },
+ "statusInProgress": {
+  "message": "Em andamento"
+ },
+ "statusToRead": {
+  "message": "Para ler"
+ },
+ "summary": {
+  "message": "Resumo"
+ },
+ "syncConflict": {
+  "message": "Conflito do Syncthing"
+ },
+ "syncConflicts_one": {
+  "message": "$P1$ conflito do Syncthing. ",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "syncConflicts_other": {
+  "message": "$P1$ conflitos do Syncthing. ",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tabFields": {
+  "message": "Campos da aba"
+ },
+ "tabNote": {
+  "message": "Nota da aba"
+ },
+ "tabsSavedTitle_one": {
+  "message": "$P1$ aba salva",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tabsSavedTitle_other": {
+  "message": "$P1$ abas salvas",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tag": {
+  "message": "Tag"
+ },
+ "tags": {
+  "message": "Tags"
+ },
+ "tagsComma": {
+  "message": "Tags (separadas por vírgula)"
+ },
+ "tagsHint": {
+  "message": "Separe com vírgulas. Existentes: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "target": {
+  "message": "Destino"
+ },
+ "targetCollapsed": {
+  "message": "Grupo de abas recolhido"
+ },
+ "targetCurrent": {
+  "message": "Esta janela"
+ },
+ "targetGroup": {
+  "message": "Grupo de abas"
+ },
+ "targetNew": {
+  "message": "Nova janela"
+ },
+ "targetPinned": {
+  "message": "Fixada"
+ },
+ "task": {
+  "message": "Tarefa"
+ },
+ "taskDone": {
+  "message": "concluída"
+ },
+ "taskMake": {
+  "message": "Criar tarefa"
+ },
+ "taskMarkDone": {
+  "message": "Marcar tarefa como concluída"
+ },
+ "taskPending": {
+  "message": "pendente"
+ },
+ "taskRemove": {
+  "message": "Remover tarefa"
+ },
+ "theme": {
+  "message": "Tema"
+ },
+ "themeAuto": {
+  "message": "Automático"
+ },
+ "themeDark": {
+  "message": "Escuro"
+ },
+ "themeLight": {
+  "message": "Claro"
+ },
+ "thisWeek": {
+  "message": "Esta semana"
+ },
+ "time": {
+  "message": "Data e hora"
+ },
+ "timeChart": {
+  "message": "Gráfico de linha do tempo"
+ },
+ "timeRange": {
+  "message": "Período"
+ },
+ "title": {
+  "message": "Título"
+ },
+ "titleKeep": {
+  "message": "Manter"
+ },
+ "titleToggleHint": {
+  "message": "Clique para mostrar ou ocultar as abas. Use “Abrir todas” para abri-las."
+ },
+ "titleUpdate": {
+  "message": "Atualizar"
+ },
+ "to": {
+  "message": "Até"
+ },
+ "toTrash": {
+  "message": "Lixeira"
+ },
+ "topSavedSitesFirst": {
+  "message": "Sites mais salvos · top $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "topSavedSitesN": {
+  "message": "Top $P1$ sites mais salvos",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "topic": {
+  "message": "Tópico"
+ },
+ "topicAndPart": {
+  "message": "Tópico e parte"
+ },
+ "topics": {
+  "message": "Tópicos"
+ },
+ "totalSize": {
+  "message": "Tamanho total: $P1$ KB",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "totalTabsLast": {
+  "message": "Total de abas · últimos $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "trash30": {
+  "message": "Excluir permanentemente após 30 dias"
+ },
+ "trashAll": {
+  "message": "Enviar tudo à lixeira"
+ },
+ "trashNever": {
+  "message": "Nunca excluir"
+ },
+ "trashSearch": {
+  "message": "Buscar títulos ou endereços na lixeira…"
+ },
+ "unarchive": {
+  "message": "Desarquivar"
+ },
+ "undo": {
+  "message": "Desfazer"
+ },
+ "undoDone": {
+  "message": "O último salvamento foi desfeito; as abas dele foram reabertas."
+ },
+ "undoLastSave": {
+  "message": "Desfazer último salvamento"
+ },
+ "undoneAt": {
+  "message": "Desfeito: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "unlock": {
+  "message": "Desbloquear"
+ },
+ "unnamedGroup": {
+  "message": "Grupo sem nome: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "unstar": {
+  "message": "Desfavoritar"
+ },
+ "upcomingReminders": {
+  "message": "Próximos lembretes: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "view": {
+  "message": "Visualização"
+ },
+ "viewAll": {
+  "message": "Todos"
+ },
+ "viewArchive": {
+  "message": "Arquivados"
+ },
+ "viewCleanup": {
+  "message": "Prontos para excluir"
+ },
+ "viewEmpty": {
+  "message": "Grupos vazios"
+ },
+ "viewQuick": {
+  "message": "Lista rápida"
+ },
+ "viewSites": {
+  "message": "Sites"
+ },
+ "viewStarred": {
+  "message": "Favoritos"
+ },
+ "viewTasks": {
+  "message": "Tarefas"
+ },
+ "viewTimeline": {
+  "message": "Instantâneos"
+ },
+ "viewTrash": {
+  "message": "Lixeira"
+ },
+ "wholeWord": {
+  "message": "Palavra inteira"
+ },
+ "willOpenTabs_one": {
+  "message": "$P1$ aba será aberta.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "willOpenTabs_other": {
+  "message": "$P1$ abas serão abertas.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "window": {
+  "message": "Janela"
+ },
+ "withNotes": {
+  "message": "Com notas"
+ },
+ "youtubeGranted": {
+  "message": "Permissão do YouTube concedida"
+ },
+ "youtubePermission": {
+  "message": "Permitir salvar a posição de reprodução do YouTube"
+ },
+ "collapseAll": {
+  "message": "Recolher tudo"
+ },
+ "expandAll": {
+  "message": "Expandir tudo"
+ },
+ "density": {
+  "message": "Densidade"
+ },
+ "comfortable": {
+  "message": "Confortável"
+ },
+ "aiAgentTools": {
+  "message": "Ferramentas de agente de IA"
+ },
+ "searchFolders": {
+  "message": "Buscar pastas"
+ },
+ "toggleFolder": {
+  "message": "Expandir ou recolher pasta"
+ },
+ "searchTags": {
+  "message": "Buscar tags"
+ },
+ "showAll": {
+  "message": "Mostrar tudo"
+ },
+ "showLess": {
+  "message": "Mostrar menos"
+ },
+ "backupBroken": {
+  "message": "Backup corrompido ($1). A restauração não está disponível."
+ },
+ "undoIncomplete": {
+  "message": "Desfazer incompleto: $1 abertas, $2 restantes. Toque em Desfazer de novo para tentar outra vez."
+ },
+ "menu_sleepOther": {
+  "message": "Adormecer as outras abas"
+ },
+ "sleepResult": {
+  "message": "$1 aba(s) adormecida(s)."
+ },
+ "errHelperPermission": {
+  "message": "O Raf precisa de permissão para se conectar ao auxiliar local."
+ },
+ "errInvalidRequest": {
+  "message": "Solicitação do Raf inválida."
+ },
+ "browserDataOnly": {
+  "message": "Esta ação está disponível para o armazenamento do navegador."
+ },
+ "settingsGeneral": {
+  "message": "Geral"
+ },
+ "settingsOpening": {
+  "message": "Abertura de abas"
+ },
+ "settingsStorage": {
+  "message": "Armazenamento e sincronização"
+ },
+ "settingsAi": {
+  "message": "IA"
+ },
+ "settingsPrivacy": {
+  "message": "Privacidade"
+ },
+ "settingsAdvanced": {
+  "message": "Avançado"
+ },
+ "storageMode": {
+  "message": "Armazenar dados em"
+ },
+ "browserStorage": {
+  "message": "Este navegador"
+ },
+ "helperStorage": {
+  "message": "Auxiliar local"
+ },
+ "storageModeHelp": {
+  "message": "Ao trocar o armazenamento, cada biblioteca permanece onde está. Para mover sua biblioteca, exporte-a, troque o armazenamento e importe o arquivo."
+ },
+ "persistenceGranted": {
+  "message": "O navegador concedeu armazenamento persistente."
+ },
+ "persistenceUnavailable": {
+  "message": "O navegador não concedeu armazenamento persistente."
+ },
+ "browserUninstall": {
+  "message": "Remover o Raf apaga os dados dele no navegador. Exporte sua biblioteca antes de remover o Raf ou de excluir seus dados."
+ },
+ "exportReminder": {
+  "message": "Faz pelo menos duas semanas desde sua última exportação, ou você ainda não exportou."
+ },
+ "exportData": {
+  "message": "Exportar biblioteca (JSON)"
+ },
+ "importData": {
+  "message": "Importar um arquivo"
+ },
+ "deleteAllData": {
+  "message": "Excluir todos os dados"
+ },
+ "typeDelete": {
+  "message": "Isto exclui permanentemente a biblioteca do navegador, seus instantâneos, a lixeira e os backups. Exporte a biblioteca antes se quiser manter uma cópia. Digite DELETE para confirmar."
+ },
+ "reconnectHelper": {
+  "message": "Reconectar auxiliar"
+ },
+ "testConnection": {
+  "message": "Testar conexão"
+ },
+ "helperConnected": {
+  "message": "O auxiliar local está conectado."
+ },
+ "helperInstallWhere": {
+  "message": "Execute este comando na pasta do projeto Raf."
+ },
+ "operatingSystem": {
+  "message": "Sistema operacional"
+ },
+ "copyCommand": {
+  "message": "Copiar comando"
+ },
+ "consentTitle": {
+  "message": "Como o Raf salva suas abas"
+ },
+ "consentClosesTabs": {
+  "message": "Salvar as abas abertas as fecha, e você pode desfazer o último salvamento."
+ },
+ "consentSavedTabs": {
+  "message": "Ao salvar abas, o Raf registra os endereços, títulos e grupos de abas delas."
+ },
+ "consentSnapshots": {
+  "message": "Os instantâneos automáticos de janelas são opcionais. Quando ativados, o Raf também registra os endereços e títulos das abas abertas em janelas normais."
+ },
+ "consentBrowserLocation": {
+  "message": "Sua biblioteca fica neste navegador. Remover o Raf a exclui. Exporte a biblioteca para manter uma cópia."
+ },
+ "consentHelperLocation": {
+  "message": "O auxiliar local salva sua biblioteca em uma pasta deste dispositivo. Você pode exportar a biblioteca para manter uma cópia."
+ },
+ "consentLocalOnly": {
+  "message": "O Raf nunca envia esses dados pela internet."
+ },
+ "automaticSnapshots": {
+  "message": "Instantâneos automáticos de janelas"
+ },
+ "agreeAndStart": {
+  "message": "Concordar e começar"
+ },
+ "withdrawConsent": {
+  "message": "Retirar consentimento"
+ },
+ "reviewConsent": {
+  "message": "Revisar e dar consentimento"
+ },
+ "existingConsentNotice": {
+  "message": "O Raf mantém sua biblioteca e as configurações de instantâneos existentes. Você pode gerenciar o acesso às abas em Configurações → Privacidade."
+ },
+ "backToLibrary": {
+  "message": "Voltar à biblioteca"
+ },
+ "emptyLibrary": {
+  "message": "Sua biblioteca está vazia."
+ },
+ "saveThisWindow": {
+  "message": "Salvar esta janela"
+ },
+ "importFromOneTab": {
+  "message": "Importar do OneTab"
+ },
+ "invalidRafExport": {
+  "message": "Este arquivo não é uma exportação válida do Raf."
+ },
+ "rafExportReady": {
+  "message": "Arquivo de exportação do Raf selecionado."
+ },
+ "errStorageChanged": {
+  "message": "O local de armazenamento mudou. Reabra a biblioteca e tente de novo."
+ },
+ "helperBrowser": {
+  "message": "Navegador"
+ },
+ "exportScope": {
+  "message": "O arquivo JSON contém os grupos, pastas e configurações da biblioteca. Instantâneos, lixeira e histórico de backups permanecem no armazenamento original."
+ },
+ "errHelperNotFound": {
+  "message": "O auxiliar não está instalado para este navegador. Veja Configurações, Armazenamento e sincronização."
+ },
+ "errHelperForbidden": {
+  "message": "O auxiliar não aceita esta extensão. Registre-o de novo para este navegador."
+ },
+ "errHelperOnly": {
+  "message": "Esta ação exige o auxiliar local."
+ },
+ "errImportTooLarge": {
+  "message": "O arquivo é maior que 150 MB."
+ },
+ "importTextLabel": {
+  "message": "Texto para importar"
+ },
+ "sidebarFilters": {
+  "message": "Pastas e filtros"
+ },
+ "youtubeRevoke": {
+  "message": "Remover permissão do YouTube"
+ },
+ "searchLimited": {
+  "message": "Mostrando apenas os primeiros 500 grupos correspondentes."
+ },
+ "emptySearch": {
+  "message": "Nada corresponde à sua busca ou aos filtros."
+ },
+ "emptyStarred": {
+  "message": "Ainda não há grupos favoritos."
+ },
+ "emptyArchive": {
+  "message": "Não há nada arquivado."
+ },
+ "emptyTopics": {
+  "message": "Ainda não há tópicos."
+ },
+ "emptyFolder": {
+  "message": "Esta pasta está vazia."
+ },
+ "emptyView": {
+  "message": "Ainda não há nada aqui."
+ },
+ "mirrorTitle": {
+  "message": "Sincronização com pasta Markdown"
+ },
+ "mirrorHelp": {
+  "message": "O Raf sincroniza grupos e pastas nos dois sentidos com a pasta que você escolher. Você pode compartilhar essa pasta entre dispositivos."
+ },
+ "mirrorChoose": {
+  "message": "Escolher pasta"
+ },
+ "mirrorSync": {
+  "message": "Sincronizar agora"
+ },
+ "mirrorReconnect": {
+  "message": "Reconectar pasta"
+ },
+ "mirrorStop": {
+  "message": "Parar de sincronizar"
+ },
+ "mirrorUnsupported": {
+  "message": "Este navegador não permite gravar em uma pasta. Use Exportar. No Brave, ative brave://flags/#file-system-access-api e reinicie."
+ },
+ "mirrorNeedsPermission": {
+  "message": "O navegador precisa da sua permissão de novo para “$P1$”.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorFolder": {
+  "message": "Pasta: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorSynced": {
+  "message": "Sincronizado com “$P1$” às $P2$.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "mirrorConflicts": {
+  "message": "Conflitos: $P1$ ($P2$).",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "mirrorCorrupt": {
+  "message": "O arquivo de estado de sincronização desta pasta está danificado. Nada foi alterado."
+ },
+ "mirrorEmpty": {
+  "message": "Nenhum grupo foi encontrado na biblioteca nem na pasta. A sincronização foi interrompida para proteger seus dados."
+ },
+ "mirrorIncomingTrashed": {
+  "message": "Importados ou atualizados: $P1$. Enviados à lixeira: $P2$.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "mirrorConflictCount": {
+  "message": "Conflitos: $P1$.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorSkipped": {
+  "message": "Arquivos ignorados: $P1$ ($P2$).",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "mirrorMassDelete": {
+  "message": "$P1$ grupos foram excluídos da pasta. Confirme para enviá-los à lixeira do Raf.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorAllowDeletes": {
+  "message": "Confirmar exclusões"
+ },
+ "conflictCopyName": {
+  "message": "$P1$ (cópia do conflito)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorChanged": {
+  "message": "A biblioteca ou a pasta mudou durante a sincronização. Sincronize de novo."
+ },
+ "viewOpenTabs": {
+  "message": "Abas abertas"
+ },
+ "searchOpenTabs": {
+  "message": "Buscar abas abertas…"
+ },
+ "searchOpenTabsWithNotes": {
+  "message": "Buscar títulos, endereços ou notas…"
+ },
+ "emptyOpenTabs": {
+  "message": "Não há abas abertas."
+ },
+ "openWindowNumber": {
+  "message": "Janela $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "saveWindow": {
+  "message": "Salvar janela"
+ },
+ "duplicateOpenTab": {
+  "message": "Duplicata"
+ },
+ "closeOpenTab": {
+  "message": "Fechar aba: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "untitledOpenTab": {
+  "message": "Aba sem título"
+ },
+ "copyAs": {
+  "message": "Copiar como…"
+ },
+ "downloadAs": {
+  "message": "Baixar como…"
+ },
+ "copyExport": {
+  "message": "Copiar"
+ },
+ "downloadExport": {
+  "message": "Baixar"
+ },
+ "formatMarkdown": {
+  "message": "Markdown"
+ },
+ "formatCsv": {
+  "message": "CSV"
+ },
+ "formatPlainText": {
+  "message": "Texto simples"
+ },
+ "donationMessage": {
+  "message": "O Raf é gratuito e de código aberto. Se ele ajuda você, apoie o desenvolvimento."
+ },
+ "supportRaf": {
+  "message": "Apoiar o Raf"
+ },
+ "openTabsWarningThreshold": {
+  "message": "Limite de aviso de abas abertas (0 = desligado)"
+ },
+ "openTabsTotal": {
+  "message": "Abas abertas em todas as janelas ($1)."
+ },
+ "openTabsAboveThreshold": {
+  "message": "Acima do seu limite de $1."
+ },
+ "agentTabGroups": {
+  "message": "Grupos de abas do agente"
+ },
+ "agentBadge": {
+  "message": "Agente"
+ },
+ "agentTabs": {
+  "message": "Abas do agente"
+ },
+ "closeAgentTabs": {
+  "message": "Fechar abas do agente ($1)"
+ },
+ "agentCloseConfirm": {
+  "message": "Salvas no Raf e fechadas: $1. Fechadas sem salvar (em branco): $2."
+ },
+ "copyAiContext": {
+  "message": "Copiar como contexto de IA"
+ },
+ "aiContext": {
+  "message": "Contexto de IA"
+ },
+ "neverCloseSites": {
+  "message": "Nunca fechar estes sites (separados por vírgula)"
+ },
+ "hideFromAi": {
+  "message": "Ocultar da IA (sites separados por vírgula)"
+ },
+ "invalidSite": {
+  "message": "Informe um domínio válido para “$1”."
+ },
+ "openTabsCleanUp": {
+  "message": "Limpar"
+ },
+ "cleanupByDomain": {
+  "message": "Por domínio"
+ },
+ "cleanupDuplicates": {
+  "message": "Duplicatas"
+ },
+ "cleanupBlank": {
+  "message": "Abas em branco"
+ },
+ "cleanupBrowserPages": {
+  "message": "Páginas do navegador"
+ },
+ "cleanupReview_one": {
+  "message": "Revisar $1 aba"
+ },
+ "cleanupReview_other": {
+  "message": "Revisar $1 abas"
+ },
+ "cleanupReviewTitle": {
+  "message": "Revisar abas a fechar"
+ },
+ "cleanupConfirm": {
+  "message": "Salvar e fechar"
+ },
+ "cleanupPreviewHelp": {
+  "message": "As abas com endereço vão para a sua biblioteca do Raf. As abas em branco são fechadas sem salvar."
+ },
+ "cleanupNothingSelected": {
+  "message": "Nenhuma aba selecionada pode ser fechada."
+ },
+ "cleanupClose": {
+  "message": "Abas a fechar"
+ },
+ "cleanupSkipped": {
+  "message": "Ignoradas"
+ },
+ "cleanupProtectedOwn": {
+  "message": "Página do Raf"
+ },
+ "cleanupProtectedIncognito": {
+  "message": "Aba anônima"
+ },
+ "cleanupProtectedPinned": {
+  "message": "Aba fixada"
+ },
+ "cleanupProtectedAudible": {
+  "message": "Reproduzindo áudio"
+ },
+ "cleanupProtectedActive": {
+  "message": "Aba ativa"
+ },
+ "cleanupProtectedAllowlist": {
+  "message": "Sites que nunca devem ser fechados"
+ },
+ "cleanupProtectedGone": {
+  "message": "A aba não está mais aberta"
+ },
+ "cleanupProtectedChanged": {
+  "message": "O endereço da aba mudou"
+ },
+ "cleanupProtectedHidden": {
+  "message": "Oculta da IA"
+ },
+ "cleanupActionSkipped": {
+  "message": "Ação indisponível"
+ },
+ "cleanupResult": {
+  "message": "$1 fechadas · $2 ignoradas"
+ },
+ "copyTabListForAi": {
+  "message": "Copiar"
+ },
+ "aiTabListCopied": {
+  "message": "Lista de abas copiada."
+ },
+ "aiTabListCopyFallback": {
+  "message": "Selecione e copie esta lista de abas."
+ },
+ "pasteAiPlan": {
+  "message": "Colar plano da IA"
+ },
+ "aiPlanReview": {
+  "message": "Revisar plano da IA"
+ },
+ "aiPlanApply": {
+  "message": "Aplicar plano"
+ },
+ "aiPlanInvalid": {
+  "message": "O Raf não conseguiu ler este plano de abas."
+ },
+ "aiPlanEmpty": {
+  "message": "Nenhuma ação pode ser aplicada."
+ },
+ "aiPlanGroup": {
+  "message": "Agrupar abas em $1 ($2)"
+ },
+ "aiPlanOrder": {
+  "message": "Reordenar abas"
+ },
+ "aiPlanKeep": {
+  "message": "Manter aberta"
+ },
+ "aiPlanNote": {
+  "message": "Nota"
+ },
+ "aiPlanResult": {
+  "message": "$1 fechadas · $2 agrupadas · $3 reordenadas · $4 mantidas · $5 ignoradas"
+ },
+ "aiTabListNotePrompt": {
+  "message": "Para explicar por que uma aba está aberta, use uma ação note com tabId, url e reason."
+ },
+ "aiPlanNotesSaved": {
+  "message": "Notas salvas: $1"
+ },
+ "aiPlanNoteStorage": {
+  "message": "O Raf salva as notas aprovadas neste perfil do navegador e as mostra quando você abrir o mesmo endereço de página de novo."
+ },
+ "aiPlanSnapshotRequired": {
+  "message": "Copie a lista de abas antes de revisar um plano."
+ },
+ "cleanupQuickReview": {
+  "message": "Revisar duplicatas exatas e abas em branco"
+ },
+ "cleanupNoCopy": {
+  "message": "Nenhuma outra cópia exata continua aberta"
+ },
+ "cleanupNewList": {
+  "message": "Atualizar lista de abas"
+ },
+ "cleanupProtectedUnavailable": {
+  "message": "Este endereço não pode ser salvo com segurança"
+ },
+ "cleanupProtectedUnsupported": {
+  "message": "Este navegador não permite a ação"
+ },
+ "aiTabListPrompt": {
+  "message": "Responda com JSON no esquema \"sekme-plan/1\" e uma matriz actions. Use o tabId de cada aba e copie o url exatamente. Para close ou keep, informe tabId e url. Para group, informe title, color e tabs. Para order, liste as abas na ordem desejada. Cada entrada de tabs precisa de tabId e url. A prévia mostra os campos opcionais reason, note e why. Inclua \"source\": \"AI\" e use uma destas cores de grupo: $1. Reordene apenas abas não fixadas na mesma janela e no mesmo grupo."
+ },
+ "appearancePresets": {
+  "message": "Temas prontos"
+ },
+ "presetRose": {
+  "message": "Rosa"
+ },
+ "presetMidnight": {
+  "message": "Meia-noite"
+ },
+ "cleanupByGroup": {
+  "message": "Grupos de abas"
+ }
+}

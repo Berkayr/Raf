@@ -1,0 +1,2549 @@
+{
+ "accentColor": {
+  "message": "강조 색상"
+ },
+ "accept": {
+  "message": "수락"
+ },
+ "action": {
+  "message": "작업"
+ },
+ "actionTitle": {
+  "message": "Raf에 탭 저장"
+ },
+ "addToQuick": {
+  "message": "빠른 목록에 추가"
+ },
+ "address": {
+  "message": "주소"
+ },
+ "addressDomain": {
+  "message": "도메인"
+ },
+ "addressFull": {
+  "message": "전체"
+ },
+ "addressShort": {
+  "message": "짧게"
+ },
+ "aiEdits": {
+  "message": "AI 편집"
+ },
+ "aiInstruction": {
+  "message": "AI 지침"
+ },
+ "aiLock": {
+  "message": "AI 잠금"
+ },
+ "aiLockHint": {
+  "message": "AI가 이 그룹을 변경할 수 없습니다"
+ },
+ "aiLocked": {
+  "message": "AI 잠김"
+ },
+ "aiMode": {
+  "message": "AI 모드"
+ },
+ "aiModeApproval": {
+  "message": "승인 필요"
+ },
+ "aiModeFree": {
+  "message": "자유"
+ },
+ "aiNote": {
+  "message": "AI 메모"
+ },
+ "aiSuggestions": {
+  "message": "AI 제안"
+ },
+ "all": {
+  "message": "전체"
+ },
+ "allow": {
+  "message": "허용"
+ },
+ "appearance": {
+  "message": "모양"
+ },
+ "archive": {
+  "message": "보관함"
+ },
+ "archiveAction": {
+  "message": "보관"
+ },
+ "autoNameTabs": {
+  "message": "탭 $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "autoNameWindow": {
+  "message": "창 $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "background": {
+  "message": "배경"
+ },
+ "backgroundColor": {
+  "message": "색상"
+ },
+ "backgroundImage": {
+  "message": "이미지"
+ },
+ "backgroundTint": {
+  "message": "색조"
+ },
+ "backupNow": {
+  "message": "지금 백업"
+ },
+ "backup_accept_suggestion": {
+  "message": "제안 수락"
+ },
+ "backup_before_restore": {
+  "message": "복원 전"
+ },
+ "backup_bookmarks_imported": {
+  "message": "북마크 가져오기"
+ },
+ "backup_bulk_move_to_trash": {
+  "message": "일괄 삭제 전"
+ },
+ "backup_cleanup_by_rules": {
+  "message": "규칙 정리"
+ },
+ "backup_daily": {
+  "message": "매일"
+ },
+ "backup_delete_empty_groups": {
+  "message": "빈 그룹 정리"
+ },
+ "backup_empty_trash": {
+  "message": "휴지통 비우기"
+ },
+ "backup_import_onetab": {
+  "message": "OneTab 가져오기"
+ },
+ "backup_manual": {
+  "message": "수동"
+ },
+ "backup_merge": {
+  "message": "병합"
+ },
+ "backup_move_to_trash": {
+  "message": "휴지통으로 이동"
+ },
+ "backup_organize": {
+  "message": "AI 편집"
+ },
+ "backup_readingList_imported": {
+  "message": "읽기 목록 가져오기"
+ },
+ "backup_resolve_conflict": {
+  "message": "충돌 해결"
+ },
+ "backup_restore_trash_tab": {
+  "message": "휴지통에서 탭 복원"
+ },
+ "backup_undo_organize": {
+  "message": "AI 편집 실행 취소"
+ },
+ "backups": {
+  "message": "백업"
+ },
+ "batchDelay": {
+  "message": "배치 간 대기 시간(ms)"
+ },
+ "batchSize": {
+  "message": "배치 크기"
+ },
+ "bookmarks": {
+  "message": "북마크"
+ },
+ "bulkOpen": {
+  "message": "탭 여러 개 열기"
+ },
+ "byFolder": {
+  "message": "폴더별 그룹"
+ },
+ "cancel": {
+  "message": "취소"
+ },
+ "chartLegend": {
+  "message": "저장됨 · 열림 · 날짜 없이 가져옴: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "chooseImage": {
+  "message": "이미지 선택…"
+ },
+ "cleanEmptyGroups": {
+  "message": "빈 그룹 삭제"
+ },
+ "cleanup": {
+  "message": "정리"
+ },
+ "clearFilters": {
+  "message": "필터 해제"
+ },
+ "clearSelection": {
+  "message": "선택 해제"
+ },
+ "closePanel": {
+  "message": "패널 닫기"
+ },
+ "close": {
+  "message": "닫기"
+ },
+ "cmdOpenLibrary": {
+  "message": "Raf 라이브러리 열기"
+ },
+ "cmdSaveWindow": {
+  "message": "이 창 저장"
+ },
+ "color": {
+  "message": "색상"
+ },
+ "colorHint": {
+  "message": "브라우저 탭 그룹 색상"
+ },
+ "color_blue": {
+  "message": "파랑"
+ },
+ "color_cyan": {
+  "message": "청록"
+ },
+ "color_green": {
+  "message": "초록"
+ },
+ "color_grey": {
+  "message": "회색"
+ },
+ "color_orange": {
+  "message": "주황"
+ },
+ "color_pink": {
+  "message": "분홍"
+ },
+ "color_purple": {
+  "message": "보라"
+ },
+ "color_red": {
+  "message": "빨강"
+ },
+ "color_yellow": {
+  "message": "노랑"
+ },
+ "colors": {
+  "message": "색상"
+ },
+ "commands": {
+  "message": "명령"
+ },
+ "compact": {
+  "message": "간결하게"
+ },
+ "confirmCleanup": {
+  "message": "정리: 빈 페이지 $P1$개, 중복 $P2$개. 적용할까요?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "confirmConflict": {
+  "message": "“$P1$”을(를) 적용할까요? 충돌 사본은 conflicts/ 아래에 보관됩니다.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmDeleteEmpty_one": {
+  "message": "백업한 후 빈 그룹 $P1$개를 영구 삭제할까요?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmDeleteEmpty_other": {
+  "message": "백업한 후 빈 그룹 $P1$개를 영구 삭제할까요?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmDeleteFolder": {
+  "message": "“$P1$” 폴더를 삭제할까요?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmEmptyTrash": {
+  "message": "휴지통의 파일을 영구 삭제할까요?"
+ },
+ "confirmImportLinks": {
+  "message": "링크 $P1$개를 “$P2$”(으)로 가져옵니다. 계속할까요?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "confirmOpenTabs_one": {
+  "message": "탭 $P1$개를 엽니다. 계속할까요?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmOpenTabs_other": {
+  "message": "탭 $P1$개를 엽니다. 계속할까요?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmRestoreBackup": {
+  "message": "현재 상태를 먼저 백업합니다. 이 백업을 복원할까요?"
+ },
+ "confirmTrashGroup": {
+  "message": "이 그룹을 휴지통으로 이동할까요?"
+ },
+ "confirmTrashGroups_one": {
+  "message": "그룹 $P1$개를 휴지통으로 이동할까요?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmTrashGroups_other": {
+  "message": "그룹 $P1$개를 휴지통으로 이동할까요?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmTrashNamed": {
+  "message": "“$P1$”을(를) 휴지통으로 이동할까요?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmTrashTabs_one": {
+  "message": "탭 $P1$개를 휴지통으로 이동할까요?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmTrashTabs_other": {
+  "message": "탭 $P1$개를 휴지통으로 이동할까요?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmUndoEdit": {
+  "message": "이 편집을 실행 취소할까요?"
+ },
+ "conflictCopy": {
+  "message": "충돌 사본"
+ },
+ "conflictKeepBoth": {
+  "message": "둘 다 유지"
+ },
+ "conflictKeepLeft": {
+  "message": "왼쪽 유지"
+ },
+ "conflictKeepRight": {
+  "message": "오른쪽 유지"
+ },
+ "conflictMerge": {
+  "message": "탭 기준으로 병합"
+ },
+ "conflictOriginal": {
+  "message": "원본 파일"
+ },
+ "convertToGroup": {
+  "message": "그룹으로 변환"
+ },
+ "copyLinks": {
+  "message": "링크 복사"
+ },
+ "customColor": {
+  "message": "사용자 지정 색상"
+ },
+ "delete": {
+  "message": "삭제"
+ },
+ "deleteAll": {
+  "message": "모두 삭제"
+ },
+ "deletedEmpty_one": {
+  "message": "빈 그룹 $P1$개를 영구 삭제했습니다.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "deletedEmpty_other": {
+  "message": "빈 그룹 $P1$개를 영구 삭제했습니다.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "details": {
+  "message": "세부 정보"
+ },
+ "domainExcluded": {
+  "message": "$P1$ 도메인을 Raf에서 제외했습니다.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "downloadHtml": {
+  "message": "HTML로 다운로드"
+ },
+ "dueDate": {
+  "message": "기한"
+ },
+ "durationMinutes": {
+  "message": "기간(분)"
+ },
+ "editNote": {
+  "message": "메모 추가/편집"
+ },
+ "editTab": {
+  "message": "탭 편집"
+ },
+ "editTitleAddress": {
+  "message": "제목/주소 편집"
+ },
+ "emptyGroupsCount": {
+  "message": "빈 그룹($P1$)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "emptyTrash": {
+  "message": "휴지통 비우기"
+ },
+ "errAction": {
+  "message": "알 수 없는 작업입니다"
+ },
+ "errFormat": {
+  "message": "알 수 없는 형식입니다"
+ },
+ "errFutureDate": {
+  "message": "미래 날짜를 선택하세요."
+ },
+ "errGroupEmpty": {
+  "message": "이 그룹이 비어 있어 열 항목이 없습니다."
+ },
+ "errHelper": {
+  "message": "도우미 오류"
+ },
+ "errHelperDisconnected": {
+  "message": "도우미와의 연결이 끊어졌습니다"
+ },
+ "errHelperNoResponse": {
+  "message": "도우미가 응답하지 않습니다"
+ },
+ "errInvalidDate": {
+  "message": "잘못된 날짜입니다"
+ },
+ "errLive": {
+  "message": "창을 연결하지 못했습니다"
+ },
+ "errLockedDelete": {
+  "message": "잠긴 그룹에서는 탭을 제거할 수 없습니다."
+ },
+ "errLockedMove": {
+  "message": "잠긴 그룹에서는 탭을 이동할 수 없습니다."
+ },
+ "errMaxTabs": {
+  "message": "한 번에 최대 $P1$개의 탭을 열 수 있습니다.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errNoDomain": {
+  "message": "이 페이지에는 도메인 이름이 없습니다."
+ },
+ "errNotVerified": {
+  "message": "파일을 확인하지 못해 탭을 그대로 열어 두었습니다."
+ },
+ "errNothingToImport": {
+  "message": "가져올 항목이 없습니다."
+ },
+ "errNothingToUndo": {
+  "message": "실행 취소할 저장 내역이 없습니다."
+ },
+ "errOpenLimit": {
+  "message": "한 번에 열 수 있는 최대 탭 수를 초과했습니다."
+ },
+ "errReminder": {
+  "message": "알림을 읽지 못했습니다: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errRuleFormat": {
+  "message": "규칙 형식: 도메인 | 폴더 ID"
+ },
+ "errSavePartial": {
+  "message": "저장하지 못했습니다. 불완전한 그룹 $P1$개가 남아 있습니다. $P2$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "errSaveRollbackFailed": {
+  "message": "저장하지 못했고 되돌리기도 실패했습니다: $P1$. $P2$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "errSaveRolledBack": {
+  "message": "불완전한 저장을 되돌렸습니다. $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errSelectTwo": {
+  "message": "그룹을 두 개 이상 선택하세요."
+ },
+ "errSnooze": {
+  "message": "알림을 설정하지 못했습니다"
+ },
+ "errSplitNeedsTwo": {
+  "message": "그룹을 나누려면 탭이 두 개 이상 필요합니다."
+ },
+ "errSplitNoSecond": {
+  "message": "분리할 두 번째 부분이 없습니다."
+ },
+ "errSplitPick": {
+  "message": "새 그룹으로 옮길 탭을 선택하세요."
+ },
+ "errSavedGroupMissing": {
+  "message": "이 저장된 그룹을 더 이상 사용할 수 없습니다."
+ },
+ "errSavedTabChanged": {
+  "message": "선택한 탭이 변경되었거나 더 이상 사용할 수 없습니다. 작성 중인 내용은 그대로 남아 있습니다."
+ },
+ "errSavedEditConflict": {
+  "message": "편집한 항목이 다른 곳에서 변경되었습니다. 작성 중인 내용은 그대로 남아 있습니다. 닫기 전에 복사한 다음 편집기를 다시 열어 최신 값을 확인하세요."
+ },
+ "errTabMissing": {
+  "message": "탭이 더 이상 그룹에 없어 목록을 새로 고쳤습니다."
+ },
+ "errMovedTabStillInSource": {
+  "message": "이동한 탭이 원본 그룹에 남아 있습니다."
+ },
+ "errDeleteDataMigration": {
+  "message": "모든 데이터 삭제를 준비하지 못했습니다: $1"
+ },
+ "errTabNotFound": {
+  "message": "탭을 찾을 수 없습니다."
+ },
+ "errTabNotOpened": {
+  "message": "탭을 열지 못해 항목을 그대로 두었습니다."
+ },
+ "errUnopenable": {
+  "message": "브라우저에서 이 주소를 열 수 없습니다: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errWindowNotFound": {
+  "message": "창을 찾을 수 없습니다"
+ },
+ "exportHtml": {
+  "message": "HTML 내보내기"
+ },
+ "extDescription": {
+  "message": "탭을 선반에 올려 두세요. 한 번에 저장하고, 몇 초 만에 찾고, 대기 상태로 다시 엽니다. 계정, 서버, 원격 측정이 없습니다."
+ },
+ "extName": {
+  "message": "Raf"
+ },
+ "folder": {
+  "message": "폴더"
+ },
+ "folderAction": {
+  "message": "폴더 작업"
+ },
+ "folderName": {
+  "message": "폴더 이름"
+ },
+ "folderOrder": {
+  "message": "폴더 순서"
+ },
+ "folders": {
+  "message": "폴더"
+ },
+ "format": {
+  "message": "형식"
+ },
+ "from": {
+  "message": "시작"
+ },
+ "groupDetails": {
+  "message": "그룹 세부 정보"
+ },
+ "groupMarks": {
+  "message": "그룹 표시"
+ },
+ "groupName": {
+  "message": "그룹 이름"
+ },
+ "groupNote": {
+  "message": "그룹 메모"
+ },
+ "imageDim": {
+  "message": "이미지 어둡게"
+ },
+ "import": {
+  "message": "가져오기"
+ },
+ "importHelp": {
+  "message": "Raf, Session Buddy, Toby JSON 내보내기 파일이나 OneTab 텍스트 파일을 선택하세요. 내보낸 내용을 붙여넣거나 북마크 또는 읽기 목록을 가져올 수도 있습니다."
+ },
+ "errImportFileLimit": {
+  "message": "가져오기 파일은 파일당 10MB, 전체 100MB로 제한됩니다."
+ },
+ "errImportHelperLimit": {
+  "message": "이 가져오기는 도우미의 메시지 크기 제한을 초과합니다."
+ },
+ "libraryKeyboardShortcuts": {
+  "message": "라이브러리 단축키. /는 검색창으로 이동, Esc는 검색어 지우기, j/k 또는 ↓/↑는 그룹 간 이동, Enter는 선택한 그룹 펼치기/접기, o는 해당 그룹의 탭 열기입니다."
+ },
+ "importOneTab": {
+  "message": "OneTab 가져오기"
+ },
+ "importPlaceholder": {
+  "message": "주소 | 제목"
+ },
+ "importSection": {
+  "message": "가져오기"
+ },
+ "importTitle": {
+  "message": "데이터 가져오기"
+ },
+ "importance": {
+  "message": "중요도"
+ },
+ "importanceHint": {
+  "message": "1~5 (5가 가장 중요)"
+ },
+ "importedOn": {
+  "message": "$P1$에 가져옴",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "inTrash": {
+  "message": "휴지통 대기 중: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "justNow": {
+  "message": "방금"
+ },
+ "keep": {
+  "message": "유지"
+ },
+ "kind": {
+  "message": "유형"
+ },
+ "kind_article": {
+  "message": "기사"
+ },
+ "kind_document": {
+  "message": "문서"
+ },
+ "kind_other": {
+  "message": "기타"
+ },
+ "kind_shopping": {
+  "message": "쇼핑"
+ },
+ "kind_social": {
+  "message": "소셜"
+ },
+ "kind_tool": {
+  "message": "도구"
+ },
+ "kind_video": {
+  "message": "동영상"
+ },
+ "language": {
+  "message": "언어"
+ },
+ "languageAuto": {
+  "message": "브라우저 언어"
+ },
+ "lastBackup": {
+  "message": "마지막 백업: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "lastOpenedTooltip_one": {
+  "message": "마지막으로 연 시간: $P2$ · $P1$회 열림",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "lastOpenedTooltip_other": {
+  "message": "마지막으로 연 시간: $P2$ · $P1$회 열림",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "layoutFolders": {
+  "message": "폴더별"
+ },
+ "layoutTime": {
+  "message": "시간별"
+ },
+ "less": {
+  "message": "간략히"
+ },
+ "librarySummary": {
+  "message": "라이브러리 요약"
+ },
+ "liveBind": {
+  "message": "창에 실시간 연결"
+ },
+ "liveUnbind": {
+  "message": "실시간 연결 해제"
+ },
+ "liveWindow": {
+  "message": "실시간 창"
+ },
+ "loading": {
+  "message": "불러오는 중…"
+ },
+ "localFile": {
+  "message": "(로컬 파일)"
+ },
+ "lock": {
+  "message": "잠금"
+ },
+ "locked": {
+  "message": "잠김"
+ },
+ "matchCase": {
+  "message": "대/소문자 구분"
+ },
+ "menu_exclude": {
+  "message": "이 사이트를 Raf에서 제외"
+ },
+ "menu_group": {
+  "message": "이 탭 그룹 저장"
+ },
+ "menu_left": {
+  "message": "왼쪽 탭 저장"
+ },
+ "menu_library": {
+  "message": "Raf 라이브러리 열기"
+ },
+ "menu_link": {
+  "message": "Raf에 링크 추가"
+ },
+ "menu_other": {
+  "message": "이 탭 외 모두 저장"
+ },
+ "menu_panel": {
+  "message": "사이드 패널에서 열기"
+ },
+ "menu_right": {
+  "message": "오른쪽 탭 저장"
+ },
+ "menu_selected": {
+  "message": "선택한 탭 저장"
+ },
+ "menu_tab": {
+  "message": "이 탭 저장"
+ },
+ "menu_window": {
+  "message": "이 창 저장"
+ },
+ "merge": {
+  "message": "병합"
+ },
+ "mergeGroups": {
+  "message": "그룹 병합"
+ },
+ "mergedDefault": {
+  "message": "병합된 그룹"
+ },
+ "mergedName": {
+  "message": "병합된 그룹 이름"
+ },
+ "more": {
+  "message": "더보기"
+ },
+ "moreCount": {
+  "message": "더보기($P1$)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "moreOptions": {
+  "message": "옵션 더보기"
+ },
+ "mostOpenedSites": {
+  "message": "가장 많이 연 사이트"
+ },
+ "mostOpenedTabs": {
+  "message": "가장 많이 연 탭"
+ },
+ "moveSelectedToFolder": {
+  "message": "선택한 그룹을 폴더로 이동"
+ },
+ "moveToFolder": {
+  "message": "폴더로 이동"
+ },
+ "moveToTrash": {
+  "message": "휴지통으로 이동"
+ },
+ "nGroups_few": {
+  "message": "그룹 $P1$개",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_many": {
+  "message": "그룹 $P1$개",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_one": {
+  "message": "그룹 $P1$개",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_other": {
+  "message": "그룹 $P1$개",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_two": {
+  "message": "그룹 $P1$개",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_zero": {
+  "message": "그룹 $P1$개",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nInvalid_one": {
+  "message": "잘못된 주소 $P1$개",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nInvalid_other": {
+  "message": "잘못된 주소 $P1$개",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nOpens_one": {
+  "message": "$P1$회 열림",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nOpens_other": {
+  "message": "$P1$회 열림",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nOps_one": {
+  "message": "작업 $P1$개",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nOps_other": {
+  "message": "작업 $P1$개",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_few": {
+  "message": "사이트 $P1$개",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_many": {
+  "message": "사이트 $P1$개",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_one": {
+  "message": "사이트 $P1$개",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_other": {
+  "message": "사이트 $P1$개",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_two": {
+  "message": "사이트 $P1$개",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_zero": {
+  "message": "사이트 $P1$개",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_few": {
+  "message": "탭 $P1$개",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_many": {
+  "message": "탭 $P1$개",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_one": {
+  "message": "탭 $P1$개",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_other": {
+  "message": "탭 $P1$개",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_two": {
+  "message": "탭 $P1$개",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_zero": {
+  "message": "탭 $P1$개",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTimes_one": {
+  "message": "$P1$회",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTimes_other": {
+  "message": "$P1$회",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "name": {
+  "message": "이름"
+ },
+ "named": {
+  "message": "이름 있는 항목만"
+ },
+ "never": {
+  "message": "없음"
+ },
+ "newFolder": {
+  "message": "새 폴더"
+ },
+ "newestFirst": {
+  "message": "최신순"
+ },
+ "newestOneTab": {
+  "message": "최신: OneTab #$P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "noColor": {
+  "message": "색상 없음"
+ },
+ "noData": {
+  "message": "아직 데이터가 없습니다."
+ },
+ "noDate": {
+  "message": "날짜 없음"
+ },
+ "noDateHeading": {
+  "message": "날짜 없음"
+ },
+ "noDateImported": {
+  "message": "날짜 없음($P1$에 가져옴)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "noEmptyGroups": {
+  "message": "빈 그룹이 없습니다."
+ },
+ "noFolder": {
+  "message": "폴더 없음"
+ },
+ "none": {
+  "message": "없음"
+ },
+ "note": {
+  "message": "메모"
+ },
+ "noteForAi": {
+  "message": "AI용 메모"
+ },
+ "nothingToClean": {
+  "message": "정리할 빈 페이지나 중복이 없습니다."
+ },
+ "noticeSaveFailed": {
+  "message": "저장하지 못했습니다: $P1$. 도우미 프로그램에 연결할 수 없으면 설치 가이드의 doctor 단계를 실행하세요.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "noticeWelcome": {
+  "message": "Raf에 오신 것을 환영합니다. 툴바 버튼으로 열려 있는 탭을 저장하고, 아이콘을 우클릭하거나 Alt+Shift+K로 라이브러리를 엽니다."
+ },
+ "oldest": {
+  "message": "가장 오래됨: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "oldestFirst": {
+  "message": "오래된순"
+ },
+ "oldestPending": {
+  "message": "가장 오래 대기 중: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "oneTabImport": {
+  "message": "OneTab 가져오기"
+ },
+ "oneTabOrder": {
+  "message": "OneTab 위치 $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "open": {
+  "message": "열기"
+ },
+ "openAll": {
+  "message": "모두 열기"
+ },
+ "openCountNote": {
+  "message": "열기 횟수는 Raf를 통해 연 탭만 기록됩니다."
+ },
+ "openDiscarded": {
+  "message": "대기 탭으로 열기(클릭 시 로드)"
+ },
+ "openInNewWindow": {
+  "message": "새 창에서 열기"
+ },
+ "openSelected": {
+  "message": "선택 항목 열기"
+ },
+ "openingProgress_other": {
+  "message": "여는 중 $P1$ / $P2$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "opsApplied_one": {
+  "message": "작업 $P1$개 적용됨",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "opsApplied_other": {
+  "message": "작업 $P1$개 적용됨",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "order": {
+  "message": "순서"
+ },
+ "otherSite": {
+  "message": "(기타)"
+ },
+ "pageTitle": {
+  "message": "Raf · 라이브러리"
+ },
+ "paletteGroup": {
+  "message": "그룹: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "paletteSearch": {
+  "message": "명령 또는 그룹 검색"
+ },
+ "partNumber": {
+  "message": "부분 번호"
+ },
+ "partTotal": {
+  "message": "전체 부분 수"
+ },
+ "pendingCleanup": {
+  "message": "정리 대기 중: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "permissionDenied": {
+  "message": "권한이 허용되지 않았습니다"
+ },
+ "pin": {
+  "message": "고정"
+ },
+ "plainList": {
+  "message": "단순 목록"
+ },
+ "preview": {
+  "message": "미리보기"
+ },
+ "quick": {
+  "message": "빠른"
+ },
+ "range12m": {
+  "message": "12개월"
+ },
+ "range30d": {
+  "message": "30일"
+ },
+ "range7d": {
+  "message": "7일"
+ },
+ "readingList": {
+  "message": "읽기 목록"
+ },
+ "readingListUnsupported": {
+  "message": "이 브라우저에는 읽기 목록이 없습니다."
+ },
+ "reason_blank_page": {
+  "message": "빈 페이지"
+ },
+ "reason_dead_link": {
+  "message": "깨진 링크"
+ },
+ "reason_duplicates": {
+  "message": "중복"
+ },
+ "reason_other": {
+  "message": "기타"
+ },
+ "reason_stale": {
+  "message": "오래됨"
+ },
+ "recentlyOpened": {
+  "message": "최근 연 항목"
+ },
+ "refuse": {
+  "message": "거부"
+ },
+ "reject": {
+  "message": "거절"
+ },
+ "reminderDue": {
+  "message": "알림: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "removeFromList": {
+  "message": "목록에서 제거"
+ },
+ "removeFromQuick": {
+  "message": "빠른 목록에서 제거"
+ },
+ "rename": {
+  "message": "이름 바꾸기"
+ },
+ "resizeSidebar": {
+  "message": "끌어서 메뉴 크기 조절"
+ },
+ "restore": {
+  "message": "복원"
+ },
+ "restoreBackup": {
+  "message": "이 백업 복원"
+ },
+ "restoreTab": {
+  "message": "탭 복원"
+ },
+ "richText": {
+  "message": "서식 있는 텍스트"
+ },
+ "root": {
+  "message": "최상위"
+ },
+ "rowsShown": {
+  "message": "표시할 행 수"
+ },
+ "save": {
+  "message": "저장"
+ },
+ "saveFailed": {
+  "message": "저장하지 못했습니다: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "saveOpenTabs": {
+  "message": "열린 탭 저장"
+ },
+ "savedLast": {
+  "message": "저장됨 · 최근 $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "noTabsSaved": {
+  "message": "저장된 탭이 없습니다."
+ },
+ "savedSummary": {
+  "message": "$P1$개 저장됨. $P2$개 건너뜀(고정되었거나 다시 열 수 없음).",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "savedThisWeek": {
+  "message": "이번 주 저장: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "search": {
+  "message": "검색"
+ },
+ "searchFilters": {
+  "message": "검색 필터"
+ },
+ "searchPlaceholder": {
+  "message": "제목, 주소, 메모, 폴더 검색…"
+ },
+ "selectAbove": {
+  "message": "위쪽"
+ },
+ "selectAll": {
+  "message": "전체"
+ },
+ "selectBelow": {
+  "message": "아래쪽"
+ },
+ "selectInvert": {
+  "message": "반전"
+ },
+ "selectItem": {
+  "message": "$P1$ 선택",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "selectedGroups": {
+  "message": "$P1$ 선택됨",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "selectedGroupsTabs": {
+  "message": "$P1$, $P2$ 선택됨",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "settingAddress": {
+  "message": "주소 표시"
+ },
+ "settingBackground": {
+  "message": "탭을 백그라운드에서 열기(Raf가 포커스 유지)"
+ },
+ "settingCleanupRules": {
+  "message": "빈 페이지 주소(도메인/경로, 한 줄에 하나)"
+ },
+ "settingColorMeanings": {
+  "message": "색상 의미(색상: 의미, 한 줄에 하나)"
+ },
+ "settingConfirmOpen": {
+  "message": "탭을 많이 열기 전에 확인"
+ },
+ "settingCount": {
+  "message": "보관할 스냅샷 수"
+ },
+ "settingDays": {
+  "message": "스냅샷 보관 일수"
+ },
+ "settingDiscard": {
+  "message": "대기 탭으로 열기"
+ },
+ "settingDuplicate": {
+  "message": "중복"
+ },
+ "settingExcluded": {
+  "message": "제외할 도메인(한 줄에 하나)"
+ },
+ "settingLegacy": {
+  "message": "이전 표시 보기(빠른 목록, 작업)"
+ },
+ "settingLimit": {
+  "message": "한 번에 열 수 있는 최대 탭 수"
+ },
+ "settingMinutes": {
+  "message": "자동 스냅샷(분, 0 = 사용 안 함)"
+ },
+ "settingOpenAfterSave": {
+  "message": "저장 후 라이브러리 열기"
+ },
+ "settingOpenTarget": {
+  "message": "열기 기본 대상"
+ },
+ "settingOpenThreshold": {
+  "message": "확인 기준 개수"
+ },
+ "settingRules": {
+  "message": "자동 폴더 규칙(도메인 | 폴더 ID)"
+ },
+ "settingTabDate": {
+  "message": "탭을 추가한 시간 표시"
+ },
+ "settingTracking": {
+  "message": "추적 매개변수 제거(원래 주소는 유지)"
+ },
+ "settingTrashRetention": {
+  "message": "휴지통 보관 기간"
+ },
+ "settings": {
+  "message": "설정"
+ },
+ "shareTitle": {
+  "message": "Raf에서 공유됨"
+ },
+ "showMoreTabs_one": {
+  "message": "탭 $P1$개 더 보기",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "showMoreTabs_other": {
+  "message": "탭 $P1$개 더 보기",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "siteExactOnly": {
+  "message": "정확한 도메인만"
+ },
+ "siteWithSubdomains": {
+  "message": "하위 도메인 포함"
+ },
+ "snooze": {
+  "message": "다시 알림"
+ },
+ "snoozeCustom": {
+  "message": "사용자 지정 ISO 날짜"
+ },
+ "snoozeCustomDate": {
+  "message": "사용자 지정 날짜(필요한 경우)"
+ },
+ "snoozeHour": {
+  "message": "1시간 후"
+ },
+ "snoozeMonday": {
+  "message": "월요일 09:00"
+ },
+ "snoozeTomorrow": {
+  "message": "내일 09:00"
+ },
+ "sortLastOpened": {
+  "message": "마지막으로 연 순"
+ },
+ "sortName": {
+  "message": "가나다순"
+ },
+ "sortNew": {
+  "message": "최신순"
+ },
+ "sortNewestTab": {
+  "message": "최신 탭순"
+ },
+ "sortOld": {
+  "message": "오래된순"
+ },
+ "sortOrder": {
+  "message": "정렬 순서"
+ },
+ "sortTabCount": {
+  "message": "탭 수(많은 순)"
+ },
+ "sortTopicTag": {
+  "message": "주제/태그순"
+ },
+ "sortUpdated": {
+  "message": "최근 변경순"
+ },
+ "sourceOrder": {
+  "message": "원본 위치 $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "split": {
+  "message": "나누기"
+ },
+ "splitGroup": {
+  "message": "그룹 나누기"
+ },
+ "splitPicked": {
+  "message": "이 위치만(쉼표로 구분, 비우면 고정 크기로 나눔)"
+ },
+ "splitSize": {
+  "message": "부분당 탭 수(기본값 12)"
+ },
+ "star": {
+  "message": "별표"
+ },
+ "starred": {
+  "message": "별표 표시됨"
+ },
+ "duplicateFilterHelperUpdate": {
+  "message": "중복 주소 필터를 사용하려면 Raf 도우미를 업데이트하세요."
+ },
+ "statDuplicates": {
+  "message": "중복 주소"
+ },
+ "statGroups": {
+  "message": "그룹"
+ },
+ "statNeverOpened": {
+  "message": "한 번도 안 연 항목"
+ },
+ "statSites": {
+  "message": "사이트"
+ },
+ "statStale90": {
+  "message": "90일간 열지 않음"
+ },
+ "statTabs": {
+  "message": "탭"
+ },
+ "statistics": {
+  "message": "통계"
+ },
+ "status": {
+  "message": "상태"
+ },
+ "statusDone": {
+  "message": "완료"
+ },
+ "statusInProgress": {
+  "message": "진행 중"
+ },
+ "statusToRead": {
+  "message": "읽을 예정"
+ },
+ "summary": {
+  "message": "요약"
+ },
+ "syncConflict": {
+  "message": "Syncthing 충돌"
+ },
+ "syncConflicts_one": {
+  "message": "Syncthing 충돌 $P1$건. ",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "syncConflicts_other": {
+  "message": "Syncthing 충돌 $P1$건. ",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tabFields": {
+  "message": "탭 항목"
+ },
+ "tabNote": {
+  "message": "탭 메모"
+ },
+ "tabsSavedTitle_one": {
+  "message": "탭 $P1$개 저장됨",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tabsSavedTitle_other": {
+  "message": "탭 $P1$개 저장됨",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tag": {
+  "message": "태그"
+ },
+ "tags": {
+  "message": "태그"
+ },
+ "tagsComma": {
+  "message": "태그(쉼표로 구분)"
+ },
+ "tagsHint": {
+  "message": "쉼표로 구분하세요. 기존 태그: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "target": {
+  "message": "대상"
+ },
+ "targetCollapsed": {
+  "message": "접힌 탭 그룹"
+ },
+ "targetCurrent": {
+  "message": "현재 창"
+ },
+ "targetGroup": {
+  "message": "탭 그룹"
+ },
+ "targetNew": {
+  "message": "새 창"
+ },
+ "targetPinned": {
+  "message": "고정 탭"
+ },
+ "task": {
+  "message": "작업"
+ },
+ "taskDone": {
+  "message": "완료"
+ },
+ "taskMake": {
+  "message": "작업으로 만들기"
+ },
+ "taskMarkDone": {
+  "message": "작업 완료로 표시"
+ },
+ "taskPending": {
+  "message": "대기 중"
+ },
+ "taskRemove": {
+  "message": "작업 제거"
+ },
+ "theme": {
+  "message": "테마"
+ },
+ "themeAuto": {
+  "message": "자동"
+ },
+ "themeDark": {
+  "message": "어둡게"
+ },
+ "themeLight": {
+  "message": "밝게"
+ },
+ "thisWeek": {
+  "message": "이번 주"
+ },
+ "time": {
+  "message": "시간"
+ },
+ "timeChart": {
+  "message": "타임라인 차트"
+ },
+ "timeRange": {
+  "message": "기간"
+ },
+ "title": {
+  "message": "제목"
+ },
+ "titleKeep": {
+  "message": "유지"
+ },
+ "titleToggleHint": {
+  "message": "클릭하여 탭을 표시하거나 숨깁니다. 탭을 열려면 “모두 열기”를 사용하세요."
+ },
+ "titleUpdate": {
+  "message": "업데이트"
+ },
+ "to": {
+  "message": "종료"
+ },
+ "toTrash": {
+  "message": "휴지통"
+ },
+ "topSavedSitesFirst": {
+  "message": "가장 많이 저장한 사이트 · 상위 $P1$개",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "topSavedSitesN": {
+  "message": "가장 많이 저장한 사이트 상위 $P1$개",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "topic": {
+  "message": "주제"
+ },
+ "topicAndPart": {
+  "message": "주제 및 부분"
+ },
+ "topics": {
+  "message": "주제"
+ },
+ "totalSize": {
+  "message": "전체 크기: $P1$KB",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "totalTabsLast": {
+  "message": "전체 탭 · 최근 $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "trash30": {
+  "message": "30일 후 영구 삭제"
+ },
+ "trashAll": {
+  "message": "모두 휴지통으로 이동"
+ },
+ "trashNever": {
+  "message": "삭제 안 함"
+ },
+ "trashSearch": {
+  "message": "휴지통에서 제목 또는 주소 검색…"
+ },
+ "unarchive": {
+  "message": "보관함에서 제거"
+ },
+ "undo": {
+  "message": "실행 취소"
+ },
+ "undoDone": {
+  "message": "마지막 저장을 취소하고 탭을 다시 열었습니다."
+ },
+ "undoLastSave": {
+  "message": "마지막 저장 취소"
+ },
+ "undoneAt": {
+  "message": "취소됨: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "unlock": {
+  "message": "잠금 해제"
+ },
+ "unnamedGroup": {
+  "message": "이름 없는 그룹: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "unstar": {
+  "message": "별표 해제"
+ },
+ "upcomingReminders": {
+  "message": "예정된 알림: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "view": {
+  "message": "보기"
+ },
+ "viewAll": {
+  "message": "전체"
+ },
+ "viewArchive": {
+  "message": "보관함"
+ },
+ "viewCleanup": {
+  "message": "삭제 대기"
+ },
+ "viewEmpty": {
+  "message": "빈 그룹"
+ },
+ "viewQuick": {
+  "message": "빠른 목록"
+ },
+ "viewSites": {
+  "message": "사이트"
+ },
+ "viewStarred": {
+  "message": "별표"
+ },
+ "viewTasks": {
+  "message": "작업"
+ },
+ "viewTimeline": {
+  "message": "스냅샷"
+ },
+ "viewTrash": {
+  "message": "휴지통"
+ },
+ "wholeWord": {
+  "message": "단어 단위로 일치"
+ },
+ "willOpenTabs_one": {
+  "message": "탭 $P1$개를 엽니다.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "willOpenTabs_other": {
+  "message": "탭 $P1$개를 엽니다.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "window": {
+  "message": "창"
+ },
+ "withNotes": {
+  "message": "메모 있음"
+ },
+ "youtubeGranted": {
+  "message": "YouTube 권한이 허용되었습니다"
+ },
+ "youtubePermission": {
+  "message": "YouTube 재생 위치 저장 허용"
+ },
+ "collapseAll": {
+  "message": "모두 접기"
+ },
+ "expandAll": {
+  "message": "모두 펼치기"
+ },
+ "density": {
+  "message": "밀도"
+ },
+ "comfortable": {
+  "message": "여유 있게"
+ },
+ "aiAgentTools": {
+  "message": "AI 에이전트 도구"
+ },
+ "searchFolders": {
+  "message": "폴더 검색"
+ },
+ "toggleFolder": {
+  "message": "폴더 펼치기/접기"
+ },
+ "searchTags": {
+  "message": "태그 검색"
+ },
+ "showAll": {
+  "message": "모두 보기"
+ },
+ "showLess": {
+  "message": "간략히 보기"
+ },
+ "backupBroken": {
+  "message": "손상된 백업($1). 복원할 수 없습니다."
+ },
+ "undoIncomplete": {
+  "message": "실행 취소가 완료되지 않았습니다. $1개 열림, $2개 남음. 다시 시도하려면 실행 취소를 한 번 더 누르세요."
+ },
+ "menu_sleepOther": {
+  "message": "다른 탭을 대기 상태로 전환"
+ },
+ "sleepResult": {
+  "message": "탭 $1개를 대기 상태로 전환했습니다."
+ },
+ "errHelperPermission": {
+  "message": "Raf가 로컬 도우미에 연결하려면 권한이 필요합니다."
+ },
+ "errInvalidRequest": {
+  "message": "잘못된 Raf 요청입니다."
+ },
+ "browserDataOnly": {
+  "message": "이 작업은 브라우저 저장소에서만 사용할 수 있습니다."
+ },
+ "settingsGeneral": {
+  "message": "일반"
+ },
+ "settingsOpening": {
+  "message": "탭 열기"
+ },
+ "settingsStorage": {
+  "message": "저장소 및 동기화"
+ },
+ "settingsAi": {
+  "message": "AI"
+ },
+ "settingsPrivacy": {
+  "message": "개인정보 보호"
+ },
+ "settingsAdvanced": {
+  "message": "고급"
+ },
+ "storageMode": {
+  "message": "데이터 저장 위치"
+ },
+ "browserStorage": {
+  "message": "이 브라우저"
+ },
+ "helperStorage": {
+  "message": "로컬 도우미"
+ },
+ "storageModeHelp": {
+  "message": "저장소를 전환해도 각 라이브러리는 그대로 유지됩니다. 라이브러리를 옮기려면 내보내기 후 저장소를 전환하고 파일을 가져오세요."
+ },
+ "persistenceGranted": {
+  "message": "브라우저가 영구 저장소를 허용했습니다."
+ },
+ "persistenceUnavailable": {
+  "message": "브라우저가 영구 저장소를 허용하지 않았습니다."
+ },
+ "browserUninstall": {
+  "message": "Raf를 제거하면 브라우저 데이터가 삭제됩니다. Raf를 제거하거나 데이터를 삭제하기 전에 라이브러리를 내보내세요."
+ },
+ "exportReminder": {
+  "message": "마지막으로 내보낸 지 2주 이상 지났거나 아직 내보낸 적이 없습니다."
+ },
+ "exportData": {
+  "message": "라이브러리 내보내기(JSON)"
+ },
+ "importData": {
+  "message": "파일 가져오기"
+ },
+ "deleteAllData": {
+  "message": "모든 데이터 삭제"
+ },
+ "typeDelete": {
+  "message": "브라우저 라이브러리와 스냅샷, 휴지통, 백업이 영구 삭제됩니다. 사본을 보관하려면 먼저 라이브러리를 내보내세요. 확인하려면 DELETE를 입력하세요."
+ },
+ "reconnectHelper": {
+  "message": "도우미 다시 연결"
+ },
+ "testConnection": {
+  "message": "연결 테스트"
+ },
+ "helperConnected": {
+  "message": "로컬 도우미가 연결되었습니다."
+ },
+ "helperInstallWhere": {
+  "message": "Raf 프로젝트 폴더에서 이 명령을 실행하세요."
+ },
+ "operatingSystem": {
+  "message": "운영 체제"
+ },
+ "copyCommand": {
+  "message": "명령 복사"
+ },
+ "consentTitle": {
+  "message": "Raf가 탭을 저장하는 방식"
+ },
+ "consentClosesTabs": {
+  "message": "열린 탭을 저장하면 탭이 닫히며, 마지막 저장은 취소할 수 있습니다."
+ },
+ "consentSavedTabs": {
+  "message": "탭을 저장하면 Raf가 탭의 주소, 제목, 탭 그룹을 기록합니다."
+ },
+ "consentSnapshots": {
+  "message": "자동 창 스냅샷은 선택 사항입니다. 사용하면 Raf가 일반 창에 열려 있는 탭의 주소와 제목도 기록합니다."
+ },
+ "consentBrowserLocation": {
+  "message": "라이브러리는 이 브라우저에 보관됩니다. Raf를 제거하면 삭제됩니다. 사본을 보관하려면 라이브러리를 내보내세요."
+ },
+ "consentHelperLocation": {
+  "message": "로컬 도우미는 라이브러리를 이 기기의 폴더에 저장합니다. 사본을 보관하려면 라이브러리를 내보낼 수 있습니다."
+ },
+ "consentLocalOnly": {
+  "message": "Raf는 이 데이터를 인터넷으로 전송하지 않습니다."
+ },
+ "automaticSnapshots": {
+  "message": "자동 창 스냅샷"
+ },
+ "agreeAndStart": {
+  "message": "동의하고 시작"
+ },
+ "withdrawConsent": {
+  "message": "동의 철회"
+ },
+ "reviewConsent": {
+  "message": "검토 후 동의"
+ },
+ "existingConsentNotice": {
+  "message": "Raf는 기존 라이브러리와 스냅샷 설정을 유지합니다. 설정 → 개인정보 보호에서 탭 접근 권한을 관리할 수 있습니다."
+ },
+ "backToLibrary": {
+  "message": "라이브러리로 돌아가기"
+ },
+ "emptyLibrary": {
+  "message": "라이브러리가 비어 있습니다."
+ },
+ "saveThisWindow": {
+  "message": "이 창 저장"
+ },
+ "importFromOneTab": {
+  "message": "OneTab에서 가져오기"
+ },
+ "invalidRafExport": {
+  "message": "올바른 Raf 내보내기 파일이 아닙니다."
+ },
+ "rafExportReady": {
+  "message": "Raf 내보내기 파일을 선택했습니다."
+ },
+ "errStorageChanged": {
+  "message": "저장 위치가 변경되었습니다. 라이브러리를 다시 열고 다시 시도하세요."
+ },
+ "helperBrowser": {
+  "message": "브라우저"
+ },
+ "exportScope": {
+  "message": "JSON 파일에는 라이브러리의 그룹, 폴더, 설정이 포함됩니다. 스냅샷, 휴지통, 백업 기록은 원래 저장소에 남습니다."
+ },
+ "errHelperNotFound": {
+  "message": "이 브라우저에 도우미가 설치되어 있지 않습니다. 설정의 저장소 및 동기화를 확인하세요."
+ },
+ "errHelperForbidden": {
+  "message": "도우미가 이 확장 프로그램을 허용하지 않습니다. 이 브라우저에 다시 등록하세요."
+ },
+ "errHelperOnly": {
+  "message": "이 작업에는 로컬 도우미가 필요합니다."
+ },
+ "errImportTooLarge": {
+  "message": "파일이 150MB를 초과합니다."
+ },
+ "importTextLabel": {
+  "message": "가져올 텍스트"
+ },
+ "sidebarFilters": {
+  "message": "폴더 및 필터"
+ },
+ "youtubeRevoke": {
+  "message": "YouTube 권한 제거"
+ },
+ "searchLimited": {
+  "message": "일치하는 그룹 중 처음 500개만 표시합니다."
+ },
+ "emptySearch": {
+  "message": "검색어나 필터와 일치하는 항목이 없습니다."
+ },
+ "emptyStarred": {
+  "message": "별표 표시한 그룹이 아직 없습니다."
+ },
+ "emptyArchive": {
+  "message": "보관함이 비어 있습니다."
+ },
+ "emptyTopics": {
+  "message": "아직 주제가 없습니다."
+ },
+ "emptyFolder": {
+  "message": "이 폴더가 비어 있습니다."
+ },
+ "emptyView": {
+  "message": "아직 항목이 없습니다."
+ },
+ "mirrorTitle": {
+  "message": "Markdown 폴더 동기화"
+ },
+ "mirrorHelp": {
+  "message": "Raf가 그룹과 폴더를 선택한 폴더와 양방향으로 동기화합니다. 이 폴더를 여러 기기에서 공유할 수 있습니다."
+ },
+ "mirrorChoose": {
+  "message": "폴더 선택"
+ },
+ "mirrorSync": {
+  "message": "지금 동기화"
+ },
+ "mirrorReconnect": {
+  "message": "폴더 다시 연결"
+ },
+ "mirrorStop": {
+  "message": "동기화 중지"
+ },
+ "mirrorUnsupported": {
+  "message": "이 브라우저는 폴더 쓰기를 지원하지 않습니다. 대신 내보내기를 사용하세요. Brave에서는 brave://flags/#file-system-access-api를 사용 설정하고 다시 시작하세요."
+ },
+ "mirrorNeedsPermission": {
+  "message": "브라우저가 “$P1$”에 대한 권한을 다시 요청합니다.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorFolder": {
+  "message": "폴더: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorSynced": {
+  "message": "$P2$에 “$P1$”와(과) 동기화했습니다.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "mirrorConflicts": {
+  "message": "충돌: $P1$($P2$).",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "mirrorCorrupt": {
+  "message": "이 폴더의 동기화 상태 파일이 손상되었습니다. 변경된 내용은 없습니다."
+ },
+ "mirrorEmpty": {
+  "message": "라이브러리나 폴더에서 그룹을 찾지 못했습니다. 데이터를 보호하기 위해 동기화를 중지했습니다."
+ },
+ "mirrorIncomingTrashed": {
+  "message": "가져오거나 업데이트함: $P1$. 휴지통으로 이동: $P2$.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "mirrorConflictCount": {
+  "message": "충돌: $P1$.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorSkipped": {
+  "message": "건너뛴 파일: $P1$($P2$).",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "mirrorMassDelete": {
+  "message": "폴더에서 그룹 $P1$개가 삭제되었습니다. Raf에서 휴지통으로 이동하려면 확인하세요.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorAllowDeletes": {
+  "message": "삭제 확인"
+ },
+ "conflictCopyName": {
+  "message": "$P1$(충돌 사본)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorChanged": {
+  "message": "동기화 중 라이브러리나 폴더가 변경되었습니다. 동기화를 다시 실행하세요."
+ },
+ "viewOpenTabs": {
+  "message": "열린 탭"
+ },
+ "searchOpenTabs": {
+  "message": "열린 탭 검색…"
+ },
+ "searchOpenTabsWithNotes": {
+  "message": "제목, 주소, 메모 검색…"
+ },
+ "emptyOpenTabs": {
+  "message": "열린 탭이 없습니다."
+ },
+ "openWindowNumber": {
+  "message": "창 $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "saveWindow": {
+  "message": "창 저장"
+ },
+ "duplicateOpenTab": {
+  "message": "중복"
+ },
+ "closeOpenTab": {
+  "message": "탭 닫기: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "untitledOpenTab": {
+  "message": "제목 없는 탭"
+ },
+ "copyAs": {
+  "message": "다른 형식으로 복사…"
+ },
+ "downloadAs": {
+  "message": "다른 형식으로 다운로드…"
+ },
+ "copyExport": {
+  "message": "복사"
+ },
+ "downloadExport": {
+  "message": "다운로드"
+ },
+ "formatMarkdown": {
+  "message": "Markdown"
+ },
+ "formatCsv": {
+  "message": "CSV"
+ },
+ "formatPlainText": {
+  "message": "일반 텍스트"
+ },
+ "donationMessage": {
+  "message": "Raf는 무료 오픈 소스입니다. 도움이 되었다면 개발을 후원해 주세요."
+ },
+ "supportRaf": {
+  "message": "Raf 후원"
+ },
+ "openTabsWarningThreshold": {
+  "message": "열린 탭 경고 기준(0 = 사용 안 함)"
+ },
+ "openTabsTotal": {
+  "message": "모든 창의 열린 탭: $1개."
+ },
+ "openTabsAboveThreshold": {
+  "message": "설정한 기준 $1개를 초과했습니다."
+ },
+ "agentTabGroups": {
+  "message": "에이전트 탭 그룹"
+ },
+ "agentBadge": {
+  "message": "에이전트"
+ },
+ "agentTabs": {
+  "message": "에이전트 탭"
+ },
+ "closeAgentTabs": {
+  "message": "에이전트 탭 닫기($1)"
+ },
+ "agentCloseConfirm": {
+  "message": "Raf에 저장하고 닫음: $1. 저장하지 않고 닫음(빈 탭): $2."
+ },
+ "copyAiContext": {
+  "message": "AI 컨텍스트로 복사"
+ },
+ "aiContext": {
+  "message": "AI 컨텍스트"
+ },
+ "neverCloseSites": {
+  "message": "닫지 않을 사이트(쉼표로 구분)"
+ },
+ "hideFromAi": {
+  "message": "AI에서 숨기기(사이트, 쉼표로 구분)"
+ },
+ "invalidSite": {
+  "message": "“$1”에 올바른 도메인을 입력하세요."
+ },
+ "openTabsCleanUp": {
+  "message": "정리"
+ },
+ "cleanupByDomain": {
+  "message": "도메인별"
+ },
+ "cleanupDuplicates": {
+  "message": "중복"
+ },
+ "cleanupBlank": {
+  "message": "빈 탭"
+ },
+ "cleanupBrowserPages": {
+  "message": "브라우저 페이지"
+ },
+ "cleanupReview_one": {
+  "message": "탭 $1개 검토"
+ },
+ "cleanupReview_other": {
+  "message": "탭 $1개 검토"
+ },
+ "cleanupReviewTitle": {
+  "message": "닫을 탭 검토"
+ },
+ "cleanupConfirm": {
+  "message": "저장하고 닫기"
+ },
+ "cleanupPreviewHelp": {
+  "message": "주소가 있는 탭은 Raf 라이브러리에 저장됩니다. 빈 탭은 저장하지 않고 닫습니다."
+ },
+ "cleanupNothingSelected": {
+  "message": "닫을 수 있는 선택된 탭이 없습니다."
+ },
+ "cleanupClose": {
+  "message": "닫을 탭"
+ },
+ "cleanupSkipped": {
+  "message": "건너뜀"
+ },
+ "cleanupProtectedOwn": {
+  "message": "Raf 페이지"
+ },
+ "cleanupProtectedIncognito": {
+  "message": "시크릿 탭"
+ },
+ "cleanupProtectedPinned": {
+  "message": "고정 탭"
+ },
+ "cleanupProtectedAudible": {
+  "message": "오디오 재생 중"
+ },
+ "cleanupProtectedActive": {
+  "message": "활성 탭"
+ },
+ "cleanupProtectedAllowlist": {
+  "message": "닫지 않을 사이트"
+ },
+ "cleanupProtectedGone": {
+  "message": "더 이상 열려 있지 않은 탭"
+ },
+ "cleanupProtectedChanged": {
+  "message": "탭 주소가 변경됨"
+ },
+ "cleanupProtectedHidden": {
+  "message": "AI에서 숨김"
+ },
+ "cleanupActionSkipped": {
+  "message": "사용할 수 없는 작업"
+ },
+ "cleanupResult": {
+  "message": "$1개 닫음 · $2개 건너뜀"
+ },
+ "copyTabListForAi": {
+  "message": "AI용 탭 목록 복사"
+ },
+ "aiTabListCopied": {
+  "message": "탭 목록을 복사했습니다."
+ },
+ "aiTabListCopyFallback": {
+  "message": "이 탭 목록을 선택하여 복사하세요."
+ },
+ "pasteAiPlan": {
+  "message": "AI 계획 붙여넣기"
+ },
+ "aiPlanReview": {
+  "message": "AI 계획 검토"
+ },
+ "aiPlanApply": {
+  "message": "계획 적용"
+ },
+ "aiPlanInvalid": {
+  "message": "Raf에서 이 탭 계획을 읽을 수 없습니다."
+ },
+ "aiPlanEmpty": {
+  "message": "적용할 수 있는 작업이 없습니다."
+ },
+ "aiPlanGroup": {
+  "message": "$1에서 탭 그룹화($2)"
+ },
+ "aiPlanOrder": {
+  "message": "탭 순서 변경"
+ },
+ "aiPlanKeep": {
+  "message": "열어 두기"
+ },
+ "aiPlanNote": {
+  "message": "메모"
+ },
+ "aiPlanResult": {
+  "message": "$1개 닫음 · $2개 그룹화 · $3개 순서 변경 · $4개 유지 · $5개 건너뜀"
+ },
+ "aiTabListNotePrompt": {
+  "message": "탭이 열려 있는 이유를 설명하려면 tabId, url, reason이 있는 note 작업을 사용하세요."
+ },
+ "aiPlanNotesSaved": {
+  "message": "메모 저장됨: $1"
+ },
+ "aiPlanNoteStorage": {
+  "message": "Raf는 승인한 메모를 이 브라우저 프로필에 저장하고, 같은 페이지 주소를 다시 열면 표시합니다."
+ },
+ "aiPlanSnapshotRequired": {
+  "message": "계획을 검토하기 전에 탭 목록을 복사하세요."
+ },
+ "cleanupQuickReview": {
+  "message": "완전히 같은 중복 탭과 빈 탭 검토"
+ },
+ "cleanupNoCopy": {
+  "message": "완전히 같은 다른 탭이 열려 있지 않습니다"
+ },
+ "cleanupNewList": {
+  "message": "탭 목록 새로 고침"
+ },
+ "cleanupProtectedUnavailable": {
+  "message": "이 주소는 안전하게 저장할 수 없습니다"
+ },
+ "cleanupProtectedUnsupported": {
+  "message": "이 브라우저에서는 지원하지 않는 작업입니다"
+ },
+ "aiTabListPrompt": {
+  "message": "schema가 \"sekme-plan/1\"이고 actions 배열이 있는 JSON을 반환하세요. 각 탭의 tabId를 사용하고 url을 그대로 복사하세요. close 또는 keep에는 tabId와 url을 넣으세요. group에는 title, color, tabs를 넣으세요. order에는 원하는 순서대로 tabs를 나열하세요. 각 tabs 항목에는 tabId와 url이 필요합니다. 미리보기에는 선택 항목인 reason, note, why 필드가 표시됩니다. \"source\": \"AI\"를 포함하고 그룹 색상은 다음 중 하나를 사용하세요: $1. 같은 창과 같은 그룹 안에서 고정되지 않은 탭만 순서를 변경하세요."
+ },
+ "appearancePresets": {
+  "message": "테마 프리셋"
+ },
+ "presetRose": {
+  "message": "로즈"
+ },
+ "presetMidnight": {
+  "message": "미드나이트"
+ },
+ "cleanupByGroup": {
+  "message": "탭 그룹"
+ }
+}

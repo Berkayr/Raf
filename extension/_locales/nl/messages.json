@@ -1,0 +1,2549 @@
+{
+ "accentColor": {
+  "message": "Accentkleur"
+ },
+ "accept": {
+  "message": "Accepteren"
+ },
+ "action": {
+  "message": "Actie"
+ },
+ "actionTitle": {
+  "message": "Tabs opslaan in Raf"
+ },
+ "addToQuick": {
+  "message": "Toevoegen aan snellijst"
+ },
+ "address": {
+  "message": "Adres"
+ },
+ "addressDomain": {
+  "message": "Domein"
+ },
+ "addressFull": {
+  "message": "Volledig"
+ },
+ "addressShort": {
+  "message": "Kort"
+ },
+ "aiEdits": {
+  "message": "AI-wijzigingen"
+ },
+ "aiInstruction": {
+  "message": "Instructies voor AI"
+ },
+ "aiLock": {
+  "message": "AI-vergrendeling"
+ },
+ "aiLockHint": {
+  "message": "AI mag deze groep niet wijzigen"
+ },
+ "aiLocked": {
+  "message": "Vergrendeld voor AI"
+ },
+ "aiMode": {
+  "message": "AI-modus"
+ },
+ "aiModeApproval": {
+  "message": "Goedkeuring nodig"
+ },
+ "aiModeFree": {
+  "message": "Vrij"
+ },
+ "aiNote": {
+  "message": "AI-notitie"
+ },
+ "aiSuggestions": {
+  "message": "AI-suggesties"
+ },
+ "all": {
+  "message": "Alles"
+ },
+ "allow": {
+  "message": "Toestaan"
+ },
+ "appearance": {
+  "message": "Uiterlijk"
+ },
+ "archive": {
+  "message": "Archief"
+ },
+ "archiveAction": {
+  "message": "Archiveren"
+ },
+ "autoNameTabs": {
+  "message": "Tabs $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "autoNameWindow": {
+  "message": "Venster $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "background": {
+  "message": "Achtergrond"
+ },
+ "backgroundColor": {
+  "message": "Kleur"
+ },
+ "backgroundImage": {
+  "message": "Afbeelding"
+ },
+ "backgroundTint": {
+  "message": "Tint"
+ },
+ "backupNow": {
+  "message": "Nu back-uppen"
+ },
+ "backup_accept_suggestion": {
+  "message": "suggestie geaccepteerd"
+ },
+ "backup_before_restore": {
+  "message": "vóór herstel"
+ },
+ "backup_bookmarks_imported": {
+  "message": "bladwijzers geïmporteerd"
+ },
+ "backup_bulk_move_to_trash": {
+  "message": "vóór bulk naar prullenbak"
+ },
+ "backup_cleanup_by_rules": {
+  "message": "opruiming volgens regels"
+ },
+ "backup_daily": {
+  "message": "dagelijks"
+ },
+ "backup_delete_empty_groups": {
+  "message": "lege groepen opgeruimd"
+ },
+ "backup_empty_trash": {
+  "message": "prullenbak geleegd"
+ },
+ "backup_import_onetab": {
+  "message": "OneTab-import"
+ },
+ "backup_manual": {
+  "message": "handmatig"
+ },
+ "backup_merge": {
+  "message": "samenvoegen"
+ },
+ "backup_move_to_trash": {
+  "message": "naar prullenbak verplaatst"
+ },
+ "backup_organize": {
+  "message": "AI-wijziging"
+ },
+ "backup_readingList_imported": {
+  "message": "leeslijst geïmporteerd"
+ },
+ "backup_resolve_conflict": {
+  "message": "conflict opgelost"
+ },
+ "backup_restore_trash_tab": {
+  "message": "tab hersteld uit prullenbak"
+ },
+ "backup_undo_organize": {
+  "message": "AI-wijziging ongedaan gemaakt"
+ },
+ "backups": {
+  "message": "Back-ups"
+ },
+ "batchDelay": {
+  "message": "Pauze tussen batches (ms)"
+ },
+ "batchSize": {
+  "message": "Batchgrootte"
+ },
+ "bookmarks": {
+  "message": "Bladwijzers"
+ },
+ "bulkOpen": {
+  "message": "Veel tabs openen"
+ },
+ "byFolder": {
+  "message": "Groepen per map"
+ },
+ "cancel": {
+  "message": "Annuleren"
+ },
+ "chartLegend": {
+  "message": "Opgeslagen · Geopend · Geïmporteerd zonder datum: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "chooseImage": {
+  "message": "Afbeelding kiezen…"
+ },
+ "cleanEmptyGroups": {
+  "message": "Lege groepen verwijderen"
+ },
+ "cleanup": {
+  "message": "Opruimen"
+ },
+ "clearFilters": {
+  "message": "Filters wissen"
+ },
+ "clearSelection": {
+  "message": "Selectie wissen"
+ },
+ "closePanel": {
+  "message": "Paneel sluiten"
+ },
+ "close": {
+  "message": "Sluiten"
+ },
+ "cmdOpenLibrary": {
+  "message": "Raf-bibliotheek openen"
+ },
+ "cmdSaveWindow": {
+  "message": "Dit venster opslaan"
+ },
+ "color": {
+  "message": "Kleur"
+ },
+ "colorHint": {
+  "message": "Kleur van de tabgroep in de browser"
+ },
+ "color_blue": {
+  "message": "Blauw"
+ },
+ "color_cyan": {
+  "message": "Cyaan"
+ },
+ "color_green": {
+  "message": "Groen"
+ },
+ "color_grey": {
+  "message": "Grijs"
+ },
+ "color_orange": {
+  "message": "Oranje"
+ },
+ "color_pink": {
+  "message": "Roze"
+ },
+ "color_purple": {
+  "message": "Paars"
+ },
+ "color_red": {
+  "message": "Rood"
+ },
+ "color_yellow": {
+  "message": "Geel"
+ },
+ "colors": {
+  "message": "Kleuren"
+ },
+ "commands": {
+  "message": "Opdrachten"
+ },
+ "compact": {
+  "message": "Compact"
+ },
+ "confirmCleanup": {
+  "message": "Opruimen: $P1$ lege pagina’s, $P2$ duplicaten. Toepassen?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "confirmConflict": {
+  "message": "“$P1$” toepassen? De conflictkopie blijft bewaard in conflicts/.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmDeleteEmpty_one": {
+  "message": "$P1$ lege groep definitief verwijderen na een back-up?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmDeleteEmpty_other": {
+  "message": "$P1$ lege groepen definitief verwijderen na een back-up?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmDeleteFolder": {
+  "message": "De map “$P1$” verwijderen?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmEmptyTrash": {
+  "message": "De bestanden in de prullenbak definitief verwijderen?"
+ },
+ "confirmImportLinks": {
+  "message": "$P1$ links worden geïmporteerd in “$P2$”. Doorgaan?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "confirmOpenTabs_one": {
+  "message": "$P1$ tab wordt geopend. Doorgaan?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmOpenTabs_other": {
+  "message": "$P1$ tabs worden geopend. Doorgaan?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmRestoreBackup": {
+  "message": "Eerst wordt een back-up van de huidige staat gemaakt. Deze back-up herstellen?"
+ },
+ "confirmTrashGroup": {
+  "message": "Deze groep naar de prullenbak verplaatsen?"
+ },
+ "confirmTrashGroups_one": {
+  "message": "$P1$ groep naar de prullenbak verplaatsen?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmTrashGroups_other": {
+  "message": "$P1$ groepen naar de prullenbak verplaatsen?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmTrashNamed": {
+  "message": "“$P1$” naar de prullenbak verplaatsen?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmTrashTabs_one": {
+  "message": "$P1$ tab naar de prullenbak verplaatsen?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmTrashTabs_other": {
+  "message": "$P1$ tabs naar de prullenbak verplaatsen?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmUndoEdit": {
+  "message": "Deze wijziging ongedaan maken?"
+ },
+ "conflictCopy": {
+  "message": "Conflictkopie"
+ },
+ "conflictKeepBoth": {
+  "message": "Beide bewaren"
+ },
+ "conflictKeepLeft": {
+  "message": "Links bewaren"
+ },
+ "conflictKeepRight": {
+  "message": "Rechts bewaren"
+ },
+ "conflictMerge": {
+  "message": "Samenvoegen per tab"
+ },
+ "conflictOriginal": {
+  "message": "Oorspronkelijk bestand"
+ },
+ "convertToGroup": {
+  "message": "Omzetten naar groep"
+ },
+ "copyLinks": {
+  "message": "Links kopiëren"
+ },
+ "customColor": {
+  "message": "Eigen kleur"
+ },
+ "delete": {
+  "message": "Verwijderen"
+ },
+ "deleteAll": {
+  "message": "Alles verwijderen"
+ },
+ "deletedEmpty_one": {
+  "message": "$P1$ lege groep is definitief verwijderd.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "deletedEmpty_other": {
+  "message": "$P1$ lege groepen zijn definitief verwijderd.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "details": {
+  "message": "Details"
+ },
+ "domainExcluded": {
+  "message": "$P1$ is nu uitgesloten van Raf.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "downloadHtml": {
+  "message": "Downloaden als HTML"
+ },
+ "dueDate": {
+  "message": "Deadline"
+ },
+ "durationMinutes": {
+  "message": "Duur (minuten)"
+ },
+ "editNote": {
+  "message": "Notitie toevoegen/bewerken"
+ },
+ "editTab": {
+  "message": "Tab bewerken"
+ },
+ "editTitleAddress": {
+  "message": "Titel/adres bewerken"
+ },
+ "emptyGroupsCount": {
+  "message": "Lege groepen ($P1$)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "emptyTrash": {
+  "message": "Prullenbak legen"
+ },
+ "errAction": {
+  "message": "Onbekende actie"
+ },
+ "errFormat": {
+  "message": "Onbekend formaat"
+ },
+ "errFutureDate": {
+  "message": "Kies een datum in de toekomst."
+ },
+ "errGroupEmpty": {
+  "message": "Deze groep is leeg; er is niets om te openen."
+ },
+ "errHelper": {
+  "message": "Fout in hulpprogramma"
+ },
+ "errHelperDisconnected": {
+  "message": "De verbinding met het hulpprogramma is verbroken"
+ },
+ "errHelperNoResponse": {
+  "message": "Het hulpprogramma reageerde niet"
+ },
+ "errInvalidDate": {
+  "message": "Ongeldige datum"
+ },
+ "errLive": {
+  "message": "Kon het venster niet koppelen"
+ },
+ "errLockedDelete": {
+  "message": "Uit een vergrendelde groep kunnen geen tabs worden verwijderd."
+ },
+ "errLockedMove": {
+  "message": "Uit een vergrendelde groep kunnen geen tabs worden verplaatst."
+ },
+ "errMaxTabs": {
+  "message": "Er kunnen maximaal $P1$ tabs tegelijk worden geopend.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errNoDomain": {
+  "message": "Deze pagina heeft geen domeinnaam."
+ },
+ "errNotVerified": {
+  "message": "Het bestand kon niet worden gecontroleerd; de tabs zijn open gelaten."
+ },
+ "errNothingToImport": {
+  "message": "Er is niets gevonden om te importeren."
+ },
+ "errNothingToUndo": {
+  "message": "Er is geen opslag om ongedaan te maken."
+ },
+ "errOpenLimit": {
+  "message": "Het maximale aantal te openen tabs is overschreden."
+ },
+ "errReminder": {
+  "message": "Kon de herinnering niet lezen: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errRuleFormat": {
+  "message": "Regelformaat: domein | map-id"
+ },
+ "errSavePartial": {
+  "message": "Opslaan mislukt; $P1$ onvolledige groep(en) over. $P2$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "errSaveRollbackFailed": {
+  "message": "Opslaan mislukt en terugdraaien is ook mislukt: $P1$. $P2$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "errSaveRolledBack": {
+  "message": "De onvolledige opslag is teruggedraaid. $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errSelectTwo": {
+  "message": "Selecteer minstens twee groepen."
+ },
+ "errSnooze": {
+  "message": "Kon de herinnering niet instellen"
+ },
+ "errSplitNeedsTwo": {
+  "message": "Een groep heeft minstens twee tabs nodig om te splitsen."
+ },
+ "errSplitNoSecond": {
+  "message": "Er is geen tweede deel om af te splitsen."
+ },
+ "errSplitPick": {
+  "message": "Kies de tabs die naar de nieuwe groep gaan."
+ },
+ "errSavedGroupMissing": {
+  "message": "Deze opgeslagen groep is niet meer beschikbaar."
+ },
+ "errSavedTabChanged": {
+  "message": "De geselecteerde tab is gewijzigd of niet meer beschikbaar. Je concept staat er nog."
+ },
+ "errSavedEditConflict": {
+  "message": "Een veld dat je hebt bewerkt, is elders gewijzigd. Je concept staat er nog. Kopieer het voordat je sluit en open de editor opnieuw om de nieuwste waarde te zien."
+ },
+ "errTabMissing": {
+  "message": "De tab staat niet meer in de groep; de lijst is vernieuwd."
+ },
+ "errMovedTabStillInSource": {
+  "message": "De verplaatste tab staat nog in de brongroep."
+ },
+ "errDeleteDataMigration": {
+  "message": "Kon het verwijderen van alle gegevens niet voorbereiden: $1"
+ },
+ "errTabNotFound": {
+  "message": "Tab niet gevonden."
+ },
+ "errTabNotOpened": {
+  "message": "De tab kon niet worden geopend; het item is bewaard."
+ },
+ "errUnopenable": {
+  "message": "De browser kan dit adres niet openen: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errWindowNotFound": {
+  "message": "Venster niet gevonden"
+ },
+ "exportHtml": {
+  "message": "HTML exporteren"
+ },
+ "extDescription": {
+  "message": "Zet je tabs op een plank: sla ze in één klik op, vind ze in seconden, open ze slapend. Geen account, server of telemetrie."
+ },
+ "extName": {
+  "message": "Raf"
+ },
+ "folder": {
+  "message": "Map"
+ },
+ "folderAction": {
+  "message": "Mapactie"
+ },
+ "folderName": {
+  "message": "Mapnaam"
+ },
+ "folderOrder": {
+  "message": "Volgorde van mappen"
+ },
+ "folders": {
+  "message": "Mappen"
+ },
+ "format": {
+  "message": "Formaat"
+ },
+ "from": {
+  "message": "Van"
+ },
+ "groupDetails": {
+  "message": "Groepsdetails"
+ },
+ "groupMarks": {
+  "message": "Groepsmarkeringen"
+ },
+ "groupName": {
+  "message": "Groepsnaam"
+ },
+ "groupNote": {
+  "message": "Groepsnotitie"
+ },
+ "imageDim": {
+  "message": "Afbeelding dimmen"
+ },
+ "import": {
+  "message": "Importeren"
+ },
+ "importHelp": {
+  "message": "Kies een JSON-export van Raf, Session Buddy of Toby, of een OneTab-tekstbestand. Je kunt ook de export plakken, bladwijzers importeren of je leeslijst importeren."
+ },
+ "errImportFileLimit": {
+  "message": "Importbestanden mogen maximaal 10 MB per bestand en 100 MB in totaal zijn."
+ },
+ "errImportHelperLimit": {
+  "message": "Deze import overschrijdt de maximale berichtgrootte van het hulpprogramma."
+ },
+ "libraryKeyboardShortcuts": {
+  "message": "Sneltoetsen in de bibliotheek. / zoekt, Esc wist de zoekopdracht, j/k of ↓/↑ gaat tussen groepen, Enter klapt de gekozen groep open of dicht en o opent de tabs."
+ },
+ "importOneTab": {
+  "message": "OneTab importeren"
+ },
+ "importPlaceholder": {
+  "message": "ADRES | TITEL"
+ },
+ "importSection": {
+  "message": "Importeren"
+ },
+ "importTitle": {
+  "message": "Gegevens importeren"
+ },
+ "importance": {
+  "message": "Belang"
+ },
+ "importanceHint": {
+  "message": "1–5 (5 is het belangrijkst)"
+ },
+ "importedOn": {
+  "message": "geïmporteerd $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "inTrash": {
+  "message": "In de prullenbak: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "justNow": {
+  "message": "zojuist"
+ },
+ "keep": {
+  "message": "Bewaren"
+ },
+ "kind": {
+  "message": "Soort"
+ },
+ "kind_article": {
+  "message": "Artikel"
+ },
+ "kind_document": {
+  "message": "Document"
+ },
+ "kind_other": {
+  "message": "Overig"
+ },
+ "kind_shopping": {
+  "message": "Winkelen"
+ },
+ "kind_social": {
+  "message": "Sociaal"
+ },
+ "kind_tool": {
+  "message": "Hulpmiddel"
+ },
+ "kind_video": {
+  "message": "Video"
+ },
+ "language": {
+  "message": "Taal"
+ },
+ "languageAuto": {
+  "message": "Browsertaal"
+ },
+ "lastBackup": {
+  "message": "Laatste back-up: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "lastOpenedTooltip_one": {
+  "message": "Laatst geopend: $P2$ · $P1$ keer geopend",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "lastOpenedTooltip_other": {
+  "message": "Laatst geopend: $P2$ · $P1$ keer geopend",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "layoutFolders": {
+  "message": "Per map"
+ },
+ "layoutTime": {
+  "message": "Op tijd"
+ },
+ "less": {
+  "message": "Minder"
+ },
+ "librarySummary": {
+  "message": "Overzicht van de bibliotheek"
+ },
+ "liveBind": {
+  "message": "Live koppelen aan een venster"
+ },
+ "liveUnbind": {
+  "message": "Live koppeling stoppen"
+ },
+ "liveWindow": {
+  "message": "Live venster"
+ },
+ "loading": {
+  "message": "Laden…"
+ },
+ "localFile": {
+  "message": "(lokaal bestand)"
+ },
+ "lock": {
+  "message": "Vergrendelen"
+ },
+ "locked": {
+  "message": "Vergrendeld"
+ },
+ "matchCase": {
+  "message": "Hoofdlettergevoelig"
+ },
+ "menu_exclude": {
+  "message": "Deze site uitsluiten van Raf"
+ },
+ "menu_group": {
+  "message": "Deze tabgroep opslaan"
+ },
+ "menu_left": {
+  "message": "Tabs links opslaan"
+ },
+ "menu_library": {
+  "message": "Raf-bibliotheek openen"
+ },
+ "menu_link": {
+  "message": "Link toevoegen aan Raf"
+ },
+ "menu_other": {
+  "message": "Alles behalve deze tab opslaan"
+ },
+ "menu_panel": {
+  "message": "Openen in zijpaneel"
+ },
+ "menu_right": {
+  "message": "Tabs rechts opslaan"
+ },
+ "menu_selected": {
+  "message": "Geselecteerde tabs opslaan"
+ },
+ "menu_tab": {
+  "message": "Deze tab opslaan"
+ },
+ "menu_window": {
+  "message": "Dit venster opslaan"
+ },
+ "merge": {
+  "message": "Samenvoegen"
+ },
+ "mergeGroups": {
+  "message": "Groepen samenvoegen"
+ },
+ "mergedDefault": {
+  "message": "Samengevoegde groep"
+ },
+ "mergedName": {
+  "message": "Naam van de samengevoegde groep"
+ },
+ "more": {
+  "message": "Meer"
+ },
+ "moreCount": {
+  "message": "Meer ($P1$)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "moreOptions": {
+  "message": "Meer opties"
+ },
+ "mostOpenedSites": {
+  "message": "Meest geopende sites"
+ },
+ "mostOpenedTabs": {
+  "message": "Meest geopende tabs"
+ },
+ "moveSelectedToFolder": {
+  "message": "Geselecteerde groepen naar een map verplaatsen"
+ },
+ "moveToFolder": {
+  "message": "Naar map verplaatsen"
+ },
+ "moveToTrash": {
+  "message": "Naar prullenbak"
+ },
+ "nGroups_few": {
+  "message": "$P1$ groepen",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_many": {
+  "message": "$P1$ groepen",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_one": {
+  "message": "$P1$ groep",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_other": {
+  "message": "$P1$ groepen",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_two": {
+  "message": "$P1$ groepen",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_zero": {
+  "message": "$P1$ groepen",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nInvalid_one": {
+  "message": "$P1$ ongeldig adres",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nInvalid_other": {
+  "message": "$P1$ ongeldige adressen",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nOpens_one": {
+  "message": "$P1$ keer geopend",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nOpens_other": {
+  "message": "$P1$ keer geopend",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nOps_one": {
+  "message": "$P1$ bewerking",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nOps_other": {
+  "message": "$P1$ bewerkingen",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_few": {
+  "message": "$P1$ sites",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_many": {
+  "message": "$P1$ sites",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_one": {
+  "message": "$P1$ site",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_other": {
+  "message": "$P1$ sites",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_two": {
+  "message": "$P1$ sites",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_zero": {
+  "message": "$P1$ sites",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_few": {
+  "message": "$P1$ tabs",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_many": {
+  "message": "$P1$ tabs",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_one": {
+  "message": "$P1$ tab",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_other": {
+  "message": "$P1$ tabs",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_two": {
+  "message": "$P1$ tabs",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_zero": {
+  "message": "$P1$ tabs",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTimes_one": {
+  "message": "$P1$ keer",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTimes_other": {
+  "message": "$P1$ keer",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "name": {
+  "message": "Naam"
+ },
+ "named": {
+  "message": "Alleen met naam"
+ },
+ "never": {
+  "message": "nooit"
+ },
+ "newFolder": {
+  "message": "Nieuwe map"
+ },
+ "newestFirst": {
+  "message": "Nieuwste eerst"
+ },
+ "newestOneTab": {
+  "message": "nieuwste: OneTab #$P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "noColor": {
+  "message": "Geen kleur"
+ },
+ "noData": {
+  "message": "Nog geen gegevens."
+ },
+ "noDate": {
+  "message": "geen datum"
+ },
+ "noDateHeading": {
+  "message": "Geen datum"
+ },
+ "noDateImported": {
+  "message": "geen datum (geïmporteerd $P1$)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "noEmptyGroups": {
+  "message": "Er zijn geen lege groepen."
+ },
+ "noFolder": {
+  "message": "Geen map"
+ },
+ "none": {
+  "message": "Geen"
+ },
+ "note": {
+  "message": "Notitie"
+ },
+ "noteForAi": {
+  "message": "Notitie voor AI"
+ },
+ "nothingToClean": {
+  "message": "Geen lege pagina’s of dubbele tabs om op te ruimen."
+ },
+ "noticeSaveFailed": {
+  "message": "Opslaan mislukt: $P1$. Kan het hulpprogramma niet worden bereikt, voer dan de doctor-stap uit die in de installatiehandleiding staat.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "noticeWelcome": {
+  "message": "Welkom bij Raf. De knop in de werkbalk slaat je open tabs op; open de bibliotheek via rechtsklikken op het pictogram of met Alt+Shift+K."
+ },
+ "oldest": {
+  "message": "Oudste: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "oldestFirst": {
+  "message": "Oudste eerst"
+ },
+ "oldestPending": {
+  "message": "Langst wachtend: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "oneTabImport": {
+  "message": "OneTab-import"
+ },
+ "oneTabOrder": {
+  "message": "OneTab-positie $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "open": {
+  "message": "Openen"
+ },
+ "openAll": {
+  "message": "Alles openen"
+ },
+ "openCountNote": {
+  "message": "Het aantal keren geopend wordt alleen bijgehouden voor tabs die via Raf zijn geopend."
+ },
+ "openDiscarded": {
+  "message": "Openen als slapende tabs (laden bij klikken)"
+ },
+ "openInNewWindow": {
+  "message": "Openen in nieuw venster"
+ },
+ "openSelected": {
+  "message": "Selectie openen"
+ },
+ "openingProgress_other": {
+  "message": "Openen $P1$ / $P2$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "opsApplied_one": {
+  "message": "$P1$ bewerking toegepast",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "opsApplied_other": {
+  "message": "$P1$ bewerkingen toegepast",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "order": {
+  "message": "Volgorde"
+ },
+ "otherSite": {
+  "message": "(overig)"
+ },
+ "pageTitle": {
+  "message": "Raf · Bibliotheek"
+ },
+ "paletteGroup": {
+  "message": "Groep: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "paletteSearch": {
+  "message": "Zoek opdrachten of groepen"
+ },
+ "partNumber": {
+  "message": "Deelnummer"
+ },
+ "partTotal": {
+  "message": "Totaal aantal delen"
+ },
+ "pendingCleanup": {
+  "message": "Wacht op opruiming: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "permissionDenied": {
+  "message": "Toestemming niet verleend"
+ },
+ "pin": {
+  "message": "Vastmaken"
+ },
+ "plainList": {
+  "message": "Gewone lijst"
+ },
+ "preview": {
+  "message": "Voorbeeld"
+ },
+ "quick": {
+  "message": "Snel"
+ },
+ "range12m": {
+  "message": "12 maanden"
+ },
+ "range30d": {
+  "message": "30 dagen"
+ },
+ "range7d": {
+  "message": "7 dagen"
+ },
+ "readingList": {
+  "message": "Leeslijst"
+ },
+ "readingListUnsupported": {
+  "message": "Deze browser heeft geen leeslijst."
+ },
+ "reason_blank_page": {
+  "message": "Lege pagina"
+ },
+ "reason_dead_link": {
+  "message": "Dode link"
+ },
+ "reason_duplicates": {
+  "message": "Dubbel"
+ },
+ "reason_other": {
+  "message": "Overig"
+ },
+ "reason_stale": {
+  "message": "Verouderd"
+ },
+ "recentlyOpened": {
+  "message": "Recent geopend"
+ },
+ "refuse": {
+  "message": "Weigeren"
+ },
+ "reject": {
+  "message": "Afwijzen"
+ },
+ "reminderDue": {
+  "message": "Herinnering: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "removeFromList": {
+  "message": "Uit lijst verwijderen"
+ },
+ "removeFromQuick": {
+  "message": "Uit snellijst verwijderen"
+ },
+ "rename": {
+  "message": "Hernoemen"
+ },
+ "resizeSidebar": {
+  "message": "Sleep om het formaat van het menu te wijzigen"
+ },
+ "restore": {
+  "message": "Herstellen"
+ },
+ "restoreBackup": {
+  "message": "Deze back-up herstellen"
+ },
+ "restoreTab": {
+  "message": "Tab herstellen"
+ },
+ "richText": {
+  "message": "Opgemaakte tekst"
+ },
+ "root": {
+  "message": "Hoofdniveau"
+ },
+ "rowsShown": {
+  "message": "Zichtbare rijen"
+ },
+ "save": {
+  "message": "Opslaan"
+ },
+ "saveFailed": {
+  "message": "Opslaan mislukt: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "saveOpenTabs": {
+  "message": "Open tabs opslaan"
+ },
+ "savedLast": {
+  "message": "Opgeslagen · laatste $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "noTabsSaved": {
+  "message": "Er zijn geen tabs opgeslagen."
+ },
+ "savedSummary": {
+  "message": "$P1$ opgeslagen. $P2$ overgeslagen (vastgemaakt of niet te heropenen).",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "savedThisWeek": {
+  "message": "Deze week opgeslagen: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "search": {
+  "message": "Zoeken"
+ },
+ "searchFilters": {
+  "message": "Zoekfilters"
+ },
+ "searchPlaceholder": {
+  "message": "Zoek in titels, adressen, notities of mappen…"
+ },
+ "selectAbove": {
+  "message": "Erboven"
+ },
+ "selectAll": {
+  "message": "Alles"
+ },
+ "selectBelow": {
+  "message": "Eronder"
+ },
+ "selectInvert": {
+  "message": "Omkeren"
+ },
+ "selectItem": {
+  "message": "$P1$ selecteren",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "selectedGroups": {
+  "message": "$P1$ geselecteerd",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "selectedGroupsTabs": {
+  "message": "$P1$, $P2$ geselecteerd",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "settingAddress": {
+  "message": "Adresweergave"
+ },
+ "settingBackground": {
+  "message": "Tabs op de achtergrond openen (Raf houdt de focus)"
+ },
+ "settingCleanupRules": {
+  "message": "Adressen van lege pagina’s (domein/pad, één per regel)"
+ },
+ "settingColorMeanings": {
+  "message": "Kleurbetekenissen (kleur: betekenis, één per regel)"
+ },
+ "settingConfirmOpen": {
+  "message": "Vragen voordat veel tabs worden geopend"
+ },
+ "settingCount": {
+  "message": "Aantal momentopnamen om te bewaren"
+ },
+ "settingDays": {
+  "message": "Dagen om momentopnamen te bewaren"
+ },
+ "settingDiscard": {
+  "message": "Openen als slapende tabs"
+ },
+ "settingDuplicate": {
+  "message": "Duplicaten"
+ },
+ "settingExcluded": {
+  "message": "Uitgesloten domeinen (één per regel)"
+ },
+ "settingLegacy": {
+  "message": "Oude markeringen tonen (snellijst, taak)"
+ },
+ "settingLimit": {
+  "message": "Maximaal aantal tabs tegelijk"
+ },
+ "settingMinutes": {
+  "message": "Automatische momentopname (minuten; 0 = uit)"
+ },
+ "settingOpenAfterSave": {
+  "message": "Bibliotheek openen na opslaan"
+ },
+ "settingOpenTarget": {
+  "message": "Standaarddoel bij openen"
+ },
+ "settingOpenThreshold": {
+  "message": "Drempel voor bevestiging"
+ },
+ "settingRules": {
+  "message": "Automatische mapregels (domein | map-id)"
+ },
+ "settingTabDate": {
+  "message": "Tonen wanneer elke tab is toegevoegd"
+ },
+ "settingTracking": {
+  "message": "Trackingparameters verwijderen (het oorspronkelijke adres blijft bewaard)"
+ },
+ "settingTrashRetention": {
+  "message": "Items in de prullenbak bewaren"
+ },
+ "settings": {
+  "message": "Instellingen"
+ },
+ "shareTitle": {
+  "message": "Gedeeld vanuit Raf"
+ },
+ "showMoreTabs_one": {
+  "message": "Nog $P1$ tab tonen",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "showMoreTabs_other": {
+  "message": "Nog $P1$ tabs tonen",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "siteExactOnly": {
+  "message": "Alleen exact domein"
+ },
+ "siteWithSubdomains": {
+  "message": "Inclusief subdomeinen"
+ },
+ "snooze": {
+  "message": "Uitstellen"
+ },
+ "snoozeCustom": {
+  "message": "Eigen ISO-datum"
+ },
+ "snoozeCustomDate": {
+  "message": "Eigen datum (indien nodig)"
+ },
+ "snoozeHour": {
+  "message": "Over 1 uur"
+ },
+ "snoozeMonday": {
+  "message": "Maandag 09:00"
+ },
+ "snoozeTomorrow": {
+  "message": "Morgen 09:00"
+ },
+ "sortLastOpened": {
+  "message": "Laatst geopend"
+ },
+ "sortName": {
+  "message": "A–Z"
+ },
+ "sortNew": {
+  "message": "Nieuwste"
+ },
+ "sortNewestTab": {
+  "message": "Nieuwste tab"
+ },
+ "sortOld": {
+  "message": "Oudste"
+ },
+ "sortOrder": {
+  "message": "Sortering"
+ },
+ "sortTabCount": {
+  "message": "Aantal tabs (meeste eerst)"
+ },
+ "sortTopicTag": {
+  "message": "Onderwerp/label"
+ },
+ "sortUpdated": {
+  "message": "Recent gewijzigd"
+ },
+ "sourceOrder": {
+  "message": "Bronpositie $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "split": {
+  "message": "Splitsen"
+ },
+ "splitGroup": {
+  "message": "Groep splitsen"
+ },
+ "splitPicked": {
+  "message": "Alleen deze posities (kommagescheiden; leeg = delen van vaste grootte)"
+ },
+ "splitSize": {
+  "message": "Tabs per deel (standaard 12)"
+ },
+ "star": {
+  "message": "Ster geven"
+ },
+ "starred": {
+  "message": "Met ster"
+ },
+ "duplicateFilterHelperUpdate": {
+  "message": "Werk het Raf-hulpprogramma bij om het filter Dubbele adressen te gebruiken."
+ },
+ "statDuplicates": {
+  "message": "Dubbele adressen"
+ },
+ "statGroups": {
+  "message": "Groepen"
+ },
+ "statNeverOpened": {
+  "message": "Nooit geopend"
+ },
+ "statSites": {
+  "message": "Sites"
+ },
+ "statStale90": {
+  "message": "90 dagen niet geopend"
+ },
+ "statTabs": {
+  "message": "Tabs"
+ },
+ "statistics": {
+  "message": "Statistieken"
+ },
+ "status": {
+  "message": "Status"
+ },
+ "statusDone": {
+  "message": "Klaar"
+ },
+ "statusInProgress": {
+  "message": "Bezig"
+ },
+ "statusToRead": {
+  "message": "Te lezen"
+ },
+ "summary": {
+  "message": "Overzicht"
+ },
+ "syncConflict": {
+  "message": "Syncthing-conflict"
+ },
+ "syncConflicts_one": {
+  "message": "$P1$ Syncthing-conflict. ",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "syncConflicts_other": {
+  "message": "$P1$ Syncthing-conflicten. ",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tabFields": {
+  "message": "Tabvelden"
+ },
+ "tabNote": {
+  "message": "Tabnotitie"
+ },
+ "tabsSavedTitle_one": {
+  "message": "$P1$ tab opgeslagen",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tabsSavedTitle_other": {
+  "message": "$P1$ tabs opgeslagen",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tag": {
+  "message": "Label"
+ },
+ "tags": {
+  "message": "Labels"
+ },
+ "tagsComma": {
+  "message": "Labels (kommagescheiden)"
+ },
+ "tagsHint": {
+  "message": "Scheid met komma’s. Bestaand: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "target": {
+  "message": "Doel"
+ },
+ "targetCollapsed": {
+  "message": "Ingeklapte tabgroep"
+ },
+ "targetCurrent": {
+  "message": "Dit venster"
+ },
+ "targetGroup": {
+  "message": "Tabgroep"
+ },
+ "targetNew": {
+  "message": "Nieuw venster"
+ },
+ "targetPinned": {
+  "message": "Vastgemaakt"
+ },
+ "task": {
+  "message": "Taak"
+ },
+ "taskDone": {
+  "message": "klaar"
+ },
+ "taskMake": {
+  "message": "Taak maken"
+ },
+ "taskMarkDone": {
+  "message": "Taak afvinken"
+ },
+ "taskPending": {
+  "message": "open"
+ },
+ "taskRemove": {
+  "message": "Taak verwijderen"
+ },
+ "theme": {
+  "message": "Thema"
+ },
+ "themeAuto": {
+  "message": "Automatisch"
+ },
+ "themeDark": {
+  "message": "Donker"
+ },
+ "themeLight": {
+  "message": "Licht"
+ },
+ "thisWeek": {
+  "message": "Deze week"
+ },
+ "time": {
+  "message": "Tijd"
+ },
+ "timeChart": {
+  "message": "Tijdlijngrafiek"
+ },
+ "timeRange": {
+  "message": "Periode"
+ },
+ "title": {
+  "message": "Titel"
+ },
+ "titleKeep": {
+  "message": "Bewaren"
+ },
+ "titleToggleHint": {
+  "message": "Klik om de tabs te tonen of te verbergen. Gebruik “Alles openen” om ze te openen."
+ },
+ "titleUpdate": {
+  "message": "Bijwerken"
+ },
+ "to": {
+  "message": "Tot"
+ },
+ "toTrash": {
+  "message": "Prullenbak"
+ },
+ "topSavedSitesFirst": {
+  "message": "Meest opgeslagen sites · top $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "topSavedSitesN": {
+  "message": "Top $P1$ meest opgeslagen sites",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "topic": {
+  "message": "Onderwerp"
+ },
+ "topicAndPart": {
+  "message": "Onderwerp en deel"
+ },
+ "topics": {
+  "message": "Onderwerpen"
+ },
+ "totalSize": {
+  "message": "Totale grootte: $P1$ KB",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "totalTabsLast": {
+  "message": "Totaal aantal tabs · laatste $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "trash30": {
+  "message": "Na 30 dagen definitief verwijderen"
+ },
+ "trashAll": {
+  "message": "Alles naar prullenbak"
+ },
+ "trashNever": {
+  "message": "Nooit verwijderen"
+ },
+ "trashSearch": {
+  "message": "Zoek titels of adressen in de prullenbak…"
+ },
+ "unarchive": {
+  "message": "Uit archief halen"
+ },
+ "undo": {
+  "message": "Ongedaan maken"
+ },
+ "undoDone": {
+  "message": "De laatste opslag is ongedaan gemaakt; de tabs zijn heropend."
+ },
+ "undoLastSave": {
+  "message": "Laatste opslag ongedaan maken"
+ },
+ "undoneAt": {
+  "message": "Ongedaan gemaakt: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "unlock": {
+  "message": "Ontgrendelen"
+ },
+ "unnamedGroup": {
+  "message": "Naamloze groep: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "unstar": {
+  "message": "Ster verwijderen"
+ },
+ "upcomingReminders": {
+  "message": "Komende herinneringen: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "view": {
+  "message": "Weergave"
+ },
+ "viewAll": {
+  "message": "Alles"
+ },
+ "viewArchive": {
+  "message": "Archief"
+ },
+ "viewCleanup": {
+  "message": "Klaar om te verwijderen"
+ },
+ "viewEmpty": {
+  "message": "Lege groepen"
+ },
+ "viewQuick": {
+  "message": "Snellijst"
+ },
+ "viewSites": {
+  "message": "Sites"
+ },
+ "viewStarred": {
+  "message": "Met ster"
+ },
+ "viewTasks": {
+  "message": "Taken"
+ },
+ "viewTimeline": {
+  "message": "Momentopnamen"
+ },
+ "viewTrash": {
+  "message": "Prullenbak"
+ },
+ "wholeWord": {
+  "message": "Heel woord"
+ },
+ "willOpenTabs_one": {
+  "message": "$P1$ tab wordt geopend.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "willOpenTabs_other": {
+  "message": "$P1$ tabs worden geopend.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "window": {
+  "message": "Venster"
+ },
+ "withNotes": {
+  "message": "Met notities"
+ },
+ "youtubeGranted": {
+  "message": "YouTube-toestemming verleend"
+ },
+ "youtubePermission": {
+  "message": "Opslaan van de afspeelpositie op YouTube toestaan"
+ },
+ "collapseAll": {
+  "message": "Alles inklappen"
+ },
+ "expandAll": {
+  "message": "Alles uitklappen"
+ },
+ "density": {
+  "message": "Dichtheid"
+ },
+ "comfortable": {
+  "message": "Ruim"
+ },
+ "aiAgentTools": {
+  "message": "Tools voor AI-agents"
+ },
+ "searchFolders": {
+  "message": "Mappen zoeken"
+ },
+ "toggleFolder": {
+  "message": "Map uit- of inklappen"
+ },
+ "searchTags": {
+  "message": "Labels zoeken"
+ },
+ "showAll": {
+  "message": "Alles tonen"
+ },
+ "showLess": {
+  "message": "Minder tonen"
+ },
+ "backupBroken": {
+  "message": "Defecte back-up ($1). Herstellen is niet mogelijk."
+ },
+ "undoIncomplete": {
+  "message": "Ongedaan maken onvolledig: $1 geopend, $2 resterend. Druk nogmaals op Ongedaan maken om het opnieuw te proberen."
+ },
+ "menu_sleepOther": {
+  "message": "Andere tabs in slaap zetten"
+ },
+ "sleepResult": {
+  "message": "$1 tab(s) in slaap gezet."
+ },
+ "errHelperPermission": {
+  "message": "Raf heeft toestemming nodig om verbinding te maken met het lokale hulpprogramma."
+ },
+ "errInvalidRequest": {
+  "message": "Ongeldig Raf-verzoek."
+ },
+ "browserDataOnly": {
+  "message": "Deze actie is beschikbaar voor browseropslag."
+ },
+ "settingsGeneral": {
+  "message": "Algemeen"
+ },
+ "settingsOpening": {
+  "message": "Tabs openen"
+ },
+ "settingsStorage": {
+  "message": "Opslag en synchronisatie"
+ },
+ "settingsAi": {
+  "message": "AI"
+ },
+ "settingsPrivacy": {
+  "message": "Privacy"
+ },
+ "settingsAdvanced": {
+  "message": "Geavanceerd"
+ },
+ "storageMode": {
+  "message": "Gegevens opslaan in"
+ },
+ "browserStorage": {
+  "message": "Deze browser"
+ },
+ "helperStorage": {
+  "message": "Lokaal hulpprogramma"
+ },
+ "storageModeHelp": {
+  "message": "Bij het wisselen van opslag blijft elke bibliotheek op haar plaats. Wil je je bibliotheek verplaatsen, exporteer hem dan, wissel van opslag en importeer het bestand."
+ },
+ "persistenceGranted": {
+  "message": "De browser heeft permanente opslag toegekend."
+ },
+ "persistenceUnavailable": {
+  "message": "De browser heeft geen permanente opslag toegekend."
+ },
+ "browserUninstall": {
+  "message": "Als je Raf verwijdert, worden de browsergegevens gewist. Exporteer je bibliotheek voordat je Raf verwijdert of je gegevens wist."
+ },
+ "exportReminder": {
+  "message": "Je laatste export is minstens twee weken geleden, of je hebt nog niet geëxporteerd."
+ },
+ "exportData": {
+  "message": "Bibliotheek exporteren (JSON)"
+ },
+ "importData": {
+  "message": "Bestand importeren"
+ },
+ "deleteAllData": {
+  "message": "Alle gegevens verwijderen"
+ },
+ "typeDelete": {
+  "message": "Hiermee verwijder je de browserbibliotheek, momentopnamen, prullenbak en back-ups definitief. Exporteer eerst de bibliotheek als je een kopie wilt bewaren. Typ DELETE om te bevestigen."
+ },
+ "reconnectHelper": {
+  "message": "Hulpprogramma opnieuw verbinden"
+ },
+ "testConnection": {
+  "message": "Verbinding testen"
+ },
+ "helperConnected": {
+  "message": "Het lokale hulpprogramma is verbonden."
+ },
+ "helperInstallWhere": {
+  "message": "Voer deze opdracht uit vanuit de Raf-projectmap."
+ },
+ "operatingSystem": {
+  "message": "Besturingssysteem"
+ },
+ "copyCommand": {
+  "message": "Opdracht kopiëren"
+ },
+ "consentTitle": {
+  "message": "Hoe Raf je tabs opslaat"
+ },
+ "consentClosesTabs": {
+  "message": "Bij het opslaan van open tabs worden ze gesloten; de laatste opslag kun je ongedaan maken."
+ },
+ "consentSavedTabs": {
+  "message": "Als je tabs opslaat, legt Raf hun adressen, titels en tabgroepen vast."
+ },
+ "consentSnapshots": {
+  "message": "Automatische venstermomentopnamen zijn optioneel. Als ze aan staan, legt Raf ook de adressen en titels van open tabs in gewone vensters vast."
+ },
+ "consentBrowserLocation": {
+  "message": "Je bibliotheek blijft in deze browser. Als je Raf verwijdert, verdwijnt hij. Exporteer de bibliotheek om een kopie te bewaren."
+ },
+ "consentHelperLocation": {
+  "message": "Het lokale hulpprogramma slaat je bibliotheek op in een map op dit apparaat. Je kunt de bibliotheek exporteren om een kopie te bewaren."
+ },
+ "consentLocalOnly": {
+  "message": "Raf verstuurt deze gegevens nooit via internet."
+ },
+ "automaticSnapshots": {
+  "message": "Automatische venstermomentopnamen"
+ },
+ "agreeAndStart": {
+  "message": "Akkoord en starten"
+ },
+ "withdrawConsent": {
+  "message": "Toestemming intrekken"
+ },
+ "reviewConsent": {
+  "message": "Bekijken en toestemming geven"
+ },
+ "existingConsentNotice": {
+  "message": "Raf behoudt je bestaande bibliotheek en instellingen voor momentopnamen. Je kunt de toegang tot tabs beheren via Instellingen → Privacy."
+ },
+ "backToLibrary": {
+  "message": "Terug naar bibliotheek"
+ },
+ "emptyLibrary": {
+  "message": "Je bibliotheek is leeg."
+ },
+ "saveThisWindow": {
+  "message": "Dit venster opslaan"
+ },
+ "importFromOneTab": {
+  "message": "Importeren uit OneTab"
+ },
+ "invalidRafExport": {
+  "message": "Dit bestand is geen geldige Raf-export."
+ },
+ "rafExportReady": {
+  "message": "Raf-exportbestand geselecteerd."
+ },
+ "errStorageChanged": {
+  "message": "De opslaglocatie is gewijzigd. Open de bibliotheek opnieuw en probeer het nog eens."
+ },
+ "helperBrowser": {
+  "message": "Browser"
+ },
+ "exportScope": {
+  "message": "Het JSON-bestand bevat de groepen, mappen en instellingen van de bibliotheek. Momentopnamen, prullenbak en back-upgeschiedenis blijven in hun oorspronkelijke opslag."
+ },
+ "errHelperNotFound": {
+  "message": "Het hulpprogramma is niet geïnstalleerd voor deze browser. Zie Instellingen, Opslag en synchronisatie."
+ },
+ "errHelperForbidden": {
+  "message": "Het hulpprogramma accepteert deze extensie niet. Registreer het opnieuw voor deze browser."
+ },
+ "errHelperOnly": {
+  "message": "Voor deze actie is het lokale hulpprogramma nodig."
+ },
+ "errImportTooLarge": {
+  "message": "Het bestand is groter dan 150 MB."
+ },
+ "importTextLabel": {
+  "message": "Te importeren tekst"
+ },
+ "sidebarFilters": {
+  "message": "Mappen en filters"
+ },
+ "youtubeRevoke": {
+  "message": "YouTube-toestemming intrekken"
+ },
+ "searchLimited": {
+  "message": "Alleen de eerste 500 overeenkomende groepen worden getoond."
+ },
+ "emptySearch": {
+  "message": "Niets komt overeen met je zoekopdracht of filters."
+ },
+ "emptyStarred": {
+  "message": "Nog geen groepen met een ster."
+ },
+ "emptyArchive": {
+  "message": "Het archief is leeg."
+ },
+ "emptyTopics": {
+  "message": "Nog geen onderwerpen."
+ },
+ "emptyFolder": {
+  "message": "Deze map is leeg."
+ },
+ "emptyView": {
+  "message": "Hier staat nog niets."
+ },
+ "mirrorTitle": {
+  "message": "Markdown-mapsynchronisatie"
+ },
+ "mirrorHelp": {
+  "message": "Raf synchroniseert groepen en mappen in beide richtingen met de map die je kiest. Je kunt die map op meerdere apparaten delen."
+ },
+ "mirrorChoose": {
+  "message": "Map kiezen"
+ },
+ "mirrorSync": {
+  "message": "Nu synchroniseren"
+ },
+ "mirrorReconnect": {
+  "message": "Map opnieuw verbinden"
+ },
+ "mirrorStop": {
+  "message": "Synchronisatie stoppen"
+ },
+ "mirrorUnsupported": {
+  "message": "Deze browser kan niet naar een map schrijven. Gebruik in plaats daarvan Exporteren. Schakel in Brave brave://flags/#file-system-access-api in en herstart."
+ },
+ "mirrorNeedsPermission": {
+  "message": "De browser heeft opnieuw jouw toestemming nodig voor “$P1$”.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorFolder": {
+  "message": "Map: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorSynced": {
+  "message": "Gesynchroniseerd met “$P1$” om $P2$.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "mirrorConflicts": {
+  "message": "Conflicten: $P1$ ($P2$).",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "mirrorCorrupt": {
+  "message": "Het synchronisatiebestand in deze map is beschadigd. Er is niets gewijzigd."
+ },
+ "mirrorEmpty": {
+  "message": "Er zijn geen groepen gevonden in de bibliotheek of map. De synchronisatie is gestopt om je gegevens te beschermen."
+ },
+ "mirrorIncomingTrashed": {
+  "message": "Geïmporteerd of bijgewerkt: $P1$. Naar prullenbak verplaatst: $P2$.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "mirrorConflictCount": {
+  "message": "Conflicten: $P1$.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorSkipped": {
+  "message": "Overgeslagen bestanden: $P1$ ($P2$).",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "mirrorMassDelete": {
+  "message": "$P1$ groepen zijn uit de map verwijderd. Bevestig om ze in Raf naar de prullenbak te verplaatsen.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorAllowDeletes": {
+  "message": "Verwijderingen bevestigen"
+ },
+ "conflictCopyName": {
+  "message": "$P1$ (conflictkopie)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorChanged": {
+  "message": "De bibliotheek of map is tijdens het synchroniseren gewijzigd. Synchroniseer opnieuw."
+ },
+ "viewOpenTabs": {
+  "message": "Open tabs"
+ },
+ "searchOpenTabs": {
+  "message": "Zoek in open tabs…"
+ },
+ "searchOpenTabsWithNotes": {
+  "message": "Zoek in titels, adressen of notities…"
+ },
+ "emptyOpenTabs": {
+  "message": "Er zijn geen open tabs."
+ },
+ "openWindowNumber": {
+  "message": "Venster $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "saveWindow": {
+  "message": "Venster opslaan"
+ },
+ "duplicateOpenTab": {
+  "message": "Dupliceren"
+ },
+ "closeOpenTab": {
+  "message": "Tab sluiten: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "untitledOpenTab": {
+  "message": "Naamloze tab"
+ },
+ "copyAs": {
+  "message": "Kopiëren als…"
+ },
+ "downloadAs": {
+  "message": "Downloaden als…"
+ },
+ "copyExport": {
+  "message": "Kopiëren"
+ },
+ "downloadExport": {
+  "message": "Downloaden"
+ },
+ "formatMarkdown": {
+  "message": "Markdown"
+ },
+ "formatCsv": {
+  "message": "CSV"
+ },
+ "formatPlainText": {
+  "message": "Platte tekst"
+ },
+ "donationMessage": {
+  "message": "Raf is gratis en open source. Als het je helpt, kun je de ontwikkeling steunen."
+ },
+ "supportRaf": {
+  "message": "Raf steunen"
+ },
+ "openTabsWarningThreshold": {
+  "message": "Waarschuwingsdrempel voor open tabs (0 = uit)"
+ },
+ "openTabsTotal": {
+  "message": "Open tabs in alle vensters ($1)."
+ },
+ "openTabsAboveThreshold": {
+  "message": "Boven je drempel van $1."
+ },
+ "agentTabGroups": {
+  "message": "Tabgroepen van agents"
+ },
+ "agentBadge": {
+  "message": "Agent"
+ },
+ "agentTabs": {
+  "message": "Tabs van agents"
+ },
+ "closeAgentTabs": {
+  "message": "Tabs van agents sluiten ($1)"
+ },
+ "agentCloseConfirm": {
+  "message": "Opgeslagen in Raf en gesloten: $1. Gesloten zonder op te slaan (leeg): $2."
+ },
+ "copyAiContext": {
+  "message": "Kopiëren als AI-context"
+ },
+ "aiContext": {
+  "message": "AI-context"
+ },
+ "neverCloseSites": {
+  "message": "Deze sites nooit sluiten (kommagescheiden)"
+ },
+ "hideFromAi": {
+  "message": "Verbergen voor AI (sites, kommagescheiden)"
+ },
+ "invalidSite": {
+  "message": "Voer een geldig domein in voor “$1”."
+ },
+ "openTabsCleanUp": {
+  "message": "Opruimen"
+ },
+ "cleanupByDomain": {
+  "message": "Per domein"
+ },
+ "cleanupDuplicates": {
+  "message": "Duplicaten"
+ },
+ "cleanupBlank": {
+  "message": "Lege tabs"
+ },
+ "cleanupBrowserPages": {
+  "message": "Browserpagina’s"
+ },
+ "cleanupReview_one": {
+  "message": "$1 tab bekijken"
+ },
+ "cleanupReview_other": {
+  "message": "$1 tabs bekijken"
+ },
+ "cleanupReviewTitle": {
+  "message": "Te sluiten tabs bekijken"
+ },
+ "cleanupConfirm": {
+  "message": "Opslaan en sluiten"
+ },
+ "cleanupPreviewHelp": {
+  "message": "Tabs met een adres gaan naar je Raf-bibliotheek. Lege tabs worden gesloten zonder opgeslagen te worden."
+ },
+ "cleanupNothingSelected": {
+  "message": "Geen geselecteerde tabs kunnen worden gesloten."
+ },
+ "cleanupClose": {
+  "message": "Te sluiten tabs"
+ },
+ "cleanupSkipped": {
+  "message": "Overgeslagen"
+ },
+ "cleanupProtectedOwn": {
+  "message": "Raf-pagina"
+ },
+ "cleanupProtectedIncognito": {
+  "message": "Privétab"
+ },
+ "cleanupProtectedPinned": {
+  "message": "Vastgemaakte tab"
+ },
+ "cleanupProtectedAudible": {
+  "message": "Speelt geluid af"
+ },
+ "cleanupProtectedActive": {
+  "message": "Actieve tab"
+ },
+ "cleanupProtectedAllowlist": {
+  "message": "Deze sites nooit sluiten"
+ },
+ "cleanupProtectedGone": {
+  "message": "Tab niet meer open"
+ },
+ "cleanupProtectedChanged": {
+  "message": "Tabadres gewijzigd"
+ },
+ "cleanupProtectedHidden": {
+  "message": "Verborgen voor AI"
+ },
+ "cleanupActionSkipped": {
+  "message": "Actie niet beschikbaar"
+ },
+ "cleanupResult": {
+  "message": "$1 gesloten · $2 overgeslagen"
+ },
+ "copyTabListForAi": {
+  "message": "Tablijst kopiëren voor AI"
+ },
+ "aiTabListCopied": {
+  "message": "Tablijst gekopieerd."
+ },
+ "aiTabListCopyFallback": {
+  "message": "Selecteer en kopieer deze tablijst."
+ },
+ "pasteAiPlan": {
+  "message": "AI-plan plakken"
+ },
+ "aiPlanReview": {
+  "message": "AI-plan bekijken"
+ },
+ "aiPlanApply": {
+  "message": "Plan toepassen"
+ },
+ "aiPlanInvalid": {
+  "message": "Raf kon dit tabplan niet lezen."
+ },
+ "aiPlanEmpty": {
+  "message": "Er zijn geen acties die kunnen worden toegepast."
+ },
+ "aiPlanGroup": {
+  "message": "Tabs groeperen in $1 ($2)"
+ },
+ "aiPlanOrder": {
+  "message": "Tabs herordenen"
+ },
+ "aiPlanKeep": {
+  "message": "Open laten"
+ },
+ "aiPlanNote": {
+  "message": "Notitie"
+ },
+ "aiPlanResult": {
+  "message": "$1 gesloten · $2 gegroepeerd · $3 herordend · $4 bewaard · $5 overgeslagen"
+ },
+ "aiTabListNotePrompt": {
+  "message": "Om uit te leggen waarom een tab open staat, gebruik je een note-actie met tabId, url en reason."
+ },
+ "aiPlanNotesSaved": {
+  "message": "Notities opgeslagen: $1"
+ },
+ "aiPlanNoteStorage": {
+  "message": "Raf slaat goedgekeurde notities op in dit browserprofiel en toont ze wanneer je hetzelfde pagina-adres opnieuw opent."
+ },
+ "aiPlanSnapshotRequired": {
+  "message": "Kopieer de tablijst voordat je een plan bekijkt."
+ },
+ "cleanupQuickReview": {
+  "message": "Exacte duplicaten en lege tabs bekijken"
+ },
+ "cleanupNoCopy": {
+  "message": "Er is geen andere exacte kopie meer open"
+ },
+ "cleanupNewList": {
+  "message": "Tablijst vernieuwen"
+ },
+ "cleanupProtectedUnavailable": {
+  "message": "Dit adres kan niet veilig worden opgeslagen"
+ },
+ "cleanupProtectedUnsupported": {
+  "message": "Deze browser ondersteunt de actie niet"
+ },
+ "aiTabListPrompt": {
+  "message": "Geef JSON terug met het schema \"sekme-plan/1\" en een actions-array. Gebruik van elke tab de tabId en kopieer de url exact. Geef bij close of keep tabId en url op. Geef bij group title, color en tabs op. Zet bij order de tabs in de gewenste volgorde. Elk item in tabs heeft tabId en url nodig. Het voorbeeld toont de optionele velden reason, note en why. Voeg \"source\": \"AI\" toe en gebruik een van deze groepskleuren: $1. Herorden alleen niet-vastgemaakte tabs in hetzelfde venster en dezelfde groep."
+ },
+ "appearancePresets": {
+  "message": "Themavoorinstellingen"
+ },
+ "presetRose": {
+  "message": "Roze"
+ },
+ "presetMidnight": {
+  "message": "Middernacht"
+ },
+ "cleanupByGroup": {
+  "message": "Tabgroepen"
+ }
+}

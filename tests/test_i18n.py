@@ -11,7 +11,8 @@ from host.raf import Raf, parse
 
 PROJECT = Path(__file__).resolve().parent.parent
 EXTENSION = PROJECT / 'extension'
-LOCALES = ('en', 'tr', 'zh_CN', 'hi', 'es', 'fr', 'ar', 'pl')
+LOCALES = ('en', 'tr', 'zh_CN', 'hi', 'es', 'fr', 'ar', 'pl',
+           'de', 'pt_BR', 'ja', 'ru', 'it', 'ko', 'id', 'nl', 'uk', 'vi')
 PLURAL = re.compile(r'_(zero|one|two|few|many|other)$')
 SOURCES = ('library.js', 'background.js', 'core.js', 'tab-opening.js', 'open-tabs-review.js', 'settings-dialog.js', 'tab-actions.js')
 
@@ -161,7 +162,9 @@ class HostCatalogTests(unittest.TestCase):
     def test_language_selection(self):
         self.assertEqual(messages.normalize('tr-TR'), 'tr')
         self.assertEqual(messages.normalize('zh-Hans-CN'), 'zh_CN')
-        self.assertEqual(messages.normalize('pt-BR'), None)
+        self.assertEqual(messages.normalize('pt-BR'), 'pt_BR')
+        self.assertEqual(messages.normalize('pt-PT'), 'pt_BR')
+        self.assertEqual(messages.normalize('sv-SE'), None)
         with messages.language('en'):
             with self.assertRaisesRegex(ValueError, 'Unsupported schema'):
                 parse('---\nschema: raf/v99\n---\n')

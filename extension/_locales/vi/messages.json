@@ -1,0 +1,2549 @@
+{
+ "accentColor": {
+  "message": "Màu nhấn"
+ },
+ "accept": {
+  "message": "Chấp nhận"
+ },
+ "action": {
+  "message": "Hành động"
+ },
+ "actionTitle": {
+  "message": "Lưu thẻ vào Raf"
+ },
+ "addToQuick": {
+  "message": "Thêm vào danh sách nhanh"
+ },
+ "address": {
+  "message": "Địa chỉ"
+ },
+ "addressDomain": {
+  "message": "Tên miền"
+ },
+ "addressFull": {
+  "message": "Đầy đủ"
+ },
+ "addressShort": {
+  "message": "Rút gọn"
+ },
+ "aiEdits": {
+  "message": "Chỉnh sửa của AI"
+ },
+ "aiInstruction": {
+  "message": "Hướng dẫn cho AI"
+ },
+ "aiLock": {
+  "message": "Khóa với AI"
+ },
+ "aiLockHint": {
+  "message": "AI không được thay đổi nhóm này"
+ },
+ "aiLocked": {
+  "message": "Đã khóa với AI"
+ },
+ "aiMode": {
+  "message": "Chế độ AI"
+ },
+ "aiModeApproval": {
+  "message": "Cần phê duyệt"
+ },
+ "aiModeFree": {
+  "message": "Tự do"
+ },
+ "aiNote": {
+  "message": "Ghi chú của AI"
+ },
+ "aiSuggestions": {
+  "message": "Gợi ý của AI"
+ },
+ "all": {
+  "message": "Tất cả"
+ },
+ "allow": {
+  "message": "Cho phép"
+ },
+ "appearance": {
+  "message": "Giao diện"
+ },
+ "archive": {
+  "message": "Lưu trữ"
+ },
+ "archiveAction": {
+  "message": "Lưu trữ"
+ },
+ "autoNameTabs": {
+  "message": "Thẻ $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "autoNameWindow": {
+  "message": "Cửa sổ $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "background": {
+  "message": "Nền"
+ },
+ "backgroundColor": {
+  "message": "Màu"
+ },
+ "backgroundImage": {
+  "message": "Hình ảnh"
+ },
+ "backgroundTint": {
+  "message": "Sắc độ"
+ },
+ "backupNow": {
+  "message": "Sao lưu ngay"
+ },
+ "backup_accept_suggestion": {
+  "message": "chấp nhận gợi ý"
+ },
+ "backup_before_restore": {
+  "message": "trước khi khôi phục"
+ },
+ "backup_bookmarks_imported": {
+  "message": "nhập dấu trang"
+ },
+ "backup_bulk_move_to_trash": {
+  "message": "trước khi chuyển hàng loạt vào thùng rác"
+ },
+ "backup_cleanup_by_rules": {
+  "message": "dọn dẹp theo quy tắc"
+ },
+ "backup_daily": {
+  "message": "hằng ngày"
+ },
+ "backup_delete_empty_groups": {
+  "message": "dọn nhóm trống"
+ },
+ "backup_empty_trash": {
+  "message": "dọn sạch thùng rác"
+ },
+ "backup_import_onetab": {
+  "message": "nhập từ OneTab"
+ },
+ "backup_manual": {
+  "message": "thủ công"
+ },
+ "backup_merge": {
+  "message": "gộp"
+ },
+ "backup_move_to_trash": {
+  "message": "chuyển vào thùng rác"
+ },
+ "backup_organize": {
+  "message": "chỉnh sửa của AI"
+ },
+ "backup_readingList_imported": {
+  "message": "nhập danh sách đọc"
+ },
+ "backup_resolve_conflict": {
+  "message": "giải quyết xung đột"
+ },
+ "backup_restore_trash_tab": {
+  "message": "khôi phục thẻ từ thùng rác"
+ },
+ "backup_undo_organize": {
+  "message": "hoàn tác chỉnh sửa của AI"
+ },
+ "backups": {
+  "message": "Bản sao lưu"
+ },
+ "batchDelay": {
+  "message": "Thời gian nghỉ giữa các đợt (ms)"
+ },
+ "batchSize": {
+  "message": "Kích thước đợt"
+ },
+ "bookmarks": {
+  "message": "Dấu trang"
+ },
+ "bulkOpen": {
+  "message": "Mở nhiều thẻ"
+ },
+ "byFolder": {
+  "message": "Nhóm theo thư mục"
+ },
+ "cancel": {
+  "message": "Hủy"
+ },
+ "chartLegend": {
+  "message": "Đã lưu · Đã mở · Đã nhập không có ngày: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "chooseImage": {
+  "message": "Chọn hình ảnh…"
+ },
+ "cleanEmptyGroups": {
+  "message": "Xóa nhóm trống"
+ },
+ "cleanup": {
+  "message": "Dọn dẹp"
+ },
+ "clearFilters": {
+  "message": "Xóa bộ lọc"
+ },
+ "clearSelection": {
+  "message": "Bỏ chọn"
+ },
+ "closePanel": {
+  "message": "Đóng bảng"
+ },
+ "close": {
+  "message": "Đóng"
+ },
+ "cmdOpenLibrary": {
+  "message": "Mở thư viện Raf"
+ },
+ "cmdSaveWindow": {
+  "message": "Lưu cửa sổ này"
+ },
+ "color": {
+  "message": "Màu"
+ },
+ "colorHint": {
+  "message": "Màu nhóm thẻ của trình duyệt"
+ },
+ "color_blue": {
+  "message": "Xanh dương"
+ },
+ "color_cyan": {
+  "message": "Xanh lơ"
+ },
+ "color_green": {
+  "message": "Xanh lá"
+ },
+ "color_grey": {
+  "message": "Xám"
+ },
+ "color_orange": {
+  "message": "Cam"
+ },
+ "color_pink": {
+  "message": "Hồng"
+ },
+ "color_purple": {
+  "message": "Tím"
+ },
+ "color_red": {
+  "message": "Đỏ"
+ },
+ "color_yellow": {
+  "message": "Vàng"
+ },
+ "colors": {
+  "message": "Màu sắc"
+ },
+ "commands": {
+  "message": "Lệnh"
+ },
+ "compact": {
+  "message": "Gọn"
+ },
+ "confirmCleanup": {
+  "message": "Dọn dẹp: $P1$ trang trống, $P2$ bản trùng. Áp dụng?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "confirmConflict": {
+  "message": "Áp dụng “$P1$”? Bản xung đột được giữ trong conflicts/.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmDeleteEmpty_one": {
+  "message": "Xóa vĩnh viễn $P1$ nhóm trống sau khi sao lưu?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmDeleteEmpty_other": {
+  "message": "Xóa vĩnh viễn $P1$ nhóm trống sau khi sao lưu?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmDeleteFolder": {
+  "message": "Xóa thư mục “$P1$”?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmEmptyTrash": {
+  "message": "Xóa vĩnh viễn các tệp trong thùng rác?"
+ },
+ "confirmImportLinks": {
+  "message": "Sẽ nhập $P1$ liên kết vào “$P2$”. Tiếp tục?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "confirmOpenTabs_one": {
+  "message": "Sẽ mở $P1$ thẻ. Tiếp tục?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmOpenTabs_other": {
+  "message": "Sẽ mở $P1$ thẻ. Tiếp tục?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmRestoreBackup": {
+  "message": "Trạng thái hiện tại sẽ được sao lưu trước. Khôi phục bản sao lưu này?"
+ },
+ "confirmTrashGroup": {
+  "message": "Chuyển nhóm này vào thùng rác?"
+ },
+ "confirmTrashGroups_one": {
+  "message": "Chuyển $P1$ nhóm vào thùng rác?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmTrashGroups_other": {
+  "message": "Chuyển $P1$ nhóm vào thùng rác?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmTrashNamed": {
+  "message": "Chuyển “$P1$” vào thùng rác?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmTrashTabs_one": {
+  "message": "Chuyển $P1$ thẻ vào thùng rác?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmTrashTabs_other": {
+  "message": "Chuyển $P1$ thẻ vào thùng rác?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmUndoEdit": {
+  "message": "Hoàn tác chỉnh sửa này?"
+ },
+ "conflictCopy": {
+  "message": "Bản xung đột"
+ },
+ "conflictKeepBoth": {
+  "message": "Giữ cả hai"
+ },
+ "conflictKeepLeft": {
+  "message": "Giữ bên trái"
+ },
+ "conflictKeepRight": {
+  "message": "Giữ bên phải"
+ },
+ "conflictMerge": {
+  "message": "Gộp theo thẻ"
+ },
+ "conflictOriginal": {
+  "message": "Tệp gốc"
+ },
+ "convertToGroup": {
+  "message": "Chuyển thành nhóm"
+ },
+ "copyLinks": {
+  "message": "Sao chép liên kết"
+ },
+ "customColor": {
+  "message": "Màu tùy chỉnh"
+ },
+ "delete": {
+  "message": "Xóa"
+ },
+ "deleteAll": {
+  "message": "Xóa tất cả"
+ },
+ "deletedEmpty_one": {
+  "message": "Đã xóa vĩnh viễn $P1$ nhóm trống.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "deletedEmpty_other": {
+  "message": "Đã xóa vĩnh viễn $P1$ nhóm trống.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "details": {
+  "message": "Chi tiết"
+ },
+ "domainExcluded": {
+  "message": "$P1$ đã bị loại khỏi Raf.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "downloadHtml": {
+  "message": "Tải xuống dạng HTML"
+ },
+ "dueDate": {
+  "message": "Hạn chót"
+ },
+ "durationMinutes": {
+  "message": "Thời lượng (phút)"
+ },
+ "editNote": {
+  "message": "Thêm / sửa ghi chú"
+ },
+ "editTab": {
+  "message": "Sửa thẻ"
+ },
+ "editTitleAddress": {
+  "message": "Sửa tiêu đề / địa chỉ"
+ },
+ "emptyGroupsCount": {
+  "message": "Nhóm trống ($P1$)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "emptyTrash": {
+  "message": "Dọn sạch thùng rác"
+ },
+ "errAction": {
+  "message": "Hành động không xác định"
+ },
+ "errFormat": {
+  "message": "Định dạng không xác định"
+ },
+ "errFutureDate": {
+  "message": "Hãy chọn một ngày trong tương lai."
+ },
+ "errGroupEmpty": {
+  "message": "Nhóm này trống, không có gì để mở."
+ },
+ "errHelper": {
+  "message": "Lỗi trình hỗ trợ"
+ },
+ "errHelperDisconnected": {
+  "message": "Đã mất kết nối với trình hỗ trợ"
+ },
+ "errHelperNoResponse": {
+  "message": "Trình hỗ trợ không phản hồi"
+ },
+ "errInvalidDate": {
+  "message": "Ngày không hợp lệ"
+ },
+ "errLive": {
+  "message": "Không thể liên kết cửa sổ"
+ },
+ "errLockedDelete": {
+  "message": "Không thể xóa thẻ khỏi nhóm đã khóa."
+ },
+ "errLockedMove": {
+  "message": "Không thể di chuyển thẻ ra khỏi nhóm đã khóa."
+ },
+ "errMaxTabs": {
+  "message": "Mỗi lần chỉ mở được tối đa $P1$ thẻ.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errNoDomain": {
+  "message": "Trang này không có tên miền."
+ },
+ "errNotVerified": {
+  "message": "Không thể xác minh tệp; các thẻ vẫn được để mở."
+ },
+ "errNothingToImport": {
+  "message": "Không tìm thấy gì để nhập."
+ },
+ "errNothingToUndo": {
+  "message": "Không có lần lưu nào để hoàn tác."
+ },
+ "errOpenLimit": {
+  "message": "Đã vượt quá số thẻ tối đa được mở."
+ },
+ "errReminder": {
+  "message": "Không đọc được lời nhắc: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errRuleFormat": {
+  "message": "Định dạng quy tắc: tên miền | id thư mục"
+ },
+ "errSavePartial": {
+  "message": "Lưu thất bại; còn $P1$ nhóm chưa hoàn chỉnh. $P2$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "errSaveRollbackFailed": {
+  "message": "Lưu thất bại và việc khôi phục lại cũng thất bại: $P1$. $P2$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "errSaveRolledBack": {
+  "message": "Lần lưu dở dang đã được hoàn lại. $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errSelectTwo": {
+  "message": "Hãy chọn ít nhất hai nhóm."
+ },
+ "errSnooze": {
+  "message": "Không thể đặt lời nhắc"
+ },
+ "errSplitNeedsTwo": {
+  "message": "Nhóm cần có ít nhất hai thẻ mới tách được."
+ },
+ "errSplitNoSecond": {
+  "message": "Không có phần thứ hai để tách ra."
+ },
+ "errSplitPick": {
+  "message": "Hãy chọn các thẻ để chuyển sang nhóm mới."
+ },
+ "errSavedGroupMissing": {
+  "message": "Nhóm đã lưu này không còn nữa."
+ },
+ "errSavedTabChanged": {
+  "message": "Thẻ đã chọn đã thay đổi hoặc không còn nữa. Bản nháp của bạn vẫn còn ở đây."
+ },
+ "errSavedEditConflict": {
+  "message": "Một trường bạn đã sửa vừa được thay đổi ở nơi khác. Bản nháp của bạn vẫn còn ở đây. Hãy sao chép nó trước khi đóng, rồi mở lại trình chỉnh sửa để xem giá trị mới nhất."
+ },
+ "errTabMissing": {
+  "message": "Thẻ không còn trong nhóm; danh sách đã được làm mới."
+ },
+ "errMovedTabStillInSource": {
+  "message": "Thẻ đã di chuyển vẫn còn trong nhóm nguồn."
+ },
+ "errDeleteDataMigration": {
+  "message": "Không thể chuẩn bị xóa toàn bộ dữ liệu: $1"
+ },
+ "errTabNotFound": {
+  "message": "Không tìm thấy thẻ."
+ },
+ "errTabNotOpened": {
+  "message": "Không mở được thẻ; mục này vẫn được giữ lại."
+ },
+ "errUnopenable": {
+  "message": "Trình duyệt không thể mở địa chỉ này: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errWindowNotFound": {
+  "message": "Không tìm thấy cửa sổ"
+ },
+ "exportHtml": {
+  "message": "Xuất HTML"
+ },
+ "extDescription": {
+  "message": "Xếp thẻ lên kệ: lưu bằng một cú nhấp, tìm trong vài giây, mở lại ở chế độ ngủ. Không tài khoản, máy chủ hay theo dõi."
+ },
+ "extName": {
+  "message": "Raf"
+ },
+ "folder": {
+  "message": "Thư mục"
+ },
+ "folderAction": {
+  "message": "Thao tác thư mục"
+ },
+ "folderName": {
+  "message": "Tên thư mục"
+ },
+ "folderOrder": {
+  "message": "Thứ tự thư mục"
+ },
+ "folders": {
+  "message": "Thư mục"
+ },
+ "format": {
+  "message": "Định dạng"
+ },
+ "from": {
+  "message": "Từ"
+ },
+ "groupDetails": {
+  "message": "Chi tiết nhóm"
+ },
+ "groupMarks": {
+  "message": "Dấu hiệu nhóm"
+ },
+ "groupName": {
+  "message": "Tên nhóm"
+ },
+ "groupNote": {
+  "message": "Ghi chú nhóm"
+ },
+ "imageDim": {
+  "message": "Làm mờ hình ảnh"
+ },
+ "import": {
+  "message": "Nhập"
+ },
+ "importHelp": {
+  "message": "Chọn tệp JSON xuất từ Raf, Session Buddy hoặc Toby, hay tệp văn bản của OneTab. Bạn cũng có thể dán nội dung đã xuất, nhập dấu trang hoặc nhập danh sách đọc."
+ },
+ "errImportFileLimit": {
+  "message": "Mỗi tệp nhập tối đa 10 MB và tổng cộng tối đa 100 MB."
+ },
+ "errImportHelperLimit": {
+  "message": "Lần nhập này vượt quá giới hạn kích thước thông điệp của trình hỗ trợ."
+ },
+ "libraryKeyboardShortcuts": {
+  "message": "Phím tắt trong thư viện. / chuyển đến ô tìm kiếm, Esc xóa nội dung tìm kiếm, j/k hoặc ↓/↑ di chuyển giữa các nhóm, Enter mở rộng hoặc thu gọn nhóm đang chọn, và o mở các thẻ của nhóm."
+ },
+ "importOneTab": {
+  "message": "Nhập từ OneTab"
+ },
+ "importPlaceholder": {
+  "message": "ĐỊA CHỈ | TIÊU ĐỀ"
+ },
+ "importSection": {
+  "message": "Nhập"
+ },
+ "importTitle": {
+  "message": "Nhập dữ liệu"
+ },
+ "importance": {
+  "message": "Mức quan trọng"
+ },
+ "importanceHint": {
+  "message": "1–5 (5 là quan trọng nhất)"
+ },
+ "importedOn": {
+  "message": "đã nhập $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "inTrash": {
+  "message": "Đang chờ trong thùng rác: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "justNow": {
+  "message": "vừa xong"
+ },
+ "keep": {
+  "message": "Giữ"
+ },
+ "kind": {
+  "message": "Loại"
+ },
+ "kind_article": {
+  "message": "Bài viết"
+ },
+ "kind_document": {
+  "message": "Tài liệu"
+ },
+ "kind_other": {
+  "message": "Khác"
+ },
+ "kind_shopping": {
+  "message": "Mua sắm"
+ },
+ "kind_social": {
+  "message": "Mạng xã hội"
+ },
+ "kind_tool": {
+  "message": "Công cụ"
+ },
+ "kind_video": {
+  "message": "Video"
+ },
+ "language": {
+  "message": "Ngôn ngữ"
+ },
+ "languageAuto": {
+  "message": "Ngôn ngữ trình duyệt"
+ },
+ "lastBackup": {
+  "message": "Sao lưu gần nhất: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "lastOpenedTooltip_one": {
+  "message": "Mở lần cuối: $P2$ · đã mở $P1$ lần",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "lastOpenedTooltip_other": {
+  "message": "Mở lần cuối: $P2$ · đã mở $P1$ lần",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "layoutFolders": {
+  "message": "Theo thư mục"
+ },
+ "layoutTime": {
+  "message": "Theo thời gian"
+ },
+ "less": {
+  "message": "Ít hơn"
+ },
+ "librarySummary": {
+  "message": "Tóm tắt thư viện"
+ },
+ "liveBind": {
+  "message": "Liên kết trực tiếp với cửa sổ"
+ },
+ "liveUnbind": {
+  "message": "Ngừng liên kết trực tiếp"
+ },
+ "liveWindow": {
+  "message": "Cửa sổ trực tiếp"
+ },
+ "loading": {
+  "message": "Đang tải…"
+ },
+ "localFile": {
+  "message": "(tệp cục bộ)"
+ },
+ "lock": {
+  "message": "Khóa"
+ },
+ "locked": {
+  "message": "Đã khóa"
+ },
+ "matchCase": {
+  "message": "Phân biệt hoa thường"
+ },
+ "menu_exclude": {
+  "message": "Loại trang web này khỏi Raf"
+ },
+ "menu_group": {
+  "message": "Lưu nhóm thẻ này"
+ },
+ "menu_left": {
+  "message": "Lưu các thẻ bên trái"
+ },
+ "menu_library": {
+  "message": "Mở thư viện Raf"
+ },
+ "menu_link": {
+  "message": "Thêm liên kết vào Raf"
+ },
+ "menu_other": {
+  "message": "Lưu tất cả trừ thẻ này"
+ },
+ "menu_panel": {
+  "message": "Mở trong bảng bên"
+ },
+ "menu_right": {
+  "message": "Lưu các thẻ bên phải"
+ },
+ "menu_selected": {
+  "message": "Lưu các thẻ đã chọn"
+ },
+ "menu_tab": {
+  "message": "Lưu thẻ này"
+ },
+ "menu_window": {
+  "message": "Lưu cửa sổ này"
+ },
+ "merge": {
+  "message": "Gộp"
+ },
+ "mergeGroups": {
+  "message": "Gộp nhóm"
+ },
+ "mergedDefault": {
+  "message": "Nhóm đã gộp"
+ },
+ "mergedName": {
+  "message": "Tên nhóm đã gộp"
+ },
+ "more": {
+  "message": "Thêm"
+ },
+ "moreCount": {
+  "message": "Thêm ($P1$)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "moreOptions": {
+  "message": "Thêm tùy chọn"
+ },
+ "mostOpenedSites": {
+  "message": "Trang web mở nhiều nhất"
+ },
+ "mostOpenedTabs": {
+  "message": "Thẻ mở nhiều nhất"
+ },
+ "moveSelectedToFolder": {
+  "message": "Chuyển các nhóm đã chọn vào thư mục"
+ },
+ "moveToFolder": {
+  "message": "Chuyển vào thư mục"
+ },
+ "moveToTrash": {
+  "message": "Chuyển vào thùng rác"
+ },
+ "nGroups_few": {
+  "message": "$P1$ nhóm",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_many": {
+  "message": "$P1$ nhóm",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_one": {
+  "message": "$P1$ nhóm",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_other": {
+  "message": "$P1$ nhóm",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_two": {
+  "message": "$P1$ nhóm",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_zero": {
+  "message": "$P1$ nhóm",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nInvalid_one": {
+  "message": "$P1$ địa chỉ không hợp lệ",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nInvalid_other": {
+  "message": "$P1$ địa chỉ không hợp lệ",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nOpens_one": {
+  "message": "$P1$ lượt mở",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nOpens_other": {
+  "message": "$P1$ lượt mở",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nOps_one": {
+  "message": "$P1$ thao tác",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nOps_other": {
+  "message": "$P1$ thao tác",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_few": {
+  "message": "$P1$ trang web",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_many": {
+  "message": "$P1$ trang web",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_one": {
+  "message": "$P1$ trang web",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_other": {
+  "message": "$P1$ trang web",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_two": {
+  "message": "$P1$ trang web",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_zero": {
+  "message": "$P1$ trang web",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_few": {
+  "message": "$P1$ thẻ",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_many": {
+  "message": "$P1$ thẻ",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_one": {
+  "message": "$P1$ thẻ",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_other": {
+  "message": "$P1$ thẻ",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_two": {
+  "message": "$P1$ thẻ",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_zero": {
+  "message": "$P1$ thẻ",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTimes_one": {
+  "message": "$P1$ lần",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTimes_other": {
+  "message": "$P1$ lần",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "name": {
+  "message": "Tên"
+ },
+ "named": {
+  "message": "Chỉ nhóm có tên"
+ },
+ "never": {
+  "message": "không bao giờ"
+ },
+ "newFolder": {
+  "message": "Thư mục mới"
+ },
+ "newestFirst": {
+  "message": "Mới nhất trước"
+ },
+ "newestOneTab": {
+  "message": "mới nhất: OneTab #$P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "noColor": {
+  "message": "Không màu"
+ },
+ "noData": {
+  "message": "Chưa có dữ liệu."
+ },
+ "noDate": {
+  "message": "không có ngày"
+ },
+ "noDateHeading": {
+  "message": "Không có ngày"
+ },
+ "noDateImported": {
+  "message": "không có ngày (nhập $P1$)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "noEmptyGroups": {
+  "message": "Không có nhóm trống."
+ },
+ "noFolder": {
+  "message": "Không có thư mục"
+ },
+ "none": {
+  "message": "Không có"
+ },
+ "note": {
+  "message": "Ghi chú"
+ },
+ "noteForAi": {
+  "message": "Ghi chú cho AI"
+ },
+ "nothingToClean": {
+  "message": "Không có trang trống hay bản trùng nào để dọn."
+ },
+ "noticeSaveFailed": {
+  "message": "Lưu thất bại: $P1$. Nếu không kết nối được với chương trình hỗ trợ, hãy chạy bước doctor được mô tả trong hướng dẫn cài đặt.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "noticeWelcome": {
+  "message": "Chào mừng bạn đến với Raf. Nút trên thanh công cụ sẽ lưu các thẻ đang mở; mở thư viện bằng cách nhấp chuột phải vào biểu tượng hoặc nhấn Alt+Shift+K."
+ },
+ "oldest": {
+  "message": "Cũ nhất: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "oldestFirst": {
+  "message": "Cũ nhất trước"
+ },
+ "oldestPending": {
+  "message": "Chờ lâu nhất: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "oneTabImport": {
+  "message": "Nhập từ OneTab"
+ },
+ "oneTabOrder": {
+  "message": "Vị trí trong OneTab: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "open": {
+  "message": "Mở"
+ },
+ "openAll": {
+  "message": "Mở tất cả"
+ },
+ "openCountNote": {
+  "message": "Số lần mở chỉ được ghi nhận với các thẻ mở qua Raf."
+ },
+ "openDiscarded": {
+  "message": "Mở ở chế độ ngủ (tải khi nhấp vào)"
+ },
+ "openInNewWindow": {
+  "message": "Mở trong cửa sổ mới"
+ },
+ "openSelected": {
+  "message": "Mở mục đã chọn"
+ },
+ "openingProgress_other": {
+  "message": "Đang mở $P1$ / $P2$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "opsApplied_one": {
+  "message": "Đã áp dụng $P1$ thao tác",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "opsApplied_other": {
+  "message": "Đã áp dụng $P1$ thao tác",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "order": {
+  "message": "Thứ tự"
+ },
+ "otherSite": {
+  "message": "(khác)"
+ },
+ "pageTitle": {
+  "message": "Raf · Thư viện"
+ },
+ "paletteGroup": {
+  "message": "Nhóm: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "paletteSearch": {
+  "message": "Tìm lệnh hoặc nhóm"
+ },
+ "partNumber": {
+  "message": "Số phần"
+ },
+ "partTotal": {
+  "message": "Tổng số phần"
+ },
+ "pendingCleanup": {
+  "message": "Đang chờ dọn dẹp: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "permissionDenied": {
+  "message": "Quyền chưa được cấp"
+ },
+ "pin": {
+  "message": "Ghim"
+ },
+ "plainList": {
+  "message": "Danh sách thuần"
+ },
+ "preview": {
+  "message": "Xem trước"
+ },
+ "quick": {
+  "message": "Nhanh"
+ },
+ "range12m": {
+  "message": "12 tháng"
+ },
+ "range30d": {
+  "message": "30 ngày"
+ },
+ "range7d": {
+  "message": "7 ngày"
+ },
+ "readingList": {
+  "message": "Danh sách đọc"
+ },
+ "readingListUnsupported": {
+  "message": "Trình duyệt này không có danh sách đọc."
+ },
+ "reason_blank_page": {
+  "message": "Trang trống"
+ },
+ "reason_dead_link": {
+  "message": "Liên kết hỏng"
+ },
+ "reason_duplicates": {
+  "message": "Trùng lặp"
+ },
+ "reason_other": {
+  "message": "Khác"
+ },
+ "reason_stale": {
+  "message": "Lâu không dùng"
+ },
+ "recentlyOpened": {
+  "message": "Mở gần đây"
+ },
+ "refuse": {
+  "message": "Từ chối"
+ },
+ "reject": {
+  "message": "Bác bỏ"
+ },
+ "reminderDue": {
+  "message": "Lời nhắc: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "removeFromList": {
+  "message": "Xóa khỏi danh sách"
+ },
+ "removeFromQuick": {
+  "message": "Xóa khỏi danh sách nhanh"
+ },
+ "rename": {
+  "message": "Đổi tên"
+ },
+ "resizeSidebar": {
+  "message": "Kéo để đổi kích thước menu"
+ },
+ "restore": {
+  "message": "Khôi phục"
+ },
+ "restoreBackup": {
+  "message": "Khôi phục bản sao lưu này"
+ },
+ "restoreTab": {
+  "message": "Khôi phục thẻ"
+ },
+ "richText": {
+  "message": "Văn bản định dạng"
+ },
+ "root": {
+  "message": "Gốc"
+ },
+ "rowsShown": {
+  "message": "Số dòng hiển thị"
+ },
+ "save": {
+  "message": "Lưu"
+ },
+ "saveFailed": {
+  "message": "Lưu thất bại: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "saveOpenTabs": {
+  "message": "Lưu các thẻ đang mở"
+ },
+ "savedLast": {
+  "message": "Đã lưu · $P1$ gần nhất",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "noTabsSaved": {
+  "message": "Không có thẻ nào được lưu."
+ },
+ "savedSummary": {
+  "message": "Đã lưu $P1$. Bỏ qua $P2$ (thẻ đã ghim hoặc không thể mở lại).",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "savedThisWeek": {
+  "message": "Đã lưu tuần này: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "search": {
+  "message": "Tìm kiếm"
+ },
+ "searchFilters": {
+  "message": "Bộ lọc tìm kiếm"
+ },
+ "searchPlaceholder": {
+  "message": "Tìm tiêu đề, địa chỉ, ghi chú hoặc thư mục…"
+ },
+ "selectAbove": {
+  "message": "Phía trên"
+ },
+ "selectAll": {
+  "message": "Tất cả"
+ },
+ "selectBelow": {
+  "message": "Phía dưới"
+ },
+ "selectInvert": {
+  "message": "Đảo chọn"
+ },
+ "selectItem": {
+  "message": "Chọn $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "selectedGroups": {
+  "message": "Đã chọn $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "selectedGroupsTabs": {
+  "message": "Đã chọn $P1$, $P2$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "settingAddress": {
+  "message": "Hiển thị địa chỉ"
+ },
+ "settingBackground": {
+  "message": "Mở thẻ ở nền (Raf giữ tiêu điểm)"
+ },
+ "settingCleanupRules": {
+  "message": "Địa chỉ trang trống (tên miền/đường dẫn, mỗi dòng một mục)"
+ },
+ "settingColorMeanings": {
+  "message": "Ý nghĩa của màu (màu: ý nghĩa, mỗi dòng một mục)"
+ },
+ "settingConfirmOpen": {
+  "message": "Hỏi trước khi mở nhiều thẻ"
+ },
+ "settingCount": {
+  "message": "Số bản chụp được giữ"
+ },
+ "settingDays": {
+  "message": "Số ngày giữ bản chụp"
+ },
+ "settingDiscard": {
+  "message": "Mở ở chế độ ngủ"
+ },
+ "settingDuplicate": {
+  "message": "Bản trùng"
+ },
+ "settingExcluded": {
+  "message": "Tên miền bị loại (mỗi dòng một mục)"
+ },
+ "settingLegacy": {
+  "message": "Hiện dấu hiệu cũ (danh sách nhanh, tác vụ)"
+ },
+ "settingLimit": {
+  "message": "Số thẻ tối đa mở cùng lúc"
+ },
+ "settingMinutes": {
+  "message": "Bản chụp tự động (phút; 0 = tắt)"
+ },
+ "settingOpenAfterSave": {
+  "message": "Mở thư viện sau khi lưu"
+ },
+ "settingOpenTarget": {
+  "message": "Nơi mở mặc định"
+ },
+ "settingOpenThreshold": {
+  "message": "Ngưỡng xác nhận"
+ },
+ "settingRules": {
+  "message": "Quy tắc thư mục tự động (tên miền | id thư mục)"
+ },
+ "settingTabDate": {
+  "message": "Hiện thời điểm thêm của từng thẻ"
+ },
+ "settingTracking": {
+  "message": "Xóa tham số theo dõi (địa chỉ gốc vẫn được giữ)"
+ },
+ "settingTrashRetention": {
+  "message": "Thời gian giữ mục trong thùng rác"
+ },
+ "settings": {
+  "message": "Cài đặt"
+ },
+ "shareTitle": {
+  "message": "Được chia sẻ từ Raf"
+ },
+ "showMoreTabs_one": {
+  "message": "Hiện thêm $P1$ thẻ",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "showMoreTabs_other": {
+  "message": "Hiện thêm $P1$ thẻ",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "siteExactOnly": {
+  "message": "Chỉ đúng tên miền"
+ },
+ "siteWithSubdomains": {
+  "message": "Gồm cả tên miền phụ"
+ },
+ "snooze": {
+  "message": "Hoãn"
+ },
+ "snoozeCustom": {
+  "message": "Ngày ISO tùy chỉnh"
+ },
+ "snoozeCustomDate": {
+  "message": "Ngày tùy chỉnh (nếu cần)"
+ },
+ "snoozeHour": {
+  "message": "Sau 1 giờ"
+ },
+ "snoozeMonday": {
+  "message": "Thứ Hai 09:00"
+ },
+ "snoozeTomorrow": {
+  "message": "Ngày mai 09:00"
+ },
+ "sortLastOpened": {
+  "message": "Mở lần cuối"
+ },
+ "sortName": {
+  "message": "A–Z"
+ },
+ "sortNew": {
+  "message": "Mới nhất"
+ },
+ "sortNewestTab": {
+  "message": "Thẻ mới nhất"
+ },
+ "sortOld": {
+  "message": "Cũ nhất"
+ },
+ "sortOrder": {
+  "message": "Thứ tự sắp xếp"
+ },
+ "sortTabCount": {
+  "message": "Số thẻ (nhiều nhất trước)"
+ },
+ "sortTopicTag": {
+  "message": "Chủ đề/nhãn"
+ },
+ "sortUpdated": {
+  "message": "Thay đổi gần đây"
+ },
+ "sourceOrder": {
+  "message": "Vị trí nguồn $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "split": {
+  "message": "Tách"
+ },
+ "splitGroup": {
+  "message": "Tách nhóm"
+ },
+ "splitPicked": {
+  "message": "Chỉ các vị trí này (cách nhau bằng dấu phẩy; để trống = chia phần cỡ cố định)"
+ },
+ "splitSize": {
+  "message": "Số thẻ mỗi phần (mặc định 12)"
+ },
+ "star": {
+  "message": "Gắn sao"
+ },
+ "starred": {
+  "message": "Có sao"
+ },
+ "duplicateFilterHelperUpdate": {
+  "message": "Hãy cập nhật trình hỗ trợ Raf để dùng bộ lọc Địa chỉ trùng."
+ },
+ "statDuplicates": {
+  "message": "Địa chỉ trùng"
+ },
+ "statGroups": {
+  "message": "Nhóm"
+ },
+ "statNeverOpened": {
+  "message": "Chưa từng mở"
+ },
+ "statSites": {
+  "message": "Trang web"
+ },
+ "statStale90": {
+  "message": "Không mở trong 90 ngày"
+ },
+ "statTabs": {
+  "message": "Thẻ"
+ },
+ "statistics": {
+  "message": "Thống kê"
+ },
+ "status": {
+  "message": "Trạng thái"
+ },
+ "statusDone": {
+  "message": "Xong"
+ },
+ "statusInProgress": {
+  "message": "Đang thực hiện"
+ },
+ "statusToRead": {
+  "message": "Cần đọc"
+ },
+ "summary": {
+  "message": "Tóm tắt"
+ },
+ "syncConflict": {
+  "message": "Xung đột Syncthing"
+ },
+ "syncConflicts_one": {
+  "message": "$P1$ xung đột Syncthing. ",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "syncConflicts_other": {
+  "message": "$P1$ xung đột Syncthing. ",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tabFields": {
+  "message": "Trường của thẻ"
+ },
+ "tabNote": {
+  "message": "Ghi chú thẻ"
+ },
+ "tabsSavedTitle_one": {
+  "message": "Đã lưu $P1$ thẻ",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tabsSavedTitle_other": {
+  "message": "Đã lưu $P1$ thẻ",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tag": {
+  "message": "Nhãn"
+ },
+ "tags": {
+  "message": "Nhãn"
+ },
+ "tagsComma": {
+  "message": "Nhãn (cách nhau bằng dấu phẩy)"
+ },
+ "tagsHint": {
+  "message": "Cách nhau bằng dấu phẩy. Hiện có: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "target": {
+  "message": "Đích"
+ },
+ "targetCollapsed": {
+  "message": "Nhóm thẻ đã thu gọn"
+ },
+ "targetCurrent": {
+  "message": "Cửa sổ này"
+ },
+ "targetGroup": {
+  "message": "Nhóm thẻ"
+ },
+ "targetNew": {
+  "message": "Cửa sổ mới"
+ },
+ "targetPinned": {
+  "message": "Đã ghim"
+ },
+ "task": {
+  "message": "Tác vụ"
+ },
+ "taskDone": {
+  "message": "xong"
+ },
+ "taskMake": {
+  "message": "Tạo tác vụ"
+ },
+ "taskMarkDone": {
+  "message": "Đánh dấu tác vụ đã xong"
+ },
+ "taskPending": {
+  "message": "đang chờ"
+ },
+ "taskRemove": {
+  "message": "Xóa tác vụ"
+ },
+ "theme": {
+  "message": "Chủ đề"
+ },
+ "themeAuto": {
+  "message": "Tự động"
+ },
+ "themeDark": {
+  "message": "Tối"
+ },
+ "themeLight": {
+  "message": "Sáng"
+ },
+ "thisWeek": {
+  "message": "Tuần này"
+ },
+ "time": {
+  "message": "Thời gian"
+ },
+ "timeChart": {
+  "message": "Biểu đồ thời gian"
+ },
+ "timeRange": {
+  "message": "Khoảng thời gian"
+ },
+ "title": {
+  "message": "Tiêu đề"
+ },
+ "titleKeep": {
+  "message": "Giữ"
+ },
+ "titleToggleHint": {
+  "message": "Nhấp để hiện hoặc ẩn các thẻ. Dùng “Mở tất cả” để mở chúng."
+ },
+ "titleUpdate": {
+  "message": "Cập nhật"
+ },
+ "to": {
+  "message": "Đến"
+ },
+ "toTrash": {
+  "message": "Thùng rác"
+ },
+ "topSavedSitesFirst": {
+  "message": "Trang web lưu nhiều nhất · top $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "topSavedSitesN": {
+  "message": "Top $P1$ trang web lưu nhiều nhất",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "topic": {
+  "message": "Chủ đề"
+ },
+ "topicAndPart": {
+  "message": "Chủ đề và phần"
+ },
+ "topics": {
+  "message": "Chủ đề"
+ },
+ "totalSize": {
+  "message": "Tổng dung lượng: $P1$ KB",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "totalTabsLast": {
+  "message": "Tổng số thẻ · $P1$ gần nhất",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "trash30": {
+  "message": "Xóa vĩnh viễn sau 30 ngày"
+ },
+ "trashAll": {
+  "message": "Chuyển tất cả vào thùng rác"
+ },
+ "trashNever": {
+  "message": "Không bao giờ xóa"
+ },
+ "trashSearch": {
+  "message": "Tìm tiêu đề hoặc địa chỉ trong thùng rác…"
+ },
+ "unarchive": {
+  "message": "Bỏ lưu trữ"
+ },
+ "undo": {
+  "message": "Hoàn tác"
+ },
+ "undoDone": {
+  "message": "Đã hoàn tác lần lưu gần nhất; các thẻ của nó đã được mở lại."
+ },
+ "undoLastSave": {
+  "message": "Hoàn tác lần lưu gần nhất"
+ },
+ "undoneAt": {
+  "message": "Đã hoàn tác: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "unlock": {
+  "message": "Mở khóa"
+ },
+ "unnamedGroup": {
+  "message": "Nhóm chưa đặt tên: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "unstar": {
+  "message": "Bỏ sao"
+ },
+ "upcomingReminders": {
+  "message": "Lời nhắc sắp tới: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "view": {
+  "message": "Xem"
+ },
+ "viewAll": {
+  "message": "Tất cả"
+ },
+ "viewArchive": {
+  "message": "Lưu trữ"
+ },
+ "viewCleanup": {
+  "message": "Sẵn sàng xóa"
+ },
+ "viewEmpty": {
+  "message": "Nhóm trống"
+ },
+ "viewQuick": {
+  "message": "Danh sách nhanh"
+ },
+ "viewSites": {
+  "message": "Trang web"
+ },
+ "viewStarred": {
+  "message": "Có sao"
+ },
+ "viewTasks": {
+  "message": "Tác vụ"
+ },
+ "viewTimeline": {
+  "message": "Bản chụp"
+ },
+ "viewTrash": {
+  "message": "Thùng rác"
+ },
+ "wholeWord": {
+  "message": "Cả từ"
+ },
+ "willOpenTabs_one": {
+  "message": "Sẽ mở $P1$ thẻ.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "willOpenTabs_other": {
+  "message": "Sẽ mở $P1$ thẻ.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "window": {
+  "message": "Cửa sổ"
+ },
+ "withNotes": {
+  "message": "Có ghi chú"
+ },
+ "youtubeGranted": {
+  "message": "Đã cấp quyền YouTube"
+ },
+ "youtubePermission": {
+  "message": "Cho phép lưu vị trí phát YouTube"
+ },
+ "collapseAll": {
+  "message": "Thu gọn tất cả"
+ },
+ "expandAll": {
+  "message": "Mở rộng tất cả"
+ },
+ "density": {
+  "message": "Mật độ"
+ },
+ "comfortable": {
+  "message": "Thoải mái"
+ },
+ "aiAgentTools": {
+  "message": "Công cụ tác nhân AI"
+ },
+ "searchFolders": {
+  "message": "Tìm thư mục"
+ },
+ "toggleFolder": {
+  "message": "Mở rộng hoặc thu gọn thư mục"
+ },
+ "searchTags": {
+  "message": "Tìm nhãn"
+ },
+ "showAll": {
+  "message": "Hiện tất cả"
+ },
+ "showLess": {
+  "message": "Hiện ít hơn"
+ },
+ "backupBroken": {
+  "message": "Bản sao lưu bị hỏng ($1). Không thể khôi phục."
+ },
+ "undoIncomplete": {
+  "message": "Hoàn tác chưa xong: đã mở $1, còn lại $2. Nhấn Hoàn tác lần nữa để thử lại."
+ },
+ "menu_sleepOther": {
+  "message": "Cho các thẻ khác ngủ"
+ },
+ "sleepResult": {
+  "message": "Đã cho $1 thẻ ngủ."
+ },
+ "errHelperPermission": {
+  "message": "Raf cần quyền để kết nối với trình hỗ trợ cục bộ."
+ },
+ "errInvalidRequest": {
+  "message": "Yêu cầu Raf không hợp lệ."
+ },
+ "browserDataOnly": {
+  "message": "Hành động này chỉ dùng được với bộ nhớ của trình duyệt."
+ },
+ "settingsGeneral": {
+  "message": "Chung"
+ },
+ "settingsOpening": {
+  "message": "Mở thẻ"
+ },
+ "settingsStorage": {
+  "message": "Lưu trữ & đồng bộ"
+ },
+ "settingsAi": {
+  "message": "AI"
+ },
+ "settingsPrivacy": {
+  "message": "Quyền riêng tư"
+ },
+ "settingsAdvanced": {
+  "message": "Nâng cao"
+ },
+ "storageMode": {
+  "message": "Lưu dữ liệu tại"
+ },
+ "browserStorage": {
+  "message": "Trình duyệt này"
+ },
+ "helperStorage": {
+  "message": "Trình hỗ trợ cục bộ"
+ },
+ "storageModeHelp": {
+  "message": "Khi chuyển nơi lưu, mỗi thư viện vẫn nằm nguyên tại chỗ. Để chuyển thư viện, hãy xuất nó, đổi nơi lưu rồi nhập tệp vào."
+ },
+ "persistenceGranted": {
+  "message": "Trình duyệt đã cấp quyền lưu trữ bền vững."
+ },
+ "persistenceUnavailable": {
+  "message": "Trình duyệt chưa cấp quyền lưu trữ bền vững."
+ },
+ "browserUninstall": {
+  "message": "Gỡ Raf sẽ xóa dữ liệu của nó trong trình duyệt. Hãy xuất thư viện trước khi gỡ Raf hoặc xóa dữ liệu của bạn."
+ },
+ "exportReminder": {
+  "message": "Đã ít nhất hai tuần kể từ lần xuất gần nhất, hoặc bạn chưa xuất lần nào."
+ },
+ "exportData": {
+  "message": "Xuất thư viện (JSON)"
+ },
+ "importData": {
+  "message": "Nhập một tệp"
+ },
+ "deleteAllData": {
+  "message": "Xóa toàn bộ dữ liệu"
+ },
+ "typeDelete": {
+  "message": "Thao tác này xóa vĩnh viễn thư viện trong trình duyệt, các bản chụp, thùng rác và bản sao lưu. Hãy xuất thư viện trước nếu bạn muốn giữ một bản. Gõ DELETE để xác nhận."
+ },
+ "reconnectHelper": {
+  "message": "Kết nối lại trình hỗ trợ"
+ },
+ "testConnection": {
+  "message": "Kiểm tra kết nối"
+ },
+ "helperConnected": {
+  "message": "Đã kết nối với trình hỗ trợ cục bộ."
+ },
+ "helperInstallWhere": {
+  "message": "Chạy lệnh này từ thư mục dự án Raf."
+ },
+ "operatingSystem": {
+  "message": "Hệ điều hành"
+ },
+ "copyCommand": {
+  "message": "Sao chép lệnh"
+ },
+ "consentTitle": {
+  "message": "Cách Raf lưu các thẻ của bạn"
+ },
+ "consentClosesTabs": {
+  "message": "Lưu các thẻ đang mở sẽ đóng chúng, và bạn có thể hoàn tác lần lưu gần nhất."
+ },
+ "consentSavedTabs": {
+  "message": "Khi bạn lưu thẻ, Raf ghi lại địa chỉ, tiêu đề và nhóm thẻ của chúng."
+ },
+ "consentSnapshots": {
+  "message": "Bản chụp cửa sổ tự động là tùy chọn. Khi bật, Raf cũng ghi lại địa chỉ và tiêu đề của các thẻ đang mở trong cửa sổ thông thường."
+ },
+ "consentBrowserLocation": {
+  "message": "Thư viện của bạn nằm trong trình duyệt này. Gỡ Raf sẽ xóa nó. Hãy xuất thư viện để giữ một bản sao."
+ },
+ "consentHelperLocation": {
+  "message": "Trình hỗ trợ cục bộ lưu thư viện của bạn trong một thư mục trên thiết bị này. Bạn có thể xuất thư viện để giữ một bản sao."
+ },
+ "consentLocalOnly": {
+  "message": "Raf không bao giờ gửi dữ liệu này qua internet."
+ },
+ "automaticSnapshots": {
+  "message": "Bản chụp cửa sổ tự động"
+ },
+ "agreeAndStart": {
+  "message": "Đồng ý và bắt đầu"
+ },
+ "withdrawConsent": {
+  "message": "Rút lại sự đồng ý"
+ },
+ "reviewConsent": {
+  "message": "Xem lại và đồng ý"
+ },
+ "existingConsentNotice": {
+  "message": "Raf giữ nguyên thư viện và cài đặt bản chụp hiện có của bạn. Bạn có thể quản lý quyền truy cập thẻ trong Cài đặt → Quyền riêng tư."
+ },
+ "backToLibrary": {
+  "message": "Về thư viện"
+ },
+ "emptyLibrary": {
+  "message": "Thư viện của bạn trống."
+ },
+ "saveThisWindow": {
+  "message": "Lưu cửa sổ này"
+ },
+ "importFromOneTab": {
+  "message": "Nhập từ OneTab"
+ },
+ "invalidRafExport": {
+  "message": "Tệp này không phải là tệp xuất Raf hợp lệ."
+ },
+ "rafExportReady": {
+  "message": "Đã chọn tệp xuất Raf."
+ },
+ "errStorageChanged": {
+  "message": "Nơi lưu trữ đã thay đổi. Hãy mở lại thư viện và thử lại."
+ },
+ "helperBrowser": {
+  "message": "Trình duyệt"
+ },
+ "exportScope": {
+  "message": "Tệp JSON chứa các nhóm, thư mục và cài đặt của thư viện. Bản chụp, thùng rác và lịch sử sao lưu vẫn nằm ở nơi lưu trữ ban đầu."
+ },
+ "errHelperNotFound": {
+  "message": "Trình hỗ trợ chưa được cài cho trình duyệt này. Xem Cài đặt, Lưu trữ & đồng bộ."
+ },
+ "errHelperForbidden": {
+  "message": "Trình hỗ trợ không chấp nhận tiện ích này. Hãy đăng ký lại cho trình duyệt này."
+ },
+ "errHelperOnly": {
+  "message": "Hành động này cần trình hỗ trợ cục bộ."
+ },
+ "errImportTooLarge": {
+  "message": "Tệp lớn hơn 150 MB."
+ },
+ "importTextLabel": {
+  "message": "Văn bản cần nhập"
+ },
+ "sidebarFilters": {
+  "message": "Thư mục và bộ lọc"
+ },
+ "youtubeRevoke": {
+  "message": "Gỡ quyền YouTube"
+ },
+ "searchLimited": {
+  "message": "Chỉ hiển thị 500 nhóm khớp đầu tiên."
+ },
+ "emptySearch": {
+  "message": "Không có gì khớp với tìm kiếm hoặc bộ lọc của bạn."
+ },
+ "emptyStarred": {
+  "message": "Chưa có nhóm nào gắn sao."
+ },
+ "emptyArchive": {
+  "message": "Kho lưu trữ trống."
+ },
+ "emptyTopics": {
+  "message": "Chưa có chủ đề nào."
+ },
+ "emptyFolder": {
+  "message": "Thư mục này trống."
+ },
+ "emptyView": {
+  "message": "Chưa có gì ở đây."
+ },
+ "mirrorTitle": {
+  "message": "Đồng bộ thư mục Markdown"
+ },
+ "mirrorHelp": {
+  "message": "Raf đồng bộ hai chiều các nhóm và thư mục với thư mục bạn chọn. Bạn có thể chia sẻ thư mục đó giữa các thiết bị."
+ },
+ "mirrorChoose": {
+  "message": "Chọn thư mục"
+ },
+ "mirrorSync": {
+  "message": "Đồng bộ ngay"
+ },
+ "mirrorReconnect": {
+  "message": "Kết nối lại thư mục"
+ },
+ "mirrorStop": {
+  "message": "Dừng đồng bộ"
+ },
+ "mirrorUnsupported": {
+  "message": "Trình duyệt này không hỗ trợ ghi vào thư mục. Hãy dùng Xuất. Trong Brave, bật brave://flags/#file-system-access-api rồi khởi động lại."
+ },
+ "mirrorNeedsPermission": {
+  "message": "Trình duyệt cần bạn cấp quyền lại cho “$P1$”.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorFolder": {
+  "message": "Thư mục: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorSynced": {
+  "message": "Đã đồng bộ với “$P1$” lúc $P2$.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "mirrorConflicts": {
+  "message": "Xung đột: $P1$ ($P2$).",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "mirrorCorrupt": {
+  "message": "Tệp trạng thái đồng bộ trong thư mục này bị hỏng. Không có gì bị thay đổi."
+ },
+ "mirrorEmpty": {
+  "message": "Không tìm thấy nhóm nào trong thư viện hoặc thư mục. Đã dừng đồng bộ để bảo vệ dữ liệu của bạn."
+ },
+ "mirrorIncomingTrashed": {
+  "message": "Đã nhập hoặc cập nhật: $P1$. Đã chuyển vào Thùng rác: $P2$.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "mirrorConflictCount": {
+  "message": "Xung đột: $P1$.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorSkipped": {
+  "message": "Tệp bị bỏ qua: $P1$ ($P2$).",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "mirrorMassDelete": {
+  "message": "$P1$ nhóm đã bị xóa khỏi thư mục. Hãy xác nhận để chuyển chúng vào Thùng rác trong Raf.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorAllowDeletes": {
+  "message": "Xác nhận xóa"
+ },
+ "conflictCopyName": {
+  "message": "$P1$ (bản xung đột)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorChanged": {
+  "message": "Thư viện hoặc thư mục đã thay đổi trong lúc đồng bộ. Hãy đồng bộ lại."
+ },
+ "viewOpenTabs": {
+  "message": "Thẻ đang mở"
+ },
+ "searchOpenTabs": {
+  "message": "Tìm trong thẻ đang mở…"
+ },
+ "searchOpenTabsWithNotes": {
+  "message": "Tìm tiêu đề, địa chỉ hoặc ghi chú…"
+ },
+ "emptyOpenTabs": {
+  "message": "Không có thẻ nào đang mở."
+ },
+ "openWindowNumber": {
+  "message": "Cửa sổ $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "saveWindow": {
+  "message": "Lưu cửa sổ"
+ },
+ "duplicateOpenTab": {
+  "message": "Trùng"
+ },
+ "closeOpenTab": {
+  "message": "Đóng thẻ: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "untitledOpenTab": {
+  "message": "Thẻ chưa đặt tên"
+ },
+ "copyAs": {
+  "message": "Sao chép dưới dạng…"
+ },
+ "downloadAs": {
+  "message": "Tải xuống dưới dạng…"
+ },
+ "copyExport": {
+  "message": "Sao chép"
+ },
+ "downloadExport": {
+  "message": "Tải xuống"
+ },
+ "formatMarkdown": {
+  "message": "Markdown"
+ },
+ "formatCsv": {
+  "message": "CSV"
+ },
+ "formatPlainText": {
+  "message": "Văn bản thuần"
+ },
+ "donationMessage": {
+  "message": "Raf miễn phí và mã nguồn mở. Nếu thấy hữu ích, bạn có thể ủng hộ việc phát triển nó."
+ },
+ "supportRaf": {
+  "message": "Ủng hộ Raf"
+ },
+ "openTabsWarningThreshold": {
+  "message": "Ngưỡng cảnh báo số thẻ đang mở (0 = tắt)"
+ },
+ "openTabsTotal": {
+  "message": "Tổng số thẻ đang mở trong tất cả cửa sổ ($1)."
+ },
+ "openTabsAboveThreshold": {
+  "message": "Vượt ngưỡng $1 của bạn."
+ },
+ "agentTabGroups": {
+  "message": "Nhóm thẻ của tác nhân"
+ },
+ "agentBadge": {
+  "message": "Tác nhân"
+ },
+ "agentTabs": {
+  "message": "Thẻ của tác nhân"
+ },
+ "closeAgentTabs": {
+  "message": "Đóng thẻ của tác nhân ($1)"
+ },
+ "agentCloseConfirm": {
+  "message": "Đã lưu vào Raf và đóng: $1. Đã đóng không lưu (trống): $2."
+ },
+ "copyAiContext": {
+  "message": "Sao chép làm ngữ cảnh AI"
+ },
+ "aiContext": {
+  "message": "Ngữ cảnh AI"
+ },
+ "neverCloseSites": {
+  "message": "Không bao giờ đóng các trang web này (cách nhau bằng dấu phẩy)"
+ },
+ "hideFromAi": {
+  "message": "Ẩn khỏi AI (các trang web, cách nhau bằng dấu phẩy)"
+ },
+ "invalidSite": {
+  "message": "Hãy nhập tên miền hợp lệ cho “$1”."
+ },
+ "openTabsCleanUp": {
+  "message": "Dọn dẹp"
+ },
+ "cleanupByDomain": {
+  "message": "Theo tên miền"
+ },
+ "cleanupDuplicates": {
+  "message": "Bản trùng"
+ },
+ "cleanupBlank": {
+  "message": "Thẻ trống"
+ },
+ "cleanupBrowserPages": {
+  "message": "Trang của trình duyệt"
+ },
+ "cleanupReview_one": {
+  "message": "Xem lại $1 thẻ"
+ },
+ "cleanupReview_other": {
+  "message": "Xem lại $1 thẻ"
+ },
+ "cleanupReviewTitle": {
+  "message": "Xem lại các thẻ sẽ đóng"
+ },
+ "cleanupConfirm": {
+  "message": "Lưu và đóng"
+ },
+ "cleanupPreviewHelp": {
+  "message": "Các thẻ có địa chỉ sẽ được lưu vào thư viện Raf. Thẻ trống được đóng mà không lưu."
+ },
+ "cleanupNothingSelected": {
+  "message": "Không có thẻ nào đã chọn có thể đóng."
+ },
+ "cleanupClose": {
+  "message": "Thẻ sẽ đóng"
+ },
+ "cleanupSkipped": {
+  "message": "Đã bỏ qua"
+ },
+ "cleanupProtectedOwn": {
+  "message": "Trang Raf"
+ },
+ "cleanupProtectedIncognito": {
+  "message": "Thẻ riêng tư"
+ },
+ "cleanupProtectedPinned": {
+  "message": "Thẻ đã ghim"
+ },
+ "cleanupProtectedAudible": {
+  "message": "Đang phát âm thanh"
+ },
+ "cleanupProtectedActive": {
+  "message": "Thẻ đang dùng"
+ },
+ "cleanupProtectedAllowlist": {
+  "message": "Không bao giờ đóng các trang web này"
+ },
+ "cleanupProtectedGone": {
+  "message": "Thẻ không còn mở"
+ },
+ "cleanupProtectedChanged": {
+  "message": "Địa chỉ thẻ đã thay đổi"
+ },
+ "cleanupProtectedHidden": {
+  "message": "Đã ẩn khỏi AI"
+ },
+ "cleanupActionSkipped": {
+  "message": "Hành động không khả dụng"
+ },
+ "cleanupResult": {
+  "message": "Đã đóng $1 · bỏ qua $2"
+ },
+ "copyTabListForAi": {
+  "message": "Sao chép danh sách thẻ cho AI"
+ },
+ "aiTabListCopied": {
+  "message": "Đã sao chép danh sách thẻ."
+ },
+ "aiTabListCopyFallback": {
+  "message": "Hãy chọn và sao chép danh sách thẻ này."
+ },
+ "pasteAiPlan": {
+  "message": "Dán kế hoạch của AI"
+ },
+ "aiPlanReview": {
+  "message": "Xem lại kế hoạch của AI"
+ },
+ "aiPlanApply": {
+  "message": "Áp dụng kế hoạch"
+ },
+ "aiPlanInvalid": {
+  "message": "Raf không đọc được kế hoạch thẻ này."
+ },
+ "aiPlanEmpty": {
+  "message": "Không có hành động nào có thể áp dụng."
+ },
+ "aiPlanGroup": {
+  "message": "Nhóm thẻ trong $1 ($2)"
+ },
+ "aiPlanOrder": {
+  "message": "Sắp xếp lại thẻ"
+ },
+ "aiPlanKeep": {
+  "message": "Giữ mở"
+ },
+ "aiPlanNote": {
+  "message": "Ghi chú"
+ },
+ "aiPlanResult": {
+  "message": "Đã đóng $1 · đã nhóm $2 · đã sắp xếp lại $3 · đã giữ $4 · đã bỏ qua $5"
+ },
+ "aiTabListNotePrompt": {
+  "message": "Để giải thích lý do một thẻ đang mở, hãy dùng hành động note với tabId, url và reason."
+ },
+ "aiPlanNotesSaved": {
+  "message": "Đã lưu ghi chú: $1"
+ },
+ "aiPlanNoteStorage": {
+  "message": "Raf lưu các ghi chú đã duyệt trong hồ sơ trình duyệt này và hiển thị chúng khi bạn mở lại cùng địa chỉ trang."
+ },
+ "aiPlanSnapshotRequired": {
+  "message": "Hãy sao chép danh sách thẻ trước khi xem lại kế hoạch."
+ },
+ "cleanupQuickReview": {
+  "message": "Xem lại các bản trùng chính xác và thẻ trống"
+ },
+ "cleanupNoCopy": {
+  "message": "Không còn bản sao y hệt nào khác đang mở"
+ },
+ "cleanupNewList": {
+  "message": "Làm mới danh sách thẻ"
+ },
+ "cleanupProtectedUnavailable": {
+  "message": "Không thể lưu địa chỉ này một cách an toàn"
+ },
+ "cleanupProtectedUnsupported": {
+  "message": "Trình duyệt này không hỗ trợ hành động đó"
+ },
+ "aiTabListPrompt": {
+  "message": "Trả về JSON theo lược đồ \"sekme-plan/1\" với mảng actions. Dùng tabId của từng thẻ và sao chép nguyên văn url của nó. Với close hoặc keep, cung cấp tabId và url. Với group, cung cấp title, color và tabs. Với order, liệt kê các thẻ theo thứ tự mong muốn. Mỗi mục trong tabs cần có tabId và url. Bản xem trước hiển thị các trường tùy chọn reason, note và why. Thêm \"source\": \"AI\" và dùng một trong các màu nhóm sau: $1. Chỉ sắp xếp lại các thẻ chưa ghim trong cùng một cửa sổ và nhóm."
+ },
+ "appearancePresets": {
+  "message": "Mẫu chủ đề"
+ },
+ "presetRose": {
+  "message": "Hồng đào"
+ },
+ "presetMidnight": {
+  "message": "Nửa đêm"
+ },
+ "cleanupByGroup": {
+  "message": "Nhóm thẻ"
+ }
+}

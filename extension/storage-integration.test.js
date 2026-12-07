@@ -125,7 +125,7 @@ test('the error query is capped and written to the existing alert as text', () =
   assert.equal(cleaned,'https://raf.test/library.html?keep=1');
 });
 
-test('the integration catalog uses the same message keys in all seven languages', () => {
+test('the integration catalog uses the same message keys in all supported languages', () => {
   const catalog=locale=>JSON.parse(readFileSync(new URL(`./_locales/${locale}/messages.json`,import.meta.url)));
   const expected=Object.keys(catalog('en')).sort();
   for(const locale of LOCALES)assert.deepEqual(Object.keys(catalog(locale)).sort(),expected);

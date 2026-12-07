@@ -11,7 +11,8 @@ import os
 from contextlib import contextmanager
 from pathlib import Path
 
-LOCALES = ('en', 'tr', 'zh_CN', 'hi', 'es', 'fr', 'ar', 'pl')
+LOCALES = ('en', 'tr', 'zh_CN', 'hi', 'es', 'fr', 'ar', 'pl',
+           'de', 'pt_BR', 'ja', 'ru', 'it', 'ko', 'id', 'nl', 'uk', 'vi')
 DEFAULT = 'en'
 DIRECTORY = Path(__file__).with_name('locales')
 _catalogs = {}
@@ -29,6 +30,8 @@ def normalize(tag):
     base = lower.split('_')[0]
     if base == 'zh':
         return 'zh_CN'
+    if base == 'pt':
+        return 'pt_BR'
     return base if base in LOCALES else None
 
 

@@ -1,0 +1,2549 @@
+{
+ "accentColor": {
+  "message": "Колір акценту"
+ },
+ "accept": {
+  "message": "Прийняти"
+ },
+ "action": {
+  "message": "Дія"
+ },
+ "actionTitle": {
+  "message": "Зберегти вкладки в Raf"
+ },
+ "addToQuick": {
+  "message": "Додати до швидкого списку"
+ },
+ "address": {
+  "message": "Адреса"
+ },
+ "addressDomain": {
+  "message": "Домен"
+ },
+ "addressFull": {
+  "message": "Повна"
+ },
+ "addressShort": {
+  "message": "Коротка"
+ },
+ "aiEdits": {
+  "message": "Зміни від ШІ"
+ },
+ "aiInstruction": {
+  "message": "Інструкції для ШІ"
+ },
+ "aiLock": {
+  "message": "Блокування для ШІ"
+ },
+ "aiLockHint": {
+  "message": "ШІ не може змінювати цю групу"
+ },
+ "aiLocked": {
+  "message": "Заблоковано для ШІ"
+ },
+ "aiMode": {
+  "message": "Режим ШІ"
+ },
+ "aiModeApproval": {
+  "message": "Потрібне схвалення"
+ },
+ "aiModeFree": {
+  "message": "Вільний"
+ },
+ "aiNote": {
+  "message": "Нотатка ШІ"
+ },
+ "aiSuggestions": {
+  "message": "Пропозиції ШІ"
+ },
+ "all": {
+  "message": "Усі"
+ },
+ "allow": {
+  "message": "Дозволити"
+ },
+ "appearance": {
+  "message": "Вигляд"
+ },
+ "archive": {
+  "message": "Архів"
+ },
+ "archiveAction": {
+  "message": "В архів"
+ },
+ "autoNameTabs": {
+  "message": "Вкладки $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "autoNameWindow": {
+  "message": "Вікно $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "background": {
+  "message": "Тло"
+ },
+ "backgroundColor": {
+  "message": "Колір"
+ },
+ "backgroundImage": {
+  "message": "Зображення"
+ },
+ "backgroundTint": {
+  "message": "Відтінок"
+ },
+ "backupNow": {
+  "message": "Створити копію зараз"
+ },
+ "backup_accept_suggestion": {
+  "message": "прийнято пропозицію"
+ },
+ "backup_before_restore": {
+  "message": "перед відновленням"
+ },
+ "backup_bookmarks_imported": {
+  "message": "імпорт закладок"
+ },
+ "backup_bulk_move_to_trash": {
+  "message": "перед масовим переміщенням у кошик"
+ },
+ "backup_cleanup_by_rules": {
+  "message": "очищення за правилами"
+ },
+ "backup_daily": {
+  "message": "щоденна"
+ },
+ "backup_delete_empty_groups": {
+  "message": "очищення порожніх груп"
+ },
+ "backup_empty_trash": {
+  "message": "очищення кошика"
+ },
+ "backup_import_onetab": {
+  "message": "імпорт OneTab"
+ },
+ "backup_manual": {
+  "message": "вручну"
+ },
+ "backup_merge": {
+  "message": "об’єднання"
+ },
+ "backup_move_to_trash": {
+  "message": "переміщення в кошик"
+ },
+ "backup_organize": {
+  "message": "зміна від ШІ"
+ },
+ "backup_readingList_imported": {
+  "message": "імпорт списку для читання"
+ },
+ "backup_resolve_conflict": {
+  "message": "вирішення конфлікту"
+ },
+ "backup_restore_trash_tab": {
+  "message": "вкладку відновлено з кошика"
+ },
+ "backup_undo_organize": {
+  "message": "скасування зміни від ШІ"
+ },
+ "backups": {
+  "message": "Резервні копії"
+ },
+ "batchDelay": {
+  "message": "Пауза між пакетами (мс)"
+ },
+ "batchSize": {
+  "message": "Розмір пакета"
+ },
+ "bookmarks": {
+  "message": "Закладки"
+ },
+ "bulkOpen": {
+  "message": "Відкрити багато вкладок"
+ },
+ "byFolder": {
+  "message": "Груп у папці"
+ },
+ "cancel": {
+  "message": "Скасувати"
+ },
+ "chartLegend": {
+  "message": "Збережено · Відкрито · Імпортовано без дати: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "chooseImage": {
+  "message": "Вибрати зображення…"
+ },
+ "cleanEmptyGroups": {
+  "message": "Видалити порожні групи"
+ },
+ "cleanup": {
+  "message": "Очистити"
+ },
+ "clearFilters": {
+  "message": "Скинути фільтри"
+ },
+ "clearSelection": {
+  "message": "Зняти виділення"
+ },
+ "closePanel": {
+  "message": "Закрити панель"
+ },
+ "close": {
+  "message": "Закрити"
+ },
+ "cmdOpenLibrary": {
+  "message": "Відкрити бібліотеку Raf"
+ },
+ "cmdSaveWindow": {
+  "message": "Зберегти це вікно"
+ },
+ "color": {
+  "message": "Колір"
+ },
+ "colorHint": {
+  "message": "Колір групи вкладок у браузері"
+ },
+ "color_blue": {
+  "message": "Синій"
+ },
+ "color_cyan": {
+  "message": "Бірюзовий"
+ },
+ "color_green": {
+  "message": "Зелений"
+ },
+ "color_grey": {
+  "message": "Сірий"
+ },
+ "color_orange": {
+  "message": "Помаранчевий"
+ },
+ "color_pink": {
+  "message": "Рожевий"
+ },
+ "color_purple": {
+  "message": "Фіолетовий"
+ },
+ "color_red": {
+  "message": "Червоний"
+ },
+ "color_yellow": {
+  "message": "Жовтий"
+ },
+ "colors": {
+  "message": "Кольори"
+ },
+ "commands": {
+  "message": "Команди"
+ },
+ "compact": {
+  "message": "Компактно"
+ },
+ "confirmCleanup": {
+  "message": "Очищення: порожніх сторінок — $P1$, дублікатів — $P2$. Застосувати?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "confirmConflict": {
+  "message": "Застосувати «$P1$»? Копію конфлікту буде збережено в папці conflicts/.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmDeleteEmpty_one": {
+  "message": "Безповоротно видалити $P1$ порожню групу після створення резервної копії?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmDeleteEmpty_other": {
+  "message": "Безповоротно видалити порожні групи після створення резервної копії? Кількість груп: $P1$.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmDeleteFolder": {
+  "message": "Видалити папку «$P1$»?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmEmptyTrash": {
+  "message": "Безповоротно видалити все з кошика?"
+ },
+ "confirmImportLinks": {
+  "message": "Посилань для імпорту в «$P2$»: $P1$. Продовжити?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "confirmOpenTabs_one": {
+  "message": "Буде відкрито $P1$ вкладку. Продовжити?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmOpenTabs_other": {
+  "message": "Кількість вкладок для відкриття: $P1$. Продовжити?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmRestoreBackup": {
+  "message": "Спершу буде створено копію поточного стану. Відновити цю резервну копію?"
+ },
+ "confirmTrashGroup": {
+  "message": "Перемістити цю групу в кошик?"
+ },
+ "confirmTrashGroups_one": {
+  "message": "Перемістити $P1$ групу в кошик?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmTrashGroups_other": {
+  "message": "Перемістити вибрані групи в кошик? Кількість груп: $P1$.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmTrashNamed": {
+  "message": "Перемістити «$P1$» у кошик?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmTrashTabs_one": {
+  "message": "Перемістити $P1$ вкладку в кошик?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmTrashTabs_other": {
+  "message": "Перемістити вибрані вкладки в кошик? Кількість вкладок: $P1$.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmUndoEdit": {
+  "message": "Скасувати цю зміну?"
+ },
+ "conflictCopy": {
+  "message": "Копія конфлікту"
+ },
+ "conflictKeepBoth": {
+  "message": "Залишити обидві"
+ },
+ "conflictKeepLeft": {
+  "message": "Залишити ліву"
+ },
+ "conflictKeepRight": {
+  "message": "Залишити праву"
+ },
+ "conflictMerge": {
+  "message": "Об’єднати за вкладками"
+ },
+ "conflictOriginal": {
+  "message": "Вихідний файл"
+ },
+ "convertToGroup": {
+  "message": "Перетворити на групу"
+ },
+ "copyLinks": {
+  "message": "Копіювати посилання"
+ },
+ "customColor": {
+  "message": "Власний колір"
+ },
+ "delete": {
+  "message": "Видалити"
+ },
+ "deleteAll": {
+  "message": "Видалити все"
+ },
+ "deletedEmpty_one": {
+  "message": "Безповоротно видалено $P1$ порожню групу.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "deletedEmpty_other": {
+  "message": "Безповоротно видалено порожні групи. Кількість груп: $P1$.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "details": {
+  "message": "Докладніше"
+ },
+ "domainExcluded": {
+  "message": "Домен $P1$ тепер виключено з Raf.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "downloadHtml": {
+  "message": "Завантажити як HTML"
+ },
+ "dueDate": {
+  "message": "Термін"
+ },
+ "durationMinutes": {
+  "message": "Тривалість (хвилини)"
+ },
+ "editNote": {
+  "message": "Додати або змінити нотатку"
+ },
+ "editTab": {
+  "message": "Змінити вкладку"
+ },
+ "editTitleAddress": {
+  "message": "Змінити назву або адресу"
+ },
+ "emptyGroupsCount": {
+  "message": "Порожні групи ($P1$)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "emptyTrash": {
+  "message": "Очистити кошик"
+ },
+ "errAction": {
+  "message": "Невідома дія"
+ },
+ "errFormat": {
+  "message": "Невідомий формат"
+ },
+ "errFutureDate": {
+  "message": "Виберіть дату в майбутньому."
+ },
+ "errGroupEmpty": {
+  "message": "Ця група порожня, нічого відкривати."
+ },
+ "errHelper": {
+  "message": "Помилка помічника"
+ },
+ "errHelperDisconnected": {
+  "message": "З’єднання з помічником розірвано"
+ },
+ "errHelperNoResponse": {
+  "message": "Помічник не відповів"
+ },
+ "errInvalidDate": {
+  "message": "Недійсна дата"
+ },
+ "errLive": {
+  "message": "Не вдалося зв’язати вікно"
+ },
+ "errLockedDelete": {
+  "message": "Не можна видаляти вкладки із заблокованої групи."
+ },
+ "errLockedMove": {
+  "message": "Не можна переміщувати вкладки із заблокованої групи."
+ },
+ "errMaxTabs": {
+  "message": "Ліміт одночасного відкриття вкладок: $P1$.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errNoDomain": {
+  "message": "Ця сторінка не має доменного імені."
+ },
+ "errNotVerified": {
+  "message": "Не вдалося перевірити файл, вкладки залишено відкритими."
+ },
+ "errNothingToImport": {
+  "message": "Нічого імпортувати не знайдено."
+ },
+ "errNothingToUndo": {
+  "message": "Немає збереження, яке можна скасувати."
+ },
+ "errOpenLimit": {
+  "message": "Перевищено максимальну кількість вкладок для відкриття."
+ },
+ "errReminder": {
+  "message": "Не вдалося прочитати нагадування: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errRuleFormat": {
+  "message": "Формат правила: домен | ідентифікатор папки"
+ },
+ "errSavePartial": {
+  "message": "Не вдалося зберегти; неповних груп залишилося: $P1$. $P2$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "errSaveRollbackFailed": {
+  "message": "Не вдалося зберегти, а відкат також не вдався: $P1$. $P2$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "errSaveRolledBack": {
+  "message": "Неповне збереження скасовано. $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errSelectTwo": {
+  "message": "Виберіть щонайменше дві групи."
+ },
+ "errSnooze": {
+  "message": "Не вдалося встановити нагадування"
+ },
+ "errSplitNeedsTwo": {
+  "message": "Щоб розділити групу, у ній має бути щонайменше дві вкладки."
+ },
+ "errSplitNoSecond": {
+  "message": "Немає другої частини, яку можна відокремити."
+ },
+ "errSplitPick": {
+  "message": "Виберіть вкладки для переміщення в нову групу."
+ },
+ "errSavedGroupMissing": {
+  "message": "Ця збережена група більше недоступна."
+ },
+ "errSavedTabChanged": {
+  "message": "Вибрану вкладку змінено або вона вже недоступна. Ваша чернетка збережена."
+ },
+ "errSavedEditConflict": {
+  "message": "Поле, яке ви змінювали, змінилося в іншому місці. Ваша чернетка збережена. Скопіюйте її, закрийте редактор і відкрийте знову, щоб побачити актуальне значення."
+ },
+ "errTabMissing": {
+  "message": "Вкладки вже немає в групі, список оновлено."
+ },
+ "errMovedTabStillInSource": {
+  "message": "Переміщена вкладка досі в початковій групі."
+ },
+ "errDeleteDataMigration": {
+  "message": "Не вдалося підготуватися до видалення всіх даних: $1"
+ },
+ "errTabNotFound": {
+  "message": "Вкладку не знайдено."
+ },
+ "errTabNotOpened": {
+  "message": "Не вдалося відкрити вкладку, запис збережено."
+ },
+ "errUnopenable": {
+  "message": "Браузер не може відкрити цю адресу: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errWindowNotFound": {
+  "message": "Вікно не знайдено"
+ },
+ "exportHtml": {
+  "message": "Експортувати в HTML"
+ },
+ "extDescription": {
+  "message": "Складайте вкладки на полицю: зберігайте одним кліком, шукайте за секунди, відкривайте сплячими. Без акаунта, сервера й телеметрії."
+ },
+ "extName": {
+  "message": "Raf"
+ },
+ "folder": {
+  "message": "Папка"
+ },
+ "folderAction": {
+  "message": "Дія з папкою"
+ },
+ "folderName": {
+  "message": "Назва папки"
+ },
+ "folderOrder": {
+  "message": "Порядок папок"
+ },
+ "folders": {
+  "message": "Папки"
+ },
+ "format": {
+  "message": "Формат"
+ },
+ "from": {
+  "message": "Від"
+ },
+ "groupDetails": {
+  "message": "Відомості про групу"
+ },
+ "groupMarks": {
+  "message": "Позначки групи"
+ },
+ "groupName": {
+  "message": "Назва групи"
+ },
+ "groupNote": {
+  "message": "Нотатка до групи"
+ },
+ "imageDim": {
+  "message": "Затемнити зображення"
+ },
+ "import": {
+  "message": "Імпортувати"
+ },
+ "importHelp": {
+  "message": "Виберіть експорт JSON з Raf, Session Buddy чи Toby або текстовий файл OneTab. Також можна вставити експортовані дані, імпортувати закладки чи список для читання."
+ },
+ "errImportFileLimit": {
+  "message": "Файли для імпорту: не більше 10 МБ кожен і 100 МБ загалом."
+ },
+ "errImportHelperLimit": {
+  "message": "Цей імпорт перевищує обмеження розміру повідомлення для помічника."
+ },
+ "libraryKeyboardShortcuts": {
+  "message": "Клавіатурні скорочення в бібліотеці. / переходить до пошуку, Esc очищає його, j/k або ↓/↑ переміщують між групами, Enter розгортає чи згортає вибрану групу, а o відкриває її вкладки."
+ },
+ "importOneTab": {
+  "message": "Імпортувати з OneTab"
+ },
+ "importPlaceholder": {
+  "message": "АДРЕСА | НАЗВА"
+ },
+ "importSection": {
+  "message": "Імпорт"
+ },
+ "importTitle": {
+  "message": "Імпорт даних"
+ },
+ "importance": {
+  "message": "Важливість"
+ },
+ "importanceHint": {
+  "message": "1–5 (5 — найважливіше)"
+ },
+ "importedOn": {
+  "message": "імпортовано $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "inTrash": {
+  "message": "Очікують у кошику: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "justNow": {
+  "message": "щойно"
+ },
+ "keep": {
+  "message": "Залишити"
+ },
+ "kind": {
+  "message": "Тип"
+ },
+ "kind_article": {
+  "message": "Стаття"
+ },
+ "kind_document": {
+  "message": "Документ"
+ },
+ "kind_other": {
+  "message": "Інше"
+ },
+ "kind_shopping": {
+  "message": "Покупки"
+ },
+ "kind_social": {
+  "message": "Соцмережі"
+ },
+ "kind_tool": {
+  "message": "Інструмент"
+ },
+ "kind_video": {
+  "message": "Відео"
+ },
+ "language": {
+  "message": "Мова"
+ },
+ "languageAuto": {
+  "message": "Мова браузера"
+ },
+ "lastBackup": {
+  "message": "Остання копія: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "lastOpenedTooltip_one": {
+  "message": "Востаннє відкрито: $P2$ · відкрито $P1$ раз",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "lastOpenedTooltip_other": {
+  "message": "Востаннє відкрито: $P2$ · кількість відкриттів: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "layoutFolders": {
+  "message": "За папками"
+ },
+ "layoutTime": {
+  "message": "За часом"
+ },
+ "less": {
+  "message": "Менше"
+ },
+ "librarySummary": {
+  "message": "Підсумок бібліотеки"
+ },
+ "liveBind": {
+  "message": "Зв’язати з вікном"
+ },
+ "liveUnbind": {
+  "message": "Розірвати зв’язок із вікном"
+ },
+ "liveWindow": {
+  "message": "Зв’язане вікно"
+ },
+ "loading": {
+  "message": "Завантаження…"
+ },
+ "localFile": {
+  "message": "(локальний файл)"
+ },
+ "lock": {
+  "message": "Заблокувати"
+ },
+ "locked": {
+  "message": "Заблоковано"
+ },
+ "matchCase": {
+  "message": "З урахуванням регістру"
+ },
+ "menu_exclude": {
+  "message": "Виключити цей сайт з Raf"
+ },
+ "menu_group": {
+  "message": "Зберегти цю групу вкладок"
+ },
+ "menu_left": {
+  "message": "Зберегти вкладки ліворуч"
+ },
+ "menu_library": {
+  "message": "Відкрити бібліотеку Raf"
+ },
+ "menu_link": {
+  "message": "Додати посилання в Raf"
+ },
+ "menu_other": {
+  "message": "Зберегти всі, крім цієї вкладки"
+ },
+ "menu_panel": {
+  "message": "Відкрити на бічній панелі"
+ },
+ "menu_right": {
+  "message": "Зберегти вкладки праворуч"
+ },
+ "menu_selected": {
+  "message": "Зберегти вибрані вкладки"
+ },
+ "menu_tab": {
+  "message": "Зберегти цю вкладку"
+ },
+ "menu_window": {
+  "message": "Зберегти це вікно"
+ },
+ "merge": {
+  "message": "Об’єднати"
+ },
+ "mergeGroups": {
+  "message": "Об’єднати групи"
+ },
+ "mergedDefault": {
+  "message": "Об’єднана група"
+ },
+ "mergedName": {
+  "message": "Назва об’єднаної групи"
+ },
+ "more": {
+  "message": "Ще"
+ },
+ "moreCount": {
+  "message": "Ще ($P1$)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "moreOptions": {
+  "message": "Більше параметрів"
+ },
+ "mostOpenedSites": {
+  "message": "Найчастіше відкривані сайти"
+ },
+ "mostOpenedTabs": {
+  "message": "Найчастіше відкривані вкладки"
+ },
+ "moveSelectedToFolder": {
+  "message": "Перемістити вибрані групи в папку"
+ },
+ "moveToFolder": {
+  "message": "Перемістити в папку"
+ },
+ "moveToTrash": {
+  "message": "У кошик"
+ },
+ "nGroups_few": {
+  "message": "$P1$ групи",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_many": {
+  "message": "$P1$ груп",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_one": {
+  "message": "$P1$ група",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_other": {
+  "message": "$P1$ групи",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_two": {
+  "message": "$P1$ групи",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_zero": {
+  "message": "$P1$ групи",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nInvalid_one": {
+  "message": "$P1$ недійсна адреса",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nInvalid_other": {
+  "message": "Недійсні адреси: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nOpens_one": {
+  "message": "$P1$ відкриття",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nOpens_other": {
+  "message": "Відкриттів: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nOps_one": {
+  "message": "$P1$ операція",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nOps_other": {
+  "message": "Операцій: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_few": {
+  "message": "$P1$ сайти",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_many": {
+  "message": "$P1$ сайтів",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_one": {
+  "message": "$P1$ сайт",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_other": {
+  "message": "$P1$ сайту",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_two": {
+  "message": "$P1$ сайти",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_zero": {
+  "message": "$P1$ сайти",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_few": {
+  "message": "$P1$ вкладки",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_many": {
+  "message": "$P1$ вкладок",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_one": {
+  "message": "$P1$ вкладка",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_other": {
+  "message": "$P1$ вкладки",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_two": {
+  "message": "$P1$ вкладки",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_zero": {
+  "message": "$P1$ вкладки",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTimes_one": {
+  "message": "$P1$ раз",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTimes_other": {
+  "message": "Разів: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "name": {
+  "message": "Назва"
+ },
+ "named": {
+  "message": "Лише з назвою"
+ },
+ "never": {
+  "message": "ніколи"
+ },
+ "newFolder": {
+  "message": "Нова папка"
+ },
+ "newestFirst": {
+  "message": "Спочатку нові"
+ },
+ "newestOneTab": {
+  "message": "найновіший: OneTab №$P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "noColor": {
+  "message": "Без кольору"
+ },
+ "noData": {
+  "message": "Даних поки немає."
+ },
+ "noDate": {
+  "message": "без дати"
+ },
+ "noDateHeading": {
+  "message": "Без дати"
+ },
+ "noDateImported": {
+  "message": "без дати (імпортовано $P1$)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "noEmptyGroups": {
+  "message": "Порожніх груп немає."
+ },
+ "noFolder": {
+  "message": "Без папки"
+ },
+ "none": {
+  "message": "Немає"
+ },
+ "note": {
+  "message": "Нотатка"
+ },
+ "noteForAi": {
+  "message": "Нотатка для ШІ"
+ },
+ "nothingToClean": {
+  "message": "Немає порожніх сторінок і дублікатів для очищення."
+ },
+ "noticeSaveFailed": {
+  "message": "Не вдалося зберегти: $P1$. Якщо немає зв’язку з програмою-помічником, виконайте крок doctor з інструкції зі встановлення.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "noticeWelcome": {
+  "message": "Вітаємо в Raf. Кнопка на панелі інструментів зберігає відкриті вкладки, а бібліотеку можна відкрити правим кліком на значку або через Alt+Shift+K."
+ },
+ "oldest": {
+  "message": "Найстаріше: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "oldestFirst": {
+  "message": "Спочатку старі"
+ },
+ "oldestPending": {
+  "message": "Найдовше очікує: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "oneTabImport": {
+  "message": "Імпорт OneTab"
+ },
+ "oneTabOrder": {
+  "message": "Позиція в OneTab: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "open": {
+  "message": "Відкрити"
+ },
+ "openAll": {
+  "message": "Відкрити всі"
+ },
+ "openCountNote": {
+  "message": "Кількість відкриттів рахується лише для вкладок, відкритих через Raf."
+ },
+ "openDiscarded": {
+  "message": "Відкрити сплячими вкладками (завантажаться після кліку)"
+ },
+ "openInNewWindow": {
+  "message": "Відкрити в новому вікні"
+ },
+ "openSelected": {
+  "message": "Відкрити вибрані"
+ },
+ "openingProgress_other": {
+  "message": "Відкриття: $P1$ / $P2$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "opsApplied_one": {
+  "message": "Застосовано $P1$ операцію",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "opsApplied_other": {
+  "message": "Застосовано операцій: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "order": {
+  "message": "Порядок"
+ },
+ "otherSite": {
+  "message": "(інше)"
+ },
+ "pageTitle": {
+  "message": "Raf · Бібліотека"
+ },
+ "paletteGroup": {
+  "message": "Група: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "paletteSearch": {
+  "message": "Пошук команд або груп"
+ },
+ "partNumber": {
+  "message": "Номер частини"
+ },
+ "partTotal": {
+  "message": "Усього частин"
+ },
+ "pendingCleanup": {
+  "message": "Очікують очищення: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "permissionDenied": {
+  "message": "Дозвіл не надано"
+ },
+ "pin": {
+  "message": "Закріпити"
+ },
+ "plainList": {
+  "message": "Простий список"
+ },
+ "preview": {
+  "message": "Попередній перегляд"
+ },
+ "quick": {
+  "message": "Швидкий"
+ },
+ "range12m": {
+  "message": "12 місяців"
+ },
+ "range30d": {
+  "message": "30 днів"
+ },
+ "range7d": {
+  "message": "7 днів"
+ },
+ "readingList": {
+  "message": "Список для читання"
+ },
+ "readingListUnsupported": {
+  "message": "У цьому браузері немає списку для читання."
+ },
+ "reason_blank_page": {
+  "message": "Порожня сторінка"
+ },
+ "reason_dead_link": {
+  "message": "Неробоче посилання"
+ },
+ "reason_duplicates": {
+  "message": "Дублікат"
+ },
+ "reason_other": {
+  "message": "Інше"
+ },
+ "reason_stale": {
+  "message": "Застаріла"
+ },
+ "recentlyOpened": {
+  "message": "Нещодавно відкриті"
+ },
+ "refuse": {
+  "message": "Відмовитися"
+ },
+ "reject": {
+  "message": "Відхилити"
+ },
+ "reminderDue": {
+  "message": "Нагадування: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "removeFromList": {
+  "message": "Прибрати зі списку"
+ },
+ "removeFromQuick": {
+  "message": "Прибрати зі швидкого списку"
+ },
+ "rename": {
+  "message": "Перейменувати"
+ },
+ "resizeSidebar": {
+  "message": "Потягніть, щоб змінити розмір меню"
+ },
+ "restore": {
+  "message": "Відновити"
+ },
+ "restoreBackup": {
+  "message": "Відновити цю копію"
+ },
+ "restoreTab": {
+  "message": "Відновити вкладку"
+ },
+ "richText": {
+  "message": "Форматований текст"
+ },
+ "root": {
+  "message": "Корінь"
+ },
+ "rowsShown": {
+  "message": "Рядків на сторінці"
+ },
+ "save": {
+  "message": "Зберегти"
+ },
+ "saveFailed": {
+  "message": "Не вдалося зберегти: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "saveOpenTabs": {
+  "message": "Зберегти відкриті вкладки"
+ },
+ "savedLast": {
+  "message": "Збережено · за останні $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "noTabsSaved": {
+  "message": "Жодної вкладки не збережено."
+ },
+ "savedSummary": {
+  "message": "Збережено: $P1$. Пропущено: $P2$ (закріплені або такі, що не можна відкрити знову).",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "savedThisWeek": {
+  "message": "Збережено цього тижня: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "search": {
+  "message": "Пошук"
+ },
+ "searchFilters": {
+  "message": "Фільтри пошуку"
+ },
+ "searchPlaceholder": {
+  "message": "Шукати за назвами, адресами, нотатками чи папками…"
+ },
+ "selectAbove": {
+  "message": "Вище"
+ },
+ "selectAll": {
+  "message": "Усі"
+ },
+ "selectBelow": {
+  "message": "Нижче"
+ },
+ "selectInvert": {
+  "message": "Інвертувати"
+ },
+ "selectItem": {
+  "message": "Вибрати: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "selectedGroups": {
+  "message": "Вибрано: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "selectedGroupsTabs": {
+  "message": "$P1$, вибрано: $P2$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "settingAddress": {
+  "message": "Відображення адреси"
+ },
+ "settingBackground": {
+  "message": "Відкривати вкладки у фоні (Raf залишається в фокусі)"
+ },
+ "settingCleanupRules": {
+  "message": "Адреси порожніх сторінок (домен/шлях, по одній у рядку)"
+ },
+ "settingColorMeanings": {
+  "message": "Значення кольорів (колір: значення, по одному в рядку)"
+ },
+ "settingConfirmOpen": {
+  "message": "Питати перед відкриттям багатьох вкладок"
+ },
+ "settingCount": {
+  "message": "Скільки знімків зберігати"
+ },
+ "settingDays": {
+  "message": "Скільки днів зберігати знімки"
+ },
+ "settingDiscard": {
+  "message": "Відкривати сплячими вкладками"
+ },
+ "settingDuplicate": {
+  "message": "Дублікати"
+ },
+ "settingExcluded": {
+  "message": "Виключені домени (по одному в рядку)"
+ },
+ "settingLegacy": {
+  "message": "Показувати застарілі позначки (швидкий список, завдання)"
+ },
+ "settingLimit": {
+  "message": "Макс. кількість вкладок для одночасного відкриття"
+ },
+ "settingMinutes": {
+  "message": "Автоматичний знімок (хвилини; 0 — вимкнено)"
+ },
+ "settingOpenAfterSave": {
+  "message": "Відкривати бібліотеку після збереження"
+ },
+ "settingOpenTarget": {
+  "message": "Куди відкривати за умовчанням"
+ },
+ "settingOpenThreshold": {
+  "message": "Поріг підтвердження"
+ },
+ "settingRules": {
+  "message": "Автоматичні правила папок (домен | ідентифікатор папки)"
+ },
+ "settingTabDate": {
+  "message": "Показувати, коли додано кожну вкладку"
+ },
+ "settingTracking": {
+  "message": "Прибирати параметри стеження (початкову адресу збережено)"
+ },
+ "settingTrashRetention": {
+  "message": "Зберігати елементи в кошику"
+ },
+ "settings": {
+  "message": "Налаштування"
+ },
+ "shareTitle": {
+  "message": "Надано з Raf"
+ },
+ "showMoreTabs_one": {
+  "message": "Показати ще $P1$ вкладку",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "showMoreTabs_other": {
+  "message": "Показати більше вкладок: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "siteExactOnly": {
+  "message": "Лише цей домен"
+ },
+ "siteWithSubdomains": {
+  "message": "Разом із піддоменами"
+ },
+ "snooze": {
+  "message": "Відкласти"
+ },
+ "snoozeCustom": {
+  "message": "Власна дата ISO"
+ },
+ "snoozeCustomDate": {
+  "message": "Власна дата (за потреби)"
+ },
+ "snoozeHour": {
+  "message": "Через 1 годину"
+ },
+ "snoozeMonday": {
+  "message": "Понеділок, 09:00"
+ },
+ "snoozeTomorrow": {
+  "message": "Завтра, 09:00"
+ },
+ "sortLastOpened": {
+  "message": "Нещодавно відкриті"
+ },
+ "sortName": {
+  "message": "А–Я"
+ },
+ "sortNew": {
+  "message": "Найновіші"
+ },
+ "sortNewestTab": {
+  "message": "Найновіша вкладка"
+ },
+ "sortOld": {
+  "message": "Найстаріші"
+ },
+ "sortOrder": {
+  "message": "Порядок сортування"
+ },
+ "sortTabCount": {
+  "message": "Кількість вкладок (спершу найбільше)"
+ },
+ "sortTopicTag": {
+  "message": "Тема або тег"
+ },
+ "sortUpdated": {
+  "message": "Нещодавно змінені"
+ },
+ "sourceOrder": {
+  "message": "Позиція в джерелі: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "split": {
+  "message": "Розділити"
+ },
+ "splitGroup": {
+  "message": "Розділити групу"
+ },
+ "splitPicked": {
+  "message": "Лише ці позиції (через кому; порожньо — частини однакового розміру)"
+ },
+ "splitSize": {
+  "message": "Вкладок у частині (за умовчанням 12)"
+ },
+ "star": {
+  "message": "Позначити зірочкою"
+ },
+ "starred": {
+  "message": "З зірочкою"
+ },
+ "duplicateFilterHelperUpdate": {
+  "message": "Оновіть помічник Raf, щоб користуватися фільтром «Дублікати адрес»."
+ },
+ "statDuplicates": {
+  "message": "Дублікати адрес"
+ },
+ "statGroups": {
+  "message": "Групи"
+ },
+ "statNeverOpened": {
+  "message": "Ніколи не відкривались"
+ },
+ "statSites": {
+  "message": "Сайти"
+ },
+ "statStale90": {
+  "message": "Не відкривались 90 днів"
+ },
+ "statTabs": {
+  "message": "Вкладки"
+ },
+ "statistics": {
+  "message": "Статистика"
+ },
+ "status": {
+  "message": "Статус"
+ },
+ "statusDone": {
+  "message": "Готово"
+ },
+ "statusInProgress": {
+  "message": "У процесі"
+ },
+ "statusToRead": {
+  "message": "Прочитати"
+ },
+ "summary": {
+  "message": "Підсумок"
+ },
+ "syncConflict": {
+  "message": "Конфлікт Syncthing"
+ },
+ "syncConflicts_one": {
+  "message": "$P1$ конфлікт Syncthing. ",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "syncConflicts_other": {
+  "message": "Конфліктів Syncthing: $P1$. ",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tabFields": {
+  "message": "Поля вкладки"
+ },
+ "tabNote": {
+  "message": "Нотатка до вкладки"
+ },
+ "tabsSavedTitle_one": {
+  "message": "Збережено $P1$ вкладку",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tabsSavedTitle_other": {
+  "message": "Збережено вкладок: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tag": {
+  "message": "Тег"
+ },
+ "tags": {
+  "message": "Теги"
+ },
+ "tagsComma": {
+  "message": "Теги (через кому)"
+ },
+ "tagsHint": {
+  "message": "Розділяйте комами. Наявні: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "target": {
+  "message": "Куди"
+ },
+ "targetCollapsed": {
+  "message": "Згорнута група вкладок"
+ },
+ "targetCurrent": {
+  "message": "Це вікно"
+ },
+ "targetGroup": {
+  "message": "Група вкладок"
+ },
+ "targetNew": {
+  "message": "Нове вікно"
+ },
+ "targetPinned": {
+  "message": "Закріплені"
+ },
+ "task": {
+  "message": "Завдання"
+ },
+ "taskDone": {
+  "message": "виконано"
+ },
+ "taskMake": {
+  "message": "Зробити завданням"
+ },
+ "taskMarkDone": {
+  "message": "Позначити завдання виконаним"
+ },
+ "taskPending": {
+  "message": "очікує"
+ },
+ "taskRemove": {
+  "message": "Прибрати завдання"
+ },
+ "theme": {
+  "message": "Тема"
+ },
+ "themeAuto": {
+  "message": "Автоматично"
+ },
+ "themeDark": {
+  "message": "Темна"
+ },
+ "themeLight": {
+  "message": "Світла"
+ },
+ "thisWeek": {
+  "message": "Цього тижня"
+ },
+ "time": {
+  "message": "Час"
+ },
+ "timeChart": {
+  "message": "Хронологічна діаграма"
+ },
+ "timeRange": {
+  "message": "Період"
+ },
+ "title": {
+  "message": "Назва"
+ },
+ "titleKeep": {
+  "message": "Залишити"
+ },
+ "titleToggleHint": {
+  "message": "Клацніть, щоб показати або сховати вкладки. Щоб відкрити їх, натисніть «Відкрити всі»."
+ },
+ "titleUpdate": {
+  "message": "Оновити"
+ },
+ "to": {
+  "message": "До"
+ },
+ "toTrash": {
+  "message": "Кошик"
+ },
+ "topSavedSitesFirst": {
+  "message": "Найчастіше зберігані сайти · топ $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "topSavedSitesN": {
+  "message": "Топ $P1$ найчастіше зберіганих сайтів",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "topic": {
+  "message": "Тема"
+ },
+ "topicAndPart": {
+  "message": "Тема і частина"
+ },
+ "topics": {
+  "message": "Теми"
+ },
+ "totalSize": {
+  "message": "Загальний розмір: $P1$ КБ",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "totalTabsLast": {
+  "message": "Усього вкладок · за останні $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "trash30": {
+  "message": "Остаточно видаляти через 30 днів"
+ },
+ "trashAll": {
+  "message": "Усе в кошик"
+ },
+ "trashNever": {
+  "message": "Ніколи не видаляти"
+ },
+ "trashSearch": {
+  "message": "Шукати за назвами чи адресами в кошику…"
+ },
+ "unarchive": {
+  "message": "Прибрати з архіву"
+ },
+ "undo": {
+  "message": "Скасувати"
+ },
+ "undoDone": {
+  "message": "Останнє збереження скасовано, його вкладки відкрито знову."
+ },
+ "undoLastSave": {
+  "message": "Скасувати останнє збереження"
+ },
+ "undoneAt": {
+  "message": "Скасовано: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "unlock": {
+  "message": "Розблокувати"
+ },
+ "unnamedGroup": {
+  "message": "Група без назви: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "unstar": {
+  "message": "Зняти зірочку"
+ },
+ "upcomingReminders": {
+  "message": "Найближчі нагадування: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "view": {
+  "message": "Вигляд"
+ },
+ "viewAll": {
+  "message": "Усі"
+ },
+ "viewArchive": {
+  "message": "Архів"
+ },
+ "viewCleanup": {
+  "message": "Готові до видалення"
+ },
+ "viewEmpty": {
+  "message": "Порожні групи"
+ },
+ "viewQuick": {
+  "message": "Швидкий список"
+ },
+ "viewSites": {
+  "message": "Сайти"
+ },
+ "viewStarred": {
+  "message": "З зірочкою"
+ },
+ "viewTasks": {
+  "message": "Завдання"
+ },
+ "viewTimeline": {
+  "message": "Знімки"
+ },
+ "viewTrash": {
+  "message": "Кошик"
+ },
+ "wholeWord": {
+  "message": "Слово повністю"
+ },
+ "willOpenTabs_one": {
+  "message": "Буде відкрито $P1$ вкладку.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "willOpenTabs_other": {
+  "message": "Кількість вкладок для відкриття: $P1$.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "window": {
+  "message": "Вікно"
+ },
+ "withNotes": {
+  "message": "З нотатками"
+ },
+ "youtubeGranted": {
+  "message": "Дозвіл для YouTube надано"
+ },
+ "youtubePermission": {
+  "message": "Дозволити зберігати позицію відтворення YouTube"
+ },
+ "collapseAll": {
+  "message": "Згорнути все"
+ },
+ "expandAll": {
+  "message": "Розгорнути все"
+ },
+ "density": {
+  "message": "Щільність"
+ },
+ "comfortable": {
+  "message": "Зручна"
+ },
+ "aiAgentTools": {
+  "message": "Інструменти ШІ-агента"
+ },
+ "searchFolders": {
+  "message": "Шукати папки"
+ },
+ "toggleFolder": {
+  "message": "Розгорнути або згорнути папку"
+ },
+ "searchTags": {
+  "message": "Шукати теги"
+ },
+ "showAll": {
+  "message": "Показати все"
+ },
+ "showLess": {
+  "message": "Показати менше"
+ },
+ "backupBroken": {
+  "message": "Пошкоджена копія ($1). Відновлення недоступне."
+ },
+ "undoIncomplete": {
+  "message": "Скасування не завершено: відкрито $1, залишилось $2. Натисніть «Скасувати» ще раз, щоб повторити."
+ },
+ "menu_sleepOther": {
+  "message": "Приспати інші вкладки"
+ },
+ "sleepResult": {
+  "message": "Приспано вкладок: $1."
+ },
+ "errHelperPermission": {
+  "message": "Raf потрібен дозвіл на підключення до локального помічника."
+ },
+ "errInvalidRequest": {
+  "message": "Недійсний запит Raf."
+ },
+ "browserDataOnly": {
+  "message": "Ця дія доступна для сховища браузера."
+ },
+ "settingsGeneral": {
+  "message": "Загальні"
+ },
+ "settingsOpening": {
+  "message": "Відкриття вкладок"
+ },
+ "settingsStorage": {
+  "message": "Сховище й синхронізація"
+ },
+ "settingsAi": {
+  "message": "ШІ"
+ },
+ "settingsPrivacy": {
+  "message": "Приватність"
+ },
+ "settingsAdvanced": {
+  "message": "Додатково"
+ },
+ "storageMode": {
+  "message": "Де зберігати дані"
+ },
+ "browserStorage": {
+  "message": "У цьому браузері"
+ },
+ "helperStorage": {
+  "message": "Локальний помічник"
+ },
+ "storageModeHelp": {
+  "message": "Після зміни сховища кожна бібліотека лишається на своєму місці. Щоб перенести бібліотеку, експортуйте її, змініть сховище й імпортуйте файл."
+ },
+ "persistenceGranted": {
+  "message": "Браузер надав постійне сховище."
+ },
+ "persistenceUnavailable": {
+  "message": "Браузер не надав постійного сховища."
+ },
+ "browserUninstall": {
+  "message": "Видалення Raf стирає його дані в браузері. Експортуйте бібліотеку, перш ніж видаляти Raf чи свої дані."
+ },
+ "exportReminder": {
+  "message": "Минуло щонайменше два тижні від останнього експорту, або ви ще не експортували."
+ },
+ "exportData": {
+  "message": "Експортувати бібліотеку (JSON)"
+ },
+ "importData": {
+  "message": "Імпортувати файл"
+ },
+ "deleteAllData": {
+  "message": "Видалити всі дані"
+ },
+ "typeDelete": {
+  "message": "Це остаточно видалить бібліотеку в браузері, її знімки, кошик і резервні копії. Якщо хочете зберегти копію, спершу експортуйте бібліотеку. Щоб підтвердити, введіть DELETE."
+ },
+ "reconnectHelper": {
+  "message": "Підключити помічник знову"
+ },
+ "testConnection": {
+  "message": "Перевірити з’єднання"
+ },
+ "helperConnected": {
+  "message": "Локального помічника підключено."
+ },
+ "helperInstallWhere": {
+  "message": "Виконайте цю команду в папці проєкту Raf."
+ },
+ "operatingSystem": {
+  "message": "Операційна система"
+ },
+ "copyCommand": {
+  "message": "Копіювати команду"
+ },
+ "consentTitle": {
+  "message": "Як Raf зберігає ваші вкладки"
+ },
+ "consentClosesTabs": {
+  "message": "Під час збереження відкриті вкладки закриваються; останнє збереження можна скасувати."
+ },
+ "consentSavedTabs": {
+  "message": "Коли ви зберігаєте вкладки, Raf записує їхні адреси, назви та групи вкладок."
+ },
+ "consentSnapshots": {
+  "message": "Автоматичні знімки вікон необов’язкові. Якщо їх увімкнено, Raf також записує адреси й назви відкритих вкладок у звичайних вікнах."
+ },
+ "consentBrowserLocation": {
+  "message": "Бібліотека зберігається в цьому браузері. Видалення Raf стирає її. Експортуйте бібліотеку, щоб мати копію."
+ },
+ "consentHelperLocation": {
+  "message": "Локальний помічник зберігає бібліотеку в папці на цьому пристрої. Експортуйте бібліотеку, щоб мати копію."
+ },
+ "consentLocalOnly": {
+  "message": "Raf ніколи не надсилає ці дані через інтернет."
+ },
+ "automaticSnapshots": {
+  "message": "Автоматичні знімки вікон"
+ },
+ "agreeAndStart": {
+  "message": "Погодитися й почати"
+ },
+ "withdrawConsent": {
+  "message": "Відкликати згоду"
+ },
+ "reviewConsent": {
+  "message": "Переглянути й надати згоду"
+ },
+ "existingConsentNotice": {
+  "message": "Raf зберігає вашу наявну бібліотеку й налаштування знімків. Доступом до вкладок можна керувати в розділі «Налаштування» → «Приватність»."
+ },
+ "backToLibrary": {
+  "message": "Назад до бібліотеки"
+ },
+ "emptyLibrary": {
+  "message": "Бібліотека порожня."
+ },
+ "saveThisWindow": {
+  "message": "Зберегти це вікно"
+ },
+ "importFromOneTab": {
+  "message": "Імпортувати з OneTab"
+ },
+ "invalidRafExport": {
+  "message": "Цей файл не є дійсним експортом Raf."
+ },
+ "rafExportReady": {
+  "message": "Файл експорту Raf вибрано."
+ },
+ "errStorageChanged": {
+  "message": "Місце зберігання змінилося. Знову відкрийте бібліотеку й повторіть спробу."
+ },
+ "helperBrowser": {
+  "message": "Браузер"
+ },
+ "exportScope": {
+  "message": "Файл JSON містить групи, папки й налаштування бібліотеки. Знімки, кошик та історія резервних копій лишаються у своєму сховищі."
+ },
+ "errHelperNotFound": {
+  "message": "Помічник не встановлено для цього браузера. Див. «Налаштування» → «Сховище й синхронізація»."
+ },
+ "errHelperForbidden": {
+  "message": "Помічник не приймає це розширення. Зареєструйте його для цього браузера ще раз."
+ },
+ "errHelperOnly": {
+  "message": "Ця дія потребує локального помічника."
+ },
+ "errImportTooLarge": {
+  "message": "Файл більший за 150 МБ."
+ },
+ "importTextLabel": {
+  "message": "Текст для імпорту"
+ },
+ "sidebarFilters": {
+  "message": "Папки й фільтри"
+ },
+ "youtubeRevoke": {
+  "message": "Скасувати дозвіл для YouTube"
+ },
+ "searchLimited": {
+  "message": "Показано лише перші 500 груп, що збігаються."
+ },
+ "emptySearch": {
+  "message": "Нічого не знайдено за вашим пошуком чи фільтрами."
+ },
+ "emptyStarred": {
+  "message": "Груп із зірочкою поки немає."
+ },
+ "emptyArchive": {
+  "message": "Архів порожній."
+ },
+ "emptyTopics": {
+  "message": "Тем поки немає."
+ },
+ "emptyFolder": {
+  "message": "Ця папка порожня."
+ },
+ "emptyView": {
+  "message": "Тут поки нічого немає."
+ },
+ "mirrorTitle": {
+  "message": "Синхронізація з папкою Markdown"
+ },
+ "mirrorHelp": {
+  "message": "Raf синхронізує групи й папки в обидва боки з вибраною папкою. Цією папкою можна ділитися між пристроями."
+ },
+ "mirrorChoose": {
+  "message": "Вибрати папку"
+ },
+ "mirrorSync": {
+  "message": "Синхронізувати зараз"
+ },
+ "mirrorReconnect": {
+  "message": "Підключити папку знову"
+ },
+ "mirrorStop": {
+  "message": "Зупинити синхронізацію"
+ },
+ "mirrorUnsupported": {
+  "message": "Цей браузер не підтримує запис у папку. Скористайтеся експортом. У Brave увімкніть brave://flags/#file-system-access-api і перезапустіть браузер."
+ },
+ "mirrorNeedsPermission": {
+  "message": "Браузеру знову потрібен ваш дозвіл для «$P1$».",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorFolder": {
+  "message": "Папка: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorSynced": {
+  "message": "Синхронізовано з «$P1$» о $P2$.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "mirrorConflicts": {
+  "message": "Конфлікти: $P1$ ($P2$).",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "mirrorCorrupt": {
+  "message": "Файл стану синхронізації в цій папці пошкоджено. Нічого не змінено."
+ },
+ "mirrorEmpty": {
+  "message": "У бібліотеці чи папці не знайдено груп. Синхронізацію зупинено, щоб захистити ваші дані."
+ },
+ "mirrorIncomingTrashed": {
+  "message": "Імпортовано або оновлено: $P1$. Переміщено в кошик: $P2$.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "mirrorConflictCount": {
+  "message": "Конфлікти: $P1$.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorSkipped": {
+  "message": "Пропущено файлів: $P1$ ($P2$).",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "mirrorMassDelete": {
+  "message": "Груп, видалених із папки: $P1$. Підтвердьте, щоб перемістити їх у кошик Raf.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorAllowDeletes": {
+  "message": "Підтвердити видалення"
+ },
+ "conflictCopyName": {
+  "message": "$P1$ (копія конфлікту)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorChanged": {
+  "message": "Бібліотека чи папка змінилися під час синхронізації. Запустіть синхронізацію знову."
+ },
+ "viewOpenTabs": {
+  "message": "Відкриті вкладки"
+ },
+ "searchOpenTabs": {
+  "message": "Шукати відкриті вкладки…"
+ },
+ "searchOpenTabsWithNotes": {
+  "message": "Шукати за назвами, адресами чи нотатками…"
+ },
+ "emptyOpenTabs": {
+  "message": "Відкритих вкладок немає."
+ },
+ "openWindowNumber": {
+  "message": "Вікно $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "saveWindow": {
+  "message": "Зберегти вікно"
+ },
+ "duplicateOpenTab": {
+  "message": "Дублікат"
+ },
+ "closeOpenTab": {
+  "message": "Закрити вкладку: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "untitledOpenTab": {
+  "message": "Вкладка без назви"
+ },
+ "copyAs": {
+  "message": "Копіювати як…"
+ },
+ "downloadAs": {
+  "message": "Завантажити як…"
+ },
+ "copyExport": {
+  "message": "Копіювати"
+ },
+ "downloadExport": {
+  "message": "Завантажити"
+ },
+ "formatMarkdown": {
+  "message": "Markdown"
+ },
+ "formatCsv": {
+  "message": "CSV"
+ },
+ "formatPlainText": {
+  "message": "Звичайний текст"
+ },
+ "donationMessage": {
+  "message": "Raf безкоштовний і з відкритим кодом. Якщо він вам допомагає, можете підтримати його розробку."
+ },
+ "supportRaf": {
+  "message": "Підтримати Raf"
+ },
+ "openTabsWarningThreshold": {
+  "message": "Поріг попередження про відкриті вкладки (0 — вимкнено)"
+ },
+ "openTabsTotal": {
+  "message": "Відкритих вкладок в усіх вікнах: $1."
+ },
+ "openTabsAboveThreshold": {
+  "message": "Більше за ваш поріг ($1)."
+ },
+ "agentTabGroups": {
+  "message": "Групи вкладок агента"
+ },
+ "agentBadge": {
+  "message": "Агент"
+ },
+ "agentTabs": {
+  "message": "Вкладки агента"
+ },
+ "closeAgentTabs": {
+  "message": "Закрити вкладки агента ($1)"
+ },
+ "agentCloseConfirm": {
+  "message": "Збережено в Raf і закрито: $1. Закрито без збереження (порожні): $2."
+ },
+ "copyAiContext": {
+  "message": "Копіювати як контекст для ШІ"
+ },
+ "aiContext": {
+  "message": "Контекст для ШІ"
+ },
+ "neverCloseSites": {
+  "message": "Ніколи не закривати ці сайти (через кому)"
+ },
+ "hideFromAi": {
+  "message": "Приховати від ШІ (сайти через кому)"
+ },
+ "invalidSite": {
+  "message": "Введіть дійсний домен для «$1»."
+ },
+ "openTabsCleanUp": {
+  "message": "Очистити"
+ },
+ "cleanupByDomain": {
+  "message": "За доменом"
+ },
+ "cleanupDuplicates": {
+  "message": "Дублікати"
+ },
+ "cleanupBlank": {
+  "message": "Порожні вкладки"
+ },
+ "cleanupBrowserPages": {
+  "message": "Сторінки браузера"
+ },
+ "cleanupReview_one": {
+  "message": "Переглянути $1 вкладку"
+ },
+ "cleanupReview_other": {
+  "message": "Переглянути вкладки: $1"
+ },
+ "cleanupReviewTitle": {
+  "message": "Перегляд вкладок для закриття"
+ },
+ "cleanupConfirm": {
+  "message": "Зберегти й закрити"
+ },
+ "cleanupPreviewHelp": {
+  "message": "Вкладки з адресами потраплять у бібліотеку Raf. Порожні вкладки закриються без збереження."
+ },
+ "cleanupNothingSelected": {
+  "message": "Серед вибраних немає вкладок, які можна закрити."
+ },
+ "cleanupClose": {
+  "message": "Вкладки для закриття"
+ },
+ "cleanupSkipped": {
+  "message": "Пропущено"
+ },
+ "cleanupProtectedOwn": {
+  "message": "Сторінка Raf"
+ },
+ "cleanupProtectedIncognito": {
+  "message": "Приватна вкладка"
+ },
+ "cleanupProtectedPinned": {
+  "message": "Закріплена вкладка"
+ },
+ "cleanupProtectedAudible": {
+  "message": "Відтворює звук"
+ },
+ "cleanupProtectedActive": {
+  "message": "Активна вкладка"
+ },
+ "cleanupProtectedAllowlist": {
+  "message": "Ніколи не закривати ці сайти"
+ },
+ "cleanupProtectedGone": {
+  "message": "Вкладка вже не відкрита"
+ },
+ "cleanupProtectedChanged": {
+  "message": "Адресу вкладки змінено"
+ },
+ "cleanupProtectedHidden": {
+  "message": "Приховано від ШІ"
+ },
+ "cleanupActionSkipped": {
+  "message": "Дія недоступна"
+ },
+ "cleanupResult": {
+  "message": "Закрито: $1 · пропущено: $2"
+ },
+ "copyTabListForAi": {
+  "message": "Копіювати список вкладок для ШІ"
+ },
+ "aiTabListCopied": {
+  "message": "Список вкладок скопійовано."
+ },
+ "aiTabListCopyFallback": {
+  "message": "Виділіть і скопіюйте цей список вкладок."
+ },
+ "pasteAiPlan": {
+  "message": "Вставити план від ШІ"
+ },
+ "aiPlanReview": {
+  "message": "Перегляд плану від ШІ"
+ },
+ "aiPlanApply": {
+  "message": "Застосувати план"
+ },
+ "aiPlanInvalid": {
+  "message": "Raf не вдалося прочитати цей план вкладок."
+ },
+ "aiPlanEmpty": {
+  "message": "Немає дій, які можна застосувати."
+ },
+ "aiPlanGroup": {
+  "message": "Згрупувати вкладки в «$1» ($2)"
+ },
+ "aiPlanOrder": {
+  "message": "Змінити порядок вкладок"
+ },
+ "aiPlanKeep": {
+  "message": "Залишити відкритими"
+ },
+ "aiPlanNote": {
+  "message": "Нотатка"
+ },
+ "aiPlanResult": {
+  "message": "Закрито: $1 · згруповано: $2 · переупорядковано: $3 · залишено: $4 · пропущено: $5"
+ },
+ "aiTabListNotePrompt": {
+  "message": "Щоб пояснити, чому вкладку відкрито, використайте дію note з tabId, url і reason."
+ },
+ "aiPlanNotesSaved": {
+  "message": "Збережено нотаток: $1"
+ },
+ "aiPlanNoteStorage": {
+  "message": "Raf зберігає схвалені нотатки в цьому профілі браузера й показує їх, коли ви знову відкриваєте ту саму адресу сторінки."
+ },
+ "aiPlanSnapshotRequired": {
+  "message": "Перед переглядом плану скопіюйте список вкладок."
+ },
+ "cleanupQuickReview": {
+  "message": "Переглянути точні дублікати й порожні вкладки"
+ },
+ "cleanupNoCopy": {
+  "message": "Іншої точної копії вже не відкрито"
+ },
+ "cleanupNewList": {
+  "message": "Оновити список вкладок"
+ },
+ "cleanupProtectedUnavailable": {
+  "message": "Цю адресу не можна безпечно зберегти"
+ },
+ "cleanupProtectedUnsupported": {
+  "message": "Цей браузер не підтримує цю дію"
+ },
+ "aiTabListPrompt": {
+  "message": "Поверни JSON зі схемою \"sekme-plan/1\" і масивом actions. Використовуй tabId кожної вкладки й копіюй її url точно. Для close або keep вкажи tabId і url. Для group вкажи title, color і tabs. Для order перелічи tabs у потрібному порядку. Кожен запис у tabs потребує tabId і url. У попередньому перегляді показуються необов’язкові поля reason, note і why. Додай \"source\": \"AI\" і використовуй один із цих кольорів груп: $1. Змінюй порядок лише незакріплених вкладок в одному вікні й одній групі."
+ },
+ "appearancePresets": {
+  "message": "Готові теми"
+ },
+ "presetRose": {
+  "message": "Рожева"
+ },
+ "presetMidnight": {
+  "message": "Північ"
+ },
+ "cleanupByGroup": {
+  "message": "Групи вкладок"
+ }
+}

@@ -1,0 +1,2549 @@
+{
+ "accentColor": {
+  "message": "Akzentfarbe"
+ },
+ "accept": {
+  "message": "Annehmen"
+ },
+ "action": {
+  "message": "Aktion"
+ },
+ "actionTitle": {
+  "message": "Tabs in Raf speichern"
+ },
+ "addToQuick": {
+  "message": "Zur Schnellliste"
+ },
+ "address": {
+  "message": "Adresse"
+ },
+ "addressDomain": {
+  "message": "Domain"
+ },
+ "addressFull": {
+  "message": "Vollständig"
+ },
+ "addressShort": {
+  "message": "Kurz"
+ },
+ "aiEdits": {
+  "message": "KI-Änderungen"
+ },
+ "aiInstruction": {
+  "message": "Anweisungen für die KI"
+ },
+ "aiLock": {
+  "message": "KI-Sperre"
+ },
+ "aiLockHint": {
+  "message": "Die KI darf diese Gruppe nicht ändern"
+ },
+ "aiLocked": {
+  "message": "Für KI gesperrt"
+ },
+ "aiMode": {
+  "message": "KI-Modus"
+ },
+ "aiModeApproval": {
+  "message": "Freigabe nötig"
+ },
+ "aiModeFree": {
+  "message": "Frei"
+ },
+ "aiNote": {
+  "message": "KI-Notiz"
+ },
+ "aiSuggestions": {
+  "message": "KI-Vorschläge"
+ },
+ "all": {
+  "message": "Alle"
+ },
+ "allow": {
+  "message": "Erlauben"
+ },
+ "appearance": {
+  "message": "Darstellung"
+ },
+ "archive": {
+  "message": "Archiv"
+ },
+ "archiveAction": {
+  "message": "Archivieren"
+ },
+ "autoNameTabs": {
+  "message": "Tabs $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "autoNameWindow": {
+  "message": "Fenster $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "background": {
+  "message": "Hintergrund"
+ },
+ "backgroundColor": {
+  "message": "Farbe"
+ },
+ "backgroundImage": {
+  "message": "Bild"
+ },
+ "backgroundTint": {
+  "message": "Tönung"
+ },
+ "backupNow": {
+  "message": "Jetzt sichern"
+ },
+ "backup_accept_suggestion": {
+  "message": "Vorschlag angenommen"
+ },
+ "backup_before_restore": {
+  "message": "vor Wiederherstellung"
+ },
+ "backup_bookmarks_imported": {
+  "message": "Lesezeichen-Import"
+ },
+ "backup_bulk_move_to_trash": {
+  "message": "vor Massen-Papierkorb"
+ },
+ "backup_cleanup_by_rules": {
+  "message": "Regel-Bereinigung"
+ },
+ "backup_daily": {
+  "message": "täglich"
+ },
+ "backup_delete_empty_groups": {
+  "message": "Bereinigung leerer Gruppen"
+ },
+ "backup_empty_trash": {
+  "message": "Papierkorb leeren"
+ },
+ "backup_import_onetab": {
+  "message": "OneTab-Import"
+ },
+ "backup_manual": {
+  "message": "manuell"
+ },
+ "backup_merge": {
+  "message": "Zusammenführen"
+ },
+ "backup_move_to_trash": {
+  "message": "In den Papierkorb"
+ },
+ "backup_organize": {
+  "message": "KI-Änderung"
+ },
+ "backup_readingList_imported": {
+  "message": "Leseliste-Import"
+ },
+ "backup_resolve_conflict": {
+  "message": "Konfliktlösung"
+ },
+ "backup_restore_trash_tab": {
+  "message": "Tab aus Papierkorb wiederhergestellt"
+ },
+ "backup_undo_organize": {
+  "message": "KI-Änderung rückgängig"
+ },
+ "backups": {
+  "message": "Sicherungen"
+ },
+ "batchDelay": {
+  "message": "Pause zwischen Stapeln (ms)"
+ },
+ "batchSize": {
+  "message": "Stapelgröße"
+ },
+ "bookmarks": {
+  "message": "Lesezeichen"
+ },
+ "bulkOpen": {
+  "message": "Viele Tabs öffnen"
+ },
+ "byFolder": {
+  "message": "Gruppen pro Ordner"
+ },
+ "cancel": {
+  "message": "Abbrechen"
+ },
+ "chartLegend": {
+  "message": "Gespeichert · Geöffnet · Importiert ohne Datum: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "chooseImage": {
+  "message": "Bild wählen …"
+ },
+ "cleanEmptyGroups": {
+  "message": "Leere Gruppen löschen"
+ },
+ "cleanup": {
+  "message": "Aufräumen"
+ },
+ "clearFilters": {
+  "message": "Filter zurücksetzen"
+ },
+ "clearSelection": {
+  "message": "Auswahl aufheben"
+ },
+ "closePanel": {
+  "message": "Bereich schließen"
+ },
+ "close": {
+  "message": "Schließen"
+ },
+ "cmdOpenLibrary": {
+  "message": "Raf-Bibliothek öffnen"
+ },
+ "cmdSaveWindow": {
+  "message": "Dieses Fenster speichern"
+ },
+ "color": {
+  "message": "Farbe"
+ },
+ "colorHint": {
+  "message": "Farbe der Tab-Gruppe im Browser"
+ },
+ "color_blue": {
+  "message": "Blau"
+ },
+ "color_cyan": {
+  "message": "Cyan"
+ },
+ "color_green": {
+  "message": "Grün"
+ },
+ "color_grey": {
+  "message": "Grau"
+ },
+ "color_orange": {
+  "message": "Orange"
+ },
+ "color_pink": {
+  "message": "Rosa"
+ },
+ "color_purple": {
+  "message": "Lila"
+ },
+ "color_red": {
+  "message": "Rot"
+ },
+ "color_yellow": {
+  "message": "Gelb"
+ },
+ "colors": {
+  "message": "Farben"
+ },
+ "commands": {
+  "message": "Befehle"
+ },
+ "compact": {
+  "message": "Kompakt"
+ },
+ "confirmCleanup": {
+  "message": "Aufräumen: $P1$ leere Seiten, $P2$ Duplikate. Anwenden?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "confirmConflict": {
+  "message": "„$P1$“ übernehmen? Die Konfliktkopie bleibt unter conflicts/ erhalten.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmDeleteEmpty_one": {
+  "message": "$P1$ leere Gruppe nach einer Sicherung endgültig löschen?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmDeleteEmpty_other": {
+  "message": "$P1$ leere Gruppen nach einer Sicherung endgültig löschen?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmDeleteFolder": {
+  "message": "Ordner „$P1$“ löschen?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmEmptyTrash": {
+  "message": "Dateien im Papierkorb endgültig löschen?"
+ },
+ "confirmImportLinks": {
+  "message": "$P1$ Links werden in „$P2$“ importiert. Fortfahren?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "confirmOpenTabs_one": {
+  "message": "$P1$ Tab wird geöffnet. Fortfahren?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmOpenTabs_other": {
+  "message": "$P1$ Tabs werden geöffnet. Fortfahren?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmRestoreBackup": {
+  "message": "Der aktuelle Stand wird vorher gesichert. Diese Sicherung wiederherstellen?"
+ },
+ "confirmTrashGroup": {
+  "message": "Diese Gruppe in den Papierkorb verschieben?"
+ },
+ "confirmTrashGroups_one": {
+  "message": "$P1$ Gruppe in den Papierkorb verschieben?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmTrashGroups_other": {
+  "message": "$P1$ Gruppen in den Papierkorb verschieben?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmTrashNamed": {
+  "message": "„$P1$“ in den Papierkorb verschieben?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmTrashTabs_one": {
+  "message": "$P1$ Tab in den Papierkorb verschieben?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmTrashTabs_other": {
+  "message": "$P1$ Tabs in den Papierkorb verschieben?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmUndoEdit": {
+  "message": "Diese Änderung rückgängig machen?"
+ },
+ "conflictCopy": {
+  "message": "Konfliktkopie"
+ },
+ "conflictKeepBoth": {
+  "message": "Beide behalten"
+ },
+ "conflictKeepLeft": {
+  "message": "Links behalten"
+ },
+ "conflictKeepRight": {
+  "message": "Rechts behalten"
+ },
+ "conflictMerge": {
+  "message": "Nach Tabs zusammenführen"
+ },
+ "conflictOriginal": {
+  "message": "Originaldatei"
+ },
+ "convertToGroup": {
+  "message": "In Gruppe umwandeln"
+ },
+ "copyLinks": {
+  "message": "Links kopieren"
+ },
+ "customColor": {
+  "message": "Eigene Farbe"
+ },
+ "delete": {
+  "message": "Löschen"
+ },
+ "deleteAll": {
+  "message": "Alle löschen"
+ },
+ "deletedEmpty_one": {
+  "message": "$P1$ leere Gruppe wurde endgültig gelöscht.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "deletedEmpty_other": {
+  "message": "$P1$ leere Gruppen wurden endgültig gelöscht.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "details": {
+  "message": "Details"
+ },
+ "domainExcluded": {
+  "message": "$P1$ ist jetzt von Raf ausgeschlossen.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "downloadHtml": {
+  "message": "Als HTML herunterladen"
+ },
+ "dueDate": {
+  "message": "Fällig am"
+ },
+ "durationMinutes": {
+  "message": "Dauer (Minuten)"
+ },
+ "editNote": {
+  "message": "Notiz hinzufügen / bearbeiten"
+ },
+ "editTab": {
+  "message": "Tab bearbeiten"
+ },
+ "editTitleAddress": {
+  "message": "Titel / Adresse bearbeiten"
+ },
+ "emptyGroupsCount": {
+  "message": "Leere Gruppen ($P1$)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "emptyTrash": {
+  "message": "Papierkorb leeren"
+ },
+ "errAction": {
+  "message": "Unbekannte Aktion"
+ },
+ "errFormat": {
+  "message": "Unbekanntes Format"
+ },
+ "errFutureDate": {
+  "message": "Wähle ein Datum in der Zukunft."
+ },
+ "errGroupEmpty": {
+  "message": "Diese Gruppe ist leer; es gibt nichts zu öffnen."
+ },
+ "errHelper": {
+  "message": "Helfer-Fehler"
+ },
+ "errHelperDisconnected": {
+  "message": "Die Verbindung zum Helfer wurde getrennt"
+ },
+ "errHelperNoResponse": {
+  "message": "Der Helfer antwortet nicht"
+ },
+ "errInvalidDate": {
+  "message": "Ungültiges Datum"
+ },
+ "errLive": {
+  "message": "Fenster konnte nicht verknüpft werden"
+ },
+ "errLockedDelete": {
+  "message": "Aus einer gesperrten Gruppe können keine Tabs entfernt werden."
+ },
+ "errLockedMove": {
+  "message": "Aus einer gesperrten Gruppe können keine Tabs verschoben werden."
+ },
+ "errMaxTabs": {
+  "message": "Es können höchstens $P1$ Tabs gleichzeitig geöffnet werden.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errNoDomain": {
+  "message": "Diese Seite hat keinen Domainnamen."
+ },
+ "errNotVerified": {
+  "message": "Die Datei konnte nicht überprüft werden; die Tabs blieben geöffnet."
+ },
+ "errNothingToImport": {
+  "message": "Es wurde nichts zum Importieren gefunden."
+ },
+ "errNothingToUndo": {
+  "message": "Es gibt kein Speichern zum Rückgängigmachen."
+ },
+ "errOpenLimit": {
+  "message": "Die maximale Anzahl zu öffnender Tabs wurde überschritten."
+ },
+ "errReminder": {
+  "message": "Erinnerung konnte nicht gelesen werden: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errRuleFormat": {
+  "message": "Regelformat: Domain | Ordner-ID"
+ },
+ "errSavePartial": {
+  "message": "Speichern fehlgeschlagen; $P1$ unvollständige Gruppe(n) übrig. $P2$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "errSaveRollbackFailed": {
+  "message": "Speichern fehlgeschlagen, und das Zurücksetzen ebenfalls: $P1$. $P2$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "errSaveRolledBack": {
+  "message": "Das unvollständige Speichern wurde zurückgesetzt. $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errSelectTwo": {
+  "message": "Wähle mindestens zwei Gruppen."
+ },
+ "errSnooze": {
+  "message": "Erinnerung konnte nicht gesetzt werden"
+ },
+ "errSplitNeedsTwo": {
+  "message": "Zum Teilen braucht eine Gruppe mindestens zwei Tabs."
+ },
+ "errSplitNoSecond": {
+  "message": "Es gibt keinen zweiten Teil zum Abspalten."
+ },
+ "errSplitPick": {
+  "message": "Wähle die Tabs für die neue Gruppe."
+ },
+ "errSavedGroupMissing": {
+  "message": "Diese gespeicherte Gruppe ist nicht mehr verfügbar."
+ },
+ "errSavedTabChanged": {
+  "message": "Der gewählte Tab wurde geändert oder ist nicht mehr verfügbar. Dein Entwurf ist noch da."
+ },
+ "errSavedEditConflict": {
+  "message": "Ein von dir bearbeitetes Feld wurde anderswo geändert. Dein Entwurf ist noch da. Kopiere ihn vor dem Schließen und öffne den Editor erneut, um den aktuellen Wert zu sehen."
+ },
+ "errTabMissing": {
+  "message": "Der Tab ist nicht mehr in der Gruppe; die Liste wurde aktualisiert."
+ },
+ "errMovedTabStillInSource": {
+  "message": "Der verschobene Tab befindet sich noch in der Quellgruppe."
+ },
+ "errDeleteDataMigration": {
+  "message": "Löschen aller Daten konnte nicht vorbereitet werden: $1"
+ },
+ "errTabNotFound": {
+  "message": "Tab nicht gefunden."
+ },
+ "errTabNotOpened": {
+  "message": "Der Tab konnte nicht geöffnet werden; der Eintrag blieb erhalten."
+ },
+ "errUnopenable": {
+  "message": "Der Browser kann diese Adresse nicht öffnen: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errWindowNotFound": {
+  "message": "Fenster nicht gefunden"
+ },
+ "exportHtml": {
+  "message": "HTML exportieren"
+ },
+ "extDescription": {
+  "message": "Leg deine Tabs ins Regal: mit einem Klick speichern, in Sekunden finden, schlafend wieder öffnen. Ohne Konto, Server und Telemetrie."
+ },
+ "extName": {
+  "message": "Raf"
+ },
+ "folder": {
+  "message": "Ordner"
+ },
+ "folderAction": {
+  "message": "Ordneraktion"
+ },
+ "folderName": {
+  "message": "Ordnername"
+ },
+ "folderOrder": {
+  "message": "Ordnerreihenfolge"
+ },
+ "folders": {
+  "message": "Ordner"
+ },
+ "format": {
+  "message": "Format"
+ },
+ "from": {
+  "message": "Von"
+ },
+ "groupDetails": {
+  "message": "Gruppendetails"
+ },
+ "groupMarks": {
+  "message": "Gruppenmarkierungen"
+ },
+ "groupName": {
+  "message": "Gruppenname"
+ },
+ "groupNote": {
+  "message": "Gruppennotiz"
+ },
+ "imageDim": {
+  "message": "Bild abdunkeln"
+ },
+ "import": {
+  "message": "Importieren"
+ },
+ "importHelp": {
+  "message": "Wähle einen JSON-Export von Raf, Session Buddy oder Toby oder eine OneTab-Textdatei. Du kannst auch den Export einfügen, Lesezeichen oder deine Leseliste importieren."
+ },
+ "errImportFileLimit": {
+  "message": "Importdateien sind auf 10 MB pro Datei und 100 MB insgesamt begrenzt."
+ },
+ "errImportHelperLimit": {
+  "message": "Dieser Import überschreitet das Nachrichtenlimit des Helfers."
+ },
+ "libraryKeyboardShortcuts": {
+  "message": "Tastenkürzel in der Bibliothek. / fokussiert die Suche, Esc leert sie, j/k oder ↓/↑ wechselt zwischen Gruppen, Enter klappt die markierte Gruppe auf oder zu, o öffnet ihre Tabs."
+ },
+ "importOneTab": {
+  "message": "OneTab importieren"
+ },
+ "importPlaceholder": {
+  "message": "ADRESSE | TITEL"
+ },
+ "importSection": {
+  "message": "Import"
+ },
+ "importTitle": {
+  "message": "Daten importieren"
+ },
+ "importance": {
+  "message": "Wichtigkeit"
+ },
+ "importanceHint": {
+  "message": "1–5 (5 ist am wichtigsten)"
+ },
+ "importedOn": {
+  "message": "importiert $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "inTrash": {
+  "message": "Im Papierkorb: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "justNow": {
+  "message": "gerade eben"
+ },
+ "keep": {
+  "message": "Behalten"
+ },
+ "kind": {
+  "message": "Art"
+ },
+ "kind_article": {
+  "message": "Artikel"
+ },
+ "kind_document": {
+  "message": "Dokument"
+ },
+ "kind_other": {
+  "message": "Sonstiges"
+ },
+ "kind_shopping": {
+  "message": "Shopping"
+ },
+ "kind_social": {
+  "message": "Social Media"
+ },
+ "kind_tool": {
+  "message": "Tool"
+ },
+ "kind_video": {
+  "message": "Video"
+ },
+ "language": {
+  "message": "Sprache"
+ },
+ "languageAuto": {
+  "message": "Browsersprache"
+ },
+ "lastBackup": {
+  "message": "Letzte Sicherung: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "lastOpenedTooltip_one": {
+  "message": "Zuletzt geöffnet: $P2$ · $P1$-mal geöffnet",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "lastOpenedTooltip_other": {
+  "message": "Zuletzt geöffnet: $P2$ · $P1$-mal geöffnet",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "layoutFolders": {
+  "message": "Nach Ordner"
+ },
+ "layoutTime": {
+  "message": "Nach Zeit"
+ },
+ "less": {
+  "message": "Weniger"
+ },
+ "librarySummary": {
+  "message": "Bibliotheksübersicht"
+ },
+ "liveBind": {
+  "message": "Live mit Fenster verknüpfen"
+ },
+ "liveUnbind": {
+  "message": "Live-Verknüpfung beenden"
+ },
+ "liveWindow": {
+  "message": "Live-Fenster"
+ },
+ "loading": {
+  "message": "Wird geladen …"
+ },
+ "localFile": {
+  "message": "(lokale Datei)"
+ },
+ "lock": {
+  "message": "Sperren"
+ },
+ "locked": {
+  "message": "Gesperrt"
+ },
+ "matchCase": {
+  "message": "Groß-/Kleinschreibung"
+ },
+ "menu_exclude": {
+  "message": "Diese Website von Raf ausschließen"
+ },
+ "menu_group": {
+  "message": "Diese Tab-Gruppe speichern"
+ },
+ "menu_left": {
+  "message": "Tabs links speichern"
+ },
+ "menu_library": {
+  "message": "Raf-Bibliothek öffnen"
+ },
+ "menu_link": {
+  "message": "Link zu Raf hinzufügen"
+ },
+ "menu_other": {
+  "message": "Alle außer diesem Tab speichern"
+ },
+ "menu_panel": {
+  "message": "In Seitenleiste öffnen"
+ },
+ "menu_right": {
+  "message": "Tabs rechts speichern"
+ },
+ "menu_selected": {
+  "message": "Ausgewählte Tabs speichern"
+ },
+ "menu_tab": {
+  "message": "Diesen Tab speichern"
+ },
+ "menu_window": {
+  "message": "Dieses Fenster speichern"
+ },
+ "merge": {
+  "message": "Zusammenführen"
+ },
+ "mergeGroups": {
+  "message": "Gruppen zusammenführen"
+ },
+ "mergedDefault": {
+  "message": "Zusammengeführte Gruppe"
+ },
+ "mergedName": {
+  "message": "Name der zusammengeführten Gruppe"
+ },
+ "more": {
+  "message": "Mehr"
+ },
+ "moreCount": {
+  "message": "Mehr ($P1$)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "moreOptions": {
+  "message": "Weitere Optionen"
+ },
+ "mostOpenedSites": {
+  "message": "Meistgeöffnete Websites"
+ },
+ "mostOpenedTabs": {
+  "message": "Meistgeöffnete Tabs"
+ },
+ "moveSelectedToFolder": {
+  "message": "Ausgewählte Gruppen in Ordner verschieben"
+ },
+ "moveToFolder": {
+  "message": "In Ordner verschieben"
+ },
+ "moveToTrash": {
+  "message": "In den Papierkorb"
+ },
+ "nGroups_few": {
+  "message": "$P1$ Gruppen",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_many": {
+  "message": "$P1$ Gruppen",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_one": {
+  "message": "$P1$ Gruppe",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_other": {
+  "message": "$P1$ Gruppen",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_two": {
+  "message": "$P1$ Gruppen",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_zero": {
+  "message": "$P1$ Gruppen",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nInvalid_one": {
+  "message": "$P1$ ungültige Adresse",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nInvalid_other": {
+  "message": "$P1$ ungültige Adressen",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nOpens_one": {
+  "message": "$P1$ Öffnung",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nOpens_other": {
+  "message": "$P1$ Öffnungen",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nOps_one": {
+  "message": "$P1$ Vorgang",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nOps_other": {
+  "message": "$P1$ Vorgänge",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_few": {
+  "message": "$P1$ Websites",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_many": {
+  "message": "$P1$ Websites",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_one": {
+  "message": "$P1$ Website",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_other": {
+  "message": "$P1$ Websites",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_two": {
+  "message": "$P1$ Websites",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_zero": {
+  "message": "$P1$ Websites",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_few": {
+  "message": "$P1$ Tabs",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_many": {
+  "message": "$P1$ Tabs",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_one": {
+  "message": "$P1$ Tab",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_other": {
+  "message": "$P1$ Tabs",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_two": {
+  "message": "$P1$ Tabs",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_zero": {
+  "message": "$P1$ Tabs",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTimes_one": {
+  "message": "$P1$-mal",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTimes_other": {
+  "message": "$P1$-mal",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "name": {
+  "message": "Name"
+ },
+ "named": {
+  "message": "Nur benannte"
+ },
+ "never": {
+  "message": "nie"
+ },
+ "newFolder": {
+  "message": "Neuer Ordner"
+ },
+ "newestFirst": {
+  "message": "Neueste zuerst"
+ },
+ "newestOneTab": {
+  "message": "neueste: OneTab Nr. $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "noColor": {
+  "message": "Keine Farbe"
+ },
+ "noData": {
+  "message": "Noch keine Daten."
+ },
+ "noDate": {
+  "message": "kein Datum"
+ },
+ "noDateHeading": {
+  "message": "Ohne Datum"
+ },
+ "noDateImported": {
+  "message": "kein Datum (importiert $P1$)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "noEmptyGroups": {
+  "message": "Es gibt keine leeren Gruppen."
+ },
+ "noFolder": {
+  "message": "Kein Ordner"
+ },
+ "none": {
+  "message": "Keine"
+ },
+ "note": {
+  "message": "Notiz"
+ },
+ "noteForAi": {
+  "message": "Notiz für die KI"
+ },
+ "nothingToClean": {
+  "message": "Keine leeren Seiten oder Duplikate zum Aufräumen."
+ },
+ "noticeSaveFailed": {
+  "message": "Speichern fehlgeschlagen: $P1$. Ist das Helferprogramm nicht erreichbar, führe den Doctor-Schritt aus der Installationsanleitung aus.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "noticeWelcome": {
+  "message": "Willkommen bei Raf. Die Symbolleistenschaltfläche speichert deine offenen Tabs; die Bibliothek öffnest du per Rechtsklick auf das Symbol oder mit Alt+Shift+K."
+ },
+ "oldest": {
+  "message": "Älteste: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "oldestFirst": {
+  "message": "Älteste zuerst"
+ },
+ "oldestPending": {
+  "message": "Am längsten wartend: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "oneTabImport": {
+  "message": "OneTab-Import"
+ },
+ "oneTabOrder": {
+  "message": "OneTab-Position $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "open": {
+  "message": "Öffnen"
+ },
+ "openAll": {
+  "message": "Alle öffnen"
+ },
+ "openCountNote": {
+  "message": "Öffnungen werden nur für Tabs gezählt, die über Raf geöffnet wurden."
+ },
+ "openDiscarded": {
+  "message": "Als schlafende Tabs öffnen (laden erst beim Klick)"
+ },
+ "openInNewWindow": {
+  "message": "In neuem Fenster öffnen"
+ },
+ "openSelected": {
+  "message": "Ausgewählte öffnen"
+ },
+ "openingProgress_other": {
+  "message": "Öffne $P1$ / $P2$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "opsApplied_one": {
+  "message": "$P1$ Vorgang angewendet",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "opsApplied_other": {
+  "message": "$P1$ Vorgänge angewendet",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "order": {
+  "message": "Reihenfolge"
+ },
+ "otherSite": {
+  "message": "(andere)"
+ },
+ "pageTitle": {
+  "message": "Raf · Bibliothek"
+ },
+ "paletteGroup": {
+  "message": "Gruppe: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "paletteSearch": {
+  "message": "Befehle oder Gruppen suchen"
+ },
+ "partNumber": {
+  "message": "Teilnummer"
+ },
+ "partTotal": {
+  "message": "Teile gesamt"
+ },
+ "pendingCleanup": {
+  "message": "Wartet auf Bereinigung: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "permissionDenied": {
+  "message": "Berechtigung nicht erteilt"
+ },
+ "pin": {
+  "message": "Anheften"
+ },
+ "plainList": {
+  "message": "Einfache Liste"
+ },
+ "preview": {
+  "message": "Vorschau"
+ },
+ "quick": {
+  "message": "Schnell"
+ },
+ "range12m": {
+  "message": "12 Monate"
+ },
+ "range30d": {
+  "message": "30 Tage"
+ },
+ "range7d": {
+  "message": "7 Tage"
+ },
+ "readingList": {
+  "message": "Leseliste"
+ },
+ "readingListUnsupported": {
+  "message": "Dieser Browser hat keine Leseliste."
+ },
+ "reason_blank_page": {
+  "message": "Leere Seite"
+ },
+ "reason_dead_link": {
+  "message": "Toter Link"
+ },
+ "reason_duplicates": {
+  "message": "Duplikat"
+ },
+ "reason_other": {
+  "message": "Sonstiges"
+ },
+ "reason_stale": {
+  "message": "Veraltet"
+ },
+ "recentlyOpened": {
+  "message": "Zuletzt geöffnet"
+ },
+ "refuse": {
+  "message": "Verweigern"
+ },
+ "reject": {
+  "message": "Ablehnen"
+ },
+ "reminderDue": {
+  "message": "Erinnerung: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "removeFromList": {
+  "message": "Aus Liste entfernen"
+ },
+ "removeFromQuick": {
+  "message": "Aus Schnellliste entfernen"
+ },
+ "rename": {
+  "message": "Umbenennen"
+ },
+ "resizeSidebar": {
+  "message": "Ziehen, um die Größe des Menüs zu ändern"
+ },
+ "restore": {
+  "message": "Wiederherstellen"
+ },
+ "restoreBackup": {
+  "message": "Diese Sicherung wiederherstellen"
+ },
+ "restoreTab": {
+  "message": "Tab wiederherstellen"
+ },
+ "richText": {
+  "message": "Formatierter Text"
+ },
+ "root": {
+  "message": "Oberste Ebene"
+ },
+ "rowsShown": {
+  "message": "Angezeigte Zeilen"
+ },
+ "save": {
+  "message": "Speichern"
+ },
+ "saveFailed": {
+  "message": "Speichern fehlgeschlagen: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "saveOpenTabs": {
+  "message": "Offene Tabs speichern"
+ },
+ "savedLast": {
+  "message": "Gespeichert · letzte $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "noTabsSaved": {
+  "message": "Es wurden keine Tabs gespeichert."
+ },
+ "savedSummary": {
+  "message": "$P1$ gespeichert. $P2$ übersprungen (angeheftet oder nicht wieder zu öffnen).",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "savedThisWeek": {
+  "message": "Diese Woche gespeichert: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "search": {
+  "message": "Suchen"
+ },
+ "searchFilters": {
+  "message": "Suchfilter"
+ },
+ "searchPlaceholder": {
+  "message": "Titel, Adressen, Notizen oder Ordner suchen …"
+ },
+ "selectAbove": {
+  "message": "Darüber"
+ },
+ "selectAll": {
+  "message": "Alle"
+ },
+ "selectBelow": {
+  "message": "Darunter"
+ },
+ "selectInvert": {
+  "message": "Umkehren"
+ },
+ "selectItem": {
+  "message": "$P1$ auswählen",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "selectedGroups": {
+  "message": "$P1$ ausgewählt",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "selectedGroupsTabs": {
+  "message": "$P1$, $P2$ ausgewählt",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "settingAddress": {
+  "message": "Adressanzeige"
+ },
+ "settingBackground": {
+  "message": "Tabs im Hintergrund öffnen (Raf behält den Fokus)"
+ },
+ "settingCleanupRules": {
+  "message": "Adressen leerer Seiten (Domain/Pfad, eine pro Zeile)"
+ },
+ "settingColorMeanings": {
+  "message": "Farbbedeutungen (Farbe: Bedeutung, eine pro Zeile)"
+ },
+ "settingConfirmOpen": {
+  "message": "Vor dem Öffnen vieler Tabs nachfragen"
+ },
+ "settingCount": {
+  "message": "Aufzubewahrende Schnappschüsse"
+ },
+ "settingDays": {
+  "message": "Schnappschüsse aufbewahren (Tage)"
+ },
+ "settingDiscard": {
+  "message": "Als schlafende Tabs öffnen"
+ },
+ "settingDuplicate": {
+  "message": "Duplikate"
+ },
+ "settingExcluded": {
+  "message": "Ausgeschlossene Domains (eine pro Zeile)"
+ },
+ "settingLegacy": {
+  "message": "Alte Markierungen anzeigen (Schnellliste, Aufgabe)"
+ },
+ "settingLimit": {
+  "message": "Maximal gleichzeitig zu öffnende Tabs"
+ },
+ "settingMinutes": {
+  "message": "Automatischer Schnappschuss (Minuten; 0 = aus)"
+ },
+ "settingOpenAfterSave": {
+  "message": "Bibliothek nach dem Speichern öffnen"
+ },
+ "settingOpenTarget": {
+  "message": "Standardziel beim Öffnen"
+ },
+ "settingOpenThreshold": {
+  "message": "Bestätigungsschwelle"
+ },
+ "settingRules": {
+  "message": "Automatische Ordnerregeln (Domain | Ordner-ID)"
+ },
+ "settingTabDate": {
+  "message": "Hinzufügedatum jedes Tabs anzeigen"
+ },
+ "settingTracking": {
+  "message": "Tracking-Parameter entfernen (die Originaladresse bleibt erhalten)"
+ },
+ "settingTrashRetention": {
+  "message": "Papierkorb-Aufbewahrung"
+ },
+ "settings": {
+  "message": "Einstellungen"
+ },
+ "shareTitle": {
+  "message": "Geteilt von Raf"
+ },
+ "showMoreTabs_one": {
+  "message": "$P1$ weiteren Tab zeigen",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "showMoreTabs_other": {
+  "message": "$P1$ weitere Tabs zeigen",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "siteExactOnly": {
+  "message": "Nur exakte Domain"
+ },
+ "siteWithSubdomains": {
+  "message": "Mit Subdomains"
+ },
+ "snooze": {
+  "message": "Später erinnern"
+ },
+ "snoozeCustom": {
+  "message": "Eigenes ISO-Datum"
+ },
+ "snoozeCustomDate": {
+  "message": "Eigenes Datum (falls nötig)"
+ },
+ "snoozeHour": {
+  "message": "In 1 Stunde"
+ },
+ "snoozeMonday": {
+  "message": "Montag 09:00"
+ },
+ "snoozeTomorrow": {
+  "message": "Morgen 09:00"
+ },
+ "sortLastOpened": {
+  "message": "Zuletzt geöffnet"
+ },
+ "sortName": {
+  "message": "A–Z"
+ },
+ "sortNew": {
+  "message": "Neueste"
+ },
+ "sortNewestTab": {
+  "message": "Neuester Tab"
+ },
+ "sortOld": {
+  "message": "Älteste"
+ },
+ "sortOrder": {
+  "message": "Sortierung"
+ },
+ "sortTabCount": {
+  "message": "Tab-Anzahl (meiste zuerst)"
+ },
+ "sortTopicTag": {
+  "message": "Thema/Tag"
+ },
+ "sortUpdated": {
+  "message": "Zuletzt geändert"
+ },
+ "sourceOrder": {
+  "message": "Quellposition $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "split": {
+  "message": "Teilen"
+ },
+ "splitGroup": {
+  "message": "Gruppe teilen"
+ },
+ "splitPicked": {
+  "message": "Nur diese Positionen (durch Komma getrennt; leer = Teile fester Größe)"
+ },
+ "splitSize": {
+  "message": "Tabs pro Teil (Standard 12)"
+ },
+ "star": {
+  "message": "Markieren"
+ },
+ "starred": {
+  "message": "Markiert"
+ },
+ "duplicateFilterHelperUpdate": {
+  "message": "Aktualisiere den Raf-Helfer, um den Filter „Doppelte Adressen“ zu nutzen."
+ },
+ "statDuplicates": {
+  "message": "Doppelte Adressen"
+ },
+ "statGroups": {
+  "message": "Gruppen"
+ },
+ "statNeverOpened": {
+  "message": "Nie geöffnet"
+ },
+ "statSites": {
+  "message": "Websites"
+ },
+ "statStale90": {
+  "message": "90 Tage nicht geöffnet"
+ },
+ "statTabs": {
+  "message": "Tabs"
+ },
+ "statistics": {
+  "message": "Statistik"
+ },
+ "status": {
+  "message": "Status"
+ },
+ "statusDone": {
+  "message": "Erledigt"
+ },
+ "statusInProgress": {
+  "message": "In Arbeit"
+ },
+ "statusToRead": {
+  "message": "Zu lesen"
+ },
+ "summary": {
+  "message": "Zusammenfassung"
+ },
+ "syncConflict": {
+  "message": "Syncthing-Konflikt"
+ },
+ "syncConflicts_one": {
+  "message": "$P1$ Syncthing-Konflikt. ",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "syncConflicts_other": {
+  "message": "$P1$ Syncthing-Konflikte. ",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tabFields": {
+  "message": "Tab-Felder"
+ },
+ "tabNote": {
+  "message": "Tab-Notiz"
+ },
+ "tabsSavedTitle_one": {
+  "message": "$P1$ Tab gespeichert",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tabsSavedTitle_other": {
+  "message": "$P1$ Tabs gespeichert",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tag": {
+  "message": "Tag"
+ },
+ "tags": {
+  "message": "Tags"
+ },
+ "tagsComma": {
+  "message": "Tags (durch Komma getrennt)"
+ },
+ "tagsHint": {
+  "message": "Durch Kommas trennen. Vorhanden: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "target": {
+  "message": "Ziel"
+ },
+ "targetCollapsed": {
+  "message": "Eingeklappte Tab-Gruppe"
+ },
+ "targetCurrent": {
+  "message": "Dieses Fenster"
+ },
+ "targetGroup": {
+  "message": "Tab-Gruppe"
+ },
+ "targetNew": {
+  "message": "Neues Fenster"
+ },
+ "targetPinned": {
+  "message": "Angeheftet"
+ },
+ "task": {
+  "message": "Aufgabe"
+ },
+ "taskDone": {
+  "message": "erledigt"
+ },
+ "taskMake": {
+  "message": "Als Aufgabe markieren"
+ },
+ "taskMarkDone": {
+  "message": "Aufgabe erledigt"
+ },
+ "taskPending": {
+  "message": "offen"
+ },
+ "taskRemove": {
+  "message": "Aufgabe entfernen"
+ },
+ "theme": {
+  "message": "Design"
+ },
+ "themeAuto": {
+  "message": "Automatisch"
+ },
+ "themeDark": {
+  "message": "Dunkel"
+ },
+ "themeLight": {
+  "message": "Hell"
+ },
+ "thisWeek": {
+  "message": "Diese Woche"
+ },
+ "time": {
+  "message": "Zeit"
+ },
+ "timeChart": {
+  "message": "Zeitverlauf"
+ },
+ "timeRange": {
+  "message": "Zeitraum"
+ },
+ "title": {
+  "message": "Titel"
+ },
+ "titleKeep": {
+  "message": "Behalten"
+ },
+ "titleToggleHint": {
+  "message": "Klicken, um die Tabs ein- oder auszublenden. Mit „Alle öffnen“ öffnest du sie."
+ },
+ "titleUpdate": {
+  "message": "Aktualisieren"
+ },
+ "to": {
+  "message": "Bis"
+ },
+ "toTrash": {
+  "message": "Papierkorb"
+ },
+ "topSavedSitesFirst": {
+  "message": "Meistgespeicherte Websites · Top $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "topSavedSitesN": {
+  "message": "Top $P1$ gespeicherte Websites",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "topic": {
+  "message": "Thema"
+ },
+ "topicAndPart": {
+  "message": "Thema und Teil"
+ },
+ "topics": {
+  "message": "Themen"
+ },
+ "totalSize": {
+  "message": "Gesamtgröße: $P1$ KB",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "totalTabsLast": {
+  "message": "Tabs gesamt · letzte $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "trash30": {
+  "message": "Nach 30 Tagen endgültig löschen"
+ },
+ "trashAll": {
+  "message": "Alle in den Papierkorb"
+ },
+ "trashNever": {
+  "message": "Nie löschen"
+ },
+ "trashSearch": {
+  "message": "Titel oder Adressen im Papierkorb suchen …"
+ },
+ "unarchive": {
+  "message": "Aus dem Archiv holen"
+ },
+ "undo": {
+  "message": "Rückgängig"
+ },
+ "undoDone": {
+  "message": "Das letzte Speichern wurde rückgängig gemacht; die Tabs wurden wieder geöffnet."
+ },
+ "undoLastSave": {
+  "message": "Letztes Speichern rückgängig"
+ },
+ "undoneAt": {
+  "message": "Rückgängig gemacht: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "unlock": {
+  "message": "Entsperren"
+ },
+ "unnamedGroup": {
+  "message": "Unbenannte Gruppe: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "unstar": {
+  "message": "Markierung entfernen"
+ },
+ "upcomingReminders": {
+  "message": "Anstehende Erinnerungen: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "view": {
+  "message": "Ansicht"
+ },
+ "viewAll": {
+  "message": "Alle"
+ },
+ "viewArchive": {
+  "message": "Archiv"
+ },
+ "viewCleanup": {
+  "message": "Zum Löschen bereit"
+ },
+ "viewEmpty": {
+  "message": "Leere Gruppen"
+ },
+ "viewQuick": {
+  "message": "Schnellliste"
+ },
+ "viewSites": {
+  "message": "Websites"
+ },
+ "viewStarred": {
+  "message": "Markiert"
+ },
+ "viewTasks": {
+  "message": "Aufgaben"
+ },
+ "viewTimeline": {
+  "message": "Schnappschüsse"
+ },
+ "viewTrash": {
+  "message": "Papierkorb"
+ },
+ "wholeWord": {
+  "message": "Ganzes Wort"
+ },
+ "willOpenTabs_one": {
+  "message": "$P1$ Tab wird geöffnet.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "willOpenTabs_other": {
+  "message": "$P1$ Tabs werden geöffnet.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "window": {
+  "message": "Fenster"
+ },
+ "withNotes": {
+  "message": "Mit Notizen"
+ },
+ "youtubeGranted": {
+  "message": "YouTube-Berechtigung erteilt"
+ },
+ "youtubePermission": {
+  "message": "Speichern der YouTube-Wiedergabeposition erlauben"
+ },
+ "collapseAll": {
+  "message": "Alle einklappen"
+ },
+ "expandAll": {
+  "message": "Alle ausklappen"
+ },
+ "density": {
+  "message": "Dichte"
+ },
+ "comfortable": {
+  "message": "Großzügig"
+ },
+ "aiAgentTools": {
+  "message": "KI-Agent-Tools"
+ },
+ "searchFolders": {
+  "message": "Ordner suchen"
+ },
+ "toggleFolder": {
+  "message": "Ordner ein- oder ausklappen"
+ },
+ "searchTags": {
+  "message": "Tags suchen"
+ },
+ "showAll": {
+  "message": "Alle zeigen"
+ },
+ "showLess": {
+  "message": "Weniger zeigen"
+ },
+ "backupBroken": {
+  "message": "Defekte Sicherung ($1). Wiederherstellung nicht möglich."
+ },
+ "undoIncomplete": {
+  "message": "Rückgängig unvollständig: $1 geöffnet, $2 verbleibend. Erneut auf „Rückgängig“ klicken."
+ },
+ "menu_sleepOther": {
+  "message": "Andere Tabs schlafen legen"
+ },
+ "sleepResult": {
+  "message": "$1 Tab(s) schlafen gelegt."
+ },
+ "errHelperPermission": {
+  "message": "Raf braucht die Berechtigung, sich mit dem lokalen Helfer zu verbinden."
+ },
+ "errInvalidRequest": {
+  "message": "Ungültige Raf-Anfrage."
+ },
+ "browserDataOnly": {
+  "message": "Diese Aktion ist nur für den Browserspeicher verfügbar."
+ },
+ "settingsGeneral": {
+  "message": "Allgemein"
+ },
+ "settingsOpening": {
+  "message": "Tabs öffnen"
+ },
+ "settingsStorage": {
+  "message": "Speicher & Sync"
+ },
+ "settingsAi": {
+  "message": "KI"
+ },
+ "settingsPrivacy": {
+  "message": "Datenschutz"
+ },
+ "settingsAdvanced": {
+  "message": "Erweitert"
+ },
+ "storageMode": {
+  "message": "Daten speichern in"
+ },
+ "browserStorage": {
+  "message": "Diesem Browser"
+ },
+ "helperStorage": {
+  "message": "Lokalem Helfer"
+ },
+ "storageModeHelp": {
+  "message": "Beim Wechsel des Speichers bleibt jede Bibliothek an ihrem Ort. Zum Umziehen: Bibliothek exportieren, Speicher wechseln, Datei importieren."
+ },
+ "persistenceGranted": {
+  "message": "Der Browser hat dauerhaften Speicher gewährt."
+ },
+ "persistenceUnavailable": {
+  "message": "Der Browser hat keinen dauerhaften Speicher gewährt."
+ },
+ "browserUninstall": {
+  "message": "Beim Entfernen von Raf werden dessen Browserdaten gelöscht. Exportiere deine Bibliothek, bevor du Raf entfernst oder deine Daten löschst."
+ },
+ "exportReminder": {
+  "message": "Dein letzter Export liegt mindestens zwei Wochen zurück, oder du hast noch nie exportiert."
+ },
+ "exportData": {
+  "message": "Bibliothek exportieren (JSON)"
+ },
+ "importData": {
+  "message": "Datei importieren"
+ },
+ "deleteAllData": {
+  "message": "Alle Daten löschen"
+ },
+ "typeDelete": {
+  "message": "Dadurch werden die Browser-Bibliothek, ihre Schnappschüsse, der Papierkorb und die Sicherungen endgültig gelöscht. Exportiere die Bibliothek vorher, wenn du eine Kopie behalten willst. Gib zur Bestätigung DELETE ein."
+ },
+ "reconnectHelper": {
+  "message": "Helfer neu verbinden"
+ },
+ "testConnection": {
+  "message": "Verbindung testen"
+ },
+ "helperConnected": {
+  "message": "Der lokale Helfer ist verbunden."
+ },
+ "helperInstallWhere": {
+  "message": "Führe diesen Befehl im Raf-Projektordner aus."
+ },
+ "operatingSystem": {
+  "message": "Betriebssystem"
+ },
+ "copyCommand": {
+  "message": "Befehl kopieren"
+ },
+ "consentTitle": {
+  "message": "So speichert Raf deine Tabs"
+ },
+ "consentClosesTabs": {
+  "message": "Beim Speichern offener Tabs werden diese geschlossen; das letzte Speichern lässt sich rückgängig machen."
+ },
+ "consentSavedTabs": {
+  "message": "Beim Speichern von Tabs erfasst Raf deren Adressen, Titel und Tab-Gruppen."
+ },
+ "consentSnapshots": {
+  "message": "Automatische Fenster-Schnappschüsse sind optional. Wenn aktiviert, erfasst Raf auch Adressen und Titel offener Tabs in normalen Fenstern."
+ },
+ "consentBrowserLocation": {
+  "message": "Deine Bibliothek bleibt in diesem Browser. Wird Raf entfernt, wird sie gelöscht. Exportiere sie, um eine Kopie zu behalten."
+ },
+ "consentHelperLocation": {
+  "message": "Der lokale Helfer speichert deine Bibliothek in einem Ordner auf diesem Gerät. Du kannst sie exportieren, um eine Kopie zu behalten."
+ },
+ "consentLocalOnly": {
+  "message": "Raf sendet diese Daten nie über das Internet."
+ },
+ "automaticSnapshots": {
+  "message": "Automatische Fenster-Schnappschüsse"
+ },
+ "agreeAndStart": {
+  "message": "Zustimmen und starten"
+ },
+ "withdrawConsent": {
+  "message": "Zustimmung widerrufen"
+ },
+ "reviewConsent": {
+  "message": "Prüfen und zustimmen"
+ },
+ "existingConsentNotice": {
+  "message": "Raf behält deine vorhandene Bibliothek und die Schnappschuss-Einstellungen. Den Tab-Zugriff verwaltest du unter Einstellungen → Datenschutz."
+ },
+ "backToLibrary": {
+  "message": "Zurück zur Bibliothek"
+ },
+ "emptyLibrary": {
+  "message": "Deine Bibliothek ist leer."
+ },
+ "saveThisWindow": {
+  "message": "Dieses Fenster speichern"
+ },
+ "importFromOneTab": {
+  "message": "Aus OneTab importieren"
+ },
+ "invalidRafExport": {
+  "message": "Diese Datei ist kein gültiger Raf-Export."
+ },
+ "rafExportReady": {
+  "message": "Raf-Exportdatei ausgewählt."
+ },
+ "errStorageChanged": {
+  "message": "Der Speicherort hat sich geändert. Öffne die Bibliothek erneut und versuche es noch einmal."
+ },
+ "helperBrowser": {
+  "message": "Browser"
+ },
+ "exportScope": {
+  "message": "Die JSON-Datei enthält die Gruppen, Ordner und Einstellungen der Bibliothek. Schnappschüsse, Papierkorb und Sicherungsverlauf bleiben im ursprünglichen Speicher."
+ },
+ "errHelperNotFound": {
+  "message": "Der Helfer ist für diesen Browser nicht installiert. Siehe Einstellungen, Speicher & Sync."
+ },
+ "errHelperForbidden": {
+  "message": "Der Helfer akzeptiert diese Erweiterung nicht. Registriere ihn erneut für diesen Browser."
+ },
+ "errHelperOnly": {
+  "message": "Diese Aktion benötigt den lokalen Helfer."
+ },
+ "errImportTooLarge": {
+  "message": "Die Datei ist größer als 150 MB."
+ },
+ "importTextLabel": {
+  "message": "Zu importierender Text"
+ },
+ "sidebarFilters": {
+  "message": "Ordner und Filter"
+ },
+ "youtubeRevoke": {
+  "message": "YouTube-Berechtigung entfernen"
+ },
+ "searchLimited": {
+  "message": "Es werden nur die ersten 500 passenden Gruppen angezeigt."
+ },
+ "emptySearch": {
+  "message": "Nichts passt zu deiner Suche oder den Filtern."
+ },
+ "emptyStarred": {
+  "message": "Noch keine markierten Gruppen."
+ },
+ "emptyArchive": {
+  "message": "Das Archiv ist leer."
+ },
+ "emptyTopics": {
+  "message": "Noch keine Themen."
+ },
+ "emptyFolder": {
+  "message": "Dieser Ordner ist leer."
+ },
+ "emptyView": {
+  "message": "Hier ist noch nichts."
+ },
+ "mirrorTitle": {
+  "message": "Markdown-Ordner-Sync"
+ },
+ "mirrorHelp": {
+  "message": "Raf gleicht Gruppen und Ordner in beide Richtungen mit dem gewählten Ordner ab. Diesen Ordner kannst du geräteübergreifend teilen."
+ },
+ "mirrorChoose": {
+  "message": "Ordner wählen"
+ },
+ "mirrorSync": {
+  "message": "Jetzt synchronisieren"
+ },
+ "mirrorReconnect": {
+  "message": "Ordner neu verbinden"
+ },
+ "mirrorStop": {
+  "message": "Synchronisierung beenden"
+ },
+ "mirrorUnsupported": {
+  "message": "Dieser Browser kann nicht in Ordner schreiben. Nutze stattdessen den Export. In Brave aktivierst du brave://flags/#file-system-access-api und startest neu."
+ },
+ "mirrorNeedsPermission": {
+  "message": "Der Browser braucht erneut deine Erlaubnis für „$P1$“.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorFolder": {
+  "message": "Ordner: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorSynced": {
+  "message": "Um $P2$ mit „$P1$“ synchronisiert.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "mirrorConflicts": {
+  "message": "Konflikte: $P1$ ($P2$).",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "mirrorCorrupt": {
+  "message": "Die Sync-Statusdatei in diesem Ordner ist beschädigt. Es wurde nichts geändert."
+ },
+ "mirrorEmpty": {
+  "message": "In der Bibliothek oder im Ordner wurden keine Gruppen gefunden. Die Synchronisierung wurde zum Schutz deiner Daten gestoppt."
+ },
+ "mirrorIncomingTrashed": {
+  "message": "Importiert oder aktualisiert: $P1$. In den Papierkorb verschoben: $P2$.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "mirrorConflictCount": {
+  "message": "Konflikte: $P1$.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorSkipped": {
+  "message": "Übersprungene Dateien: $P1$ ($P2$).",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "mirrorMassDelete": {
+  "message": "$P1$ Gruppen wurden aus dem Ordner gelöscht. Bestätige, um sie in Raf in den Papierkorb zu verschieben.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorAllowDeletes": {
+  "message": "Löschungen bestätigen"
+ },
+ "conflictCopyName": {
+  "message": "$P1$ (Konfliktkopie)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorChanged": {
+  "message": "Die Bibliothek oder der Ordner wurde während der Synchronisierung geändert. Synchronisiere erneut."
+ },
+ "viewOpenTabs": {
+  "message": "Offene Tabs"
+ },
+ "searchOpenTabs": {
+  "message": "Offene Tabs suchen …"
+ },
+ "searchOpenTabsWithNotes": {
+  "message": "Titel, Adressen oder Notizen suchen …"
+ },
+ "emptyOpenTabs": {
+  "message": "Es gibt keine offenen Tabs."
+ },
+ "openWindowNumber": {
+  "message": "Fenster $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "saveWindow": {
+  "message": "Fenster speichern"
+ },
+ "duplicateOpenTab": {
+  "message": "Duplikat"
+ },
+ "closeOpenTab": {
+  "message": "Tab schließen: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "untitledOpenTab": {
+  "message": "Tab ohne Titel"
+ },
+ "copyAs": {
+  "message": "Kopieren als …"
+ },
+ "downloadAs": {
+  "message": "Herunterladen als …"
+ },
+ "copyExport": {
+  "message": "Kopieren"
+ },
+ "downloadExport": {
+  "message": "Herunterladen"
+ },
+ "formatMarkdown": {
+  "message": "Markdown"
+ },
+ "formatCsv": {
+  "message": "CSV"
+ },
+ "formatPlainText": {
+  "message": "Nur Text"
+ },
+ "donationMessage": {
+  "message": "Raf ist kostenlos und Open Source. Wenn es dir hilft, kannst du die Entwicklung unterstützen."
+ },
+ "supportRaf": {
+  "message": "Raf unterstützen"
+ },
+ "openTabsWarningThreshold": {
+  "message": "Warnschwelle für offene Tabs (0 = aus)"
+ },
+ "openTabsTotal": {
+  "message": "Offene Tabs in allen Fenstern ($1)."
+ },
+ "openTabsAboveThreshold": {
+  "message": "Über deiner Schwelle von $1."
+ },
+ "agentTabGroups": {
+  "message": "Agent-Tab-Gruppen"
+ },
+ "agentBadge": {
+  "message": "Agent"
+ },
+ "agentTabs": {
+  "message": "Agent-Tabs"
+ },
+ "closeAgentTabs": {
+  "message": "Agent-Tabs schließen ($1)"
+ },
+ "agentCloseConfirm": {
+  "message": "In Raf gespeichert und geschlossen: $1. Ohne Speichern geschlossen (leer): $2."
+ },
+ "copyAiContext": {
+  "message": "Als KI-Kontext kopieren"
+ },
+ "aiContext": {
+  "message": "KI-Kontext"
+ },
+ "neverCloseSites": {
+  "message": "Diese Websites nie schließen (durch Komma getrennt)"
+ },
+ "hideFromAi": {
+  "message": "Vor der KI verbergen (Websites, durch Komma getrennt)"
+ },
+ "invalidSite": {
+  "message": "Gib eine gültige Domain für „$1“ ein."
+ },
+ "openTabsCleanUp": {
+  "message": "Aufräumen"
+ },
+ "cleanupByDomain": {
+  "message": "Nach Domain"
+ },
+ "cleanupDuplicates": {
+  "message": "Duplikate"
+ },
+ "cleanupBlank": {
+  "message": "Leere Tabs"
+ },
+ "cleanupBrowserPages": {
+  "message": "Browserseiten"
+ },
+ "cleanupReview_one": {
+  "message": "$1 Tab prüfen"
+ },
+ "cleanupReview_other": {
+  "message": "$1 Tabs prüfen"
+ },
+ "cleanupReviewTitle": {
+  "message": "Zu schließende Tabs prüfen"
+ },
+ "cleanupConfirm": {
+  "message": "Speichern und schließen"
+ },
+ "cleanupPreviewHelp": {
+  "message": "Tabs mit Adresse kommen in deine Raf-Bibliothek. Leere Tabs werden ohne Speichern geschlossen."
+ },
+ "cleanupNothingSelected": {
+  "message": "Keine der ausgewählten Tabs kann geschlossen werden."
+ },
+ "cleanupClose": {
+  "message": "Zu schließende Tabs"
+ },
+ "cleanupSkipped": {
+  "message": "Übersprungen"
+ },
+ "cleanupProtectedOwn": {
+  "message": "Raf-Seite"
+ },
+ "cleanupProtectedIncognito": {
+  "message": "Privater Tab"
+ },
+ "cleanupProtectedPinned": {
+  "message": "Angehefteter Tab"
+ },
+ "cleanupProtectedAudible": {
+  "message": "Gibt Ton wieder"
+ },
+ "cleanupProtectedActive": {
+  "message": "Aktiver Tab"
+ },
+ "cleanupProtectedAllowlist": {
+  "message": "Diese Websites nie schließen"
+ },
+ "cleanupProtectedGone": {
+  "message": "Tab nicht mehr offen"
+ },
+ "cleanupProtectedChanged": {
+  "message": "Tab-Adresse geändert"
+ },
+ "cleanupProtectedHidden": {
+  "message": "Vor der KI verborgen"
+ },
+ "cleanupActionSkipped": {
+  "message": "Aktion nicht verfügbar"
+ },
+ "cleanupResult": {
+  "message": "$1 geschlossen · $2 übersprungen"
+ },
+ "copyTabListForAi": {
+  "message": "Tab-Liste für KI kopieren"
+ },
+ "aiTabListCopied": {
+  "message": "Tab-Liste kopiert."
+ },
+ "aiTabListCopyFallback": {
+  "message": "Diese Tab-Liste markieren und kopieren."
+ },
+ "pasteAiPlan": {
+  "message": "KI-Plan einfügen"
+ },
+ "aiPlanReview": {
+  "message": "KI-Plan prüfen"
+ },
+ "aiPlanApply": {
+  "message": "Plan anwenden"
+ },
+ "aiPlanInvalid": {
+  "message": "Raf konnte diesen Tab-Plan nicht lesen."
+ },
+ "aiPlanEmpty": {
+  "message": "Es können keine Aktionen angewendet werden."
+ },
+ "aiPlanGroup": {
+  "message": "Tabs gruppieren in $1 ($2)"
+ },
+ "aiPlanOrder": {
+  "message": "Tabs neu anordnen"
+ },
+ "aiPlanKeep": {
+  "message": "Offen lassen"
+ },
+ "aiPlanNote": {
+  "message": "Notiz"
+ },
+ "aiPlanResult": {
+  "message": "$1 geschlossen · $2 gruppiert · $3 neu angeordnet · $4 behalten · $5 übersprungen"
+ },
+ "aiTabListNotePrompt": {
+  "message": "Um zu erklären, warum ein Tab offen ist, nutze eine note-Aktion mit tabId, url und reason."
+ },
+ "aiPlanNotesSaved": {
+  "message": "Notizen gespeichert: $1"
+ },
+ "aiPlanNoteStorage": {
+  "message": "Raf speichert freigegebene Notizen in diesem Browserprofil und zeigt sie, wenn du dieselbe Seitenadresse erneut öffnest."
+ },
+ "aiPlanSnapshotRequired": {
+  "message": "Kopiere die Tab-Liste, bevor du einen Plan prüfst."
+ },
+ "cleanupQuickReview": {
+  "message": "Exakte Duplikate und leere Tabs prüfen"
+ },
+ "cleanupNoCopy": {
+  "message": "Keine weitere exakte Kopie ist noch offen"
+ },
+ "cleanupNewList": {
+  "message": "Tab-Liste aktualisieren"
+ },
+ "cleanupProtectedUnavailable": {
+  "message": "Diese Adresse kann nicht sicher gespeichert werden"
+ },
+ "cleanupProtectedUnsupported": {
+  "message": "Dieser Browser unterstützt die Aktion nicht"
+ },
+ "aiTabListPrompt": {
+  "message": "Gib JSON mit dem Schema \"sekme-plan/1\" und einem actions-Array zurück. Verwende die tabId jedes Tabs und kopiere seine url exakt. Für close oder keep gib tabId und url an. Für group gib title, color und tabs an. Für order liste die Tabs in der gewünschten Reihenfolge auf. Jeder tabs-Eintrag braucht tabId und url. Die Vorschau zeigt die optionalen Felder reason, note und why. Füge \"source\": \"AI\" hinzu und nutze eine dieser Gruppenfarben: $1. Ordne nur nicht angeheftete Tabs im selben Fenster und in derselben Gruppe neu."
+ },
+ "appearancePresets": {
+  "message": "Designvorlagen"
+ },
+ "presetRose": {
+  "message": "Rose"
+ },
+ "presetMidnight": {
+  "message": "Mitternacht"
+ },
+ "cleanupByGroup": {
+  "message": "Tab-Gruppen"
+ }
+}

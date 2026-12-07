@@ -18,8 +18,11 @@ test('language tags normalize to supported locales',()=>{
   assert.equal(normalizeLocale('zh-CN'),'zh_CN');
   assert.equal(normalizeLocale('zh-TW'),'zh_CN');
   assert.equal(normalizeLocale('ar-EG'),'ar');
-  assert.equal(normalizeLocale('de-DE'),null);
-  assert.deepEqual(LOCALES,['en','tr','zh_CN','hi','es','fr','ar','pl']);
+  assert.equal(normalizeLocale('de-DE'),'de');
+  assert.equal(normalizeLocale('pt-BR'),'pt_BR');
+  assert.equal(normalizeLocale('pt-PT'),'pt_BR');
+  assert.equal(normalizeLocale('sv-SE'),null);
+  assert.deepEqual(LOCALES,['en','tr','zh_CN','hi','es','fr','ar','pl','de','pt_BR','ja','ru','it','ko','id','nl','uk','vi']);
 });
 
 test('all keys resolve and missing translations fall back to English',()=>{

@@ -1,0 +1,2549 @@
+{
+ "accentColor": {
+  "message": "Warna aksen"
+ },
+ "accept": {
+  "message": "Terima"
+ },
+ "action": {
+  "message": "Tindakan"
+ },
+ "actionTitle": {
+  "message": "Simpan tab ke Raf"
+ },
+ "addToQuick": {
+  "message": "Tambah ke daftar cepat"
+ },
+ "address": {
+  "message": "Alamat"
+ },
+ "addressDomain": {
+  "message": "Domain"
+ },
+ "addressFull": {
+  "message": "Lengkap"
+ },
+ "addressShort": {
+  "message": "Singkat"
+ },
+ "aiEdits": {
+  "message": "Pengeditan AI"
+ },
+ "aiInstruction": {
+  "message": "Instruksi untuk AI"
+ },
+ "aiLock": {
+  "message": "Kunci AI"
+ },
+ "aiLockHint": {
+  "message": "AI tidak boleh mengubah grup ini"
+ },
+ "aiLocked": {
+  "message": "Dikunci dari AI"
+ },
+ "aiMode": {
+  "message": "Mode AI"
+ },
+ "aiModeApproval": {
+  "message": "Perlu persetujuan"
+ },
+ "aiModeFree": {
+  "message": "Bebas"
+ },
+ "aiNote": {
+  "message": "Catatan AI"
+ },
+ "aiSuggestions": {
+  "message": "Saran AI"
+ },
+ "all": {
+  "message": "Semua"
+ },
+ "allow": {
+  "message": "Izinkan"
+ },
+ "appearance": {
+  "message": "Tampilan"
+ },
+ "archive": {
+  "message": "Arsip"
+ },
+ "archiveAction": {
+  "message": "Arsipkan"
+ },
+ "autoNameTabs": {
+  "message": "Tab $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "autoNameWindow": {
+  "message": "Jendela $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "background": {
+  "message": "Latar belakang"
+ },
+ "backgroundColor": {
+  "message": "Warna"
+ },
+ "backgroundImage": {
+  "message": "Gambar"
+ },
+ "backgroundTint": {
+  "message": "Rona"
+ },
+ "backupNow": {
+  "message": "Cadangkan sekarang"
+ },
+ "backup_accept_suggestion": {
+  "message": "saran diterima"
+ },
+ "backup_before_restore": {
+  "message": "sebelum pemulihan"
+ },
+ "backup_bookmarks_imported": {
+  "message": "impor bookmark"
+ },
+ "backup_bulk_move_to_trash": {
+  "message": "sebelum pembuangan massal"
+ },
+ "backup_cleanup_by_rules": {
+  "message": "pembersihan berdasarkan aturan"
+ },
+ "backup_daily": {
+  "message": "harian"
+ },
+ "backup_delete_empty_groups": {
+  "message": "pembersihan grup kosong"
+ },
+ "backup_empty_trash": {
+  "message": "pengosongan sampah"
+ },
+ "backup_import_onetab": {
+  "message": "impor OneTab"
+ },
+ "backup_manual": {
+  "message": "manual"
+ },
+ "backup_merge": {
+  "message": "penggabungan"
+ },
+ "backup_move_to_trash": {
+  "message": "dipindah ke sampah"
+ },
+ "backup_organize": {
+  "message": "pengeditan AI"
+ },
+ "backup_readingList_imported": {
+  "message": "impor daftar bacaan"
+ },
+ "backup_resolve_conflict": {
+  "message": "penyelesaian konflik"
+ },
+ "backup_restore_trash_tab": {
+  "message": "tab dipulihkan dari sampah"
+ },
+ "backup_undo_organize": {
+  "message": "pembatalan pengeditan AI"
+ },
+ "backups": {
+  "message": "Cadangan"
+ },
+ "batchDelay": {
+  "message": "Jeda antar-batch (md)"
+ },
+ "batchSize": {
+  "message": "Ukuran batch"
+ },
+ "bookmarks": {
+  "message": "Bookmark"
+ },
+ "bulkOpen": {
+  "message": "Buka banyak tab"
+ },
+ "byFolder": {
+  "message": "Grup per folder"
+ },
+ "cancel": {
+  "message": "Batal"
+ },
+ "chartLegend": {
+  "message": "Disimpan · Dibuka · Diimpor tanpa tanggal: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "chooseImage": {
+  "message": "Pilih gambar…"
+ },
+ "cleanEmptyGroups": {
+  "message": "Hapus grup kosong"
+ },
+ "cleanup": {
+  "message": "Bersihkan"
+ },
+ "clearFilters": {
+  "message": "Hapus filter"
+ },
+ "clearSelection": {
+  "message": "Batalkan pilihan"
+ },
+ "closePanel": {
+  "message": "Tutup panel"
+ },
+ "close": {
+  "message": "Tutup"
+ },
+ "cmdOpenLibrary": {
+  "message": "Buka pustaka Raf"
+ },
+ "cmdSaveWindow": {
+  "message": "Simpan jendela ini"
+ },
+ "color": {
+  "message": "Warna"
+ },
+ "colorHint": {
+  "message": "Warna grup tab browser"
+ },
+ "color_blue": {
+  "message": "Biru"
+ },
+ "color_cyan": {
+  "message": "Sian"
+ },
+ "color_green": {
+  "message": "Hijau"
+ },
+ "color_grey": {
+  "message": "Abu-abu"
+ },
+ "color_orange": {
+  "message": "Oranye"
+ },
+ "color_pink": {
+  "message": "Merah muda"
+ },
+ "color_purple": {
+  "message": "Ungu"
+ },
+ "color_red": {
+  "message": "Merah"
+ },
+ "color_yellow": {
+  "message": "Kuning"
+ },
+ "colors": {
+  "message": "Warna"
+ },
+ "commands": {
+  "message": "Perintah"
+ },
+ "compact": {
+  "message": "Ringkas"
+ },
+ "confirmCleanup": {
+  "message": "Bersihkan: $P1$ halaman kosong, $P2$ duplikat. Terapkan?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "confirmConflict": {
+  "message": "Terapkan “$P1$”? Salinan konflik disimpan di conflicts/.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmDeleteEmpty_one": {
+  "message": "Hapus permanen $P1$ grup kosong setelah membuat cadangan?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmDeleteEmpty_other": {
+  "message": "Hapus permanen $P1$ grup kosong setelah membuat cadangan?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmDeleteFolder": {
+  "message": "Hapus folder “$P1$”?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmEmptyTrash": {
+  "message": "Hapus permanen file di sampah?"
+ },
+ "confirmImportLinks": {
+  "message": "$P1$ tautan akan diimpor ke “$P2$”. Lanjutkan?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "confirmOpenTabs_one": {
+  "message": "$P1$ tab akan dibuka. Lanjutkan?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmOpenTabs_other": {
+  "message": "$P1$ tab akan dibuka. Lanjutkan?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmRestoreBackup": {
+  "message": "Kondisi saat ini akan dicadangkan lebih dulu. Pulihkan cadangan ini?"
+ },
+ "confirmTrashGroup": {
+  "message": "Pindahkan grup ini ke sampah?"
+ },
+ "confirmTrashGroups_one": {
+  "message": "Pindahkan $P1$ grup ke sampah?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmTrashGroups_other": {
+  "message": "Pindahkan $P1$ grup ke sampah?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmTrashNamed": {
+  "message": "Pindahkan “$P1$” ke sampah?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmTrashTabs_one": {
+  "message": "Pindahkan $P1$ tab ke sampah?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmTrashTabs_other": {
+  "message": "Pindahkan $P1$ tab ke sampah?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmUndoEdit": {
+  "message": "Batalkan pengeditan ini?"
+ },
+ "conflictCopy": {
+  "message": "Salinan konflik"
+ },
+ "conflictKeepBoth": {
+  "message": "Simpan keduanya"
+ },
+ "conflictKeepLeft": {
+  "message": "Simpan yang kiri"
+ },
+ "conflictKeepRight": {
+  "message": "Simpan yang kanan"
+ },
+ "conflictMerge": {
+  "message": "Gabungkan per tab"
+ },
+ "conflictOriginal": {
+  "message": "File asli"
+ },
+ "convertToGroup": {
+  "message": "Ubah jadi grup"
+ },
+ "copyLinks": {
+  "message": "Salin tautan"
+ },
+ "customColor": {
+  "message": "Warna kustom"
+ },
+ "delete": {
+  "message": "Hapus"
+ },
+ "deleteAll": {
+  "message": "Hapus semua"
+ },
+ "deletedEmpty_one": {
+  "message": "$P1$ grup kosong dihapus permanen.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "deletedEmpty_other": {
+  "message": "$P1$ grup kosong dihapus permanen.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "details": {
+  "message": "Detail"
+ },
+ "domainExcluded": {
+  "message": "$P1$ sekarang dikecualikan dari Raf.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "downloadHtml": {
+  "message": "Unduh sebagai HTML"
+ },
+ "dueDate": {
+  "message": "Tenggat"
+ },
+ "durationMinutes": {
+  "message": "Durasi (menit)"
+ },
+ "editNote": {
+  "message": "Tambah / ubah catatan"
+ },
+ "editTab": {
+  "message": "Ubah tab"
+ },
+ "editTitleAddress": {
+  "message": "Ubah judul / alamat"
+ },
+ "emptyGroupsCount": {
+  "message": "Grup kosong ($P1$)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "emptyTrash": {
+  "message": "Kosongkan sampah"
+ },
+ "errAction": {
+  "message": "Tindakan tidak dikenal"
+ },
+ "errFormat": {
+  "message": "Format tidak dikenal"
+ },
+ "errFutureDate": {
+  "message": "Pilih tanggal di masa depan."
+ },
+ "errGroupEmpty": {
+  "message": "Grup ini kosong; tidak ada yang bisa dibuka."
+ },
+ "errHelper": {
+  "message": "Kesalahan helper"
+ },
+ "errHelperDisconnected": {
+  "message": "Koneksi ke helper terputus"
+ },
+ "errHelperNoResponse": {
+  "message": "Helper tidak merespons"
+ },
+ "errInvalidDate": {
+  "message": "Tanggal tidak valid"
+ },
+ "errLive": {
+  "message": "Tidak dapat menautkan jendela"
+ },
+ "errLockedDelete": {
+  "message": "Tab tidak dapat dihapus dari grup yang terkunci."
+ },
+ "errLockedMove": {
+  "message": "Tab tidak dapat dipindahkan dari grup yang terkunci."
+ },
+ "errMaxTabs": {
+  "message": "Maksimal $P1$ tab dapat dibuka sekaligus.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errNoDomain": {
+  "message": "Halaman ini tidak memiliki nama domain."
+ },
+ "errNotVerified": {
+  "message": "File tidak dapat diverifikasi; tab dibiarkan terbuka."
+ },
+ "errNothingToImport": {
+  "message": "Tidak ada yang dapat diimpor."
+ },
+ "errNothingToUndo": {
+  "message": "Tidak ada penyimpanan yang dapat dibatalkan."
+ },
+ "errOpenLimit": {
+  "message": "Batas maksimum tab yang dibuka terlampaui."
+ },
+ "errReminder": {
+  "message": "Pengingat tidak dapat dibaca: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errRuleFormat": {
+  "message": "Format aturan: domain | id folder"
+ },
+ "errSavePartial": {
+  "message": "Penyimpanan gagal; $P1$ grup tidak lengkap tersisa. $P2$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "errSaveRollbackFailed": {
+  "message": "Penyimpanan gagal dan pembatalannya juga gagal: $P1$. $P2$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "errSaveRolledBack": {
+  "message": "Penyimpanan yang tidak lengkap telah dibatalkan. $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errSelectTwo": {
+  "message": "Pilih minimal dua grup."
+ },
+ "errSnooze": {
+  "message": "Pengingat tidak dapat diatur"
+ },
+ "errSplitNeedsTwo": {
+  "message": "Grup harus punya minimal dua tab agar bisa dipecah."
+ },
+ "errSplitNoSecond": {
+  "message": "Tidak ada bagian kedua untuk dipisahkan."
+ },
+ "errSplitPick": {
+  "message": "Pilih tab yang akan dipindahkan ke grup baru."
+ },
+ "errSavedGroupMissing": {
+  "message": "Grup tersimpan ini sudah tidak tersedia."
+ },
+ "errSavedTabChanged": {
+  "message": "Tab yang dipilih berubah atau sudah tidak tersedia. Draf masih ada."
+ },
+ "errSavedEditConflict": {
+  "message": "Kolom yang diubah juga berubah di tempat lain. Draf masih ada. Salin sebelum menutup, lalu buka lagi editor untuk melihat nilai terbaru."
+ },
+ "errTabMissing": {
+  "message": "Tab sudah tidak ada di grup; daftar dimuat ulang."
+ },
+ "errMovedTabStillInSource": {
+  "message": "Tab yang dipindahkan masih ada di grup asal."
+ },
+ "errDeleteDataMigration": {
+  "message": "Gagal menyiapkan penghapusan semua data: $1"
+ },
+ "errTabNotFound": {
+  "message": "Tab tidak ditemukan."
+ },
+ "errTabNotOpened": {
+  "message": "Tab tidak dapat dibuka; entri tetap disimpan."
+ },
+ "errUnopenable": {
+  "message": "Browser tidak dapat membuka alamat ini: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errWindowNotFound": {
+  "message": "Jendela tidak ditemukan"
+ },
+ "exportHtml": {
+  "message": "Ekspor HTML"
+ },
+ "extDescription": {
+  "message": "Taruh tab di rak: simpan sekali klik, temukan dalam sekejap, buka lagi dalam keadaan tidur. Tanpa akun, server, telemetri."
+ },
+ "extName": {
+  "message": "Raf"
+ },
+ "folder": {
+  "message": "Folder"
+ },
+ "folderAction": {
+  "message": "Tindakan folder"
+ },
+ "folderName": {
+  "message": "Nama folder"
+ },
+ "folderOrder": {
+  "message": "Urutan folder"
+ },
+ "folders": {
+  "message": "Folder"
+ },
+ "format": {
+  "message": "Format"
+ },
+ "from": {
+  "message": "Dari"
+ },
+ "groupDetails": {
+  "message": "Detail grup"
+ },
+ "groupMarks": {
+  "message": "Penanda grup"
+ },
+ "groupName": {
+  "message": "Nama grup"
+ },
+ "groupNote": {
+  "message": "Catatan grup"
+ },
+ "imageDim": {
+  "message": "Redupkan gambar"
+ },
+ "import": {
+  "message": "Impor"
+ },
+ "importHelp": {
+  "message": "Pilih ekspor JSON dari Raf, Session Buddy, atau Toby, atau file teks OneTab. Bisa juga menempelkan hasil ekspor, mengimpor bookmark, atau mengimpor daftar bacaan."
+ },
+ "errImportFileLimit": {
+  "message": "File impor dibatasi 10 MB per file dan 100 MB secara total."
+ },
+ "errImportHelperLimit": {
+  "message": "Impor ini melebihi batas ukuran pesan helper."
+ },
+ "libraryKeyboardShortcuts": {
+  "message": "Pintasan keyboard di pustaka. / memfokuskan pencarian, Esc menghapusnya, j/k atau ↓/↑ berpindah antar-grup, Enter membuka atau menutup grup yang difokuskan, dan o membuka tab-nya."
+ },
+ "importOneTab": {
+  "message": "Impor OneTab"
+ },
+ "importPlaceholder": {
+  "message": "ALAMAT | JUDUL"
+ },
+ "importSection": {
+  "message": "Impor"
+ },
+ "importTitle": {
+  "message": "Impor data"
+ },
+ "importance": {
+  "message": "Prioritas"
+ },
+ "importanceHint": {
+  "message": "1–5 (5 = terpenting)"
+ },
+ "importedOn": {
+  "message": "diimpor $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "inTrash": {
+  "message": "Menunggu di sampah: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "justNow": {
+  "message": "baru saja"
+ },
+ "keep": {
+  "message": "Simpan"
+ },
+ "kind": {
+  "message": "Jenis"
+ },
+ "kind_article": {
+  "message": "Artikel"
+ },
+ "kind_document": {
+  "message": "Dokumen"
+ },
+ "kind_other": {
+  "message": "Lainnya"
+ },
+ "kind_shopping": {
+  "message": "Belanja"
+ },
+ "kind_social": {
+  "message": "Sosial"
+ },
+ "kind_tool": {
+  "message": "Alat"
+ },
+ "kind_video": {
+  "message": "Video"
+ },
+ "language": {
+  "message": "Bahasa"
+ },
+ "languageAuto": {
+  "message": "Bahasa browser"
+ },
+ "lastBackup": {
+  "message": "Cadangan terakhir: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "lastOpenedTooltip_one": {
+  "message": "Terakhir dibuka: $P2$ · dibuka $P1$ kali",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "lastOpenedTooltip_other": {
+  "message": "Terakhir dibuka: $P2$ · dibuka $P1$ kali",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "layoutFolders": {
+  "message": "Per folder"
+ },
+ "layoutTime": {
+  "message": "Per waktu"
+ },
+ "less": {
+  "message": "Lebih sedikit"
+ },
+ "librarySummary": {
+  "message": "Ringkasan pustaka"
+ },
+ "liveBind": {
+  "message": "Tautkan langsung ke jendela"
+ },
+ "liveUnbind": {
+  "message": "Hentikan tautan langsung"
+ },
+ "liveWindow": {
+  "message": "Jendela langsung"
+ },
+ "loading": {
+  "message": "Memuat…"
+ },
+ "localFile": {
+  "message": "(file lokal)"
+ },
+ "lock": {
+  "message": "Kunci"
+ },
+ "locked": {
+  "message": "Terkunci"
+ },
+ "matchCase": {
+  "message": "Peka huruf besar/kecil"
+ },
+ "menu_exclude": {
+  "message": "Kecualikan situs ini dari Raf"
+ },
+ "menu_group": {
+  "message": "Simpan grup tab ini"
+ },
+ "menu_left": {
+  "message": "Simpan tab di sebelah kiri"
+ },
+ "menu_library": {
+  "message": "Buka pustaka Raf"
+ },
+ "menu_link": {
+  "message": "Tambahkan tautan ke Raf"
+ },
+ "menu_other": {
+  "message": "Simpan semua kecuali tab ini"
+ },
+ "menu_panel": {
+  "message": "Buka di panel samping"
+ },
+ "menu_right": {
+  "message": "Simpan tab di sebelah kanan"
+ },
+ "menu_selected": {
+  "message": "Simpan tab yang dipilih"
+ },
+ "menu_tab": {
+  "message": "Simpan tab ini"
+ },
+ "menu_window": {
+  "message": "Simpan jendela ini"
+ },
+ "merge": {
+  "message": "Gabungkan"
+ },
+ "mergeGroups": {
+  "message": "Gabungkan grup"
+ },
+ "mergedDefault": {
+  "message": "Grup gabungan"
+ },
+ "mergedName": {
+  "message": "Nama grup gabungan"
+ },
+ "more": {
+  "message": "Selengkapnya"
+ },
+ "moreCount": {
+  "message": "Selengkapnya ($P1$)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "moreOptions": {
+  "message": "Opsi lainnya"
+ },
+ "mostOpenedSites": {
+  "message": "Situs paling sering dibuka"
+ },
+ "mostOpenedTabs": {
+  "message": "Tab paling sering dibuka"
+ },
+ "moveSelectedToFolder": {
+  "message": "Pindahkan grup terpilih ke folder"
+ },
+ "moveToFolder": {
+  "message": "Pindahkan ke folder"
+ },
+ "moveToTrash": {
+  "message": "Pindahkan ke sampah"
+ },
+ "nGroups_few": {
+  "message": "$P1$ grup",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_many": {
+  "message": "$P1$ grup",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_one": {
+  "message": "$P1$ grup",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_other": {
+  "message": "$P1$ grup",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_two": {
+  "message": "$P1$ grup",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_zero": {
+  "message": "$P1$ grup",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nInvalid_one": {
+  "message": "$P1$ alamat tidak valid",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nInvalid_other": {
+  "message": "$P1$ alamat tidak valid",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nOpens_one": {
+  "message": "dibuka $P1$ kali",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nOpens_other": {
+  "message": "dibuka $P1$ kali",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nOps_one": {
+  "message": "$P1$ operasi",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nOps_other": {
+  "message": "$P1$ operasi",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_few": {
+  "message": "$P1$ situs",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_many": {
+  "message": "$P1$ situs",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_one": {
+  "message": "$P1$ situs",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_other": {
+  "message": "$P1$ situs",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_two": {
+  "message": "$P1$ situs",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_zero": {
+  "message": "$P1$ situs",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_few": {
+  "message": "$P1$ tab",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_many": {
+  "message": "$P1$ tab",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_one": {
+  "message": "$P1$ tab",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_other": {
+  "message": "$P1$ tab",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_two": {
+  "message": "$P1$ tab",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_zero": {
+  "message": "$P1$ tab",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTimes_one": {
+  "message": "$P1$ kali",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTimes_other": {
+  "message": "$P1$ kali",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "name": {
+  "message": "Nama"
+ },
+ "named": {
+  "message": "Hanya yang bernama"
+ },
+ "never": {
+  "message": "tidak pernah"
+ },
+ "newFolder": {
+  "message": "Folder baru"
+ },
+ "newestFirst": {
+  "message": "Terbaru dulu"
+ },
+ "newestOneTab": {
+  "message": "terbaru: OneTab #$P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "noColor": {
+  "message": "Tanpa warna"
+ },
+ "noData": {
+  "message": "Belum ada data."
+ },
+ "noDate": {
+  "message": "tanpa tanggal"
+ },
+ "noDateHeading": {
+  "message": "Tanpa tanggal"
+ },
+ "noDateImported": {
+  "message": "tanpa tanggal (diimpor $P1$)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "noEmptyGroups": {
+  "message": "Tidak ada grup kosong."
+ },
+ "noFolder": {
+  "message": "Tanpa folder"
+ },
+ "none": {
+  "message": "Tidak ada"
+ },
+ "note": {
+  "message": "Catatan"
+ },
+ "noteForAi": {
+  "message": "Catatan untuk AI"
+ },
+ "nothingToClean": {
+  "message": "Tidak ada halaman kosong atau duplikat untuk dibersihkan."
+ },
+ "noticeSaveFailed": {
+  "message": "Penyimpanan gagal: $P1$. Jika program helper tidak terjangkau, jalankan langkah doctor yang dijelaskan di panduan instalasi.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "noticeWelcome": {
+  "message": "Selamat datang di Raf. Tombol di toolbar menyimpan tab yang terbuka; buka pustaka dengan klik kanan ikon atau dengan Alt+Shift+K."
+ },
+ "oldest": {
+  "message": "Terlama: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "oldestFirst": {
+  "message": "Terlama dulu"
+ },
+ "oldestPending": {
+  "message": "Menunggu terlama: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "oneTabImport": {
+  "message": "Impor OneTab"
+ },
+ "oneTabOrder": {
+  "message": "Posisi OneTab $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "open": {
+  "message": "Buka"
+ },
+ "openAll": {
+  "message": "Buka semua"
+ },
+ "openCountNote": {
+  "message": "Jumlah pembukaan hanya dicatat untuk tab yang dibuka lewat Raf."
+ },
+ "openDiscarded": {
+  "message": "Buka sebagai tab tidur (dimuat saat diklik)"
+ },
+ "openInNewWindow": {
+  "message": "Buka di jendela baru"
+ },
+ "openSelected": {
+  "message": "Buka yang dipilih"
+ },
+ "openingProgress_other": {
+  "message": "Membuka $P1$ / $P2$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "opsApplied_one": {
+  "message": "$P1$ operasi diterapkan",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "opsApplied_other": {
+  "message": "$P1$ operasi diterapkan",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "order": {
+  "message": "Urutan"
+ },
+ "otherSite": {
+  "message": "(lainnya)"
+ },
+ "pageTitle": {
+  "message": "Raf · Pustaka"
+ },
+ "paletteGroup": {
+  "message": "Grup: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "paletteSearch": {
+  "message": "Cari perintah atau grup"
+ },
+ "partNumber": {
+  "message": "Nomor bagian"
+ },
+ "partTotal": {
+  "message": "Jumlah bagian"
+ },
+ "pendingCleanup": {
+  "message": "Menunggu pembersihan: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "permissionDenied": {
+  "message": "Izin tidak diberikan"
+ },
+ "pin": {
+  "message": "Sematkan"
+ },
+ "plainList": {
+  "message": "Daftar biasa"
+ },
+ "preview": {
+  "message": "Pratinjau"
+ },
+ "quick": {
+  "message": "Cepat"
+ },
+ "range12m": {
+  "message": "12 bulan"
+ },
+ "range30d": {
+  "message": "30 hari"
+ },
+ "range7d": {
+  "message": "7 hari"
+ },
+ "readingList": {
+  "message": "Daftar bacaan"
+ },
+ "readingListUnsupported": {
+  "message": "Browser ini tidak punya daftar bacaan."
+ },
+ "reason_blank_page": {
+  "message": "Halaman kosong"
+ },
+ "reason_dead_link": {
+  "message": "Tautan mati"
+ },
+ "reason_duplicates": {
+  "message": "Duplikat"
+ },
+ "reason_other": {
+  "message": "Lainnya"
+ },
+ "reason_stale": {
+  "message": "Usang"
+ },
+ "recentlyOpened": {
+  "message": "Baru dibuka"
+ },
+ "refuse": {
+  "message": "Tolak"
+ },
+ "reject": {
+  "message": "Tolak"
+ },
+ "reminderDue": {
+  "message": "Pengingat: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "removeFromList": {
+  "message": "Hapus dari daftar"
+ },
+ "removeFromQuick": {
+  "message": "Hapus dari daftar cepat"
+ },
+ "rename": {
+  "message": "Ganti nama"
+ },
+ "resizeSidebar": {
+  "message": "Seret untuk mengubah ukuran menu"
+ },
+ "restore": {
+  "message": "Pulihkan"
+ },
+ "restoreBackup": {
+  "message": "Pulihkan cadangan ini"
+ },
+ "restoreTab": {
+  "message": "Pulihkan tab"
+ },
+ "richText": {
+  "message": "Teks kaya"
+ },
+ "root": {
+  "message": "Akar"
+ },
+ "rowsShown": {
+  "message": "Baris yang ditampilkan"
+ },
+ "save": {
+  "message": "Simpan"
+ },
+ "saveFailed": {
+  "message": "Penyimpanan gagal: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "saveOpenTabs": {
+  "message": "Simpan tab yang terbuka"
+ },
+ "savedLast": {
+  "message": "Disimpan · $P1$ terakhir",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "noTabsSaved": {
+  "message": "Tidak ada tab yang disimpan."
+ },
+ "savedSummary": {
+  "message": "$P1$ disimpan. $P2$ dilewati (disematkan atau tidak dapat dibuka lagi).",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "savedThisWeek": {
+  "message": "Disimpan minggu ini: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "search": {
+  "message": "Cari"
+ },
+ "searchFilters": {
+  "message": "Filter pencarian"
+ },
+ "searchPlaceholder": {
+  "message": "Cari judul, alamat, catatan, atau folder…"
+ },
+ "selectAbove": {
+  "message": "Di atas"
+ },
+ "selectAll": {
+  "message": "Semua"
+ },
+ "selectBelow": {
+  "message": "Di bawah"
+ },
+ "selectInvert": {
+  "message": "Balikkan"
+ },
+ "selectItem": {
+  "message": "Pilih $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "selectedGroups": {
+  "message": "$P1$ dipilih",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "selectedGroupsTabs": {
+  "message": "$P1$, $P2$ dipilih",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "settingAddress": {
+  "message": "Tampilan alamat"
+ },
+ "settingBackground": {
+  "message": "Buka tab di latar belakang (Raf tetap di depan)"
+ },
+ "settingCleanupRules": {
+  "message": "Alamat halaman kosong (domain/path, satu per baris)"
+ },
+ "settingColorMeanings": {
+  "message": "Arti warna (warna: arti, satu per baris)"
+ },
+ "settingConfirmOpen": {
+  "message": "Tanya sebelum membuka banyak tab"
+ },
+ "settingCount": {
+  "message": "Jumlah snapshot yang disimpan"
+ },
+ "settingDays": {
+  "message": "Lama snapshot disimpan (hari)"
+ },
+ "settingDiscard": {
+  "message": "Buka sebagai tab tidur"
+ },
+ "settingDuplicate": {
+  "message": "Duplikat"
+ },
+ "settingExcluded": {
+  "message": "Domain yang dikecualikan (satu per baris)"
+ },
+ "settingLegacy": {
+  "message": "Tampilkan penanda lama (daftar cepat, tugas)"
+ },
+ "settingLimit": {
+  "message": "Maksimum tab yang dibuka sekaligus"
+ },
+ "settingMinutes": {
+  "message": "Snapshot otomatis (menit; 0 = mati)"
+ },
+ "settingOpenAfterSave": {
+  "message": "Buka pustaka setelah menyimpan"
+ },
+ "settingOpenTarget": {
+  "message": "Tujuan pembukaan default"
+ },
+ "settingOpenThreshold": {
+  "message": "Ambang konfirmasi"
+ },
+ "settingRules": {
+  "message": "Aturan folder otomatis (domain | id folder)"
+ },
+ "settingTabDate": {
+  "message": "Tampilkan waktu tiap tab ditambahkan"
+ },
+ "settingTracking": {
+  "message": "Hapus parameter pelacakan (alamat asli tetap disimpan)"
+ },
+ "settingTrashRetention": {
+  "message": "Lama item disimpan di sampah"
+ },
+ "settings": {
+  "message": "Pengaturan"
+ },
+ "shareTitle": {
+  "message": "Dibagikan dari Raf"
+ },
+ "showMoreTabs_one": {
+  "message": "Tampilkan $P1$ tab lagi",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "showMoreTabs_other": {
+  "message": "Tampilkan $P1$ tab lagi",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "siteExactOnly": {
+  "message": "Hanya domain yang persis sama"
+ },
+ "siteWithSubdomains": {
+  "message": "Termasuk subdomain"
+ },
+ "snooze": {
+  "message": "Tunda"
+ },
+ "snoozeCustom": {
+  "message": "Tanggal ISO kustom"
+ },
+ "snoozeCustomDate": {
+  "message": "Tanggal kustom (jika perlu)"
+ },
+ "snoozeHour": {
+  "message": "1 jam lagi"
+ },
+ "snoozeMonday": {
+  "message": "Senin 09.00"
+ },
+ "snoozeTomorrow": {
+  "message": "Besok 09.00"
+ },
+ "sortLastOpened": {
+  "message": "Terakhir dibuka"
+ },
+ "sortName": {
+  "message": "A–Z"
+ },
+ "sortNew": {
+  "message": "Terbaru"
+ },
+ "sortNewestTab": {
+  "message": "Tab terbaru"
+ },
+ "sortOld": {
+  "message": "Terlama"
+ },
+ "sortOrder": {
+  "message": "Urutan"
+ },
+ "sortTabCount": {
+  "message": "Jumlah tab (terbanyak dulu)"
+ },
+ "sortTopicTag": {
+  "message": "Topik/tag"
+ },
+ "sortUpdated": {
+  "message": "Baru diubah"
+ },
+ "sourceOrder": {
+  "message": "Posisi sumber $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "split": {
+  "message": "Pecah"
+ },
+ "splitGroup": {
+  "message": "Pecah grup"
+ },
+ "splitPicked": {
+  "message": "Hanya posisi ini (pisahkan dengan koma; kosong = bagian berukuran tetap)"
+ },
+ "splitSize": {
+  "message": "Tab per bagian (default 12)"
+ },
+ "star": {
+  "message": "Bintangi"
+ },
+ "starred": {
+  "message": "Berbintang"
+ },
+ "duplicateFilterHelperUpdate": {
+  "message": "Perbarui helper Raf untuk memakai filter Alamat duplikat."
+ },
+ "statDuplicates": {
+  "message": "Alamat duplikat"
+ },
+ "statGroups": {
+  "message": "Grup"
+ },
+ "statNeverOpened": {
+  "message": "Belum pernah dibuka"
+ },
+ "statSites": {
+  "message": "Situs"
+ },
+ "statStale90": {
+  "message": "Tidak dibuka selama 90 hari"
+ },
+ "statTabs": {
+  "message": "Tab"
+ },
+ "statistics": {
+  "message": "Statistik"
+ },
+ "status": {
+  "message": "Status"
+ },
+ "statusDone": {
+  "message": "Selesai"
+ },
+ "statusInProgress": {
+  "message": "Berlangsung"
+ },
+ "statusToRead": {
+  "message": "Belum dibaca"
+ },
+ "summary": {
+  "message": "Ringkasan"
+ },
+ "syncConflict": {
+  "message": "Konflik Syncthing"
+ },
+ "syncConflicts_one": {
+  "message": "$P1$ konflik Syncthing. ",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "syncConflicts_other": {
+  "message": "$P1$ konflik Syncthing. ",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tabFields": {
+  "message": "Kolom tab"
+ },
+ "tabNote": {
+  "message": "Catatan tab"
+ },
+ "tabsSavedTitle_one": {
+  "message": "$P1$ tab disimpan",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tabsSavedTitle_other": {
+  "message": "$P1$ tab disimpan",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tag": {
+  "message": "Tag"
+ },
+ "tags": {
+  "message": "Tag"
+ },
+ "tagsComma": {
+  "message": "Tag (pisahkan dengan koma)"
+ },
+ "tagsHint": {
+  "message": "Pisahkan dengan koma. Yang sudah ada: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "target": {
+  "message": "Tujuan"
+ },
+ "targetCollapsed": {
+  "message": "Grup tab yang diciutkan"
+ },
+ "targetCurrent": {
+  "message": "Jendela ini"
+ },
+ "targetGroup": {
+  "message": "Grup tab"
+ },
+ "targetNew": {
+  "message": "Jendela baru"
+ },
+ "targetPinned": {
+  "message": "Disematkan"
+ },
+ "task": {
+  "message": "Tugas"
+ },
+ "taskDone": {
+  "message": "selesai"
+ },
+ "taskMake": {
+  "message": "Jadikan tugas"
+ },
+ "taskMarkDone": {
+  "message": "Tandai tugas selesai"
+ },
+ "taskPending": {
+  "message": "tertunda"
+ },
+ "taskRemove": {
+  "message": "Hapus tugas"
+ },
+ "theme": {
+  "message": "Tema"
+ },
+ "themeAuto": {
+  "message": "Otomatis"
+ },
+ "themeDark": {
+  "message": "Gelap"
+ },
+ "themeLight": {
+  "message": "Terang"
+ },
+ "thisWeek": {
+  "message": "Minggu ini"
+ },
+ "time": {
+  "message": "Waktu"
+ },
+ "timeChart": {
+  "message": "Grafik linimasa"
+ },
+ "timeRange": {
+  "message": "Rentang waktu"
+ },
+ "title": {
+  "message": "Judul"
+ },
+ "titleKeep": {
+  "message": "Pertahankan"
+ },
+ "titleToggleHint": {
+  "message": "Klik untuk menampilkan atau menyembunyikan tab. Gunakan “Buka semua” untuk membukanya."
+ },
+ "titleUpdate": {
+  "message": "Perbarui"
+ },
+ "to": {
+  "message": "Ke"
+ },
+ "toTrash": {
+  "message": "Sampah"
+ },
+ "topSavedSitesFirst": {
+  "message": "Situs paling sering disimpan · $P1$ teratas",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "topSavedSitesN": {
+  "message": "$P1$ situs teratas yang disimpan",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "topic": {
+  "message": "Topik"
+ },
+ "topicAndPart": {
+  "message": "Topik dan bagian"
+ },
+ "topics": {
+  "message": "Topik"
+ },
+ "totalSize": {
+  "message": "Ukuran total: $P1$ KB",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "totalTabsLast": {
+  "message": "Total tab · $P1$ terakhir",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "trash30": {
+  "message": "Hapus permanen setelah 30 hari"
+ },
+ "trashAll": {
+  "message": "Pindahkan semua ke sampah"
+ },
+ "trashNever": {
+  "message": "Jangan pernah hapus"
+ },
+ "trashSearch": {
+  "message": "Cari judul atau alamat di sampah…"
+ },
+ "unarchive": {
+  "message": "Keluarkan dari arsip"
+ },
+ "undo": {
+  "message": "Urungkan"
+ },
+ "undoDone": {
+  "message": "Penyimpanan terakhir diurungkan; tab-nya dibuka kembali."
+ },
+ "undoLastSave": {
+  "message": "Urungkan penyimpanan terakhir"
+ },
+ "undoneAt": {
+  "message": "Diurungkan: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "unlock": {
+  "message": "Buka kunci"
+ },
+ "unnamedGroup": {
+  "message": "Grup tanpa nama: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "unstar": {
+  "message": "Hapus bintang"
+ },
+ "upcomingReminders": {
+  "message": "Pengingat mendatang: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "view": {
+  "message": "Tampilan"
+ },
+ "viewAll": {
+  "message": "Semua"
+ },
+ "viewArchive": {
+  "message": "Arsip"
+ },
+ "viewCleanup": {
+  "message": "Siap dihapus"
+ },
+ "viewEmpty": {
+  "message": "Grup kosong"
+ },
+ "viewQuick": {
+  "message": "Daftar cepat"
+ },
+ "viewSites": {
+  "message": "Situs"
+ },
+ "viewStarred": {
+  "message": "Berbintang"
+ },
+ "viewTasks": {
+  "message": "Tugas"
+ },
+ "viewTimeline": {
+  "message": "Snapshot"
+ },
+ "viewTrash": {
+  "message": "Sampah"
+ },
+ "wholeWord": {
+  "message": "Kata utuh"
+ },
+ "willOpenTabs_one": {
+  "message": "$P1$ tab akan dibuka.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "willOpenTabs_other": {
+  "message": "$P1$ tab akan dibuka.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "window": {
+  "message": "Jendela"
+ },
+ "withNotes": {
+  "message": "Dengan catatan"
+ },
+ "youtubeGranted": {
+  "message": "Izin YouTube diberikan"
+ },
+ "youtubePermission": {
+  "message": "Izinkan penyimpanan posisi putar YouTube"
+ },
+ "collapseAll": {
+  "message": "Ciutkan semua"
+ },
+ "expandAll": {
+  "message": "Luaskan semua"
+ },
+ "density": {
+  "message": "Kerapatan"
+ },
+ "comfortable": {
+  "message": "Lega"
+ },
+ "aiAgentTools": {
+  "message": "Alat agen AI"
+ },
+ "searchFolders": {
+  "message": "Cari folder"
+ },
+ "toggleFolder": {
+  "message": "Luaskan atau ciutkan folder"
+ },
+ "searchTags": {
+  "message": "Cari tag"
+ },
+ "showAll": {
+  "message": "Tampilkan semua"
+ },
+ "showLess": {
+  "message": "Tampilkan lebih sedikit"
+ },
+ "backupBroken": {
+  "message": "Cadangan rusak ($1). Pemulihan tidak tersedia."
+ },
+ "undoIncomplete": {
+  "message": "Pengurungan belum tuntas: $1 dibuka, $2 tersisa. Tekan Urungkan lagi untuk mencoba ulang."
+ },
+ "menu_sleepOther": {
+  "message": "Tidurkan tab lainnya"
+ },
+ "sleepResult": {
+  "message": "$1 tab ditidurkan."
+ },
+ "errHelperPermission": {
+  "message": "Raf memerlukan izin untuk terhubung ke helper lokal."
+ },
+ "errInvalidRequest": {
+  "message": "Permintaan Raf tidak valid."
+ },
+ "browserDataOnly": {
+  "message": "Tindakan ini hanya tersedia untuk penyimpanan browser."
+ },
+ "settingsGeneral": {
+  "message": "Umum"
+ },
+ "settingsOpening": {
+  "message": "Membuka tab"
+ },
+ "settingsStorage": {
+  "message": "Penyimpanan & sinkronisasi"
+ },
+ "settingsAi": {
+  "message": "AI"
+ },
+ "settingsPrivacy": {
+  "message": "Privasi"
+ },
+ "settingsAdvanced": {
+  "message": "Lanjutan"
+ },
+ "storageMode": {
+  "message": "Simpan data di"
+ },
+ "browserStorage": {
+  "message": "Browser ini"
+ },
+ "helperStorage": {
+  "message": "Helper lokal"
+ },
+ "storageModeHelp": {
+  "message": "Berpindah penyimpanan tidak memindahkan pustaka yang ada. Untuk memindahkan pustaka, ekspor, ganti penyimpanan, lalu impor file-nya."
+ },
+ "persistenceGranted": {
+  "message": "Browser telah memberikan penyimpanan persisten."
+ },
+ "persistenceUnavailable": {
+  "message": "Browser belum memberikan penyimpanan persisten."
+ },
+ "browserUninstall": {
+  "message": "Menghapus Raf akan menghapus data browsernya. Ekspor pustaka sebelum menghapus Raf atau data."
+ },
+ "exportReminder": {
+  "message": "Sudah lebih dari dua minggu sejak ekspor terakhir, atau belum pernah ekspor."
+ },
+ "exportData": {
+  "message": "Ekspor pustaka (JSON)"
+ },
+ "importData": {
+  "message": "Impor file"
+ },
+ "deleteAllData": {
+  "message": "Hapus semua data"
+ },
+ "typeDelete": {
+  "message": "Ini akan menghapus permanen pustaka browser, snapshot, sampah, dan cadangannya. Ekspor pustaka dulu jika ingin menyimpan salinan. Ketik DELETE untuk mengonfirmasi."
+ },
+ "reconnectHelper": {
+  "message": "Hubungkan ulang helper"
+ },
+ "testConnection": {
+  "message": "Uji koneksi"
+ },
+ "helperConnected": {
+  "message": "Helper lokal terhubung."
+ },
+ "helperInstallWhere": {
+  "message": "Jalankan perintah ini dari folder proyek Raf."
+ },
+ "operatingSystem": {
+  "message": "Sistem operasi"
+ },
+ "copyCommand": {
+  "message": "Salin perintah"
+ },
+ "consentTitle": {
+  "message": "Cara Raf menyimpan tab"
+ },
+ "consentClosesTabs": {
+  "message": "Menyimpan tab yang terbuka akan menutupnya, dan penyimpanan terakhir bisa diurungkan."
+ },
+ "consentSavedTabs": {
+  "message": "Saat tab disimpan, Raf mencatat alamat, judul, dan grup tab-nya."
+ },
+ "consentSnapshots": {
+  "message": "Snapshot jendela otomatis bersifat opsional. Jika diaktifkan, Raf juga mencatat alamat dan judul tab yang terbuka di jendela reguler."
+ },
+ "consentBrowserLocation": {
+  "message": "Pustaka tetap berada di browser ini. Menghapus Raf akan menghapusnya. Ekspor pustaka untuk menyimpan salinan."
+ },
+ "consentHelperLocation": {
+  "message": "Helper lokal menyimpan pustaka di sebuah folder pada perangkat ini. Ekspor pustaka untuk menyimpan salinan."
+ },
+ "consentLocalOnly": {
+  "message": "Raf tidak pernah mengirim data ini lewat internet."
+ },
+ "automaticSnapshots": {
+  "message": "Snapshot jendela otomatis"
+ },
+ "agreeAndStart": {
+  "message": "Setuju dan mulai"
+ },
+ "withdrawConsent": {
+  "message": "Cabut persetujuan"
+ },
+ "reviewConsent": {
+  "message": "Tinjau dan beri persetujuan"
+ },
+ "existingConsentNotice": {
+  "message": "Raf mempertahankan pustaka dan pengaturan snapshot yang ada. Akses tab dapat diatur di Pengaturan → Privasi."
+ },
+ "backToLibrary": {
+  "message": "Kembali ke pustaka"
+ },
+ "emptyLibrary": {
+  "message": "Pustaka masih kosong."
+ },
+ "saveThisWindow": {
+  "message": "Simpan jendela ini"
+ },
+ "importFromOneTab": {
+  "message": "Impor dari OneTab"
+ },
+ "invalidRafExport": {
+  "message": "File ini bukan ekspor Raf yang valid."
+ },
+ "rafExportReady": {
+  "message": "File ekspor Raf dipilih."
+ },
+ "errStorageChanged": {
+  "message": "Lokasi penyimpanan berubah. Buka lagi pustaka lalu coba lagi."
+ },
+ "helperBrowser": {
+  "message": "Browser"
+ },
+ "exportScope": {
+  "message": "File JSON berisi grup, folder, dan pengaturan pustaka. Snapshot, sampah, dan riwayat cadangan tetap di penyimpanan asalnya."
+ },
+ "errHelperNotFound": {
+  "message": "Helper belum dipasang untuk browser ini. Lihat Pengaturan, Penyimpanan & sinkronisasi."
+ },
+ "errHelperForbidden": {
+  "message": "Helper tidak menerima ekstensi ini. Daftarkan lagi untuk browser ini."
+ },
+ "errHelperOnly": {
+  "message": "Tindakan ini memerlukan helper lokal."
+ },
+ "errImportTooLarge": {
+  "message": "File lebih besar dari 150 MB."
+ },
+ "importTextLabel": {
+  "message": "Teks yang akan diimpor"
+ },
+ "sidebarFilters": {
+  "message": "Folder dan filter"
+ },
+ "youtubeRevoke": {
+  "message": "Cabut izin YouTube"
+ },
+ "searchLimited": {
+  "message": "Hanya 500 grup pertama yang cocok ditampilkan."
+ },
+ "emptySearch": {
+  "message": "Tidak ada yang cocok dengan pencarian atau filter."
+ },
+ "emptyStarred": {
+  "message": "Belum ada grup berbintang."
+ },
+ "emptyArchive": {
+  "message": "Arsip kosong."
+ },
+ "emptyTopics": {
+  "message": "Belum ada topik."
+ },
+ "emptyFolder": {
+  "message": "Folder ini kosong."
+ },
+ "emptyView": {
+  "message": "Belum ada apa-apa di sini."
+ },
+ "mirrorTitle": {
+  "message": "Sinkronisasi folder Markdown"
+ },
+ "mirrorHelp": {
+  "message": "Raf menyinkronkan grup dan folder dua arah dengan folder yang dipilih. Folder itu bisa dibagikan antarperangkat."
+ },
+ "mirrorChoose": {
+  "message": "Pilih folder"
+ },
+ "mirrorSync": {
+  "message": "Sinkronkan sekarang"
+ },
+ "mirrorReconnect": {
+  "message": "Hubungkan ulang folder"
+ },
+ "mirrorStop": {
+  "message": "Hentikan sinkronisasi"
+ },
+ "mirrorUnsupported": {
+  "message": "Browser ini tidak mendukung penulisan ke folder. Gunakan Ekspor. Di Brave, aktifkan brave://flags/#file-system-access-api lalu mulai ulang."
+ },
+ "mirrorNeedsPermission": {
+  "message": "Browser memerlukan izin lagi untuk “$P1$”.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorFolder": {
+  "message": "Folder: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorSynced": {
+  "message": "Tersinkron dengan “$P1$” pada $P2$.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "mirrorConflicts": {
+  "message": "Konflik: $P1$ ($P2$).",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "mirrorCorrupt": {
+  "message": "File status sinkronisasi di folder ini rusak. Tidak ada yang diubah."
+ },
+ "mirrorEmpty": {
+  "message": "Tidak ada grup di pustaka atau folder. Sinkronisasi dihentikan untuk melindungi data."
+ },
+ "mirrorIncomingTrashed": {
+  "message": "Diimpor atau diperbarui: $P1$. Dipindahkan ke Sampah: $P2$.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "mirrorConflictCount": {
+  "message": "Konflik: $P1$.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorSkipped": {
+  "message": "File dilewati: $P1$ ($P2$).",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "mirrorMassDelete": {
+  "message": "$P1$ grup dihapus dari folder. Konfirmasi untuk memindahkannya ke Sampah di Raf.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorAllowDeletes": {
+  "message": "Konfirmasi penghapusan"
+ },
+ "conflictCopyName": {
+  "message": "$P1$ (salinan konflik)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorChanged": {
+  "message": "Pustaka atau folder berubah saat sinkronisasi. Jalankan sinkronisasi lagi."
+ },
+ "viewOpenTabs": {
+  "message": "Tab terbuka"
+ },
+ "searchOpenTabs": {
+  "message": "Cari tab terbuka…"
+ },
+ "searchOpenTabsWithNotes": {
+  "message": "Cari judul, alamat, atau catatan…"
+ },
+ "emptyOpenTabs": {
+  "message": "Tidak ada tab yang terbuka."
+ },
+ "openWindowNumber": {
+  "message": "Jendela $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "saveWindow": {
+  "message": "Simpan jendela"
+ },
+ "duplicateOpenTab": {
+  "message": "Duplikat"
+ },
+ "closeOpenTab": {
+  "message": "Tutup tab: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "untitledOpenTab": {
+  "message": "Tab tanpa judul"
+ },
+ "copyAs": {
+  "message": "Salin sebagai…"
+ },
+ "downloadAs": {
+  "message": "Unduh sebagai…"
+ },
+ "copyExport": {
+  "message": "Salin"
+ },
+ "downloadExport": {
+  "message": "Unduh"
+ },
+ "formatMarkdown": {
+  "message": "Markdown"
+ },
+ "formatCsv": {
+  "message": "CSV"
+ },
+ "formatPlainText": {
+  "message": "Teks biasa"
+ },
+ "donationMessage": {
+  "message": "Raf gratis dan open source. Jika bermanfaat, dukung pengembangannya."
+ },
+ "supportRaf": {
+  "message": "Dukung Raf"
+ },
+ "openTabsWarningThreshold": {
+  "message": "Ambang peringatan tab terbuka (0 = mati)"
+ },
+ "openTabsTotal": {
+  "message": "Tab terbuka di semua jendela ($1)."
+ },
+ "openTabsAboveThreshold": {
+  "message": "Melebihi ambang $1."
+ },
+ "agentTabGroups": {
+  "message": "Grup tab agen"
+ },
+ "agentBadge": {
+  "message": "Agen"
+ },
+ "agentTabs": {
+  "message": "Tab agen"
+ },
+ "closeAgentTabs": {
+  "message": "Tutup tab agen ($1)"
+ },
+ "agentCloseConfirm": {
+  "message": "Disimpan ke Raf lalu ditutup: $1. Ditutup tanpa disimpan (kosong): $2."
+ },
+ "copyAiContext": {
+  "message": "Salin sebagai konteks AI"
+ },
+ "aiContext": {
+  "message": "Konteks AI"
+ },
+ "neverCloseSites": {
+  "message": "Situs yang tidak boleh ditutup (pisahkan dengan koma)"
+ },
+ "hideFromAi": {
+  "message": "Sembunyikan dari AI (situs, pisahkan dengan koma)"
+ },
+ "invalidSite": {
+  "message": "Masukkan domain yang valid untuk “$1”."
+ },
+ "openTabsCleanUp": {
+  "message": "Bersihkan"
+ },
+ "cleanupByDomain": {
+  "message": "Per domain"
+ },
+ "cleanupDuplicates": {
+  "message": "Duplikat"
+ },
+ "cleanupBlank": {
+  "message": "Tab kosong"
+ },
+ "cleanupBrowserPages": {
+  "message": "Halaman browser"
+ },
+ "cleanupReview_one": {
+  "message": "Tinjau $1 tab"
+ },
+ "cleanupReview_other": {
+  "message": "Tinjau $1 tab"
+ },
+ "cleanupReviewTitle": {
+  "message": "Tinjau tab yang akan ditutup"
+ },
+ "cleanupConfirm": {
+  "message": "Simpan dan tutup"
+ },
+ "cleanupPreviewHelp": {
+  "message": "Tab yang beralamat masuk ke pustaka Raf. Tab kosong ditutup tanpa disimpan."
+ },
+ "cleanupNothingSelected": {
+  "message": "Tidak ada tab terpilih yang dapat ditutup."
+ },
+ "cleanupClose": {
+  "message": "Tab yang akan ditutup"
+ },
+ "cleanupSkipped": {
+  "message": "Dilewati"
+ },
+ "cleanupProtectedOwn": {
+  "message": "Halaman Raf"
+ },
+ "cleanupProtectedIncognito": {
+  "message": "Tab pribadi"
+ },
+ "cleanupProtectedPinned": {
+  "message": "Tab tersemat"
+ },
+ "cleanupProtectedAudible": {
+  "message": "Sedang memutar audio"
+ },
+ "cleanupProtectedActive": {
+  "message": "Tab aktif"
+ },
+ "cleanupProtectedAllowlist": {
+  "message": "Situs yang tidak boleh ditutup"
+ },
+ "cleanupProtectedGone": {
+  "message": "Tab sudah tidak terbuka"
+ },
+ "cleanupProtectedChanged": {
+  "message": "Alamat tab berubah"
+ },
+ "cleanupProtectedHidden": {
+  "message": "Disembunyikan dari AI"
+ },
+ "cleanupActionSkipped": {
+  "message": "Tindakan tidak tersedia"
+ },
+ "cleanupResult": {
+  "message": "$1 ditutup · $2 dilewati"
+ },
+ "copyTabListForAi": {
+  "message": "Salin daftar tab untuk AI"
+ },
+ "aiTabListCopied": {
+  "message": "Daftar tab disalin."
+ },
+ "aiTabListCopyFallback": {
+  "message": "Pilih dan salin daftar tab ini."
+ },
+ "pasteAiPlan": {
+  "message": "Tempel rencana AI"
+ },
+ "aiPlanReview": {
+  "message": "Tinjau rencana AI"
+ },
+ "aiPlanApply": {
+  "message": "Terapkan rencana"
+ },
+ "aiPlanInvalid": {
+  "message": "Raf tidak dapat membaca rencana tab ini."
+ },
+ "aiPlanEmpty": {
+  "message": "Tidak ada tindakan yang dapat diterapkan."
+ },
+ "aiPlanGroup": {
+  "message": "Kelompokkan tab di $1 ($2)"
+ },
+ "aiPlanOrder": {
+  "message": "Susun ulang tab"
+ },
+ "aiPlanKeep": {
+  "message": "Biarkan terbuka"
+ },
+ "aiPlanNote": {
+  "message": "Catatan"
+ },
+ "aiPlanResult": {
+  "message": "$1 ditutup · $2 dikelompokkan · $3 diurutkan ulang · $4 dipertahankan · $5 dilewati"
+ },
+ "aiTabListNotePrompt": {
+  "message": "Untuk menjelaskan alasan sebuah tab dibuka, gunakan tindakan note dengan tabId, url, dan reason."
+ },
+ "aiPlanNotesSaved": {
+  "message": "Catatan disimpan: $1"
+ },
+ "aiPlanNoteStorage": {
+  "message": "Raf menyimpan catatan yang disetujui di profil browser ini dan menampilkannya saat alamat halaman yang sama dibuka lagi."
+ },
+ "aiPlanSnapshotRequired": {
+  "message": "Salin daftar tab sebelum meninjau rencana."
+ },
+ "cleanupQuickReview": {
+  "message": "Tinjau duplikat persis dan tab kosong"
+ },
+ "cleanupNoCopy": {
+  "message": "Tidak ada salinan persis lain yang masih terbuka"
+ },
+ "cleanupNewList": {
+  "message": "Muat ulang daftar tab"
+ },
+ "cleanupProtectedUnavailable": {
+  "message": "Alamat ini tidak dapat disimpan dengan aman"
+ },
+ "cleanupProtectedUnsupported": {
+  "message": "Browser ini tidak mendukung tindakan tersebut"
+ },
+ "aiTabListPrompt": {
+  "message": "Kembalikan JSON dengan skema \"sekme-plan/1\" dan array actions. Gunakan tabId tiap tab dan salin url-nya persis. Untuk close atau keep, sertakan tabId dan url. Untuk group, sertakan title, color, dan tabs. Untuk order, daftarkan tab sesuai urutan yang diinginkan. Setiap entri tabs memerlukan tabId dan url. Pratinjau menampilkan kolom opsional reason, note, dan why. Sertakan \"source\": \"AI\" dan pakai salah satu warna grup ini: $1. Susun ulang hanya tab yang tidak disematkan dalam jendela dan grup yang sama."
+ },
+ "appearancePresets": {
+  "message": "Preset tema"
+ },
+ "presetRose": {
+  "message": "Mawar"
+ },
+ "presetMidnight": {
+  "message": "Tengah malam"
+ },
+ "cleanupByGroup": {
+  "message": "Grup tab"
+ }
+}

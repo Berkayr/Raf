@@ -1,0 +1,2549 @@
+{
+ "accentColor": {
+  "message": "Акцентный цвет"
+ },
+ "accept": {
+  "message": "Принять"
+ },
+ "action": {
+  "message": "Действие"
+ },
+ "actionTitle": {
+  "message": "Сохранить вкладки в Raf"
+ },
+ "addToQuick": {
+  "message": "Добавить в быстрый список"
+ },
+ "address": {
+  "message": "Адрес"
+ },
+ "addressDomain": {
+  "message": "Домен"
+ },
+ "addressFull": {
+  "message": "Полный"
+ },
+ "addressShort": {
+  "message": "Короткий"
+ },
+ "aiEdits": {
+  "message": "Правки ИИ"
+ },
+ "aiInstruction": {
+  "message": "Инструкции для ИИ"
+ },
+ "aiLock": {
+  "message": "Защита от ИИ"
+ },
+ "aiLockHint": {
+  "message": "ИИ не может изменять эту группу"
+ },
+ "aiLocked": {
+  "message": "Защищено от ИИ"
+ },
+ "aiMode": {
+  "message": "Режим ИИ"
+ },
+ "aiModeApproval": {
+  "message": "Нужно подтверждение"
+ },
+ "aiModeFree": {
+  "message": "Свободный"
+ },
+ "aiNote": {
+  "message": "Заметка ИИ"
+ },
+ "aiSuggestions": {
+  "message": "Предложения ИИ"
+ },
+ "all": {
+  "message": "Все"
+ },
+ "allow": {
+  "message": "Разрешить"
+ },
+ "appearance": {
+  "message": "Оформление"
+ },
+ "archive": {
+  "message": "Архив"
+ },
+ "archiveAction": {
+  "message": "В архив"
+ },
+ "autoNameTabs": {
+  "message": "Вкладки $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "autoNameWindow": {
+  "message": "Окно $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "background": {
+  "message": "Фон"
+ },
+ "backgroundColor": {
+  "message": "Цвет"
+ },
+ "backgroundImage": {
+  "message": "Изображение"
+ },
+ "backgroundTint": {
+  "message": "Оттенок"
+ },
+ "backupNow": {
+  "message": "Создать копию сейчас"
+ },
+ "backup_accept_suggestion": {
+  "message": "принятое предложение"
+ },
+ "backup_before_restore": {
+  "message": "перед восстановлением"
+ },
+ "backup_bookmarks_imported": {
+  "message": "импорт закладок"
+ },
+ "backup_bulk_move_to_trash": {
+  "message": "перед массовым удалением в корзину"
+ },
+ "backup_cleanup_by_rules": {
+  "message": "очистка по правилам"
+ },
+ "backup_daily": {
+  "message": "ежедневная"
+ },
+ "backup_delete_empty_groups": {
+  "message": "очистка пустых групп"
+ },
+ "backup_empty_trash": {
+  "message": "очистка корзины"
+ },
+ "backup_import_onetab": {
+  "message": "импорт из OneTab"
+ },
+ "backup_manual": {
+  "message": "ручная"
+ },
+ "backup_merge": {
+  "message": "объединение"
+ },
+ "backup_move_to_trash": {
+  "message": "перемещение в корзину"
+ },
+ "backup_organize": {
+  "message": "правка ИИ"
+ },
+ "backup_readingList_imported": {
+  "message": "импорт списка для чтения"
+ },
+ "backup_resolve_conflict": {
+  "message": "разрешение конфликта"
+ },
+ "backup_restore_trash_tab": {
+  "message": "вкладка восстановлена из корзины"
+ },
+ "backup_undo_organize": {
+  "message": "отмена правки ИИ"
+ },
+ "backups": {
+  "message": "Резервные копии"
+ },
+ "batchDelay": {
+  "message": "Пауза между пакетами (мс)"
+ },
+ "batchSize": {
+  "message": "Размер пакета"
+ },
+ "bookmarks": {
+  "message": "Закладки"
+ },
+ "bulkOpen": {
+  "message": "Открытие многих вкладок"
+ },
+ "byFolder": {
+  "message": "Групп в папке"
+ },
+ "cancel": {
+  "message": "Отмена"
+ },
+ "chartLegend": {
+  "message": "Сохранено · Открыто · Импортировано без даты: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "chooseImage": {
+  "message": "Выбрать изображение…"
+ },
+ "cleanEmptyGroups": {
+  "message": "Удалить пустые группы"
+ },
+ "cleanup": {
+  "message": "Очистка"
+ },
+ "clearFilters": {
+  "message": "Сбросить фильтры"
+ },
+ "clearSelection": {
+  "message": "Снять выделение"
+ },
+ "closePanel": {
+  "message": "Закрыть панель"
+ },
+ "close": {
+  "message": "Закрыть"
+ },
+ "cmdOpenLibrary": {
+  "message": "Открыть библиотеку Raf"
+ },
+ "cmdSaveWindow": {
+  "message": "Сохранить это окно"
+ },
+ "color": {
+  "message": "Цвет"
+ },
+ "colorHint": {
+  "message": "Цвет группы вкладок в браузере"
+ },
+ "color_blue": {
+  "message": "Синий"
+ },
+ "color_cyan": {
+  "message": "Бирюзовый"
+ },
+ "color_green": {
+  "message": "Зелёный"
+ },
+ "color_grey": {
+  "message": "Серый"
+ },
+ "color_orange": {
+  "message": "Оранжевый"
+ },
+ "color_pink": {
+  "message": "Розовый"
+ },
+ "color_purple": {
+  "message": "Фиолетовый"
+ },
+ "color_red": {
+  "message": "Красный"
+ },
+ "color_yellow": {
+  "message": "Жёлтый"
+ },
+ "colors": {
+  "message": "Цвета"
+ },
+ "commands": {
+  "message": "Команды"
+ },
+ "compact": {
+  "message": "Компактно"
+ },
+ "confirmCleanup": {
+  "message": "Очистка: пустых страниц — $P1$, дубликатов — $P2$. Применить?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "confirmConflict": {
+  "message": "Применить «$P1$»? Копия конфликта сохранится в conflicts/.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmDeleteEmpty_one": {
+  "message": "Удалить пустую группу ($P1$) навсегда? Сначала будет создана резервная копия.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmDeleteEmpty_other": {
+  "message": "Удалить пустые группы навсегда (всего: $P1$)? Сначала будет создана резервная копия.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmDeleteFolder": {
+  "message": "Удалить папку «$P1$»?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmEmptyTrash": {
+  "message": "Удалить файлы из корзины навсегда?"
+ },
+ "confirmImportLinks": {
+  "message": "Ссылок будет импортировано: $P1$ — в «$P2$». Продолжить?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "confirmOpenTabs_one": {
+  "message": "Будет открыта вкладка ($P1$). Продолжить?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmOpenTabs_other": {
+  "message": "Будет открыто вкладок: $P1$. Продолжить?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmRestoreBackup": {
+  "message": "Сначала будет создана копия текущего состояния. Восстановить эту копию?"
+ },
+ "confirmTrashGroup": {
+  "message": "Переместить эту группу в корзину?"
+ },
+ "confirmTrashGroups_one": {
+  "message": "Переместить группу ($P1$) в корзину?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmTrashGroups_other": {
+  "message": "Переместить группы в корзину (всего: $P1$)?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmTrashNamed": {
+  "message": "Переместить «$P1$» в корзину?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmTrashTabs_one": {
+  "message": "Переместить вкладку ($P1$) в корзину?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmTrashTabs_other": {
+  "message": "Переместить вкладки в корзину (всего: $P1$)?",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "confirmUndoEdit": {
+  "message": "Отменить эту правку?"
+ },
+ "conflictCopy": {
+  "message": "Копия конфликта"
+ },
+ "conflictKeepBoth": {
+  "message": "Оставить обе"
+ },
+ "conflictKeepLeft": {
+  "message": "Оставить левую"
+ },
+ "conflictKeepRight": {
+  "message": "Оставить правую"
+ },
+ "conflictMerge": {
+  "message": "Объединить по вкладкам"
+ },
+ "conflictOriginal": {
+  "message": "Исходный файл"
+ },
+ "convertToGroup": {
+  "message": "Преобразовать в группу"
+ },
+ "copyLinks": {
+  "message": "Копировать ссылки"
+ },
+ "customColor": {
+  "message": "Свой цвет"
+ },
+ "delete": {
+  "message": "Удалить"
+ },
+ "deleteAll": {
+  "message": "Удалить все"
+ },
+ "deletedEmpty_one": {
+  "message": "Пустая группа ($P1$) удалена навсегда.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "deletedEmpty_other": {
+  "message": "Пустые группы удалены навсегда (всего: $P1$).",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "details": {
+  "message": "Подробности"
+ },
+ "domainExcluded": {
+  "message": "$P1$ теперь исключён из Raf.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "downloadHtml": {
+  "message": "Скачать как HTML"
+ },
+ "dueDate": {
+  "message": "Срок"
+ },
+ "durationMinutes": {
+  "message": "Длительность (мин)"
+ },
+ "editNote": {
+  "message": "Добавить / изменить заметку"
+ },
+ "editTab": {
+  "message": "Изменить вкладку"
+ },
+ "editTitleAddress": {
+  "message": "Изменить название / адрес"
+ },
+ "emptyGroupsCount": {
+  "message": "Пустые группы ($P1$)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "emptyTrash": {
+  "message": "Очистить корзину"
+ },
+ "errAction": {
+  "message": "Неизвестное действие"
+ },
+ "errFormat": {
+  "message": "Неизвестный формат"
+ },
+ "errFutureDate": {
+  "message": "Выберите дату в будущем."
+ },
+ "errGroupEmpty": {
+  "message": "Группа пуста, открывать нечего."
+ },
+ "errHelper": {
+  "message": "Ошибка помощника"
+ },
+ "errHelperDisconnected": {
+  "message": "Соединение с помощником потеряно"
+ },
+ "errHelperNoResponse": {
+  "message": "Помощник не отвечает"
+ },
+ "errInvalidDate": {
+  "message": "Недопустимая дата"
+ },
+ "errLive": {
+  "message": "Не удалось связать окно"
+ },
+ "errLockedDelete": {
+  "message": "Нельзя убрать вкладки из заблокированной группы."
+ },
+ "errLockedMove": {
+  "message": "Нельзя переносить вкладки из заблокированной группы."
+ },
+ "errMaxTabs": {
+  "message": "За один раз можно открыть не более $P1$ вкладок.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errNoDomain": {
+  "message": "У этой страницы нет доменного имени."
+ },
+ "errNotVerified": {
+  "message": "Не удалось проверить файл; вкладки оставлены открытыми."
+ },
+ "errNothingToImport": {
+  "message": "Нечего импортировать."
+ },
+ "errNothingToUndo": {
+  "message": "Нет сохранения для отмены."
+ },
+ "errOpenLimit": {
+  "message": "Превышено максимальное число открываемых вкладок."
+ },
+ "errReminder": {
+  "message": "Не удалось прочитать напоминание: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errRuleFormat": {
+  "message": "Формат правила: домен | id папки"
+ },
+ "errSavePartial": {
+  "message": "Не удалось сохранить; неполных групп осталось: $P1$. $P2$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "errSaveRollbackFailed": {
+  "message": "Не удалось сохранить, и откат тоже не удался: $P1$. $P2$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "errSaveRolledBack": {
+  "message": "Неполное сохранение отменено. $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errSelectTwo": {
+  "message": "Выберите не менее двух групп."
+ },
+ "errSnooze": {
+  "message": "Не удалось установить напоминание"
+ },
+ "errSplitNeedsTwo": {
+  "message": "Чтобы разделить группу, в ней должно быть не менее двух вкладок."
+ },
+ "errSplitNoSecond": {
+  "message": "Нет второй части для отделения."
+ },
+ "errSplitPick": {
+  "message": "Выберите вкладки для новой группы."
+ },
+ "errSavedGroupMissing": {
+  "message": "Эта сохранённая группа больше недоступна."
+ },
+ "errSavedTabChanged": {
+  "message": "Выбранная вкладка изменилась или больше недоступна. Черновик сохранён."
+ },
+ "errSavedEditConflict": {
+  "message": "Поле, которое вы изменили, было изменено в другом месте. Черновик сохранён. Скопируйте его перед закрытием, затем снова откройте редактор, чтобы увидеть актуальное значение."
+ },
+ "errTabMissing": {
+  "message": "Вкладки уже нет в группе; список обновлён."
+ },
+ "errMovedTabStillInSource": {
+  "message": "Перенесённая вкладка всё ещё находится в исходной группе."
+ },
+ "errDeleteDataMigration": {
+  "message": "Не удалось подготовиться к удалению всех данных: $1"
+ },
+ "errTabNotFound": {
+  "message": "Вкладка не найдена."
+ },
+ "errTabNotOpened": {
+  "message": "Не удалось открыть вкладку; запись сохранена."
+ },
+ "errUnopenable": {
+  "message": "Браузер не может открыть этот адрес: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errWindowNotFound": {
+  "message": "Окно не найдено"
+ },
+ "exportHtml": {
+  "message": "Экспорт в HTML"
+ },
+ "extDescription": {
+  "message": "Полка для ваших вкладок: сохраняйте в один клик, находите за секунды, открывайте спящими. Без аккаунта, сервера и телеметрии."
+ },
+ "extName": {
+  "message": "Raf"
+ },
+ "folder": {
+  "message": "Папка"
+ },
+ "folderAction": {
+  "message": "Действие с папкой"
+ },
+ "folderName": {
+  "message": "Название папки"
+ },
+ "folderOrder": {
+  "message": "Порядок папок"
+ },
+ "folders": {
+  "message": "Папки"
+ },
+ "format": {
+  "message": "Формат"
+ },
+ "from": {
+  "message": "От"
+ },
+ "groupDetails": {
+  "message": "Сведения о группе"
+ },
+ "groupMarks": {
+  "message": "Отметки группы"
+ },
+ "groupName": {
+  "message": "Название группы"
+ },
+ "groupNote": {
+  "message": "Заметка к группе"
+ },
+ "imageDim": {
+  "message": "Затемнить изображение"
+ },
+ "import": {
+  "message": "Импорт"
+ },
+ "importHelp": {
+  "message": "Выберите экспорт Raf, Session Buddy или Toby в формате JSON либо текстовый файл OneTab. Также можно вставить экспорт, импортировать закладки или список для чтения."
+ },
+ "errImportFileLimit": {
+  "message": "Файлы для импорта ограничены: 10 МБ на файл и 100 МБ всего."
+ },
+ "errImportHelperLimit": {
+  "message": "Этот импорт превышает допустимый размер сообщения помощника."
+ },
+ "libraryKeyboardShortcuts": {
+  "message": "Клавиши в библиотеке. / — поиск, Esc — сбросить поиск, j/k или ↓/↑ — переход между группами, Enter — развернуть или свернуть выбранную группу, o — открыть её вкладки."
+ },
+ "importOneTab": {
+  "message": "Импорт из OneTab"
+ },
+ "importPlaceholder": {
+  "message": "АДРЕС | НАЗВАНИЕ"
+ },
+ "importSection": {
+  "message": "Импорт"
+ },
+ "importTitle": {
+  "message": "Импорт данных"
+ },
+ "importance": {
+  "message": "Важность"
+ },
+ "importanceHint": {
+  "message": "1–5 (5 — самое важное)"
+ },
+ "importedOn": {
+  "message": "импортировано $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "inTrash": {
+  "message": "Ожидают в корзине: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "justNow": {
+  "message": "только что"
+ },
+ "keep": {
+  "message": "Оставить"
+ },
+ "kind": {
+  "message": "Тип"
+ },
+ "kind_article": {
+  "message": "Статья"
+ },
+ "kind_document": {
+  "message": "Документ"
+ },
+ "kind_other": {
+  "message": "Другое"
+ },
+ "kind_shopping": {
+  "message": "Покупки"
+ },
+ "kind_social": {
+  "message": "Соцсети"
+ },
+ "kind_tool": {
+  "message": "Инструмент"
+ },
+ "kind_video": {
+  "message": "Видео"
+ },
+ "language": {
+  "message": "Язык"
+ },
+ "languageAuto": {
+  "message": "Язык браузера"
+ },
+ "lastBackup": {
+  "message": "Последняя копия: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "lastOpenedTooltip_one": {
+  "message": "Последнее открытие: $P2$ · открыто раз: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "lastOpenedTooltip_other": {
+  "message": "Последнее открытие: $P2$ · открыто раз: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "layoutFolders": {
+  "message": "По папкам"
+ },
+ "layoutTime": {
+  "message": "По времени"
+ },
+ "less": {
+  "message": "Меньше"
+ },
+ "librarySummary": {
+  "message": "Сводка по библиотеке"
+ },
+ "liveBind": {
+  "message": "Связать с окном"
+ },
+ "liveUnbind": {
+  "message": "Разорвать связь"
+ },
+ "liveWindow": {
+  "message": "Связанное окно"
+ },
+ "loading": {
+  "message": "Загрузка…"
+ },
+ "localFile": {
+  "message": "(локальный файл)"
+ },
+ "lock": {
+  "message": "Заблокировать"
+ },
+ "locked": {
+  "message": "Заблокировано"
+ },
+ "matchCase": {
+  "message": "Учитывать регистр"
+ },
+ "menu_exclude": {
+  "message": "Исключить этот сайт из Raf"
+ },
+ "menu_group": {
+  "message": "Сохранить эту группу вкладок"
+ },
+ "menu_left": {
+  "message": "Сохранить вкладки слева"
+ },
+ "menu_library": {
+  "message": "Открыть библиотеку Raf"
+ },
+ "menu_link": {
+  "message": "Добавить ссылку в Raf"
+ },
+ "menu_other": {
+  "message": "Сохранить все, кроме этой вкладки"
+ },
+ "menu_panel": {
+  "message": "Открыть в боковой панели"
+ },
+ "menu_right": {
+  "message": "Сохранить вкладки справа"
+ },
+ "menu_selected": {
+  "message": "Сохранить выбранные вкладки"
+ },
+ "menu_tab": {
+  "message": "Сохранить эту вкладку"
+ },
+ "menu_window": {
+  "message": "Сохранить это окно"
+ },
+ "merge": {
+  "message": "Объединить"
+ },
+ "mergeGroups": {
+  "message": "Объединить группы"
+ },
+ "mergedDefault": {
+  "message": "Объединённая группа"
+ },
+ "mergedName": {
+  "message": "Название объединённой группы"
+ },
+ "more": {
+  "message": "Ещё"
+ },
+ "moreCount": {
+  "message": "Ещё ($P1$)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "moreOptions": {
+  "message": "Другие параметры"
+ },
+ "mostOpenedSites": {
+  "message": "Самые открываемые сайты"
+ },
+ "mostOpenedTabs": {
+  "message": "Самые открываемые вкладки"
+ },
+ "moveSelectedToFolder": {
+  "message": "Переместить выбранные группы в папку"
+ },
+ "moveToFolder": {
+  "message": "В папку"
+ },
+ "moveToTrash": {
+  "message": "В корзину"
+ },
+ "nGroups_few": {
+  "message": "$P1$ группы",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_many": {
+  "message": "$P1$ групп",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_one": {
+  "message": "$P1$ группа",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_other": {
+  "message": "$P1$ группы",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_two": {
+  "message": "$P1$ группы",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nGroups_zero": {
+  "message": "$P1$ группы",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nInvalid_one": {
+  "message": "Недопустимых адресов: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nInvalid_other": {
+  "message": "Недопустимых адресов: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nOpens_one": {
+  "message": "Открытий: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nOpens_other": {
+  "message": "Открытий: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nOps_one": {
+  "message": "Операций: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nOps_other": {
+  "message": "Операций: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_few": {
+  "message": "$P1$ сайта",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_many": {
+  "message": "$P1$ сайтов",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_one": {
+  "message": "$P1$ сайт",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_other": {
+  "message": "$P1$ сайта",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_two": {
+  "message": "$P1$ сайта",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nSites_zero": {
+  "message": "$P1$ сайта",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_few": {
+  "message": "$P1$ вкладки",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_many": {
+  "message": "$P1$ вкладок",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_one": {
+  "message": "$P1$ вкладка",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_other": {
+  "message": "$P1$ вкладки",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_two": {
+  "message": "$P1$ вкладки",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTabs_zero": {
+  "message": "$P1$ вкладки",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTimes_one": {
+  "message": "$P1$ раз",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "nTimes_other": {
+  "message": "Раз: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "name": {
+  "message": "Название"
+ },
+ "named": {
+  "message": "Только с названием"
+ },
+ "never": {
+  "message": "никогда"
+ },
+ "newFolder": {
+  "message": "Новая папка"
+ },
+ "newestFirst": {
+  "message": "Сначала новые"
+ },
+ "newestOneTab": {
+  "message": "новейшая: OneTab №$P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "noColor": {
+  "message": "Без цвета"
+ },
+ "noData": {
+  "message": "Данных пока нет."
+ },
+ "noDate": {
+  "message": "без даты"
+ },
+ "noDateHeading": {
+  "message": "Без даты"
+ },
+ "noDateImported": {
+  "message": "без даты (импортировано $P1$)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "noEmptyGroups": {
+  "message": "Пустых групп нет."
+ },
+ "noFolder": {
+  "message": "Без папки"
+ },
+ "none": {
+  "message": "Нет"
+ },
+ "note": {
+  "message": "Заметка"
+ },
+ "noteForAi": {
+  "message": "Заметка для ИИ"
+ },
+ "nothingToClean": {
+  "message": "Нет пустых страниц и дубликатов для очистки."
+ },
+ "noticeSaveFailed": {
+  "message": "Не удалось сохранить: $P1$. Если помощник недоступен, выполните шаг doctor из руководства по установке.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "noticeWelcome": {
+  "message": "Добро пожаловать в Raf. Кнопка на панели инструментов сохраняет открытые вкладки; библиотеку можно открыть правым щелчком по значку или клавишами Alt+Shift+K."
+ },
+ "oldest": {
+  "message": "Самая старая: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "oldestFirst": {
+  "message": "Сначала старые"
+ },
+ "oldestPending": {
+  "message": "Дольше всего ждёт: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "oneTabImport": {
+  "message": "Импорт из OneTab"
+ },
+ "oneTabOrder": {
+  "message": "Позиция в OneTab: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "open": {
+  "message": "Открыть"
+ },
+ "openAll": {
+  "message": "Открыть все"
+ },
+ "openCountNote": {
+  "message": "Число открытий считается только для вкладок, открытых через Raf."
+ },
+ "openDiscarded": {
+  "message": "Открывать спящими (загрузка по щелчку)"
+ },
+ "openInNewWindow": {
+  "message": "Открыть в новом окне"
+ },
+ "openSelected": {
+  "message": "Открыть выбранные"
+ },
+ "openingProgress_other": {
+  "message": "Открытие: $P1$ из $P2$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "opsApplied_one": {
+  "message": "Применено операций: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "opsApplied_other": {
+  "message": "Применено операций: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "order": {
+  "message": "Порядок"
+ },
+ "otherSite": {
+  "message": "(другие)"
+ },
+ "pageTitle": {
+  "message": "Raf · Библиотека"
+ },
+ "paletteGroup": {
+  "message": "Группа: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "paletteSearch": {
+  "message": "Поиск команд или групп"
+ },
+ "partNumber": {
+  "message": "Номер части"
+ },
+ "partTotal": {
+  "message": "Всего частей"
+ },
+ "pendingCleanup": {
+  "message": "Ожидают очистки: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "permissionDenied": {
+  "message": "Разрешение не получено"
+ },
+ "pin": {
+  "message": "Закрепить"
+ },
+ "plainList": {
+  "message": "Простой список"
+ },
+ "preview": {
+  "message": "Просмотр"
+ },
+ "quick": {
+  "message": "Быстрые"
+ },
+ "range12m": {
+  "message": "12 месяцев"
+ },
+ "range30d": {
+  "message": "30 дней"
+ },
+ "range7d": {
+  "message": "7 дней"
+ },
+ "readingList": {
+  "message": "Список для чтения"
+ },
+ "readingListUnsupported": {
+  "message": "В этом браузере нет списка для чтения."
+ },
+ "reason_blank_page": {
+  "message": "Пустая страница"
+ },
+ "reason_dead_link": {
+  "message": "Нерабочая ссылка"
+ },
+ "reason_duplicates": {
+  "message": "Дубликат"
+ },
+ "reason_other": {
+  "message": "Другое"
+ },
+ "reason_stale": {
+  "message": "Устаревшая"
+ },
+ "recentlyOpened": {
+  "message": "Недавно открытые"
+ },
+ "refuse": {
+  "message": "Отказать"
+ },
+ "reject": {
+  "message": "Отклонить"
+ },
+ "reminderDue": {
+  "message": "Напоминание: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "removeFromList": {
+  "message": "Убрать из списка"
+ },
+ "removeFromQuick": {
+  "message": "Убрать из быстрого списка"
+ },
+ "rename": {
+  "message": "Переименовать"
+ },
+ "resizeSidebar": {
+  "message": "Перетащите, чтобы изменить ширину меню"
+ },
+ "restore": {
+  "message": "Восстановить"
+ },
+ "restoreBackup": {
+  "message": "Восстановить эту копию"
+ },
+ "restoreTab": {
+  "message": "Восстановить вкладку"
+ },
+ "richText": {
+  "message": "Форматированный текст"
+ },
+ "root": {
+  "message": "Корень"
+ },
+ "rowsShown": {
+  "message": "Показывать строк"
+ },
+ "save": {
+  "message": "Сохранить"
+ },
+ "saveFailed": {
+  "message": "Не удалось сохранить: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "saveOpenTabs": {
+  "message": "Сохранить открытые вкладки"
+ },
+ "savedLast": {
+  "message": "Сохранено · последние $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "noTabsSaved": {
+  "message": "Ни одной вкладки не сохранено."
+ },
+ "savedSummary": {
+  "message": "Сохранено: $P1$. Пропущено: $P2$ (закреплённые или не открываемые повторно).",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "savedThisWeek": {
+  "message": "Сохранено за неделю: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "search": {
+  "message": "Поиск"
+ },
+ "searchFilters": {
+  "message": "Фильтры поиска"
+ },
+ "searchPlaceholder": {
+  "message": "Поиск по названиям, адресам, заметкам и папкам…"
+ },
+ "selectAbove": {
+  "message": "Выше"
+ },
+ "selectAll": {
+  "message": "Все"
+ },
+ "selectBelow": {
+  "message": "Ниже"
+ },
+ "selectInvert": {
+  "message": "Инвертировать"
+ },
+ "selectItem": {
+  "message": "Выбрать: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "selectedGroups": {
+  "message": "Выбрано: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "selectedGroupsTabs": {
+  "message": "$P1$, выбрано: $P2$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "settingAddress": {
+  "message": "Отображение адреса"
+ },
+ "settingBackground": {
+  "message": "Открывать вкладки в фоне (фокус остаётся в Raf)"
+ },
+ "settingCleanupRules": {
+  "message": "Адреса пустых страниц (домен/путь, по одному в строке)"
+ },
+ "settingColorMeanings": {
+  "message": "Значения цветов (цвет: значение, по одному в строке)"
+ },
+ "settingConfirmOpen": {
+  "message": "Спрашивать перед открытием многих вкладок"
+ },
+ "settingCount": {
+  "message": "Сколько снимков хранить"
+ },
+ "settingDays": {
+  "message": "Сколько дней хранить снимки"
+ },
+ "settingDiscard": {
+  "message": "Открывать спящими"
+ },
+ "settingDuplicate": {
+  "message": "Дубликаты"
+ },
+ "settingExcluded": {
+  "message": "Исключённые домены (по одному в строке)"
+ },
+ "settingLegacy": {
+  "message": "Показывать прежние отметки (быстрый список, задача)"
+ },
+ "settingLimit": {
+  "message": "Максимум вкладок за один раз"
+ },
+ "settingMinutes": {
+  "message": "Автоматический снимок (минуты; 0 — выкл.)"
+ },
+ "settingOpenAfterSave": {
+  "message": "Открывать библиотеку после сохранения"
+ },
+ "settingOpenTarget": {
+  "message": "Куда открывать по умолчанию"
+ },
+ "settingOpenThreshold": {
+  "message": "Порог подтверждения"
+ },
+ "settingRules": {
+  "message": "Автоматические правила для папок (домен | id папки)"
+ },
+ "settingTabDate": {
+  "message": "Показывать, когда добавлена каждая вкладка"
+ },
+ "settingTracking": {
+  "message": "Удалять параметры отслеживания (исходный адрес сохраняется)"
+ },
+ "settingTrashRetention": {
+  "message": "Хранить элементы в корзине"
+ },
+ "settings": {
+  "message": "Настройки"
+ },
+ "shareTitle": {
+  "message": "Поделились из Raf"
+ },
+ "showMoreTabs_one": {
+  "message": "Показать ещё вкладку ($P1$)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "showMoreTabs_other": {
+  "message": "Показать ещё вкладок: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "siteExactOnly": {
+  "message": "Только этот домен"
+ },
+ "siteWithSubdomains": {
+  "message": "Вместе с поддоменами"
+ },
+ "snooze": {
+  "message": "Отложить"
+ },
+ "snoozeCustom": {
+  "message": "Своя дата ISO"
+ },
+ "snoozeCustomDate": {
+  "message": "Своя дата (при необходимости)"
+ },
+ "snoozeHour": {
+  "message": "Через 1 час"
+ },
+ "snoozeMonday": {
+  "message": "В понедельник, 09:00"
+ },
+ "snoozeTomorrow": {
+  "message": "Завтра, 09:00"
+ },
+ "sortLastOpened": {
+  "message": "Последнее открытие"
+ },
+ "sortName": {
+  "message": "А–Я"
+ },
+ "sortNew": {
+  "message": "Новые"
+ },
+ "sortNewestTab": {
+  "message": "Новейшая вкладка"
+ },
+ "sortOld": {
+  "message": "Старые"
+ },
+ "sortOrder": {
+  "message": "Порядок сортировки"
+ },
+ "sortTabCount": {
+  "message": "Число вкладок (больше — выше)"
+ },
+ "sortTopicTag": {
+  "message": "Тема / тег"
+ },
+ "sortUpdated": {
+  "message": "Недавно изменённые"
+ },
+ "sourceOrder": {
+  "message": "Исходная позиция $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "split": {
+  "message": "Разделить"
+ },
+ "splitGroup": {
+  "message": "Разделить группу"
+ },
+ "splitPicked": {
+  "message": "Только эти позиции (через запятую; пусто — части одинакового размера)"
+ },
+ "splitSize": {
+  "message": "Вкладок в части (по умолчанию 12)"
+ },
+ "star": {
+  "message": "В избранное"
+ },
+ "starred": {
+  "message": "Избранное"
+ },
+ "duplicateFilterHelperUpdate": {
+  "message": "Обновите помощник Raf, чтобы использовать фильтр «Повторяющиеся адреса»."
+ },
+ "statDuplicates": {
+  "message": "Повторяющиеся адреса"
+ },
+ "statGroups": {
+  "message": "Группы"
+ },
+ "statNeverOpened": {
+  "message": "Ни разу не открыты"
+ },
+ "statSites": {
+  "message": "Сайты"
+ },
+ "statStale90": {
+  "message": "Не открывались 90 дней"
+ },
+ "statTabs": {
+  "message": "Вкладки"
+ },
+ "statistics": {
+  "message": "Статистика"
+ },
+ "status": {
+  "message": "Статус"
+ },
+ "statusDone": {
+  "message": "Готово"
+ },
+ "statusInProgress": {
+  "message": "В работе"
+ },
+ "statusToRead": {
+  "message": "К прочтению"
+ },
+ "summary": {
+  "message": "Сводка"
+ },
+ "syncConflict": {
+  "message": "Конфликт Syncthing"
+ },
+ "syncConflicts_one": {
+  "message": "Конфликт Syncthing: $P1$. ",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "syncConflicts_other": {
+  "message": "Конфликтов Syncthing: $P1$. ",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tabFields": {
+  "message": "Поля вкладки"
+ },
+ "tabNote": {
+  "message": "Заметка к вкладке"
+ },
+ "tabsSavedTitle_one": {
+  "message": "Вкладка сохранена ($P1$)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tabsSavedTitle_other": {
+  "message": "Сохранено вкладок: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tag": {
+  "message": "Тег"
+ },
+ "tags": {
+  "message": "Теги"
+ },
+ "tagsComma": {
+  "message": "Теги (через запятую)"
+ },
+ "tagsHint": {
+  "message": "Разделяйте запятыми. Уже есть: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "target": {
+  "message": "Куда"
+ },
+ "targetCollapsed": {
+  "message": "Свёрнутая группа вкладок"
+ },
+ "targetCurrent": {
+  "message": "Это окно"
+ },
+ "targetGroup": {
+  "message": "Группа вкладок"
+ },
+ "targetNew": {
+  "message": "Новое окно"
+ },
+ "targetPinned": {
+  "message": "Закреплённые"
+ },
+ "task": {
+  "message": "Задача"
+ },
+ "taskDone": {
+  "message": "выполнена"
+ },
+ "taskMake": {
+  "message": "Сделать задачей"
+ },
+ "taskMarkDone": {
+  "message": "Отметить задачу выполненной"
+ },
+ "taskPending": {
+  "message": "в ожидании"
+ },
+ "taskRemove": {
+  "message": "Убрать задачу"
+ },
+ "theme": {
+  "message": "Тема"
+ },
+ "themeAuto": {
+  "message": "Автоматически"
+ },
+ "themeDark": {
+  "message": "Тёмная"
+ },
+ "themeLight": {
+  "message": "Светлая"
+ },
+ "thisWeek": {
+  "message": "На этой неделе"
+ },
+ "time": {
+  "message": "Время"
+ },
+ "timeChart": {
+  "message": "График по времени"
+ },
+ "timeRange": {
+  "message": "Период"
+ },
+ "title": {
+  "message": "Название"
+ },
+ "titleKeep": {
+  "message": "Оставить"
+ },
+ "titleToggleHint": {
+  "message": "Щёлкните, чтобы показать или скрыть вкладки. Чтобы открыть их, нажмите «Открыть все»."
+ },
+ "titleUpdate": {
+  "message": "Обновить"
+ },
+ "to": {
+  "message": "До"
+ },
+ "toTrash": {
+  "message": "В корзину"
+ },
+ "topSavedSitesFirst": {
+  "message": "Чаще всего сохраняемые сайты · топ $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "topSavedSitesN": {
+  "message": "Топ-$P1$ сохраняемых сайтов",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "topic": {
+  "message": "Тема"
+ },
+ "topicAndPart": {
+  "message": "Тема и часть"
+ },
+ "topics": {
+  "message": "Темы"
+ },
+ "totalSize": {
+  "message": "Общий размер: $P1$ КБ",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "totalTabsLast": {
+  "message": "Всего вкладок · последние $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "trash30": {
+  "message": "Удалять навсегда через 30 дней"
+ },
+ "trashAll": {
+  "message": "Все в корзину"
+ },
+ "trashNever": {
+  "message": "Не удалять"
+ },
+ "trashSearch": {
+  "message": "Поиск по названиям и адресам в корзине…"
+ },
+ "unarchive": {
+  "message": "Вернуть из архива"
+ },
+ "undo": {
+  "message": "Отменить"
+ },
+ "undoDone": {
+  "message": "Последнее сохранение отменено; его вкладки снова открыты."
+ },
+ "undoLastSave": {
+  "message": "Отменить последнее сохранение"
+ },
+ "undoneAt": {
+  "message": "Отменено: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "unlock": {
+  "message": "Разблокировать"
+ },
+ "unnamedGroup": {
+  "message": "Группа без названия: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "unstar": {
+  "message": "Убрать из избранного"
+ },
+ "upcomingReminders": {
+  "message": "Ближайшие напоминания: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "view": {
+  "message": "Вид"
+ },
+ "viewAll": {
+  "message": "Все"
+ },
+ "viewArchive": {
+  "message": "Архив"
+ },
+ "viewCleanup": {
+  "message": "Готово к удалению"
+ },
+ "viewEmpty": {
+  "message": "Пустые группы"
+ },
+ "viewQuick": {
+  "message": "Быстрый список"
+ },
+ "viewSites": {
+  "message": "Сайты"
+ },
+ "viewStarred": {
+  "message": "Избранное"
+ },
+ "viewTasks": {
+  "message": "Задачи"
+ },
+ "viewTimeline": {
+  "message": "Снимки"
+ },
+ "viewTrash": {
+  "message": "Корзина"
+ },
+ "wholeWord": {
+  "message": "Слово целиком"
+ },
+ "willOpenTabs_one": {
+  "message": "Будет открыта вкладка ($P1$).",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "willOpenTabs_other": {
+  "message": "Будет открыто вкладок: $P1$.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "window": {
+  "message": "Окно"
+ },
+ "withNotes": {
+  "message": "С заметками"
+ },
+ "youtubeGranted": {
+  "message": "Разрешение для YouTube получено"
+ },
+ "youtubePermission": {
+  "message": "Разрешить сохранять позицию воспроизведения YouTube"
+ },
+ "collapseAll": {
+  "message": "Свернуть все"
+ },
+ "expandAll": {
+  "message": "Развернуть все"
+ },
+ "density": {
+  "message": "Плотность"
+ },
+ "comfortable": {
+  "message": "Свободно"
+ },
+ "aiAgentTools": {
+  "message": "Инструменты ИИ-агента"
+ },
+ "searchFolders": {
+  "message": "Поиск папок"
+ },
+ "toggleFolder": {
+  "message": "Развернуть или свернуть папку"
+ },
+ "searchTags": {
+  "message": "Поиск тегов"
+ },
+ "showAll": {
+  "message": "Показать все"
+ },
+ "showLess": {
+  "message": "Показать меньше"
+ },
+ "backupBroken": {
+  "message": "Копия повреждена ($1). Восстановление недоступно."
+ },
+ "undoIncomplete": {
+  "message": "Отмена не завершена: открыто $1, осталось $2. Нажмите «Отменить» ещё раз."
+ },
+ "menu_sleepOther": {
+  "message": "Усыпить остальные вкладки"
+ },
+ "sleepResult": {
+  "message": "Усыплено вкладок: $1."
+ },
+ "errHelperPermission": {
+  "message": "Raf нужно разрешение на подключение к локальному помощнику."
+ },
+ "errInvalidRequest": {
+  "message": "Недопустимый запрос Raf."
+ },
+ "browserDataOnly": {
+  "message": "Это действие доступно для хранилища браузера."
+ },
+ "settingsGeneral": {
+  "message": "Общие"
+ },
+ "settingsOpening": {
+  "message": "Открытие вкладок"
+ },
+ "settingsStorage": {
+  "message": "Хранилище и синхронизация"
+ },
+ "settingsAi": {
+  "message": "ИИ"
+ },
+ "settingsPrivacy": {
+  "message": "Конфиденциальность"
+ },
+ "settingsAdvanced": {
+  "message": "Дополнительно"
+ },
+ "storageMode": {
+  "message": "Где хранить данные"
+ },
+ "browserStorage": {
+  "message": "В этом браузере"
+ },
+ "helperStorage": {
+  "message": "Локальный помощник"
+ },
+ "storageModeHelp": {
+  "message": "При смене хранилища каждая библиотека остаётся на месте. Чтобы перенести библиотеку, экспортируйте её, смените хранилище и импортируйте файл."
+ },
+ "persistenceGranted": {
+  "message": "Браузер предоставил постоянное хранилище."
+ },
+ "persistenceUnavailable": {
+  "message": "Браузер не предоставил постоянное хранилище."
+ },
+ "browserUninstall": {
+  "message": "При удалении Raf его данные в браузере стираются. Экспортируйте библиотеку перед удалением Raf или данных."
+ },
+ "exportReminder": {
+  "message": "С последнего экспорта прошло не менее двух недель, либо вы ещё не экспортировали."
+ },
+ "exportData": {
+  "message": "Экспорт библиотеки (JSON)"
+ },
+ "importData": {
+  "message": "Импорт файла"
+ },
+ "deleteAllData": {
+  "message": "Удалить все данные"
+ },
+ "typeDelete": {
+  "message": "Это навсегда удалит библиотеку в браузере, её снимки, корзину и резервные копии. Если нужна копия, сначала экспортируйте библиотеку. Для подтверждения введите DELETE."
+ },
+ "reconnectHelper": {
+  "message": "Переподключить помощник"
+ },
+ "testConnection": {
+  "message": "Проверить соединение"
+ },
+ "helperConnected": {
+  "message": "Локальный помощник подключён."
+ },
+ "helperInstallWhere": {
+  "message": "Выполните эту команду из папки проекта Raf."
+ },
+ "operatingSystem": {
+  "message": "Операционная система"
+ },
+ "copyCommand": {
+  "message": "Копировать команду"
+ },
+ "consentTitle": {
+  "message": "Как Raf сохраняет ваши вкладки"
+ },
+ "consentClosesTabs": {
+  "message": "При сохранении открытых вкладок они закрываются; последнее сохранение можно отменить."
+ },
+ "consentSavedTabs": {
+  "message": "При сохранении вкладок Raf записывает их адреса, названия и группы вкладок."
+ },
+ "consentSnapshots": {
+  "message": "Автоматические снимки окон необязательны. Если они включены, Raf также записывает адреса и названия открытых вкладок в обычных окнах."
+ },
+ "consentBrowserLocation": {
+  "message": "Библиотека хранится в этом браузере. При удалении Raf она удаляется. Экспортируйте библиотеку, чтобы сохранить копию."
+ },
+ "consentHelperLocation": {
+  "message": "Локальный помощник сохраняет библиотеку в папке на этом устройстве. Экспортируйте библиотеку, чтобы сохранить копию."
+ },
+ "consentLocalOnly": {
+  "message": "Raf никогда не отправляет эти данные через интернет."
+ },
+ "automaticSnapshots": {
+  "message": "Автоматические снимки окон"
+ },
+ "agreeAndStart": {
+  "message": "Согласиться и начать"
+ },
+ "withdrawConsent": {
+  "message": "Отозвать согласие"
+ },
+ "reviewConsent": {
+  "message": "Просмотреть и дать согласие"
+ },
+ "existingConsentNotice": {
+  "message": "Raf сохраняет вашу библиотеку и настройки снимков. Доступом к вкладкам можно управлять в разделе «Настройки» → «Конфиденциальность»."
+ },
+ "backToLibrary": {
+  "message": "Назад в библиотеку"
+ },
+ "emptyLibrary": {
+  "message": "Библиотека пуста."
+ },
+ "saveThisWindow": {
+  "message": "Сохранить это окно"
+ },
+ "importFromOneTab": {
+  "message": "Импорт из OneTab"
+ },
+ "invalidRafExport": {
+  "message": "Этот файл не является допустимым экспортом Raf."
+ },
+ "rafExportReady": {
+  "message": "Файл экспорта Raf выбран."
+ },
+ "errStorageChanged": {
+  "message": "Место хранения изменилось. Откройте библиотеку заново и повторите попытку."
+ },
+ "helperBrowser": {
+  "message": "Браузер"
+ },
+ "exportScope": {
+  "message": "JSON-файл содержит группы, папки и настройки библиотеки. Снимки, корзина и история копий остаются в прежнем хранилище."
+ },
+ "errHelperNotFound": {
+  "message": "Помощник не установлен для этого браузера. См. «Настройки» → «Хранилище и синхронизация»."
+ },
+ "errHelperForbidden": {
+  "message": "Помощник не принимает это расширение. Зарегистрируйте его заново для этого браузера."
+ },
+ "errHelperOnly": {
+  "message": "Для этого действия нужен локальный помощник."
+ },
+ "errImportTooLarge": {
+  "message": "Файл больше 150 МБ."
+ },
+ "importTextLabel": {
+  "message": "Текст для импорта"
+ },
+ "sidebarFilters": {
+  "message": "Папки и фильтры"
+ },
+ "youtubeRevoke": {
+  "message": "Отозвать разрешение для YouTube"
+ },
+ "searchLimited": {
+  "message": "Показаны только первые 500 найденных групп."
+ },
+ "emptySearch": {
+  "message": "По вашему запросу и фильтрам ничего не найдено."
+ },
+ "emptyStarred": {
+  "message": "В избранном пока нет групп."
+ },
+ "emptyArchive": {
+  "message": "Архив пуст."
+ },
+ "emptyTopics": {
+  "message": "Тем пока нет."
+ },
+ "emptyFolder": {
+  "message": "Эта папка пуста."
+ },
+ "emptyView": {
+  "message": "Здесь пока ничего нет."
+ },
+ "mirrorTitle": {
+  "message": "Синхронизация с папкой Markdown"
+ },
+ "mirrorHelp": {
+  "message": "Raf синхронизирует группы и папки в обе стороны с выбранной папкой. Эту папку можно использовать на нескольких устройствах."
+ },
+ "mirrorChoose": {
+  "message": "Выбрать папку"
+ },
+ "mirrorSync": {
+  "message": "Синхронизировать"
+ },
+ "mirrorReconnect": {
+  "message": "Переподключить папку"
+ },
+ "mirrorStop": {
+  "message": "Остановить синхронизацию"
+ },
+ "mirrorUnsupported": {
+  "message": "Этот браузер не поддерживает запись в папку. Используйте экспорт. В Brave включите brave://flags/#file-system-access-api и перезапустите браузер."
+ },
+ "mirrorNeedsPermission": {
+  "message": "Браузеру снова нужно ваше разрешение для «$P1$».",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorFolder": {
+  "message": "Папка: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorSynced": {
+  "message": "Синхронизировано с «$P1$» в $P2$.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "mirrorConflicts": {
+  "message": "Конфликты: $P1$ ($P2$).",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "mirrorCorrupt": {
+  "message": "Файл состояния синхронизации в этой папке повреждён. Ничего не изменено."
+ },
+ "mirrorEmpty": {
+  "message": "В библиотеке или папке не найдено групп. Синхронизация остановлена для защиты данных."
+ },
+ "mirrorIncomingTrashed": {
+  "message": "Импортировано или обновлено: $P1$. Перемещено в корзину: $P2$.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "mirrorConflictCount": {
+  "message": "Конфликты: $P1$.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorSkipped": {
+  "message": "Пропущено файлов: $P1$ ($P2$).",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   },
+   "p2": {
+    "content": "$2"
+   }
+  }
+ },
+ "mirrorMassDelete": {
+  "message": "Групп удалено из папки: $P1$. Подтвердите, чтобы переместить их в корзину Raf.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorAllowDeletes": {
+  "message": "Подтвердить удаление"
+ },
+ "conflictCopyName": {
+  "message": "$P1$ (копия конфликта)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "mirrorChanged": {
+  "message": "Библиотека или папка изменились во время синхронизации. Запустите синхронизацию снова."
+ },
+ "viewOpenTabs": {
+  "message": "Открытые вкладки"
+ },
+ "searchOpenTabs": {
+  "message": "Поиск открытых вкладок…"
+ },
+ "searchOpenTabsWithNotes": {
+  "message": "Поиск по названиям, адресам и заметкам…"
+ },
+ "emptyOpenTabs": {
+  "message": "Открытых вкладок нет."
+ },
+ "openWindowNumber": {
+  "message": "Окно $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "saveWindow": {
+  "message": "Сохранить окно"
+ },
+ "duplicateOpenTab": {
+  "message": "Дублировать"
+ },
+ "closeOpenTab": {
+  "message": "Закрыть вкладку: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "untitledOpenTab": {
+  "message": "Вкладка без названия"
+ },
+ "copyAs": {
+  "message": "Копировать как…"
+ },
+ "downloadAs": {
+  "message": "Скачать как…"
+ },
+ "copyExport": {
+  "message": "Копировать"
+ },
+ "downloadExport": {
+  "message": "Скачать"
+ },
+ "formatMarkdown": {
+  "message": "Markdown"
+ },
+ "formatCsv": {
+  "message": "CSV"
+ },
+ "formatPlainText": {
+  "message": "Простой текст"
+ },
+ "donationMessage": {
+  "message": "Raf бесплатен и имеет открытый исходный код. Если он вам полезен, можно поддержать его развитие."
+ },
+ "supportRaf": {
+  "message": "Поддержать Raf"
+ },
+ "openTabsWarningThreshold": {
+  "message": "Порог предупреждения об открытых вкладках (0 — выкл.)"
+ },
+ "openTabsTotal": {
+  "message": "Открытых вкладок во всех окнах: $1."
+ },
+ "openTabsAboveThreshold": {
+  "message": "Выше вашего порога: $1."
+ },
+ "agentTabGroups": {
+  "message": "Группы вкладок агента"
+ },
+ "agentBadge": {
+  "message": "Агент"
+ },
+ "agentTabs": {
+  "message": "Вкладки агента"
+ },
+ "closeAgentTabs": {
+  "message": "Закрыть вкладки агента ($1)"
+ },
+ "agentCloseConfirm": {
+  "message": "Сохранено в Raf и закрыто: $1. Закрыто без сохранения (пустые): $2."
+ },
+ "copyAiContext": {
+  "message": "Копировать как контекст для ИИ"
+ },
+ "aiContext": {
+  "message": "Контекст для ИИ"
+ },
+ "neverCloseSites": {
+  "message": "Никогда не закрывать эти сайты (через запятую)"
+ },
+ "hideFromAi": {
+  "message": "Скрыть от ИИ (сайты через запятую)"
+ },
+ "invalidSite": {
+  "message": "Введите корректный домен для «$1»."
+ },
+ "openTabsCleanUp": {
+  "message": "Очистка"
+ },
+ "cleanupByDomain": {
+  "message": "По домену"
+ },
+ "cleanupDuplicates": {
+  "message": "Дубликаты"
+ },
+ "cleanupBlank": {
+  "message": "Пустые вкладки"
+ },
+ "cleanupBrowserPages": {
+  "message": "Страницы браузера"
+ },
+ "cleanupReview_one": {
+  "message": "Проверить вкладку ($1)"
+ },
+ "cleanupReview_other": {
+  "message": "Проверить вкладки: $1"
+ },
+ "cleanupReviewTitle": {
+  "message": "Проверьте вкладки для закрытия"
+ },
+ "cleanupConfirm": {
+  "message": "Сохранить и закрыть"
+ },
+ "cleanupPreviewHelp": {
+  "message": "Вкладки с адресами попадут в вашу библиотеку Raf. Пустые вкладки закрываются без сохранения."
+ },
+ "cleanupNothingSelected": {
+  "message": "Выбранные вкладки нельзя закрыть."
+ },
+ "cleanupClose": {
+  "message": "Вкладки для закрытия"
+ },
+ "cleanupSkipped": {
+  "message": "Пропущено"
+ },
+ "cleanupProtectedOwn": {
+  "message": "Страница Raf"
+ },
+ "cleanupProtectedIncognito": {
+  "message": "Приватная вкладка"
+ },
+ "cleanupProtectedPinned": {
+  "message": "Закреплённая вкладка"
+ },
+ "cleanupProtectedAudible": {
+  "message": "Воспроизводит звук"
+ },
+ "cleanupProtectedActive": {
+  "message": "Активная вкладка"
+ },
+ "cleanupProtectedAllowlist": {
+  "message": "Не закрывать эти сайты"
+ },
+ "cleanupProtectedGone": {
+  "message": "Вкладка уже закрыта"
+ },
+ "cleanupProtectedChanged": {
+  "message": "Адрес вкладки изменился"
+ },
+ "cleanupProtectedHidden": {
+  "message": "Скрыто от ИИ"
+ },
+ "cleanupActionSkipped": {
+  "message": "Действие недоступно"
+ },
+ "cleanupResult": {
+  "message": "Закрыто: $1 · пропущено: $2"
+ },
+ "copyTabListForAi": {
+  "message": "Копировать список вкладок для ИИ"
+ },
+ "aiTabListCopied": {
+  "message": "Список вкладок скопирован."
+ },
+ "aiTabListCopyFallback": {
+  "message": "Выделите и скопируйте этот список вкладок."
+ },
+ "pasteAiPlan": {
+  "message": "Вставить план ИИ"
+ },
+ "aiPlanReview": {
+  "message": "Проверка плана ИИ"
+ },
+ "aiPlanApply": {
+  "message": "Применить план"
+ },
+ "aiPlanInvalid": {
+  "message": "Raf не смог прочитать этот план вкладок."
+ },
+ "aiPlanEmpty": {
+  "message": "Нет действий, которые можно применить."
+ },
+ "aiPlanGroup": {
+  "message": "Сгруппировать вкладки в $1 ($2)"
+ },
+ "aiPlanOrder": {
+  "message": "Изменить порядок вкладок"
+ },
+ "aiPlanKeep": {
+  "message": "Оставить открытыми"
+ },
+ "aiPlanNote": {
+  "message": "Заметка"
+ },
+ "aiPlanResult": {
+  "message": "Закрыто: $1 · сгруппировано: $2 · переупорядочено: $3 · оставлено: $4 · пропущено: $5"
+ },
+ "aiTabListNotePrompt": {
+  "message": "Чтобы объяснить, зачем открыта вкладка, используйте действие note с tabId, url и reason."
+ },
+ "aiPlanNotesSaved": {
+  "message": "Заметок сохранено: $1"
+ },
+ "aiPlanNoteStorage": {
+  "message": "Raf сохраняет одобренные заметки в этом профиле браузера и показывает их, когда вы снова открываете тот же адрес страницы."
+ },
+ "aiPlanSnapshotRequired": {
+  "message": "Скопируйте список вкладок перед проверкой плана."
+ },
+ "cleanupQuickReview": {
+  "message": "Проверить точные дубликаты и пустые вкладки"
+ },
+ "cleanupNoCopy": {
+  "message": "Других точных копий среди открытых нет"
+ },
+ "cleanupNewList": {
+  "message": "Обновить список вкладок"
+ },
+ "cleanupProtectedUnavailable": {
+  "message": "Этот адрес нельзя безопасно сохранить"
+ },
+ "cleanupProtectedUnsupported": {
+  "message": "Этот браузер не поддерживает действие"
+ },
+ "aiTabListPrompt": {
+  "message": "Верни JSON со схемой \"sekme-plan/1\" и массивом actions. Используй tabId каждой вкладки и копируй её url без изменений. Для close и keep укажи tabId и url. Для group укажи title, color и tabs. Для order перечисли tabs в нужном порядке. Каждый элемент tabs должен содержать tabId и url. В предпросмотре показываются необязательные поля reason, note и why. Добавь \"source\": \"AI\" и используй один из цветов групп: $1. Переупорядочивай только незакреплённые вкладки в одном окне и одной группе."
+ },
+ "appearancePresets": {
+  "message": "Готовые темы"
+ },
+ "presetRose": {
+  "message": "Розовая"
+ },
+ "presetMidnight": {
+  "message": "Полночь"
+ },
+ "cleanupByGroup": {
+  "message": "Группы вкладок"
+ }
+}
