@@ -44,7 +44,7 @@ KEY FEATURES
 - Reminders and live windows: Set local snooze reminders on a group or tab, or bind a saved group to an open normal browser window so tab changes stay synchronized locally.
 - Safety and portability: Deleted groups go to a local Trash with configurable retention. Export and import your groups, folders, and settings as JSON, export visible groups as standalone HTML, or import from OneTab text exports, browser bookmarks, or the browser Reading List.
 - Optional local Markdown files: Use Browser storage out of the box with zero external setup, sync Markdown files with a folder you choose (where the browser supports it), or connect the optional open-source Python helper to store every group as a plain Markdown file on your disk for local backup, Git, or file-level sync tools such as Syncthing.
-- Customizable and multilingual: Light, dark, or system theme, accent colors, optional local background image, compact or comfortable density, and 18 interface languages (English, Turkish, Spanish, French, Arabic with RTL layout, Hindi, and Simplified Chinese).
+- Customizable and multilingual: Light, dark, or system theme, accent colors, optional local background image, compact or comfortable density, and 18 interface languages, including Arabic with RTL layout.
 
 ---
 
