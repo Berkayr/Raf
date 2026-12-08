@@ -215,12 +215,14 @@ async function sortGroupTabs(group,key){
   const plan=sortPlan({id:group.id,revision:current.fields.revision},current.tabs,key,LOCALE);
   if(!plan){showSortNotice(t('tabsAlreadySorted'));return;}
   const before=current.tabs.map(tab=>tab.id);
+  const viaHelper=storageState.storageMode==='helper';
   const result=await ask({op:'organize',author:'user',plan});
   const failed=result.ops?.find(item=>item.status==='rejected');
   if(failed)throw Error(failed.error);
   await refresh();
   showSortNotice(t('tabsSorted',group.name),async()=>{
-    if(result.journal)await ask({op:'undo_organize',journal:result.journal});
+    // Browser storage also returns a journal name, but only the helper can replay it.
+    if(viaHelper&&result.journal)await ask({op:'undo_organize',journal:result.journal});
     else{
       const latest=await ask({op:'read',id:group.id});
       await ask({op:'organize',author:'user',plan:{ops:[{op:'sort_tabs',group:group.id,
