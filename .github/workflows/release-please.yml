@@ -91,6 +91,12 @@ jobs:
           npx --yes web-ext@10.8.0 sign --source-dir build/firefox --artifacts-dir build/web-ext \
             --channel listed --approval-timeout 0
 
+      - name: Firefox Add-ons listing text
+        if: env.AMO_JWT_SECRET != ''
+        # Store page text comes from docs/store/listing/<locale>/. A text failure must not block the other stores.
+        continue-on-error: true
+        run: node scripts/amo-listing.mjs --apply
+
       - name: Microsoft Edge Add-ons
         if: env.EDGE_API_KEY != '' && env.EDGE_PRODUCT_ID != ''
         run: |

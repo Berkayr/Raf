@@ -93,3 +93,15 @@ When release-please creates a release, `.github/workflows/release-please.yml` ru
 | Microsoft Edge Add-ons | variable `EDGE_PRODUCT_ID`, secrets `EDGE_CLIENT_ID`, `EDGE_API_KEY` | Partner Center → Microsoft Edge → Publish API |
 
 Each store still reviews every version before it reaches users.
+
+---
+
+## 8. Listing text from `docs/store/listing/<locale>/`
+
+The store text lives in one folder per language: `name.txt`, `summary.txt` (at most 132 characters) and `description.md`.
+
+- **Firefox Add-ons (AMO):** automatic. The `stores` job in `.github/workflows/release-please.yml` runs `node scripts/amo-listing.mjs --apply` after the AMO upload when `AMO_JWT_SECRET` is set. Preview first with `node scripts/amo-listing.mjs` (dry run, sends nothing). AMO has no Arabic, Hindi or Indonesian locale, so those pages show the English text.
+- **Chrome Web Store:** no listing API, so fill it in by hand for now. In the Developer Dashboard open *Store listing*, pick a language, paste `summary.txt` into *Summary* and `description.md` into *Description* (the description is plain text there, so the `**` marks show as typed; remove them when pasting). Repeat per language.
+- **Microsoft Edge Add-ons:** same by hand in Partner Center under *Store listings*, one language at a time, from the same files.
+- Later: a bot for these two stores can read the same folders, so keep edits in `docs/store/listing/` and never in the dashboards.
+

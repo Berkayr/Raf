@@ -1,0 +1,28 @@
+Sekmelerini rafa kaldır.
+
+Çok mu sekme açık? Raf, hepsini tek tıkla kaldırır; tarayıcın yeniden temizlenir, hiçbir şey kaybolmaz. İstediğin sekmeyi sonra saniyeler içinde bulur, ihtiyaç duyduğun anda geri getirirsin.
+
+**Hesap yok. Sunucu yok. İzleme yok.** Sekmelerin cihazından hiç çıkmaz.
+
+**NEDEN RAF**
+
+- **Tek tık, temiz tarayıcı:** tüm pencereleri, yalnızca bu pencereyi ya da seçtiğin sekmeleri kaydet ve kapat.
+- **Her şeyi bul:** şimdiye dek kaydettiğin her şeyde başlık, adres ve notlarda ara.
+- **Uykuda geri gelir:** bir grubu bilgisayarını yavaşlatmadan yeniden aç. Her sekme yalnızca tıkladığında yüklenir.
+- **Senin, bizim değil:** ücretsiz ve açık kaynak (MIT). Reklam yok, üyelik yok, ödeme yok.
+- **İstersen düz dosyalar:** rafını kendi diskinde Markdown dosyaları olarak tut, istediğin araçla eşitle.
+
+**DAHASI**
+
+- Geçerli pencereyi, seçili sekmeleri, tek bir sekmeyi ya da bir bağlantıyı araç çubuğu düğmesinden, klavye kısayollarından veya sağ tık menülerinden kaydet ve kapat. Son kaydı tek tıkla geri al.
+- Açık sekmeleri pencereye veya alan adına göre gözden geçir; birebir aynı sekmeleri ve boş sekmeleri tek adımda temizle.
+- Klasörler, etiketler, renkler, yıldızlar, notlar ve hatırlatıcılarla düzenle. Zaman çizelgesine ya da Siteler görünümüne göre gez. Kayıtlı bir gruba atlamak için adres çubuğuna `raf` yaz.
+- Silinen gruplar yerel Çöp'e gider. JSON veya HTML olarak dışa aktar ve içe aktar; OneTab, yer imleri ve Okuma Listesi'nden de içe aktarabilirsin.
+- İstersen yapay zekâyla düzenlemek için sekme listesini panoya kopyala, metni gözden geçir, dönen planı Raf'a yapıştırıp değişiklikleri onayla. Raf'ın kendisi hiçbir yere bir şey göndermez.
+- Açık, koyu ya da sistem teması, vurgu renkleri ve 18 arayüz dili.
+
+**TARAMA VERİSİ BİLGİLENDİRMESİ**
+
+Sekme yöneticisi olarak çalışmak için Raf, normal (gizli olmayan) pencerelerdeki açık sekmelerin adreslerini ve başlıklarını okur. İlk kurulumda herhangi bir şey kaydetmeden önce onayını ister. Otomatik pencere anlık kayıtları varsayılan olarak kapalıdır. Gizli pencereler asla kaydedilmez ya da izlenmez. Tüm veri cihazında, tarayıcının yerel depolamasında kalır. İsteğe bağlı yerel Python yardımcısını kurup izin verirsen Raf, seçtiğin bir klasöre düz Markdown dosyaları yazar. Raf hiçbir sunucu çalıştırmaz ve tarama verini ağ üzerinden asla göndermez.
+
+Raf, Chromium tarayıcıları ve Firefox için önce yerel çalışan bir sekme ve pencere yöneticisidir. Ücretsiz ve MIT lisanslıdır; tüm özellikler dahildir.

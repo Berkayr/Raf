@@ -1,0 +1,28 @@
+Rangez vos onglets sur une étagère.
+
+Trop d'onglets ouverts ? Raf (« étagère » en turc) les range en un clic : votre navigateur est de nouveau propre et rien ne se perd. Retrouvez n'importe quel onglet en quelques secondes et rouvrez-le dès que vous en avez besoin.
+
+**Pas de compte. Pas de serveur. Pas de télémétrie.** Vos onglets ne quittent jamais votre appareil.
+
+**POURQUOI RAF**
+
+- **Un clic, un navigateur propre :** enregistrez toutes les fenêtres, seulement cette fenêtre ou uniquement les onglets choisis, puis fermez-les.
+- **Retrouvez tout :** recherchez les titres, les adresses et les notes dans tout ce que vous avez enregistré.
+- **Ils reviennent endormis :** rouvrez un groupe entier sans ralentir votre ordinateur. Chaque onglet ne se charge que lorsque vous cliquez dessus.
+- **À vous, pas à nous :** gratuit et open source (MIT). Pas de publicité, pas d'inscription, rien à payer.
+- **Des fichiers simples si vous le souhaitez :** gardez votre étagère sous forme de fichiers Markdown sur votre propre disque et synchronisez-les avec l'outil de votre choix.
+
+**ET AUSSI**
+
+- Enregistrez et fermez la fenêtre actuelle, les onglets sélectionnés, un seul onglet ou un lien depuis le bouton de la barre d'outils, les raccourcis clavier ou les menus contextuels. Annulez le dernier enregistrement en un clic.
+- Examinez les onglets ouverts par fenêtre ou par domaine et nettoyez en une étape les doublons exacts et les onglets vides.
+- Organisez avec des dossiers, des étiquettes, des couleurs, des étoiles, des notes et des rappels. Parcourez par chronologie ou dans la vue Sites. Tapez `raf` dans la barre d'adresse pour aller à un groupe enregistré.
+- Les groupes supprimés vont dans une Corbeille locale. Exportez et importez en JSON ou en HTML, ou importez depuis OneTab, les favoris et la Liste de lecture.
+- Si vous le souhaitez, copiez la liste d'onglets dans le presse-papiers pour l'organiser avec une IA, relisez le texte, puis collez le plan obtenu dans Raf pour approuver les changements. Raf lui-même n'envoie rien nulle part.
+- Thème clair, sombre ou système, couleurs d'accentuation et 18 langues d'interface.
+
+**INFORMATIONS SUR LES DONNÉES DE NAVIGATION**
+
+Pour fonctionner comme gestionnaire d'onglets, Raf lit les adresses et les titres de vos onglets ouverts dans les fenêtres normales (non privées). À la première installation, il demande votre consentement avant d'enregistrer quoi que ce soit. Les instantanés automatiques des fenêtres sont désactivés par défaut. Les fenêtres privées ne sont jamais enregistrées ni surveillées. Toutes les données restent sur votre appareil, dans le stockage local du navigateur. Si vous installez l'assistant Python local (facultatif) et accordez l'autorisation, Raf écrit des fichiers Markdown simples dans un dossier que vous choisissez. Raf n'exploite aucun serveur et n'envoie jamais vos données de navigation sur le réseau.
+
+Raf est un gestionnaire d'onglets et de fenêtres local d'abord pour les navigateurs Chromium et Firefox. Il est gratuit, sous licence MIT, et toutes les fonctions sont incluses.
