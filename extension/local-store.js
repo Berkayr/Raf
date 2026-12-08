@@ -27,7 +27,7 @@ const defaults = {
   show_tab_date: true, confirm_open: true, open_confirmation_threshold: 8, open_target: 'current',
   discard_tabs: true, open_in_background: true, open_batch_size: 5, trash_retention: '30',
   open_library_after_save: false, show_legacy_marks: false, color_meanings: {}, ai_mode: 'free',
-  cleanup_rules: []
+  cleanup_rules: [], include_pinned: false
 };
 
 const fail = message => { throw new Error(message); };
@@ -423,6 +423,7 @@ const ENGLISH = {
   setting_invalid: 'Invalid setting',
   sort_invalid: 'Invalid sort order',
   startup_too_large: 'The startup response exceeds the 1 MB limit',
+  tab_order_mismatch: 'The tab order ids do not match',
   tab_count_dropped: 'The tab count dropped unexpectedly; the operation was rolled back',
   tab_not_found: 'Tab not found',
   time_page_too_large: 'The time page exceeds the 1 MB limit',
@@ -1087,7 +1088,7 @@ async function runLocalPlan(operation, request) {
     : typeof request.plan === 'string' ? JSON.parse(request.plan) : request.plan;
   checkData(plan);
   if (!object(plan) || !Array.isArray(plan.ops) || plan.ops.some(item => !object(item))) operation.error('plan_needs_ops');
-  if (!cleanup && (request.author !== 'user' || plan.ops.some(item => item.op !== 'split_group')))
+  if (!cleanup && (request.author !== 'user' || plan.ops.some(item => !['split_group', 'sort_tabs'].includes(item.op))))
     fail(operation.t('errHelperOnly'));
 
   let staged = new Map();
@@ -1128,6 +1129,8 @@ async function runLocalPlan(operation, request) {
         if (target.fields.ai_locked) fail(operation.label('ai_locked', 'AI lock: the group is locked for AI'));
         target.tabs.push({...tab, cleanup_reason: step.reason, cleanup_description: '',
           cleanup_source: step.group, cleanup_date: time});
+      } else if (step.op === 'sort_tabs') {
+        sortTabs(operation, source, step);
       } else {
         splitGroup(operation, source, step, (name, fields) => add(draft, name, fields));
       }
@@ -1147,6 +1150,17 @@ async function runLocalPlan(operation, request) {
   }
   return {ops, changed: staged.size,
     journal: `organize-log/${month(time)}/${minutePrefix(time)}-${operation.uid()}--${author}.json`};
+}
+
+// Same contract as the helper's sort_tabs: `order` must list every tab id of the group exactly once.
+function sortTabs(operation, source, step) {
+  if (source.fields.locked) operation.error('locked_no_move');
+  const {order} = step;
+  const ids = source.tabs.map(tab => tab.id);
+  if (!Array.isArray(order) || order.length !== ids.length || new Set(order).size !== order.length ||
+      order.some(id => !ids.includes(id))) operation.error('tab_order_mismatch');
+  const byId = new Map(source.tabs.map(tab => [tab.id, tab]));
+  source.tabs = order.map(id => byId.get(id));
 }
 
 function splitGroup(operation, source, step, add) {

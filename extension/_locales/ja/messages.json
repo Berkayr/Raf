@@ -2548,5 +2548,94 @@
  },
  "cleanupByGroup": {
   "message": "タブグループ"
+ },
+ "sortTabsByTitle": {
+  "message": "タブを並べ替え：タイトル"
+ },
+ "sortTabsByAddress": {
+  "message": "タブを並べ替え：アドレス"
+ },
+ "sortTabsByAdded": {
+  "message": "タブを並べ替え：追加日"
+ },
+ "tabsSorted": {
+  "message": "「$P1$」のタブを並べ替えました。",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tabsAlreadySorted": {
+  "message": "タブはすでにこの順序です。"
+ },
+ "settingIncludePinned": {
+  "message": "保存時にピン留めタブも含める（開いたままになります）"
+ },
+ "folderBackupTitle": {
+  "message": "フォルダにも保存する"
+ },
+ "folderBackupHelp": {
+  "message": "Raf は 1 日に 1 回、ライブラリ全体のコピーを選んだフォルダに書き込み（raf-backup-日付.json）、最新の 14 件を残します。復元するには「$P1$」を使ってください。",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupHelpDownloads": {
+  "message": "Raf は 1 日に 1 回、ライブラリ全体のコピーをダウンロードフォルダ内の Raf フォルダに書き込み（raf-backup-日付.json）、最新の 14 件を残します。復元するには「$P1$」を使ってください。",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupChoose": {
+  "message": "バックアップフォルダを選択"
+ },
+ "folderBackupAllow": {
+  "message": "ダウンロードフォルダへの保存を許可"
+ },
+ "folderBackupNow": {
+  "message": "今すぐバックアップ"
+ },
+ "folderBackupStop": {
+  "message": "フォルダへのバックアップを停止"
+ },
+ "folderBackupFolder": {
+  "message": "バックアップフォルダ：$P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupLast": {
+  "message": "最後のフォルダバックアップ：$P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupNever": {
+  "message": "フォルダへのバックアップはまだありません。"
+ },
+ "folderBackupStale": {
+  "message": "最後のフォルダバックアップから 7 日以上たっています。フォルダが使える状態か確認して、「$P1$」を押してください。",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupFailed": {
+  "message": "フォルダへのバックアップに失敗しました：$P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

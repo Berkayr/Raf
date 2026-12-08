@@ -2548,5 +2548,94 @@
  },
  "cleanupByGroup": {
   "message": "Grupos de pestañas"
+ },
+ "sortTabsByTitle": {
+  "message": "Ordenar pestañas: título"
+ },
+ "sortTabsByAddress": {
+  "message": "Ordenar pestañas: dirección"
+ },
+ "sortTabsByAdded": {
+  "message": "Ordenar pestañas: fecha de adición"
+ },
+ "tabsSorted": {
+  "message": "Se ordenaron las pestañas de “$P1$”.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tabsAlreadySorted": {
+  "message": "Las pestañas ya están en este orden."
+ },
+ "settingIncludePinned": {
+  "message": "Incluir las pestañas fijadas al guardar (siguen abiertas)"
+ },
+ "folderBackupTitle": {
+  "message": "Guardar también en una carpeta"
+ },
+ "folderBackupHelp": {
+  "message": "Una vez al día, Raf escribe una copia completa de tu biblioteca en la carpeta que elijas (raf-backup-FECHA.json) y conserva las 14 más recientes. Para restaurar una, usa “$P1$”.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupHelpDownloads": {
+  "message": "Una vez al día, Raf escribe una copia completa de tu biblioteca en la carpeta Raf dentro de Descargas (raf-backup-FECHA.json) y conserva las 14 más recientes. Para restaurar una, usa “$P1$”.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupChoose": {
+  "message": "Elegir carpeta de copias"
+ },
+ "folderBackupAllow": {
+  "message": "Permitir guardar en Descargas"
+ },
+ "folderBackupNow": {
+  "message": "Hacer copia ahora"
+ },
+ "folderBackupStop": {
+  "message": "Detener las copias en carpeta"
+ },
+ "folderBackupFolder": {
+  "message": "Carpeta de copias: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupLast": {
+  "message": "Última copia en carpeta: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupNever": {
+  "message": "Todavía no se ha hecho ninguna copia en carpeta."
+ },
+ "folderBackupStale": {
+  "message": "La última copia en carpeta tiene más de 7 días. Comprueba que la carpeta sigue disponible y pulsa “$P1$”.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupFailed": {
+  "message": "Falló la copia en carpeta: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

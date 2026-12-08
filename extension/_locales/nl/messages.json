@@ -2548,5 +2548,94 @@
  },
  "cleanupByGroup": {
   "message": "Tabgroepen"
+ },
+ "sortTabsByTitle": {
+  "message": "Tabbladen sorteren: titel"
+ },
+ "sortTabsByAddress": {
+  "message": "Tabbladen sorteren: adres"
+ },
+ "sortTabsByAdded": {
+  "message": "Tabbladen sorteren: datum toegevoegd"
+ },
+ "tabsSorted": {
+  "message": "De tabbladen in “$P1$” zijn gesorteerd.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tabsAlreadySorted": {
+  "message": "De tabbladen staan al in deze volgorde."
+ },
+ "settingIncludePinned": {
+  "message": "Vastgezette tabbladen meenemen bij opslaan (ze blijven open)"
+ },
+ "folderBackupTitle": {
+  "message": "Ook opslaan in een map"
+ },
+ "folderBackupHelp": {
+  "message": "Eén keer per dag schrijft Raf een volledige kopie van je bibliotheek naar de gekozen map (raf-backup-DATUM.json) en bewaart de nieuwste 14. Gebruik “$P1$” om er een terug te zetten.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupHelpDownloads": {
+  "message": "Eén keer per dag schrijft Raf een volledige kopie van je bibliotheek naar de map Raf in je map Downloads (raf-backup-DATUM.json) en bewaart de nieuwste 14. Gebruik “$P1$” om er een terug te zetten.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupChoose": {
+  "message": "Back-upmap kiezen"
+ },
+ "folderBackupAllow": {
+  "message": "Opslaan in Downloads toestaan"
+ },
+ "folderBackupNow": {
+  "message": "Nu back-up maken"
+ },
+ "folderBackupStop": {
+  "message": "Mapback-ups stoppen"
+ },
+ "folderBackupFolder": {
+  "message": "Back-upmap: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupLast": {
+  "message": "Laatste mapback-up: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupNever": {
+  "message": "Er is nog geen mapback-up gemaakt."
+ },
+ "folderBackupStale": {
+  "message": "De laatste mapback-up is ouder dan 7 dagen. Controleer of de map nog beschikbaar is en druk dan op “$P1$”.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupFailed": {
+  "message": "Mapback-up mislukt: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

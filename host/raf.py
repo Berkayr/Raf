@@ -353,7 +353,8 @@ class Raf:
                     'open_in_background': True,
                     'open_batch_size': 5, 'trash_retention': '30',
                     'open_library_after_save': False, 'show_legacy_marks': False,
-                    'color_meanings': {}, 'ai_mode': 'free', 'cleanup_rules': []}
+                    'color_meanings': {}, 'ai_mode': 'free', 'cleanup_rules': [],
+                    'include_pinned': False}
         values = dict(defaults)
         for path in sorted((p for p in paths if p.exists()), key=lambda p:(p.stat().st_mtime_ns,p.name)):
             values.update(legacy.normalize(json.loads(path.read_text(encoding='utf-8'))))

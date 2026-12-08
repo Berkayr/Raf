@@ -2548,5 +2548,94 @@
  },
  "cleanupByGroup": {
   "message": "Tab groups"
+ },
+ "sortTabsByTitle": {
+  "message": "Sort tabs: title"
+ },
+ "sortTabsByAddress": {
+  "message": "Sort tabs: address"
+ },
+ "sortTabsByAdded": {
+  "message": "Sort tabs: date added"
+ },
+ "tabsSorted": {
+  "message": "Tabs in “$P1$” were sorted.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tabsAlreadySorted": {
+  "message": "The tabs are already in this order."
+ },
+ "settingIncludePinned": {
+  "message": "Include pinned tabs when saving (they stay open)"
+ },
+ "folderBackupTitle": {
+  "message": "Also save to a folder"
+ },
+ "folderBackupHelp": {
+  "message": "Once a day Raf writes a full copy of your library to the folder you choose (raf-backup-DATE.json) and keeps the latest 14. To restore one, use “$P1$”.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupHelpDownloads": {
+  "message": "Once a day Raf writes a full copy of your library to the Raf folder inside your Downloads folder (raf-backup-DATE.json) and keeps the latest 14. To restore one, use “$P1$”.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupChoose": {
+  "message": "Choose backup folder"
+ },
+ "folderBackupAllow": {
+  "message": "Allow saving to Downloads"
+ },
+ "folderBackupNow": {
+  "message": "Back up now"
+ },
+ "folderBackupStop": {
+  "message": "Stop folder backups"
+ },
+ "folderBackupFolder": {
+  "message": "Backup folder: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupLast": {
+  "message": "Last folder backup: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupNever": {
+  "message": "No folder backup has been made yet."
+ },
+ "folderBackupStale": {
+  "message": "The last folder backup is more than 7 days old. Check that the folder is still available, then press “$P1$”.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupFailed": {
+  "message": "Folder backup failed: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

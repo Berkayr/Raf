@@ -2548,5 +2548,94 @@
  },
  "cleanupByGroup": {
   "message": "Sekme grupları"
+ },
+ "sortTabsByTitle": {
+  "message": "Sekmeleri sırala: başlık"
+ },
+ "sortTabsByAddress": {
+  "message": "Sekmeleri sırala: adres"
+ },
+ "sortTabsByAdded": {
+  "message": "Sekmeleri sırala: eklenme tarihi"
+ },
+ "tabsSorted": {
+  "message": "“$P1$” grubundaki sekmeler sıralandı.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tabsAlreadySorted": {
+  "message": "Sekmeler zaten bu sırada."
+ },
+ "settingIncludePinned": {
+  "message": "Kaydederken sabitlenmiş sekmeleri de dahil et (açık kalırlar)"
+ },
+ "folderBackupTitle": {
+  "message": "Ayrıca bir klasöre de kaydet"
+ },
+ "folderBackupHelp": {
+  "message": "Raf günde bir kez kitaplığının tam kopyasını seçtiğin klasöre yazar (raf-backup-TARİH.json) ve en yeni 14 dosyayı tutar. Birini geri yüklemek için “$P1$” düğmesini kullan.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupHelpDownloads": {
+  "message": "Raf günde bir kez kitaplığının tam kopyasını İndirilenler klasörünün içindeki Raf klasörüne yazar (raf-backup-TARİH.json) ve en yeni 14 dosyayı tutar. Birini geri yüklemek için “$P1$” düğmesini kullan.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupChoose": {
+  "message": "Yedek klasörünü seç"
+ },
+ "folderBackupAllow": {
+  "message": "İndirilenler’e kaydetmeye izin ver"
+ },
+ "folderBackupNow": {
+  "message": "Şimdi yedekle"
+ },
+ "folderBackupStop": {
+  "message": "Klasör yedeklerini durdur"
+ },
+ "folderBackupFolder": {
+  "message": "Yedek klasörü: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupLast": {
+  "message": "Son klasör yedeği: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupNever": {
+  "message": "Henüz klasöre yedek alınmadı."
+ },
+ "folderBackupStale": {
+  "message": "Son klasör yedeği 7 günden eski. Klasörün hâlâ erişilebilir olduğunu kontrol et, sonra “$P1$” düğmesine bas.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupFailed": {
+  "message": "Klasör yedeği başarısız oldu: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

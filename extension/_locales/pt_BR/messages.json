@@ -2548,5 +2548,94 @@
  },
  "cleanupByGroup": {
   "message": "Grupos de abas"
+ },
+ "sortTabsByTitle": {
+  "message": "Ordenar abas: título"
+ },
+ "sortTabsByAddress": {
+  "message": "Ordenar abas: endereço"
+ },
+ "sortTabsByAdded": {
+  "message": "Ordenar abas: data de adição"
+ },
+ "tabsSorted": {
+  "message": "As abas de “$P1$” foram ordenadas.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tabsAlreadySorted": {
+  "message": "As abas já estão nessa ordem."
+ },
+ "settingIncludePinned": {
+  "message": "Incluir abas fixadas ao salvar (elas continuam abertas)"
+ },
+ "folderBackupTitle": {
+  "message": "Salvar também em uma pasta"
+ },
+ "folderBackupHelp": {
+  "message": "Uma vez por dia, o Raf grava uma cópia completa da sua biblioteca na pasta escolhida (raf-backup-DATA.json) e mantém as 14 mais recentes. Para restaurar uma, use “$P1$”.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupHelpDownloads": {
+  "message": "Uma vez por dia, o Raf grava uma cópia completa da sua biblioteca na pasta Raf dentro de Downloads (raf-backup-DATA.json) e mantém as 14 mais recentes. Para restaurar uma, use “$P1$”.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupChoose": {
+  "message": "Escolher pasta de backup"
+ },
+ "folderBackupAllow": {
+  "message": "Permitir salvar em Downloads"
+ },
+ "folderBackupNow": {
+  "message": "Fazer backup agora"
+ },
+ "folderBackupStop": {
+  "message": "Parar backups em pasta"
+ },
+ "folderBackupFolder": {
+  "message": "Pasta de backup: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupLast": {
+  "message": "Último backup em pasta: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupNever": {
+  "message": "Ainda não foi feito nenhum backup em pasta."
+ },
+ "folderBackupStale": {
+  "message": "O último backup em pasta tem mais de 7 dias. Verifique se a pasta ainda está disponível e pressione “$P1$”.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupFailed": {
+  "message": "Falha no backup em pasta: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

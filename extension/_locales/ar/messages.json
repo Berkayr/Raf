@@ -2435,5 +2435,94 @@
  },
  "cleanupByGroup": {
   "message": "مجموعات علامات التبويب"
+ },
+ "sortTabsByTitle": {
+  "message": "ترتيب علامات التبويب: العنوان"
+ },
+ "sortTabsByAddress": {
+  "message": "ترتيب علامات التبويب: العنوان الإلكتروني"
+ },
+ "sortTabsByAdded": {
+  "message": "ترتيب علامات التبويب: تاريخ الإضافة"
+ },
+ "tabsSorted": {
+  "message": "تم ترتيب علامات التبويب في «$P1$».",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tabsAlreadySorted": {
+  "message": "علامات التبويب مرتبة بهذا الشكل بالفعل."
+ },
+ "settingIncludePinned": {
+  "message": "تضمين علامات التبويب المثبّتة عند الحفظ (تبقى مفتوحة)"
+ },
+ "folderBackupTitle": {
+  "message": "الحفظ أيضًا في مجلد"
+ },
+ "folderBackupHelp": {
+  "message": "مرة واحدة يوميًا يكتب Raf نسخة كاملة من مكتبتك في المجلد الذي تختاره (raf-backup-التاريخ.json) ويحتفظ بأحدث 14 ملفًا. لاستعادة أحدها استخدم «$P1$».",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupHelpDownloads": {
+  "message": "مرة واحدة يوميًا يكتب Raf نسخة كاملة من مكتبتك في مجلد Raf داخل مجلد التنزيلات (raf-backup-التاريخ.json) ويحتفظ بأحدث 14 ملفًا. لاستعادة أحدها استخدم «$P1$».",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupChoose": {
+  "message": "اختيار مجلد النسخ الاحتياطي"
+ },
+ "folderBackupAllow": {
+  "message": "السماح بالحفظ في مجلد التنزيلات"
+ },
+ "folderBackupNow": {
+  "message": "نسخ احتياطي الآن"
+ },
+ "folderBackupStop": {
+  "message": "إيقاف النسخ الاحتياطي إلى المجلد"
+ },
+ "folderBackupFolder": {
+  "message": "مجلد النسخ الاحتياطي: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupLast": {
+  "message": "آخر نسخة احتياطية في المجلد: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupNever": {
+  "message": "لم يتم إنشاء أي نسخة احتياطية في المجلد بعد."
+ },
+ "folderBackupStale": {
+  "message": "مضى على آخر نسخة احتياطية في المجلد أكثر من 7 أيام. تأكد من أن المجلد لا يزال متاحًا ثم اضغط «$P1$».",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupFailed": {
+  "message": "فشل النسخ الاحتياطي إلى المجلد: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {saveWindows, siteName, openMode, restoreTabs, cleanUrl, ensureLibrary, restoreGroups, undoGroups, reminderTime, youtubePlaybackSeconds, tabGroupMeta, buildLiveTabs, reconcileGroupCards, computeStatistics, timeBuckets, openingPlan, tabsToDiscard} from './core.js';
+import {saveWindows, eligible, siteName, openMode, restoreTabs, cleanUrl, ensureLibrary, restoreGroups, undoGroups, reminderTime, youtubePlaybackSeconds, tabGroupMeta, buildLiveTabs, reconcileGroupCards, computeStatistics, timeBuckets, openingPlan, tabsToDiscard} from './core.js';
 
 test('playback position is read only on the YouTube watch page at injection time',()=>{
   const video = {querySelector:()=>({currentTime:42})};
@@ -236,4 +236,44 @@ test('saved windows are named after their most common sites', () => {
   assert.equal(siteName(tabs), 'youtube.com, github.com +2');
   assert.equal(siteName([{url:'https://only.test/a'}]), 'only.test');
   assert.equal(siteName([{url:'not a url'}]), '');
+});
+
+test('includePinned saves pinned tabs with their real state and never closes them', async () => {
+  const windows = [{tabs: [{id: 1, url: 'https://a.test'}, {id: 2, url: 'https://b.test', pinned: true},
+    {id: 3, url: 'brave://settings', pinned: true}]}];
+  const run = async options => {
+    const payloads = [], closed = [];
+    const result = await saveWindows(windows, async payload => { payloads.push(payload); return {id: 'g', summary: 'h'}; },
+      async ids => { closed.push(...ids); }, options);
+    return {payloads, closed, result};
+  };
+  const on = await run({includePinned: true});
+  assert.deepEqual(on.payloads[0].tabs.map(tab => [tab.url, tab.pinned]), [['https://a.test', false], ['https://b.test', true]]);
+  assert.deepEqual(on.closed, [1]);
+  assert.equal(on.result.skipped, 1);
+  assert.deepEqual(on.result.savedTabs.map(tab => tab.id), [1]);
+
+  // Default behavior is unchanged: pinned tabs are skipped and every saved tab is recorded as unpinned.
+  const off = await run({});
+  assert.deepEqual(off.payloads[0].tabs.map(tab => [tab.url, tab.pinned]), [['https://a.test', false]]);
+  assert.deepEqual(off.closed, [1]);
+  assert.equal(off.result.skipped, 2);
+  assert.equal((await run({includePinned: 'yes'})).payloads[0].tabs.length, 1);
+});
+
+test('pinned tabs stay open even when only pinned tabs are saved, and recheck blocks late pinning', async () => {
+  const closed = [];
+  const tabs = [{id: 1, url: 'https://a.test', pinned: true}];
+  await saveWindows([{tabs}], async () => ({id: 'g', summary: 'h'}), async ids => { closed.push(...ids); },
+    {includePinned: true, getTab: async id => ({...tabs[0], id})});
+  assert.deepEqual(closed, []);
+  const late = [{id: 5, url: 'https://c.test'}];
+  await saveWindows([{tabs: late}], async () => ({id: 'g', summary: 'h'}), async ids => { closed.push(...ids); },
+    {includePinned: true, getTab: async id => ({id, url: 'https://c.test', pinned: true})});
+  assert.deepEqual(closed, []);
+});
+
+test('Array#filter can still use eligible directly', () => {
+  const tabs = [{url: 'https://a.test'}, {url: 'https://b.test'}, {url: 'https://c.test', pinned: true}];
+  assert.equal(tabs.filter(eligible).length, 2);
 });

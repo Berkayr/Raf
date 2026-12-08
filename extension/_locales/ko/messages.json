@@ -2548,5 +2548,94 @@
  },
  "cleanupByGroup": {
   "message": "탭 그룹"
+ },
+ "sortTabsByTitle": {
+  "message": "탭 정렬: 제목"
+ },
+ "sortTabsByAddress": {
+  "message": "탭 정렬: 주소"
+ },
+ "sortTabsByAdded": {
+  "message": "탭 정렬: 추가한 날짜"
+ },
+ "tabsSorted": {
+  "message": "“$P1$”의 탭을 정렬했습니다.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tabsAlreadySorted": {
+  "message": "탭이 이미 이 순서로 정렬되어 있습니다."
+ },
+ "settingIncludePinned": {
+  "message": "저장할 때 고정된 탭도 포함(열린 상태로 유지됨)"
+ },
+ "folderBackupTitle": {
+  "message": "폴더에도 저장"
+ },
+ "folderBackupHelp": {
+  "message": "Raf는 하루에 한 번 라이브러리 전체 사본을 선택한 폴더에 기록하고(raf-backup-날짜.json) 최신 14개를 보관합니다. 복원하려면 “$P1$”을(를) 사용하세요.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupHelpDownloads": {
+  "message": "Raf는 하루에 한 번 라이브러리 전체 사본을 다운로드 폴더 안의 Raf 폴더에 기록하고(raf-backup-날짜.json) 최신 14개를 보관합니다. 복원하려면 “$P1$”을(를) 사용하세요.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupChoose": {
+  "message": "백업 폴더 선택"
+ },
+ "folderBackupAllow": {
+  "message": "다운로드 폴더에 저장 허용"
+ },
+ "folderBackupNow": {
+  "message": "지금 백업"
+ },
+ "folderBackupStop": {
+  "message": "폴더 백업 중지"
+ },
+ "folderBackupFolder": {
+  "message": "백업 폴더: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupLast": {
+  "message": "마지막 폴더 백업: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupNever": {
+  "message": "아직 폴더 백업이 만들어지지 않았습니다."
+ },
+ "folderBackupStale": {
+  "message": "마지막 폴더 백업이 7일이 넘었습니다. 폴더를 계속 사용할 수 있는지 확인한 뒤 “$P1$”을(를) 누르세요.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupFailed": {
+  "message": "폴더 백업 실패: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

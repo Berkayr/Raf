@@ -2548,5 +2548,94 @@
  },
  "cleanupByGroup": {
   "message": "Nhóm thẻ"
+ },
+ "sortTabsByTitle": {
+  "message": "Sắp xếp tab: tiêu đề"
+ },
+ "sortTabsByAddress": {
+  "message": "Sắp xếp tab: địa chỉ"
+ },
+ "sortTabsByAdded": {
+  "message": "Sắp xếp tab: ngày thêm"
+ },
+ "tabsSorted": {
+  "message": "Đã sắp xếp các tab trong “$P1$”.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tabsAlreadySorted": {
+  "message": "Các tab đã theo thứ tự này rồi."
+ },
+ "settingIncludePinned": {
+  "message": "Gồm cả tab đã ghim khi lưu (tab vẫn được giữ mở)"
+ },
+ "folderBackupTitle": {
+  "message": "Lưu thêm vào một thư mục"
+ },
+ "folderBackupHelp": {
+  "message": "Mỗi ngày một lần, Raf ghi bản sao đầy đủ của thư viện vào thư mục bạn chọn (raf-backup-NGÀY.json) và giữ 14 bản mới nhất. Để khôi phục một bản, hãy dùng “$P1$”.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupHelpDownloads": {
+  "message": "Mỗi ngày một lần, Raf ghi bản sao đầy đủ của thư viện vào thư mục Raf bên trong thư mục Tải xuống (raf-backup-NGÀY.json) và giữ 14 bản mới nhất. Để khôi phục một bản, hãy dùng “$P1$”.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupChoose": {
+  "message": "Chọn thư mục sao lưu"
+ },
+ "folderBackupAllow": {
+  "message": "Cho phép lưu vào thư mục Tải xuống"
+ },
+ "folderBackupNow": {
+  "message": "Sao lưu ngay"
+ },
+ "folderBackupStop": {
+  "message": "Dừng sao lưu vào thư mục"
+ },
+ "folderBackupFolder": {
+  "message": "Thư mục sao lưu: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupLast": {
+  "message": "Lần sao lưu thư mục gần nhất: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupNever": {
+  "message": "Chưa có bản sao lưu thư mục nào."
+ },
+ "folderBackupStale": {
+  "message": "Bản sao lưu thư mục gần nhất đã quá 7 ngày. Hãy kiểm tra thư mục vẫn còn truy cập được, rồi nhấn “$P1$”.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupFailed": {
+  "message": "Sao lưu thư mục không thành công: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

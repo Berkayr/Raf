@@ -2548,5 +2548,94 @@
  },
  "cleanupByGroup": {
   "message": "Gruppi di schede"
+ },
+ "sortTabsByTitle": {
+  "message": "Ordina schede: titolo"
+ },
+ "sortTabsByAddress": {
+  "message": "Ordina schede: indirizzo"
+ },
+ "sortTabsByAdded": {
+  "message": "Ordina schede: data di aggiunta"
+ },
+ "tabsSorted": {
+  "message": "Le schede di “$P1$” sono state ordinate.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tabsAlreadySorted": {
+  "message": "Le schede sono già in questo ordine."
+ },
+ "settingIncludePinned": {
+  "message": "Includi le schede bloccate quando salvi (restano aperte)"
+ },
+ "folderBackupTitle": {
+  "message": "Salva anche in una cartella"
+ },
+ "folderBackupHelp": {
+  "message": "Una volta al giorno Raf scrive una copia completa della tua libreria nella cartella scelta (raf-backup-DATA.json) e conserva le 14 più recenti. Per ripristinarne una, usa “$P1$”.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupHelpDownloads": {
+  "message": "Una volta al giorno Raf scrive una copia completa della tua libreria nella cartella Raf dentro Download (raf-backup-DATA.json) e conserva le 14 più recenti. Per ripristinarne una, usa “$P1$”.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupChoose": {
+  "message": "Scegli la cartella di backup"
+ },
+ "folderBackupAllow": {
+  "message": "Consenti il salvataggio in Download"
+ },
+ "folderBackupNow": {
+  "message": "Esegui il backup ora"
+ },
+ "folderBackupStop": {
+  "message": "Interrompi i backup nella cartella"
+ },
+ "folderBackupFolder": {
+  "message": "Cartella di backup: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupLast": {
+  "message": "Ultimo backup nella cartella: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupNever": {
+  "message": "Non è ancora stato eseguito alcun backup nella cartella."
+ },
+ "folderBackupStale": {
+  "message": "L’ultimo backup nella cartella risale a più di 7 giorni fa. Controlla che la cartella sia ancora disponibile, poi premi “$P1$”.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupFailed": {
+  "message": "Backup nella cartella non riuscito: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

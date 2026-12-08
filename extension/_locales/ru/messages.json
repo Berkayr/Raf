@@ -2548,5 +2548,94 @@
  },
  "cleanupByGroup": {
   "message": "Группы вкладок"
+ },
+ "sortTabsByTitle": {
+  "message": "Сортировать вкладки: по названию"
+ },
+ "sortTabsByAddress": {
+  "message": "Сортировать вкладки: по адресу"
+ },
+ "sortTabsByAdded": {
+  "message": "Сортировать вкладки: по дате добавления"
+ },
+ "tabsSorted": {
+  "message": "Вкладки в группе «$P1$» отсортированы.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tabsAlreadySorted": {
+  "message": "Вкладки уже расположены в таком порядке."
+ },
+ "settingIncludePinned": {
+  "message": "Сохранять и закреплённые вкладки (они остаются открытыми)"
+ },
+ "folderBackupTitle": {
+  "message": "Дополнительно сохранять в папку"
+ },
+ "folderBackupHelp": {
+  "message": "Раз в сутки Raf записывает полную копию библиотеки в выбранную папку (raf-backup-ДАТА.json) и хранит 14 последних. Чтобы восстановить копию, используйте «$P1$».",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupHelpDownloads": {
+  "message": "Раз в сутки Raf записывает полную копию библиотеки в папку Raf внутри папки «Загрузки» (raf-backup-ДАТА.json) и хранит 14 последних. Чтобы восстановить копию, используйте «$P1$».",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupChoose": {
+  "message": "Выбрать папку для копий"
+ },
+ "folderBackupAllow": {
+  "message": "Разрешить сохранение в «Загрузки»"
+ },
+ "folderBackupNow": {
+  "message": "Создать копию сейчас"
+ },
+ "folderBackupStop": {
+  "message": "Остановить копирование в папку"
+ },
+ "folderBackupFolder": {
+  "message": "Папка для копий: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupLast": {
+  "message": "Последняя копия в папке: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupNever": {
+  "message": "Копий в папке пока нет."
+ },
+ "folderBackupStale": {
+  "message": "Последней копии в папке больше 7 дней. Проверьте, что папка по-прежнему доступна, и нажмите «$P1$».",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupFailed": {
+  "message": "Не удалось создать копию в папке: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

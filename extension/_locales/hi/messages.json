@@ -2548,5 +2548,94 @@
  },
  "cleanupByGroup": {
   "message": "टैब समूह"
+ },
+ "sortTabsByTitle": {
+  "message": "टैब क्रमबद्ध करें: शीर्षक"
+ },
+ "sortTabsByAddress": {
+  "message": "टैब क्रमबद्ध करें: पता"
+ },
+ "sortTabsByAdded": {
+  "message": "टैब क्रमबद्ध करें: जोड़ने की तारीख"
+ },
+ "tabsSorted": {
+  "message": "“$P1$” के टैब क्रमबद्ध किए गए।",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tabsAlreadySorted": {
+  "message": "टैब पहले से इसी क्रम में हैं।"
+ },
+ "settingIncludePinned": {
+  "message": "सहेजते समय पिन किए गए टैब भी शामिल करें (वे खुले रहेंगे)"
+ },
+ "folderBackupTitle": {
+  "message": "एक फ़ोल्डर में भी सहेजें"
+ },
+ "folderBackupHelp": {
+  "message": "Raf दिन में एक बार आपकी लाइब्रेरी की पूरी प्रति आपके चुने फ़ोल्डर में लिखता है (raf-backup-तारीख.json) और नवीनतम 14 फ़ाइलें रखता है। किसी को वापस लाने के लिए “$P1$” का उपयोग करें।",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupHelpDownloads": {
+  "message": "Raf दिन में एक बार आपकी लाइब्रेरी की पूरी प्रति डाउनलोड फ़ोल्डर के भीतर Raf फ़ोल्डर में लिखता है (raf-backup-तारीख.json) और नवीनतम 14 फ़ाइलें रखता है। किसी को वापस लाने के लिए “$P1$” का उपयोग करें।",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupChoose": {
+  "message": "बैकअप फ़ोल्डर चुनें"
+ },
+ "folderBackupAllow": {
+  "message": "डाउनलोड में सहेजने की अनुमति दें"
+ },
+ "folderBackupNow": {
+  "message": "अभी बैकअप लें"
+ },
+ "folderBackupStop": {
+  "message": "फ़ोल्डर बैकअप बंद करें"
+ },
+ "folderBackupFolder": {
+  "message": "बैकअप फ़ोल्डर: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupLast": {
+  "message": "अंतिम फ़ोल्डर बैकअप: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupNever": {
+  "message": "अभी तक कोई फ़ोल्डर बैकअप नहीं बना है।"
+ },
+ "folderBackupStale": {
+  "message": "अंतिम फ़ोल्डर बैकअप 7 दिन से पुराना है। जाँचें कि फ़ोल्डर अभी भी उपलब्ध है, फिर “$P1$” दबाएँ।",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupFailed": {
+  "message": "फ़ोल्डर बैकअप विफल रहा: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

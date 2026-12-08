@@ -723,6 +723,49 @@ test('manual split and cleanup keep tab identities; helper-only operations repor
   ]) await assert.rejects(run(op, request), error => error.message === t('errHelperOnly'));
 });
 
+test('sort_tabs reorders a group in one plan step, previews it and refuses bad orders and locked groups', async () => {
+  const {run} = fixture();
+  const group = await run('create', {name: 'Sort', tabs: [alpha, beta, {title: 'Gamma', url: 'https://example.test/c'}]});
+  const ids = (await run('read', {id: group.id})).tabs.map(tab => tab.id);
+  const reversed = [...ids].reverse();
+  const plan = order => ({ops: [{op: 'sort_tabs', group: group.id, expected_revision: group.revision, order}]});
+
+  const preview = await run('organize', {author: 'user', plan: plan(reversed), dry_run: true});
+  assert.equal(preview.ops[0].status, 'applied');
+  assert.deepEqual((await run('read', {id: group.id})).tabs.map(tab => tab.id), ids);
+
+  const bad = await run('organize', {author: 'user', plan: plan([ids[0], ids[0], ids[1]])});
+  assert.equal(bad.ops[0].status, 'rejected');
+  assert.equal((await run('organize', {author: 'user', plan: plan(ids.slice(1))})).ops[0].status, 'rejected');
+
+  assert.equal((await run('organize', {author: 'user', plan: plan(reversed)})).changed, 1);
+  const sorted = await run('read', {id: group.id});
+  assert.deepEqual(sorted.tabs.map(tab => tab.id), reversed);
+  assert.equal(sorted.fields.revision, group.revision + 1);
+
+  // Undo is the same step with the previous order and the new revision.
+  const undo = {ops: [{op: 'sort_tabs', group: group.id, expected_revision: sorted.fields.revision, order: ids}]};
+  await run('organize', {author: 'user', plan: undo});
+  assert.deepEqual((await run('read', {id: group.id})).tabs.map(tab => tab.id), ids);
+
+  const current = await run('read', {id: group.id});
+  await run('edit', {id: group.id, expected_revision: current.fields.revision, expected_summary: current.summary,
+    fields: {locked: true}});
+  const locked = await run('read', {id: group.id});
+  const refused = await run('organize', {author: 'user', plan: {ops: [{op: 'sort_tabs', group: group.id,
+    expected_revision: locked.fields.revision, order: reversed}]}});
+  assert.equal(refused.ops[0].status, 'rejected');
+  await assert.rejects(run('organize', {author: 'ai', plan: plan(reversed)}), error => error.message === t('errHelperOnly'));
+});
+
+test('pinned state is stored per tab and the include_pinned setting defaults off', async () => {
+  const {run} = fixture();
+  assert.equal((await run('read_settings')).include_pinned, false);
+  assert.equal((await run('write_settings', {settings: {include_pinned: true}})).include_pinned, true);
+  const group = await run('create', {name: 'Pins', tabs: [{...alpha, pinned: true}, {...beta, pinned: false}, {url: 'https://example.test/c'}]});
+  assert.deepEqual((await run('read', {id: group.id})).tabs.map(tab => tab.pinned), [true, false, undefined]);
+});
+
 test('IndexedDB uses one strict write transaction, resolves on completion and forwards abort causes', async () => {
   const opens = [];
   const requests = [];

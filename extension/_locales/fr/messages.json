@@ -2548,5 +2548,94 @@
  },
  "cleanupByGroup": {
   "message": "Groupes d’onglets"
+ },
+ "sortTabsByTitle": {
+  "message": "Trier les onglets : titre"
+ },
+ "sortTabsByAddress": {
+  "message": "Trier les onglets : adresse"
+ },
+ "sortTabsByAdded": {
+  "message": "Trier les onglets : date d'ajout"
+ },
+ "tabsSorted": {
+  "message": "Les onglets de « $P1$ » ont été triés.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tabsAlreadySorted": {
+  "message": "Les onglets sont déjà dans cet ordre."
+ },
+ "settingIncludePinned": {
+  "message": "Inclure les onglets épinglés lors de l’enregistrement (ils restent ouverts)"
+ },
+ "folderBackupTitle": {
+  "message": "Enregistrer aussi dans un dossier"
+ },
+ "folderBackupHelp": {
+  "message": "Une fois par jour, Raf écrit une copie complète de votre bibliothèque dans le dossier choisi (raf-backup-DATE.json) et conserve les 14 plus récentes. Pour en restaurer une, utilisez « $P1$ ».",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupHelpDownloads": {
+  "message": "Une fois par jour, Raf écrit une copie complète de votre bibliothèque dans le dossier Raf de votre dossier Téléchargements (raf-backup-DATE.json) et conserve les 14 plus récentes. Pour en restaurer une, utilisez « $P1$ ».",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupChoose": {
+  "message": "Choisir le dossier de sauvegarde"
+ },
+ "folderBackupAllow": {
+  "message": "Autoriser l’enregistrement dans Téléchargements"
+ },
+ "folderBackupNow": {
+  "message": "Sauvegarder maintenant"
+ },
+ "folderBackupStop": {
+  "message": "Arrêter les sauvegardes dans le dossier"
+ },
+ "folderBackupFolder": {
+  "message": "Dossier de sauvegarde : $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupLast": {
+  "message": "Dernière sauvegarde dans le dossier : $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupNever": {
+  "message": "Aucune sauvegarde dans le dossier n’a encore été faite."
+ },
+ "folderBackupStale": {
+  "message": "La dernière sauvegarde dans le dossier date de plus de 7 jours. Vérifiez que le dossier est toujours disponible, puis appuyez sur « $P1$ ».",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupFailed": {
+  "message": "Échec de la sauvegarde dans le dossier : $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

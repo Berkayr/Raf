@@ -187,6 +187,8 @@ def apply_plan(raf, request):
                 changes.update((gid, target['fields']['id']))
             elif kind == 'sort_tabs':
                 d = group(gid)
+                if d['fields'].get('locked'):
+                    raise ValueError(t('locked_no_move'))
                 order = operation['order']
                 if Counter(order) != Counter(t['id'] for t in d['tabs']):
                     raise ValueError(t('tab_order_mismatch'))

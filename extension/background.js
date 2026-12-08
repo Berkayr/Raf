@@ -12,6 +12,8 @@ import {agentTabs,saveOrCloseAgentTabs} from './open-tabs.js';
 import {createTabActions} from './tab-actions.js';
 import {sameTabAddress} from './cleanup.js';
 import {devReloadCheck} from './dev-reload.js';
+import {runFolderBackup, STATE_KEY as BACKUP_STATE} from './folder-backup.js';
+import {backupHandle} from './folder-mirror.js';
 
 // Handlers displaying text wait for the locale catalog.
 let i18nReady = initI18n(chrome);
@@ -257,6 +259,7 @@ async function saveOptions() {
   return {getTab: id => chrome.tabs.get(id), tabMeta, system: status.platform,
     cleanTracking: !!settings.clean_tracking,
     excludedDomains: settings.excluded_domains || [],
+    includePinned: settings.include_pinned === true,
     prepare: async groups => {
       await prepareSavedGroups(groups,settings,call,showLibrary);
       lastSave = {groups, tabs:[]};
@@ -266,6 +269,17 @@ async function saveOptions() {
       await writeUndoRecord(lastSave);
     },
     rollback: group => call({op: 'move_to_trash', id: group.id, expected_summary: group.summary})};
+}
+// Daily independent backup (folder or Downloads/Raf). Silent: failures are stored and shown in the library.
+async function backupToFolder() {
+  const status = await policy.read();
+  if (status.storageMode !== 'browser' || !status.permitted) return;
+  const state = (await chrome.storage.local.get(BACKUP_STATE))[BACKUP_STATE];
+  if (!state?.enabled) return;
+  const downloads = state.kind === 'downloads' && await chrome.permissions.contains({permissions: ['downloads']})
+    ? chrome.downloads : null;
+  await runFolderBackup({storage: chrome.storage.local, getDir: () => backupHandle.get(), downloads,
+    exportFiles: async () => (await call({op: 'export_library'})).files});
 }
 async function scheduleAutosave() {
   await chrome.alarms.clear('autosave');
@@ -526,6 +540,7 @@ chrome.runtime.onInstalled.addListener(details => {
 chrome.runtime.onStartup.addListener(()=>{
   chrome.alarms.create('daily-cleanup',{periodInMinutes:1440}).catch(()=>{});
   exclusive(scheduleAutosave).catch(()=>{});
+  exclusive(backupToFolder).catch(()=>{});
 });
 chrome.alarms.clear('refresh').catch(()=>{});
 devReloadCheck(chrome).then(state=>state==='absent'?chrome.alarms.clear('dev-reload'):chrome.alarms.create('dev-reload',{periodInMinutes:1})).catch(()=>{});
@@ -741,6 +756,7 @@ chrome.alarms.onAlarm.addListener(async alarm => {
   }
   if (alarm.name === 'daily-cleanup') {
     await exclusive(()=>call({op:'prune_trash'})).catch(()=>chrome.action.setBadgeText({text:'!'}));
+    await exclusive(backupToFolder).catch(()=>{});
   }
 });
 const xmlEntities={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'};

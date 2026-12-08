@@ -2548,5 +2548,94 @@
  },
  "cleanupByGroup": {
   "message": "Grupy kart"
+ },
+ "sortTabsByTitle": {
+  "message": "Sortuj karty: tytuł"
+ },
+ "sortTabsByAddress": {
+  "message": "Sortuj karty: adres"
+ },
+ "sortTabsByAdded": {
+  "message": "Sortuj karty: data dodania"
+ },
+ "tabsSorted": {
+  "message": "Posortowano karty w grupie „$P1$”.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tabsAlreadySorted": {
+  "message": "Karty są już w tej kolejności."
+ },
+ "settingIncludePinned": {
+  "message": "Zapisuj także przypięte karty (pozostają otwarte)"
+ },
+ "folderBackupTitle": {
+  "message": "Zapisuj także do folderu"
+ },
+ "folderBackupHelp": {
+  "message": "Raz dziennie Raf zapisuje pełną kopię biblioteki w wybranym folderze (raf-backup-DATA.json) i zachowuje 14 najnowszych. Aby przywrócić kopię, użyj „$P1$”.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupHelpDownloads": {
+  "message": "Raz dziennie Raf zapisuje pełną kopię biblioteki w folderze Raf wewnątrz folderu Pobrane (raf-backup-DATA.json) i zachowuje 14 najnowszych. Aby przywrócić kopię, użyj „$P1$”.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupChoose": {
+  "message": "Wybierz folder kopii zapasowych"
+ },
+ "folderBackupAllow": {
+  "message": "Zezwól na zapis w folderze Pobrane"
+ },
+ "folderBackupNow": {
+  "message": "Utwórz kopię teraz"
+ },
+ "folderBackupStop": {
+  "message": "Zatrzymaj kopie w folderze"
+ },
+ "folderBackupFolder": {
+  "message": "Folder kopii: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupLast": {
+  "message": "Ostatnia kopia w folderze: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupNever": {
+  "message": "Nie utworzono jeszcze kopii w folderze."
+ },
+ "folderBackupStale": {
+  "message": "Ostatnia kopia w folderze ma ponad 7 dni. Sprawdź, czy folder jest nadal dostępny, i naciśnij „$P1$”.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupFailed": {
+  "message": "Kopia w folderze nie powiodła się: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

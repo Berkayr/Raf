@@ -2548,5 +2548,94 @@
  },
  "cleanupByGroup": {
   "message": "Tab-Gruppen"
+ },
+ "sortTabsByTitle": {
+  "message": "Tabs sortieren: Titel"
+ },
+ "sortTabsByAddress": {
+  "message": "Tabs sortieren: Adresse"
+ },
+ "sortTabsByAdded": {
+  "message": "Tabs sortieren: Hinzufügedatum"
+ },
+ "tabsSorted": {
+  "message": "Die Tabs in „$P1$“ wurden sortiert.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tabsAlreadySorted": {
+  "message": "Die Tabs haben bereits diese Reihenfolge."
+ },
+ "settingIncludePinned": {
+  "message": "Angeheftete Tabs beim Speichern einbeziehen (sie bleiben geöffnet)"
+ },
+ "folderBackupTitle": {
+  "message": "Zusätzlich in einem Ordner speichern"
+ },
+ "folderBackupHelp": {
+  "message": "Einmal täglich schreibt Raf eine vollständige Kopie deiner Bibliothek in den gewählten Ordner (raf-backup-DATUM.json) und behält die neuesten 14. Zum Wiederherstellen verwende „$P1$“.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupHelpDownloads": {
+  "message": "Einmal täglich schreibt Raf eine vollständige Kopie deiner Bibliothek in den Ordner „Raf“ innerhalb deines Download-Ordners (raf-backup-DATUM.json) und behält die neuesten 14. Zum Wiederherstellen verwende „$P1$“.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupChoose": {
+  "message": "Sicherungsordner wählen"
+ },
+ "folderBackupAllow": {
+  "message": "Speichern im Download-Ordner erlauben"
+ },
+ "folderBackupNow": {
+  "message": "Jetzt sichern"
+ },
+ "folderBackupStop": {
+  "message": "Ordner-Sicherungen beenden"
+ },
+ "folderBackupFolder": {
+  "message": "Sicherungsordner: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupLast": {
+  "message": "Letzte Ordner-Sicherung: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupNever": {
+  "message": "Es wurde noch keine Ordner-Sicherung erstellt."
+ },
+ "folderBackupStale": {
+  "message": "Die letzte Ordner-Sicherung ist älter als 7 Tage. Prüfe, ob der Ordner noch verfügbar ist, und drücke dann „$P1$“.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupFailed": {
+  "message": "Ordner-Sicherung fehlgeschlagen: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

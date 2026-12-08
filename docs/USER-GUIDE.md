@@ -39,7 +39,7 @@ Run the doctor command from [INSTALL.md](INSTALL.md), using the config path for 
 
 Click **Save tabs to Raf** in the browser toolbar. Raf saves eligible tabs from all open windows into group files and closes those tabs. The toolbar badge briefly shows the number saved. A notification offers an Undo button.
 
-Tabs pinned before the save starts are skipped. A tab pinned during the save stays open, even if its address was already included in a saved group. **Undo last save** reopens only the tabs Raf closed.
+Tabs pinned before the save starts are skipped, unless you turn on **Settings → General → Include pinned tabs when saving**: then they are saved as pinned, stay open, and reopen pinned. A tab pinned during the save stays open, even if its address was already included in a saved group. **Undo last save** reopens only the tabs Raf closed.
 
 ### Keyboard shortcuts
 
@@ -157,6 +157,8 @@ If the group changes while you edit a saved tab, Raf can report a revision confl
 
 Select groups and choose **Merge**, then enter the merged group's name. Use **Split** on a group to divide it by **Topic**, **Tabs per part (default 12)**, or **Only these positions (comma-separated; empty = fixed-size parts)**. **Lock** prevents accidental removal, movement, or automatic modification; **Unlock** removes that protection. **AI lock** is separate and prevents external AI plans from changing the group.
 
+To reorder the tabs of one group, open its **⋯** menu and choose **Sort tabs: title**, **address** or **date added** (oldest first; tabs without a date go last). A notice with **Undo** appears afterwards and restores the previous order in one step. Locked groups cannot be sorted.
+
 ## 7. Safety
 
 ### Verified writes
@@ -166,6 +168,8 @@ The helper writes to a temporary file, flushes it, reads it back for verificatio
 ### Backups
 
 Raf creates daily backups and backups before risky operations. Open **Backups** from Settings to click **Back up now**, or use **Restore this backup**. Before restoring, Raf backs up the current state. Backups older than 30 days are thinned to one per month.
+
+**Also save to a folder** (Settings → Backups, Browser storage only) writes a separate daily copy of the whole library as `raf-backup-YYYY-MM-DD.json` and keeps the latest 14. Chromium browsers write into the folder you choose; Firefox writes into `Downloads/Raf` after you allow the optional downloads permission. Restore a file with **Import a file**. Raf shows the date of the last folder backup and warns when it is more than 7 days old.
 
 ### Trash
 

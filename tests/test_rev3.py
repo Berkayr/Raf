@@ -283,6 +283,23 @@ class RevisionThreeTests(unittest.TestCase):
         self.assertTrue(next(t for t in self.document(group)['tabs'] if t['id'] == tab['id'])['cleanup_rejected'])
         self.assertEqual(self.raf.run({'op': 'preview_cleanup'})['candidates'], [])
 
+    def test_pinned_state_is_stored_per_tab_and_defaults_off(self):
+        group = self.raf.run({'op': 'create', 'name': 'Pins', 'tabs': [
+            {'title': 'Pinned', 'url': 'https://example.org/p', 'pinned': True},
+            {'title': 'Plain', 'url': 'https://example.org/q', 'pinned': False},
+            {'title': 'Old', 'url': 'https://example.org/o'}]})
+        self.assertEqual([t.get('pinned') for t in self.document(group)['tabs']], [True, False, None])
+        self.assertIs(self.raf.run({'op': 'read_settings'})['include_pinned'], False)
+
+    def test_sort_tabs_refuses_a_locked_group(self):
+        group = self.create('Locked sort', 3, fields={'locked': True})
+        order = [t['id'] for t in reversed(self.document(group)['tabs'])]
+        for author in ('user', 'test-agent'):
+            result = self.raf.run({'op': 'organize', 'author': author,
+                                   'plan': {'ops': [self.op('sort_tabs', group, order=order)]}})
+            self.assertEqual(result['ops'][0]['status'], 'rejected')
+        self.assertNotEqual([t['id'] for t in self.document(group)['tabs']], order)
+
     def test_sort_split_merge_and_locked_source(self):
         first = self.create('A', 3)
         second = self.create('B', 1)

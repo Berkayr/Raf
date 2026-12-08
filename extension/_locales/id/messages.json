@@ -2548,5 +2548,94 @@
  },
  "cleanupByGroup": {
   "message": "Grup tab"
+ },
+ "sortTabsByTitle": {
+  "message": "Urutkan tab: judul"
+ },
+ "sortTabsByAddress": {
+  "message": "Urutkan tab: alamat"
+ },
+ "sortTabsByAdded": {
+  "message": "Urutkan tab: tanggal ditambahkan"
+ },
+ "tabsSorted": {
+  "message": "Tab di “$P1$” telah diurutkan.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tabsAlreadySorted": {
+  "message": "Tab sudah dalam urutan ini."
+ },
+ "settingIncludePinned": {
+  "message": "Sertakan tab yang disematkan saat menyimpan (tetap terbuka)"
+ },
+ "folderBackupTitle": {
+  "message": "Simpan juga ke folder"
+ },
+ "folderBackupHelp": {
+  "message": "Sekali sehari Raf menulis salinan lengkap pustaka Anda ke folder yang dipilih (raf-backup-TANGGAL.json) dan menyimpan 14 yang terbaru. Untuk memulihkan salah satunya, gunakan “$P1$”.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupHelpDownloads": {
+  "message": "Sekali sehari Raf menulis salinan lengkap pustaka Anda ke folder Raf di dalam folder Unduhan (raf-backup-TANGGAL.json) dan menyimpan 14 yang terbaru. Untuk memulihkan salah satunya, gunakan “$P1$”.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupChoose": {
+  "message": "Pilih folder cadangan"
+ },
+ "folderBackupAllow": {
+  "message": "Izinkan menyimpan ke Unduhan"
+ },
+ "folderBackupNow": {
+  "message": "Cadangkan sekarang"
+ },
+ "folderBackupStop": {
+  "message": "Hentikan pencadangan ke folder"
+ },
+ "folderBackupFolder": {
+  "message": "Folder cadangan: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupLast": {
+  "message": "Cadangan folder terakhir: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupNever": {
+  "message": "Belum ada cadangan folder yang dibuat."
+ },
+ "folderBackupStale": {
+  "message": "Cadangan folder terakhir sudah lebih dari 7 hari. Pastikan folder masih tersedia, lalu tekan “$P1$”.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupFailed": {
+  "message": "Pencadangan folder gagal: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

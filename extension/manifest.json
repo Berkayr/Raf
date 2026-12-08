@@ -30,7 +30,8 @@
     "nativeMessaging",
     "bookmarks",
     "readingList",
-    "scripting"
+    "scripting",
+    "downloads"
   ],
   "optional_host_permissions": [
     "https://www.youtube.com/*"

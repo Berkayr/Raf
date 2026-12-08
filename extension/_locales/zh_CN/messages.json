@@ -2548,5 +2548,94 @@
  },
  "cleanupByGroup": {
   "message": "标签页组"
+ },
+ "sortTabsByTitle": {
+  "message": "标签页排序：标题"
+ },
+ "sortTabsByAddress": {
+  "message": "标签页排序：网址"
+ },
+ "sortTabsByAdded": {
+  "message": "标签页排序：添加日期"
+ },
+ "tabsSorted": {
+  "message": "“$P1$”中的标签页已排序。",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tabsAlreadySorted": {
+  "message": "标签页已经是这个顺序。"
+ },
+ "settingIncludePinned": {
+  "message": "保存时包含固定标签页（它们会保持打开）"
+ },
+ "folderBackupTitle": {
+  "message": "同时保存到文件夹"
+ },
+ "folderBackupHelp": {
+  "message": "Raf 每天会把完整的资料库副本写入你选择的文件夹（raf-backup-日期.json），并保留最近 14 个文件。要恢复其中一个，请使用“$P1$”。",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupHelpDownloads": {
+  "message": "Raf 每天会把完整的资料库副本写入“下载”文件夹中的 Raf 文件夹（raf-backup-日期.json），并保留最近 14 个文件。要恢复其中一个，请使用“$P1$”。",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupChoose": {
+  "message": "选择备份文件夹"
+ },
+ "folderBackupAllow": {
+  "message": "允许保存到“下载”文件夹"
+ },
+ "folderBackupNow": {
+  "message": "立即备份"
+ },
+ "folderBackupStop": {
+  "message": "停止文件夹备份"
+ },
+ "folderBackupFolder": {
+  "message": "备份文件夹：$P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupLast": {
+  "message": "最近一次文件夹备份：$P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupNever": {
+  "message": "尚未进行过文件夹备份。"
+ },
+ "folderBackupStale": {
+  "message": "最近一次文件夹备份已超过 7 天。请确认该文件夹仍然可用，然后点击“$P1$”。",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupFailed": {
+  "message": "文件夹备份失败：$P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

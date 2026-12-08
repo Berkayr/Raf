@@ -56,7 +56,7 @@ export async function createLibraryTab(chrome, tab, mode, windowId, options={}, 
       if(single)await focusBrowserTab(chrome,existing);
       return {existing};
     }
-    return {created:await chrome.tabs.create({url,active:foreground,pinned:target==='pinned',
+    return {created:await chrome.tabs.create({url,active:foreground,pinned:target==='pinned'||tab.pinned===true,
       ...(windowId?{windowId}:{})})};
   });
   if(existing)return existing;

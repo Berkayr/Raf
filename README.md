@@ -72,7 +72,7 @@ How to use every feature: **[docs/USER-GUIDE.md](docs/USER-GUIDE.md)**.
   sync Markdown files with a folder you choose (share it between computers with any file sync tool), and every browser can export to JSON.
 - **Fewer open tabs.** One click saves the tabs of every window and closes them. Bring back one
   tab, a whole group or a selection later, as sleeping tabs that load only when you click them.
-  Tabs pinned before the save are skipped, and tabs pinned while it is running stay open.
+  Tabs pinned before the save are skipped, and tabs pinned while it is running stay open. Turn on **Settings → General → Include pinned tabs when saving** to save them too (they are remembered as pinned and stay open).
   **Open tabs** shows the total across normal browser windows and warns above 30 tabs by default.
   Change the threshold or disable the warning in **Settings → General → Open tab warning threshold (0 = off)**. Library exports include this setting.
   The close button checks the displayed page address before closing an open tab.
@@ -138,7 +138,7 @@ Raf has no server, no account, no analytics, and no telemetry.
 - **Where data stays:** By default, inside your browser profile's local storage (IndexedDB and `chrome.storage`). If you switch to the optional local helper, data goes over the browser's native messaging channel only to the helper on your own computer, which writes Markdown files in the local folder you chose. Nothing is sent over the network.
 - **Copying tabs for AI.** A saved group’s **Copy links → AI context** copies its name, tab titles and URLs. It removes URL fragments and common tracking parameters from addresses. Titles, paths and other query values can still reveal private details. **Open tabs → Copy tab list for AI** also includes window and group IDs, tab order, state and last-access times. It strips URL credentials and masks recognized secrets and some identifying text. Set **Settings → AI → Hide from AI** to omit domains from both copies. Review the clipboard text before sharing. An external AI service receives it only when you paste it there yourself.
 - **Export, deletion, and uninstall:** Export groups, folders, and settings as JSON (or visible groups as HTML) at any time. In Browser storage mode, permanently erase all stored data via **Settings > Storage & sync > Delete all data**, and export before uninstalling if you want to keep your library. In Local helper mode, your Markdown files remain in your folder even if you uninstall the extension.
-- **Optional permissions** are requested only when you use the feature: `nativeMessaging` (connecting the local file helper), `bookmarks` and `readingList` (imports), and `scripting` + `https://www.youtube.com/*` (saving the playback timestamp of a YouTube video).
+- **Optional permissions** are requested only when you use the feature: `nativeMessaging` (connecting the local file helper), `bookmarks` and `readingList` (imports), and `scripting` + `https://www.youtube.com/*` (saving the playback timestamp of a YouTube video), and `downloads` (only for **Settings → Backups → Also save to a folder** in browsers that cannot write to a chosen folder, such as Firefox: a daily backup goes to `Downloads/Raf`).
 - The optional helper uses only the Python standard library. The extension has no runtime dependencies and no build step, so what runs in your browser is the exact source code in this repository.
 
 Full details: **[PRIVACY.md](PRIVACY.md)**. Found a security problem? See **[SECURITY.md](SECURITY.md)**.

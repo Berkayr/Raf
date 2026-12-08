@@ -24,6 +24,7 @@ Raf supports two separate local storage modes. Neither mode transmits data over 
 
 - **Browser storage (default for new installations):** Saved groups, tabs, folders, library settings, trash entries, and snapshots are stored locally inside the browser profile using IndexedDB. Consent status, storage mode selection, last export timestamp, language selection, and interface preferences are stored in `chrome.storage.local`. Active live-window bindings for the current browser session are stored in `chrome.storage.session`. Raf requests persistent browser storage (`navigator.storage.persist()`) where supported and uses `unlimitedStorage` so large libraries are not subject to standard extension storage quotas.
 - **Local helper (optional; preserved on upgrades from earlier helper-based installations):** If the user installs the optional local Python helper on the same computer, switches storage mode to the helper, and grants the `nativeMessaging` permission, Raf sends library operations over the browser's local native messaging channel to `raf_host`. The helper writes plain Markdown files, folder metadata, settings, trash files, snapshots, and local ZIP backups inside the local data folder configured by the user.
+- **Independent folder backup (optional, Browser storage only):** If the user turns on **Settings > Backups > Also save to a folder**, Raf writes one JSON copy of the library per day (the same format as **Export**) to the folder the user picked, or to `Downloads/Raf` where the browser cannot write to a chosen folder, and keeps the latest 14 files. The folder handle stays in the browser profile. Nothing is sent over the network; if that folder is synchronized by other software, that software may transmit the files.
 - **Markdown folder sync (optional, Browser storage only):** In browsers that support the File System Access API, the user can choose a folder. Raf writes the groups, folders, and library settings there and reads changed group and folder files back into the library, so the same folder can be shared between computers. The browser asks for permission; Raf reads only that folder. If that folder is synchronized by other software, that software may transmit the files.
 
 Switching between Browser storage and Local helper does not automatically merge or delete either library; each library remains in its own local store unless exported and imported by the user.
@@ -52,6 +53,7 @@ Raf requests optional permissions at runtime only when the user chooses the corr
 - **`bookmarks`:** Requested only when the user clicks to import browser bookmarks in the Import dialog. Used to read `http:`, `https:`, and `file:` bookmark titles and URLs into the local Raf library.
 - **`readingList`:** Requested only when the user clicks to import the browser Reading List in the Import dialog (on browsers that support the Reading List API). Used to copy Reading List titles and URLs into the local Raf library.
 - **`scripting` and `https://www.youtube.com/*`:** Requested only when the user clicks the YouTube permission button under **Settings > Privacy**.
+- **`downloads`:** Requested only when the user turns on **Settings > Backups > Also save to a folder** in a browser that cannot write to a chosen folder (such as Firefox). Used solely to write a daily backup file (`raf-backup-DATE.json`) into a `Raf` folder inside the user's Downloads folder and to delete the oldest of those files. Raf does not read or list any other download.
 
 ## 6. YouTube Playback Position
 
@@ -97,7 +99,7 @@ Both actions write to your system clipboard. Review the text before sharing. An 
 
 - Users can withdraw consent at any time via **Settings > Privacy > Withdraw consent**. Withdrawing consent clears notes for open pages and immediately stops window tracking, live-window synchronization, and automatic snapshot alarms. Existing saved groups remain accessible in the library so the user can still view, export, or delete them, while new tab-saving actions pause until consent is granted again. The Markdown folder copy stops and Raf forgets the folder; files already written stay there.
 - Users can toggle **Automatic window snapshots** off independently under **Settings > Privacy** without withdrawing consent for manual tab saving.
-- Optional permissions (`nativeMessaging`, `bookmarks`, `readingList`, `scripting`, and `https://www.youtube.com/*`) can be revoked at any time in the browser's extension management settings.
+- Optional permissions (`nativeMessaging`, `bookmarks`, `readingList`, `scripting`, `downloads`, and `https://www.youtube.com/*`) can be revoked at any time in the browser's extension management settings.
 
 ## 12. Uninstalling Raf
 

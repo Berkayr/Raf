@@ -10,7 +10,8 @@ import {savedUrl,consumeErrorQuery} from './saved-url.js';
 import {DEFAULT_ALLOWLIST} from './cleanup.js';
 import {parseSiteList,appendDonation,settingsTabs,showDialog} from './settings-dialog.js';
 import {helperTimeMatches,searchedTabs,searchHelperFolders,searchMatcher} from './search-matching.js';
-import {syncMirror,mirrorHandle} from './folder-mirror.js';
+import {syncMirror,mirrorHandle,backupHandle} from './folder-mirror.js';
+import {runFolderBackup,backupStale,exportDocument,STATE_KEY as BACKUP_KEY} from './folder-backup.js';
 import {groupExportFormats,markdownLinks,prepareImport} from './import-export.js';
 import {libraryShortcut} from './library-shortcuts.js';
 import {commandPalette} from './command-palette.js';
@@ -18,6 +19,7 @@ import {savedTabDrop, transferSavedTab} from './saved-tab-drop.js';
 import {filterOpenTabs,agentTabs,updateOpenTabCount,DEFAULT_OPEN_TABS_WARNING_THRESHOLD} from './open-tabs.js';
 import {openTabsReview} from './open-tabs-review.js';
 import {MAX_TEXT_LENGTH} from './plan.js';
+import {sortPlan} from './tab-sort.js';
 
 await initI18n(chrome);
 applyI18n(document);
@@ -199,6 +201,35 @@ async function splitGroup(group){
       topic:topic,clusters}]}});
   await refresh();
 }
+const SORT_LABELS={title:'sortTabsByTitle',address:'sortTabsByAddress',added:'sortTabsByAdded'};
+let sortUndo;
+function showSortNotice(message,undo){
+  sortUndo=undo;
+  $('sortNoticeText').textContent=message;
+  $('sortUndo').hidden=!undo;
+  $('sortNotice').hidden=false;
+}
+// Sorting is one organize step, so a single undo restores the previous order (helper: journal, browser: old order).
+async function sortGroupTabs(group,key){
+  const current=await doc(group);
+  const plan=sortPlan({id:group.id,revision:current.fields.revision},current.tabs,key,LOCALE);
+  if(!plan){showSortNotice(t('tabsAlreadySorted'));return;}
+  const before=current.tabs.map(tab=>tab.id);
+  const result=await ask({op:'organize',author:'user',plan});
+  const failed=result.ops?.find(item=>item.status==='rejected');
+  if(failed)throw Error(failed.error);
+  await refresh();
+  showSortNotice(t('tabsSorted',group.name),async()=>{
+    if(result.journal)await ask({op:'undo_organize',journal:result.journal});
+    else{
+      const latest=await ask({op:'read',id:group.id});
+      await ask({op:'organize',author:'user',plan:{ops:[{op:'sort_tabs',group:group.id,
+        expected_revision:latest.fields.revision,order:before}]}});
+    }
+    await refresh();
+    $('sortNotice').hidden=true;
+  });
+}
 function editFields(title, fields, confirmLabel=t('save'), save) {
   return new Promise(resolve => {
     const dialog = $('editDialog');
@@ -370,6 +401,7 @@ const menuButton = items => {
     item.className='menuitem';
     item.setAttribute('role','menuitem');
     if(opts?.ai)aiTool(item);
+    if(opts?.disabled)item.disabled=true;
     menu.append(item);
   }
   const toggle=iconButton('⋯',t('moreOptions'),()=>{
@@ -1307,6 +1339,7 @@ function render(incremental = false, changed = new Set(), revealGroupId = null) 
             part:answer[1]&&answer[2]?{order:Number(answer[1]),total:Number(answer[2])}:null});
         }],
         [t('split')+'…',()=>splitGroup(group)],
+        ...Object.entries(SORT_LABELS).map(([key,label])=>[t(label),()=>sortGroupTabs(group,key),{disabled:group.locked}]),
         [t('moveToFolder'),async()=>{const result=await editFields(t('moveToFolder'),[{label:t('folder'),
           value:group.folder||'',options:[['',t('root')],...state.folders.map(f=>[f.id,f.name])]}]);
           if(result)return change(group,{folder:result[0]||null});}],
@@ -2242,12 +2275,13 @@ async function initializeLibrary(){
   const targetId=location.hash.slice(1);
   if(/^[0-9A-HJKMNP-TV-Z]{26}$/.test(targetId))revealSavedGroup(state.groups.find(group=>group.id===targetId));
   if(mirrorAllowed())runMirror(false).catch(report);
+  runLibraryBackup(false).catch(()=>{});
 }
 
 async function exportData(){
   const {files}=await ask({op:'export_library'});
   const date=new Date().toISOString().slice(0,10);
-  download(`raf-export-${date}.json`,JSON.stringify({format:'raf-export',version:1,files}),'application/json');
+  download(`raf-export-${date}.json`,exportDocument(files),'application/json');
   await message('export-complete');
   storageState.lastExport=new Date().toISOString();
   syncStorageSettings();
@@ -2344,6 +2378,85 @@ function createMirrorSettings(){
   box.append(text('h3',t('mirrorTitle')),text('p',t('mirrorHelp'),'meta'),actions,status);
   return box;
 }
+// Independent daily backup (see folder-backup.js): a folder in Chromium, Downloads/Raf in Firefox.
+const downloadsPerm={permissions:['downloads']};
+const folderBackupKind=()=>typeof window.showDirectoryPicker==='function'?'folder':'downloads';
+const backupAllowed=()=>storageState.permitted&&storageState.storageMode==='browser';
+const readBackupState=async()=>(await chrome.storage.local.get(BACKUP_KEY))[BACKUP_KEY]||null;
+async function runLibraryBackup(force=false){
+  if(!backupAllowed())return;
+  const state=await readBackupState();
+  if(!state?.enabled)return;
+  const downloads=state.kind==='downloads'&&await chrome.permissions.contains(downloadsPerm)?chrome.downloads:null;
+  try{
+    await runFolderBackup({storage:chrome.storage.local,getDir:()=>backupHandle.get(),downloads,force,
+      exportFiles:async()=>(await ask({op:'export_library'})).files});
+  }finally{await syncFolderBackup();}
+}
+async function syncFolderBackup(){
+  const box=$('folderBackup');
+  if(!box)return;
+  box.hidden=!backupAllowed();
+  const state=await readBackupState();
+  const enabled=Boolean(state?.enabled);
+  const dir=enabled&&state.kind==='folder'?await backupHandle.get().catch(()=>null):null;
+  const granted=Boolean(dir&&await dir.queryPermission({mode:'readwrite'})==='granted');
+  const kind=enabled?state.kind:folderBackupKind();
+  $('folderBackupHelp').textContent=t(kind==='folder'?'folderBackupHelp':'folderBackupHelpDownloads',t('importData'));
+  $('folderBackupChoose').hidden=enabled||kind!=='folder';
+  $('folderBackupAllow').hidden=enabled||kind!=='downloads';
+  $('folderBackupReconnect').hidden=!(enabled&&kind==='folder'&&dir&&!granted);
+  $('folderBackupNow').hidden=!enabled;
+  $('folderBackupStop').hidden=!enabled;
+  const lines=[];
+  if(enabled&&kind==='folder'&&dir)lines.push(t('folderBackupFolder',dir.name));
+  if(enabled)lines.push(state.last?t('folderBackupLast',new Date(state.last).toLocaleString(LOCALE)):t('folderBackupNever'));
+  if(enabled&&state.error)lines.push(state.error==='backupPermission'?t('permissionDenied'):t('folderBackupFailed',state.error));
+  const stale=backupAllowed()&&backupStale(state);
+  if(stale)lines.push(t('folderBackupStale',t('folderBackupNow')));
+  $('folderBackupStatus').textContent=lines.join(' ');
+  $('backupNoticeText').textContent=stale?t('folderBackupStale',t('folderBackupNow')):'';
+  $('backupNotice').hidden=!stale||backupNoticeDismissed;
+}
+let backupNoticeDismissed=false;
+async function enableFolderBackup(kind){
+  await chrome.storage.local.set({[BACKUP_KEY]:{enabled:true,kind,enabledAt:new Date().toISOString(),last:null,error:null}});
+  await runLibraryBackup(false);
+}
+async function stopFolderBackup(){
+  await chrome.storage.local.remove(BACKUP_KEY);
+  await backupHandle.clear().catch(()=>{});
+  await syncFolderBackup();
+}
+function createFolderBackupSettings(){
+  const box=text('section','','settings-section');box.id='folderBackup';
+  const actions=text('div','','settings-inline-actions');
+  const add=(id,label,run)=>{const item=button(t(label),run);item.id=id;item.hidden=true;actions.append(item);};
+  add('folderBackupChoose','folderBackupChoose',async()=>{
+    let dir;
+    try{dir=await window.showDirectoryPicker({id:'raf-backup',mode:'readwrite'});}
+    catch(error){if(error?.name==='AbortError')return;throw error;}
+    if(await dir.requestPermission({mode:'readwrite'})!=='granted')throw Error(t('permissionDenied'));
+    await backupHandle.set(dir);
+    await enableFolderBackup('folder');
+  });
+  add('folderBackupAllow','folderBackupAllow',async()=>{
+    // The permission request must be the first awaited call so it stays inside the click gesture.
+    if(!await chrome.permissions.request(downloadsPerm))throw Error(t('permissionDenied'));
+    await enableFolderBackup('downloads');
+  });
+  add('folderBackupReconnect','mirrorReconnect',async()=>{
+    const dir=await backupHandle.get();
+    if(dir&&await dir.requestPermission({mode:'readwrite'})==='granted')await runLibraryBackup(true);
+    await syncFolderBackup();
+  });
+  add('folderBackupNow','folderBackupNow',()=>runLibraryBackup(true));
+  add('folderBackupStop','folderBackupStop',stopFolderBackup);
+  const help=text('p','','meta');help.id='folderBackupHelp';
+  const status=text('p');status.id='folderBackupStatus';status.setAttribute('role','status');
+  box.append(text('h3',t('folderBackupTitle')),help,actions,status);
+  return box;
+}
 function openImport(){
   clearDialogError($('importDialog'));
   showDialog($('importDialog'));
@@ -2352,6 +2465,7 @@ async function deleteBrowserData(){
   const result=await editFields(t('deleteAllData'),[{label:t('typeDelete'),pattern:'DELETE'}],t('deleteAllData'));
   if(result?.[0]!=='DELETE')return;
   await stopMirror();
+  await stopFolderBackup();
   await mirrorHandle.reset();
   await ask({op:'delete_all_data',confirmation:result[0]});
   $('settingsDialog').close();
@@ -2380,7 +2494,7 @@ function setupStorageSettings(){
     ai:'settingsAi',backups:'backups',privacy:'settingsPrivacy',advanced:'settingsAdvanced'
   },t);
   const panels=settingsNav.panels;
-  moveSettings(panels.general,['settingLanguage','settingLegacy','settingOpenAfterSave','settingTabDate',
+  moveSettings(panels.general,['settingLanguage','settingLegacy','settingOpenAfterSave','settingTabDate','settingIncludePinned',
     'settingAddress','settingDuplicate','settingTitle','settingColorMeanings']);
   const agentNames=text('input');agentNames.id='agentTabGroups';agentNames.type='text';
   panels.general.append(labeledControl('agentTabGroupsRow',t('agentTabGroups'),agentNames));
@@ -2433,7 +2547,7 @@ function setupStorageSettings(){
     dataActions,text('p',t('exportScope'),'meta'),reminder,createMirrorSettings(),browserData);
 
   const backups=button(t('backups'),()=>{dialog.close();state.view='backups';render();});
-  panels.backups.append(backups);
+  panels.backups.append(backups,createFolderBackupSettings());
   const check=document.createElement('input');check.type='checkbox';check.setAttribute('role','switch');check.id='automaticSnapshots';
   check.addEventListener('change',()=>message('set-consent',{snapshots:check.checked}).catch(error=>{
     check.checked=!check.checked;report(error);
@@ -2500,6 +2614,7 @@ function syncStorageSettings(){
   const helperAiToggle=$('aiToolsToggle');
   if(helperAiToggle)helperAiToggle.closest('label').hidden=browser;
   syncMirrorSettings().catch(report);
+  syncFolderBackup().catch(report);
   if(browser&&['ai_locked','journals','suggestions'].includes(state.view))state.view='all';
   syncAiTools();
 }
@@ -2701,6 +2816,7 @@ $('undo').addEventListener('click',guarded(async()=>{
 function openSettings(category){
   const s=state.settings;
   $('settingTracking').checked=!!s.clean_tracking;
+  $('settingIncludePinned').checked=s.include_pinned===true;
   $('agentTabGroups').value=s.agent_tab_groups??'Claude, Codex, Gemini, Agent';
   const tabThreshold=$('settingOpenTabsWarningThreshold');
   tabThreshold.value=tabThreshold.defaultValue=String(openTabsThreshold());
@@ -2769,6 +2885,7 @@ async function saveSettings(){
     open_limit:$('settingLimit').value
   });
   const settings={...state.settings,clean_tracking:$('settingTracking').checked,
+    include_pinned:$('settingIncludePinned').checked,
     show_legacy_marks:$('settingLegacy').checked,
     open_library_after_save:$('settingOpenAfterSave').checked,
     show_tab_date:$('settingTabDate').checked,
@@ -2823,6 +2940,10 @@ $('exportJsonMenu').addEventListener('click',guarded(()=>{
   closeMenus(true);
   $('exportData').click();
 }));
+$('backupNoticeNow').addEventListener('click',guarded(()=>runLibraryBackup(true)));
+$('dismissBackupNotice').addEventListener('click',()=>{backupNoticeDismissed=true;$('backupNotice').hidden=true;});
+$('sortUndo').addEventListener('click',guarded(()=>sortUndo?.()));
+$('dismissSortNotice').addEventListener('click',()=>{$('sortNotice').hidden=true;});
 $('dismissExportReminder').addEventListener('click',()=>{
   exportReminderDismissed=true;
   syncExportReminder();
@@ -2965,6 +3086,7 @@ initializeLibrary().catch(error=>{
 chrome.storage.onChanged?.addListener((changes,area)=>{
   if(area!=='local')return;
   if(changes.storageMode){location.reload();return;}
+  if(changes[BACKUP_KEY]){syncFolderBackup().catch(()=>{});}
   if(changes.lastExport){
     storageState.lastExport=changes.lastExport.newValue;
     syncExportReminder();
