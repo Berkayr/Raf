@@ -658,7 +658,10 @@
   "message": "Impor"
  },
  "importHelp": {
-  "message": "Pilih ekspor JSON dari Raf, Session Buddy, atau Toby, atau file teks OneTab. Bisa juga menempelkan hasil ekspor, mengimpor bookmark, atau mengimpor daftar bacaan."
+  "message": "Pilih ekspor JSON dari Raf, Session Buddy, Tab Session Manager, atau Toby, atau file teks OneTab. Bisa juga menempelkan hasil ekspor, mengimpor bookmark, atau mengimpor daftar bacaan."
+ },
+ "importSkippedTsm": {
+  "message": "Tidak diimpor: riwayat tab, favicon, ukuran dan posisi jendela, tag sesi."
  },
  "errImportFileLimit": {
   "message": "File impor dibatasi 10 MB per file dan 100 MB secara total."

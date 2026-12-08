@@ -658,7 +658,10 @@
   "message": "インポート"
  },
  "importHelp": {
-  "message": "Raf、Session Buddy、Toby の JSON エクスポート、または OneTab のテキストファイルを選択してください。エクスポートの貼り付け、ブックマークやリーディングリストのインポートもできます。"
+  "message": "Raf、Session Buddy、Tab Session Manager、Toby の JSON エクスポート、または OneTab のテキストファイルを選択してください。エクスポートの貼り付け、ブックマークやリーディングリストのインポートもできます。"
+ },
+ "importSkippedTsm": {
+  "message": "インポートされない項目：タブの履歴、ファビコン、ウィンドウのサイズと位置、セッションのタグ。"
  },
  "errImportFileLimit": {
   "message": "インポートできるファイルは 1 件あたり 10 MB、合計 100 MB までです。"

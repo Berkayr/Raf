@@ -658,7 +658,10 @@
   "message": "Importuj"
  },
  "importHelp": {
-  "message": "Wybierz eksport JSON z Raf, Session Buddy lub Toby albo plik tekstowy OneTab. Możesz też wkleić eksport, zaimportować zakładki lub listę czytelniczą."
+  "message": "Wybierz eksport JSON z Raf, Session Buddy, Tab Session Manager lub Toby albo plik tekstowy OneTab. Możesz też wkleić eksport, zaimportować zakładki lub listę czytelniczą."
+ },
+ "importSkippedTsm": {
+  "message": "Nie zostanie zaimportowane: historia kart, favikony, rozmiar i położenie okien, tagi sesji."
  },
  "errImportFileLimit": {
   "message": "Pliki importu są ograniczone do 10 MB na plik i 100 MB łącznie."

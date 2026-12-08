@@ -837,3 +837,52 @@ test('external import files make dangerous addresses inert before reaching the h
   assert.doesNotMatch(text, /\]\(javascript:/i);
   assert.match(text, /https:\/\/example\.com/);
 });
+
+// Shape follows Tab Session Manager's saveCurrentSession() (src/background/save.js) and export.js.
+const tsmSession = (extra = {}) => ({
+  windows: {
+    '101': {
+      '7': {id: 7, index: 1, windowId: 101, groupId: 55, pinned: false, title: 'Second', url: 'https://example.test/two',
+        favIconUrl: 'https://example.test/f.ico', incognito: false, sessionHistory: [{url: 'https://old.test'}]},
+      '6': {id: 6, index: 0, windowId: 101, groupId: -1, pinned: true, title: 'Pinned', url: 'https://example.test/one'},
+      '8': {id: 8, index: 2, windowId: 101, groupId: -1, title: '', url: 'javascript:alert(1)'},
+      '9': {id: 9, index: 3, windowId: 101, groupId: -1, title: 'No URL'}
+    },
+    '202': {'12': {id: 12, index: 0, windowId: 202, groupId: 55, title: 'Other window', url: 'https://example.test/three'}}
+  },
+  windowsNumber: 2, windowsInfo: {'101': {id: 101, type: 'normal'}, '202': {id: 202, type: 'normal'}},
+  tabsNumber: 5, name: 'Research', date: 1706958733000, lastEditedTime: 1707000000000, tag: ['work'],
+  sessionStartTime: 1706950000000, id: 'b2f5', tabGroups: [{id: 55, windowId: 101, title: 'Papers', color: 'blue', collapsed: true}],
+  ...extra
+});
+
+test('Tab Session Manager sessions keep window and tab order, pinned state, groups and dates', () => {
+  const prepared = prepareImport(JSON.stringify([tsmSession(), tsmSession({name: '', date: '2024-02-03T11:12:13Z', tabGroups: undefined})]));
+  assert.equal(prepared.op, 'import_external');
+  assert.equal(prepared.group_count, 2);
+  assert.equal(prepared.tab_count, 8);
+  assert.equal(prepared.skipped, t('importSkippedTsm'));
+  const docs = [...importFiles(prepared.files).groups.values()];
+  const [first, second] = docs;
+  assert.equal(first.fields.name, 'Research');
+  assert.equal(first.fields.created, '2024-02-03T11:12:13.000Z');
+  assert.equal(first.fields.updated, '2024-02-03T22:40:00.000Z');
+  assert.deepEqual(first.tabs.map(tab => [tab.url, tab.title, tab.source_order, tab.source_window]), [
+    ['https://example.test/one', 'Pinned', 0, 0], ['https://example.test/two', 'Second', 1, 0],
+    ['about:invalid', 'javascript:alert(1)', 2, 0], ['https://example.test/three', 'Other window', 3, 1]]);
+  assert.equal(first.tabs[0].pinned, true);
+  assert.equal(first.tabs[0].tab_group, undefined);
+  assert.deepEqual(first.tabs[1].tab_group, {name: 'Papers', color: 'blue', collapsed: true});
+  assert.equal(first.tabs[3].tab_group, undefined); // group 55 belongs to window 101, not 202
+  assert.equal(second.fields.name, 'Tab Session Manager 2024-02-03');
+  assert.equal(second.tabs[1].tab_group, undefined);
+});
+
+test('Tab Session Manager detection needs its session keys and does not capture other JSON', () => {
+  assert.throws(() => prepareImport('[]'), {message: t('errNothingToImport')});
+  assert.throws(() => prepareImport(JSON.stringify([{windows: {}, name: 'x'}])), {message: t('errNothingToImport')});
+  assert.throws(() => prepareImport(JSON.stringify([tsmSession({windows: {'1': {'2': {url: ''}}}})])),
+    {message: t('errNothingToImport')});
+  assert.equal(prepareImport(JSON.stringify({sessions: [{name: 'SB', windows: [{tabs: [alpha]}]}]})).op, 'import_external');
+  assert.equal(prepareImport(JSON.stringify({sessions: [{name: 'SB', windows: [{tabs: [alpha]}]}]})).skipped, undefined);
+});

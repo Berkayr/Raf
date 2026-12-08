@@ -658,7 +658,10 @@
   "message": "Importieren"
  },
  "importHelp": {
-  "message": "Wähle einen JSON-Export von Raf, Session Buddy oder Toby oder eine OneTab-Textdatei. Du kannst auch den Export einfügen, Lesezeichen oder deine Leseliste importieren."
+  "message": "Wähle einen JSON-Export von Raf, Session Buddy, Tab Session Manager oder Toby oder eine OneTab-Textdatei. Du kannst auch den Export einfügen, Lesezeichen oder deine Leseliste importieren."
+ },
+ "importSkippedTsm": {
+  "message": "Nicht importiert: Tab-Verlauf, Favicons, Fenstergröße und -position, Sitzungs-Tags."
  },
  "errImportFileLimit": {
   "message": "Importdateien sind auf 10 MB pro Datei und 100 MB insgesamt begrenzt."

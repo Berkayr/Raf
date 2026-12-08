@@ -109,9 +109,9 @@ Press **/** to focus search and **Esc** to clear it and leave the search box. In
 
 ### Import saved tabs
 
-Choose **Import** from the library menu, select a file or paste the export, and choose **Preview** and then **Import**. Raf recognizes Raf JSON, OneTab text, Session Buddy v3 and v4 JSON, and Toby JSON by their contents. The dialog also offers **Bookmarks** and **Reading list**.
+Choose **Import** from the library menu, select a file or paste the export, and choose **Preview** and then **Import**. Raf recognizes Raf JSON, OneTab text, Session Buddy v3 and v4 JSON, Tab Session Manager JSON, and Toby JSON by their contents. The dialog also offers **Bookmarks** and **Reading list**.
 
-Session Buddy sessions and collections become Raf groups. Tabs from multiple windows stay in source order in the same group. Each Toby list becomes a group, with custom card titles taking precedence when present. Both browser storage and the local helper support these imports.
+Session Buddy sessions and collections become Raf groups. Tabs from multiple windows stay in source order in the same group. Each Tab Session Manager session becomes a group named after the session, with its windows and tabs in source order, pinned tabs marked pinned, and browser tab groups kept as each tab's group name and color; tab history, favicons, window size and position, and session tags are not imported, and the preview says so. Each Toby list becomes a group, with custom card titles taking precedence when present. Both browser storage and the local helper support these imports.
 
 Press **Ctrl+K** or **Cmd+K** to open **Commands** and search commands or groups. Press **/** outside a text field to focus the search box.
 

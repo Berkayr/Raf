@@ -658,7 +658,10 @@
   "message": "Import"
  },
  "importHelp": {
-  "message": "Choose a Raf, Session Buddy, or Toby JSON export, or a OneTab text file. You can also paste the export, import bookmarks, or import your reading list."
+  "message": "Choose a Raf, Session Buddy, Tab Session Manager, or Toby JSON export, or a OneTab text file. You can also paste the export, import bookmarks, or import your reading list."
+ },
+ "importSkippedTsm": {
+  "message": "Not imported: tab history, favicons, window size and position, session tags."
  },
  "errImportFileLimit": {
   "message": "Import files are limited to 10 MB per file and 100 MB in total."

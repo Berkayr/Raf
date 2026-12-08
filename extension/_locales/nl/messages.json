@@ -658,7 +658,10 @@
   "message": "Importeren"
  },
  "importHelp": {
-  "message": "Kies een JSON-export van Raf, Session Buddy of Toby, of een OneTab-tekstbestand. Je kunt ook de export plakken, bladwijzers importeren of je leeslijst importeren."
+  "message": "Kies een JSON-export van Raf, Session Buddy, Tab Session Manager of Toby, of een OneTab-tekstbestand. Je kunt ook de export plakken, bladwijzers importeren of je leeslijst importeren."
+ },
+ "importSkippedTsm": {
+  "message": "Niet geïmporteerd: tabgeschiedenis, favicons, venstergrootte en -positie, sessietags."
  },
  "errImportFileLimit": {
   "message": "Importbestanden mogen maximaal 10 MB per bestand en 100 MB in totaal zijn."

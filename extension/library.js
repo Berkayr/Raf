@@ -2846,12 +2846,12 @@ $('importText').addEventListener('input',()=>{
 $('previewButton').addEventListener('click',guarded(async()=>{
   const value=$('importText').value;
   const prepared=prepareImport(value);
-  const {group_count,tab_count,...request}=prepared;
+  const {group_count,tab_count,skipped,...request}=prepared;
   let summary;
   if(request.op==='import_library'){
     summary=t('rafExportReady');
   }else if(request.op==='import_external'){
-    summary=[tp('nGroups',group_count),tp('nTabs',tab_count)].join(', ');
+    summary=[tp('nGroups',group_count),tp('nTabs',tab_count)].join(', ')+(skipped?'. '+skipped:'');
   }else{
     const result=await ask({op:'preview_onetab',text:value});
     if($('importText').value!==value)return;

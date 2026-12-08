@@ -27,6 +27,51 @@ function sessionTabs(group) {
     firstText(item?.url) ? [item] : tabs(item));
 }
 
+// Tab Session Manager exports a JSON array of sessions: {name, date, tag, windows: {windowId: {tabId: tab}},
+// windowsInfo, tabsNumber, sessionStartTime, tabGroups?: [{id, windowId, title, color, collapsed}]}.
+// Detection mirrors the extension's own import check (src/options/components/ImportSessionsComponent.js).
+const TSM_KEYS = ['windows', 'tabsNumber', 'name', 'date', 'tag', 'sessionStartTime'];
+const isTabSessionManager = data => Array.isArray(data) && data.length > 0 && data.every(session =>
+  session && typeof session === 'object' && !Array.isArray(session) && TSM_KEYS.every(key => key in session) &&
+  session.windows && typeof session.windows === 'object');
+
+function tsmTabs(session, source, nextOrder) {
+  const groups = new Map(list(session.tabGroups).filter(group => group && typeof group === 'object')
+    .map(group => [`${group.windowId}:${group.id}`, group]));
+  const added = createdDate(session);
+  return Object.entries(session.windows).flatMap(([windowId, window], index) =>
+    Object.values(window && typeof window === 'object' ? window : {})
+      .filter(tab => tab && typeof tab === 'object').sort((a, b) => (a.index ?? 0) - (b.index ?? 0))
+      .flatMap(tab => {
+        const url = firstText(tab.url)?.trim();
+        if (!url) return [];
+        const group = tab.groupId > 0 ? groups.get(`${tab.windowId ?? windowId}:${tab.groupId}`) : null;
+        const order = nextOrder();
+        return [{url, title: firstText(tab.title) || url, added, source, source_order: order,
+          source_order_source: source, source_window: index, ...(tab.pinned ? {pinned: true} : {}),
+          ...(group ? {tab_group: {name: String(group.title ?? ''), color: firstText(group.color) || 'grey',
+            collapsed: group.collapsed === true}} : {})}];
+      }));
+}
+
+function prepareTabSessionManager(sessions, value) {
+  if (value.length > FILE_LIMIT || new TextEncoder().encode(value).length > FILE_LIMIT)
+    throw Error(t('errImportFileLimit'));
+  const source = 'tsm-import';
+  let sourceOrder = 0;
+  const normalized = sessions.map(session => {
+    const created = date(session.date);
+    const label = firstText(session.name)?.trim() ||
+      `Tab Session Manager${created ? ' ' + created.slice(0, 10) : ''}`;
+    return {name: label, tabs: tsmTabs(session, source, () => sourceOrder++), created,
+      updated: date(session.lastEditedTime)};
+  }).filter(group => group.tabs.length);
+  if (!normalized.length) throw Error(t('errNothingToImport'));
+  return {op: 'import_external', files: externalImportFiles(normalized, source, 'Tab Session Manager',
+    t('errImportFileLimit')), group_count: normalized.length, tab_count: sourceOrder,
+    skipped: t('importSkippedTsm')};
+}
+
 export function prepareImport(value) {
   if (!value.trim()) throw Error(t('errNothingToImport'));
   if (!/^[{\[]/.test(value.trimStart())) return {op: 'import_onetab', text: value};
@@ -38,6 +83,8 @@ export function prepareImport(value) {
       throw Error(t('invalidRafExport'));
     return {op: 'import_library', files: data.files};
   }
+
+  if (isTabSessionManager(data)) return prepareTabSessionManager(data, value);
 
   const toby = Array.isArray(data?.lists);
   const groups = toby ? data.lists : firstList(data?.collections, data?.sessions);

@@ -658,7 +658,10 @@
   "message": "가져오기"
  },
  "importHelp": {
-  "message": "Raf, Session Buddy, Toby JSON 내보내기 파일이나 OneTab 텍스트 파일을 선택하세요. 내보낸 내용을 붙여넣거나 북마크 또는 읽기 목록을 가져올 수도 있습니다."
+  "message": "Raf, Session Buddy, Tab Session Manager, Toby JSON 내보내기 파일이나 OneTab 텍스트 파일을 선택하세요. 내보낸 내용을 붙여넣거나 북마크 또는 읽기 목록을 가져올 수도 있습니다."
+ },
+ "importSkippedTsm": {
+  "message": "가져오지 않는 항목: 탭 기록, 파비콘, 창 크기와 위치, 세션 태그."
  },
  "errImportFileLimit": {
   "message": "가져오기 파일은 파일당 10MB, 전체 100MB로 제한됩니다."

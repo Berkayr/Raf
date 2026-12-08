@@ -658,7 +658,10 @@
   "message": "导入"
  },
  "importHelp": {
-  "message": "请选择 Raf、Session Buddy 或 Toby 的 JSON 导出文件，或 OneTab 文本文件。您也可以粘贴导出内容，或导入书签或阅读清单。"
+  "message": "请选择 Raf、Session Buddy、Tab Session Manager 或 Toby 的 JSON 导出文件，或 OneTab 文本文件。您也可以粘贴导出内容，或导入书签或阅读清单。"
+ },
+ "importSkippedTsm": {
+  "message": "不会导入：标签页历史记录、网站图标、窗口大小和位置、会话标签。"
  },
  "errImportFileLimit": {
   "message": "导入上限为每个文件 10 MB，总计 100 MB。"

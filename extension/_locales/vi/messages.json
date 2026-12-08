@@ -658,7 +658,10 @@
   "message": "Nhập"
  },
  "importHelp": {
-  "message": "Chọn tệp JSON xuất từ Raf, Session Buddy hoặc Toby, hay tệp văn bản của OneTab. Bạn cũng có thể dán nội dung đã xuất, nhập dấu trang hoặc nhập danh sách đọc."
+  "message": "Chọn tệp JSON xuất từ Raf, Session Buddy, Tab Session Manager hoặc Toby, hay tệp văn bản của OneTab. Bạn cũng có thể dán nội dung đã xuất, nhập dấu trang hoặc nhập danh sách đọc."
+ },
+ "importSkippedTsm": {
+  "message": "Không được nhập: lịch sử tab, favicon, kích thước và vị trí cửa sổ, thẻ phiên."
  },
  "errImportFileLimit": {
   "message": "Mỗi tệp nhập tối đa 10 MB và tổng cộng tối đa 100 MB."
