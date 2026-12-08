@@ -127,6 +127,10 @@ When opening multiple tabs above the **Confirmation threshold** (default 8), Raf
 
 You can attach a group to a browser window with **Link live to a window**. Changes to that window's tabs are reflected in the linked group. Choose **Stop live link** to unlink it. A link ends when its browser window closes.
 
+### Switch this window to a group
+
+Open a group's **More options** menu and choose **Switch this window to this group** (also in the command palette, `Ctrl+K`, as **Switch this window to: …**). Raf first saves the current window's tabs: back into the group the window is linked to, or into a new group if the window isn't linked or that group is **Locked**. It then opens the chosen group's tabs as sleeping tabs in the same window, closes the old tabs, and links the window live to the chosen group. Pinned tabs and browser pages (for example Settings) stay where they are, whatever **Include pinned tabs when saving** is set to. A locked group can be opened this way, but is never written to. The switch isn't available in private windows. Use **Undo last save** to bring the closed tabs back and drop the link; the sleeping tabs it opened are closed if you haven't touched them. The link still ends when the window closes.
+
 ## 6. Organising
 
 Select two or more saved groups and choose **Merge**. Raf keeps each tab in the merged group, including copies from a source group restored from **Trash**. Each copy keeps its own note and can be edited separately.

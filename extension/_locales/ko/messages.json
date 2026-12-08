@@ -793,6 +793,31 @@
  "liveWindow": {
   "message": "실시간 창"
  },
+ "switchWindow": {
+  "message": "이 창을 이 그룹으로 전환"
+ },
+ "paletteSwitch": {
+  "message": "이 창 전환: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "switchDone": {
+  "message": "창을 “$P1$”(으)로 전환했습니다.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errSwitchSame": {
+  "message": "이 창은 이미 해당 그룹에 연결되어 있습니다."
+ },
+ "errSwitchPrivate": {
+  "message": "시크릿 창은 전환할 수 없습니다."
+ },
  "loading": {
   "message": "불러오는 중…"
  },

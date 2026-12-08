@@ -793,6 +793,31 @@
  "liveWindow": {
   "message": "Jendela langsung"
  },
+ "switchWindow": {
+  "message": "Alihkan jendela ini ke grup ini"
+ },
+ "paletteSwitch": {
+  "message": "Alihkan jendela ini ke: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "switchDone": {
+  "message": "Jendela dialihkan ke “$P1$”.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errSwitchSame": {
+  "message": "Jendela ini sudah tertaut ke grup tersebut."
+ },
+ "errSwitchPrivate": {
+  "message": "Jendela pribadi tidak dapat dialihkan."
+ },
  "loading": {
   "message": "Memuat…"
  },

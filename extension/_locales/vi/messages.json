@@ -793,6 +793,31 @@
  "liveWindow": {
   "message": "Cửa sổ trực tiếp"
  },
+ "switchWindow": {
+  "message": "Chuyển cửa sổ này sang nhóm này"
+ },
+ "paletteSwitch": {
+  "message": "Chuyển cửa sổ này sang: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "switchDone": {
+  "message": "Đã chuyển cửa sổ sang “$P1$”.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errSwitchSame": {
+  "message": "Cửa sổ này đã được liên kết với nhóm đó."
+ },
+ "errSwitchPrivate": {
+  "message": "Không thể chuyển cửa sổ riêng tư."
+ },
  "loading": {
   "message": "Đang tải…"
  },

@@ -793,6 +793,31 @@
  "liveWindow": {
   "message": "Связанное окно"
  },
+ "switchWindow": {
+  "message": "Переключить это окно на эту группу"
+ },
+ "paletteSwitch": {
+  "message": "Переключить это окно на: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "switchDone": {
+  "message": "Окно переключено на «$P1$».",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errSwitchSame": {
+  "message": "Это окно уже связано с этой группой."
+ },
+ "errSwitchPrivate": {
+  "message": "Приватные окна переключать нельзя."
+ },
  "loading": {
   "message": "Загрузка…"
  },

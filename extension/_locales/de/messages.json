@@ -793,6 +793,31 @@
  "liveWindow": {
   "message": "Live-Fenster"
  },
+ "switchWindow": {
+  "message": "Dieses Fenster auf diese Gruppe umschalten"
+ },
+ "paletteSwitch": {
+  "message": "Dieses Fenster umschalten auf: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "switchDone": {
+  "message": "Fenster auf „$P1$“ umgeschaltet.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errSwitchSame": {
+  "message": "Dieses Fenster ist bereits mit dieser Gruppe verknüpft."
+ },
+ "errSwitchPrivate": {
+  "message": "Private Fenster können nicht umgeschaltet werden."
+ },
  "loading": {
   "message": "Wird geladen …"
  },

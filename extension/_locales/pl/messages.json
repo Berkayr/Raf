@@ -793,6 +793,31 @@
  "liveWindow": {
   "message": "Okno na żywo"
  },
+ "switchWindow": {
+  "message": "Przełącz to okno na tę grupę"
+ },
+ "paletteSwitch": {
+  "message": "Przełącz to okno na: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "switchDone": {
+  "message": "Okno przełączono na „$P1$”.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errSwitchSame": {
+  "message": "To okno jest już powiązane z tą grupą."
+ },
+ "errSwitchPrivate": {
+  "message": "Okien prywatnych nie można przełączać."
+ },
  "loading": {
   "message": "Ładowanie…"
  },

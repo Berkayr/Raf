@@ -793,6 +793,31 @@
  "liveWindow": {
   "message": "Fenêtre en direct"
  },
+ "switchWindow": {
+  "message": "Basculer cette fenêtre vers ce groupe"
+ },
+ "paletteSwitch": {
+  "message": "Basculer cette fenêtre vers : $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "switchDone": {
+  "message": "Fenêtre basculée vers « $P1$ ».",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errSwitchSame": {
+  "message": "Cette fenêtre est déjà liée à ce groupe."
+ },
+ "errSwitchPrivate": {
+  "message": "Les fenêtres privées ne peuvent pas être basculées."
+ },
  "loading": {
   "message": "Chargement…"
  },

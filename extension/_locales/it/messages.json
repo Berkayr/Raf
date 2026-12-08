@@ -793,6 +793,31 @@
  "liveWindow": {
   "message": "Finestra collegata"
  },
+ "switchWindow": {
+  "message": "Passa questa finestra a questo gruppo"
+ },
+ "paletteSwitch": {
+  "message": "Passa questa finestra a: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "switchDone": {
+  "message": "Finestra passata a «$P1$».",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errSwitchSame": {
+  "message": "Questa finestra è già collegata a quel gruppo."
+ },
+ "errSwitchPrivate": {
+  "message": "Le finestre private non possono essere cambiate."
+ },
  "loading": {
   "message": "Caricamento…"
  },

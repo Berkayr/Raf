@@ -793,6 +793,31 @@
  "liveWindow": {
   "message": "Ventana en vivo"
  },
+ "switchWindow": {
+  "message": "Cambiar esta ventana a este grupo"
+ },
+ "paletteSwitch": {
+  "message": "Cambiar esta ventana a: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "switchDone": {
+  "message": "Ventana cambiada a «$P1$».",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errSwitchSame": {
+  "message": "Esta ventana ya está vinculada a ese grupo."
+ },
+ "errSwitchPrivate": {
+  "message": "Las ventanas privadas no se pueden cambiar."
+ },
  "loading": {
   "message": "Cargando…"
  },

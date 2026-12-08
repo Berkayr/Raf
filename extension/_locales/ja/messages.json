@@ -793,6 +793,31 @@
  "liveWindow": {
   "message": "ライブウィンドウ"
  },
+ "switchWindow": {
+  "message": "このウィンドウをこのグループに切り替え"
+ },
+ "paletteSwitch": {
+  "message": "このウィンドウを切り替え：$P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "switchDone": {
+  "message": "ウィンドウを「$P1$」に切り替えました。",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errSwitchSame": {
+  "message": "このウィンドウはすでにそのグループにリンクされています。"
+ },
+ "errSwitchPrivate": {
+  "message": "プライベートウィンドウは切り替えられません。"
+ },
  "loading": {
   "message": "読み込み中…"
  },

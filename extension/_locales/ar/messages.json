@@ -765,6 +765,31 @@
  "liveWindow": {
   "message": "نافذة مباشرة"
  },
+ "switchWindow": {
+  "message": "تبديل هذه النافذة إلى هذه المجموعة"
+ },
+ "paletteSwitch": {
+  "message": "تبديل هذه النافذة إلى: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "switchDone": {
+  "message": "تم تبديل النافذة إلى «$P1$».",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errSwitchSame": {
+  "message": "هذه النافذة مرتبطة بهذه المجموعة بالفعل."
+ },
+ "errSwitchPrivate": {
+  "message": "لا يمكن تبديل النوافذ الخاصة."
+ },
  "loading": {
   "message": "جارٍ التحميل…"
  },

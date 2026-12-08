@@ -793,6 +793,31 @@
  "liveWindow": {
   "message": "Live window"
  },
+ "switchWindow": {
+  "message": "Switch this window to this group"
+ },
+ "paletteSwitch": {
+  "message": "Switch this window to: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "switchDone": {
+  "message": "Window switched to “$P1$”.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errSwitchSame": {
+  "message": "This window is already linked to that group."
+ },
+ "errSwitchPrivate": {
+  "message": "Private windows cannot be switched."
+ },
  "loading": {
   "message": "Loading…"
  },

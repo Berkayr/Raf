@@ -1,0 +1,131 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {switchWindow, switchableTabs} from './workspace-switch.js';
+
+function setup({tabs, source = null, target, incognito = false, windowId = 1} = {}) {
+  const log = [];
+  const live = new Map(tabs.map(tab => [tab.id, {...tab}]));
+  let nextId = 100;
+  const api = {
+    windows: {get: async id => id === windowId ? {id, incognito} : null},
+    tabs: {
+      create: async input => { const tab = {id: nextId++, url: input.url, pinned: input.pinned === true, active: false};
+        live.set(tab.id, tab); log.push(['create', input.url, input.pinned, input.windowId]); return tab; },
+      get: async id => { if (!live.has(id)) throw Error('gone'); return live.get(id); },
+      discard: async id => { live.get(id).discarded = true; log.push(['discard', id]); },
+      remove: async ids => { log.push(['remove', [].concat(ids)]); for (const id of [].concat(ids)) live.delete(id); },
+      onUpdated: {addListener() {}, removeListener() {}}
+    }
+  };
+  const deps = {
+    api,
+    call: async request => { assert.equal(request.op, 'read'); return target; },
+    permitted: async () => true,
+    normalWindow: async id => id === windowId && !incognito ? {id} : null,
+    normalTabs: async () => [...live.values()].filter(tab => !tab.created),
+    liveSource: async () => source,
+    syncLive: async (id, win) => log.push(['sync', id, win]),
+    saveNewGroup: async (windows, close) => {
+      log.push(['save-new', windows[0].tabs.map(tab => tab.id)]);
+      await close(windows[0].tabs.map(tab => tab.id));
+    },
+    recordLiveUndo: async urls => log.push(['undo-record', urls]),
+    unlink: async id => log.push(['unlink', id]),
+    link: async (id, win) => log.push(['link', id, win]),
+    remember: async value => log.push(['remember', value])
+  };
+  return {api, deps, log, live};
+}
+
+const page = (id, url, extra = {}) => ({id, url, pinned: false, ...extra});
+const group = (id, urls, fields = {}) => ({fields: {name: id, locked: false, ...fields}, tabs: urls.map(url => ({url, title: url}))});
+const baseTabs = () => [page(1, 'https://a.test'), page(2, 'https://b.test'), page(3, 'https://pin.test', {pinned: true}),
+  page(4, 'chrome://settings')];
+
+test('linked window: writes back to its group, opens the target asleep, closes old tabs, relinks', async () => {
+  const s = setup({tabs: baseTabs(), source: {id: 'SRC', doc: group('SRC', [], {live_window: 1})},
+    target: group('TGT', ['https://t1.test', 'https://t2.test'])});
+  const result = await switchWindow({windowId: 1, targetId: 'TGT'}, s.deps);
+  const names = s.log.map(entry => entry[0]);
+  assert.deepEqual(s.log[0], ['sync', 'SRC', 1]);
+  assert.deepEqual(s.log[1], ['undo-record', ['https://a.test', 'https://b.test']]);
+  assert.ok(names.indexOf('undo-record') < names.indexOf('remove'));
+  assert.ok(names.lastIndexOf('create') < names.indexOf('remove'), 'target opens before old tabs close');
+  assert.equal(names.filter(name => name === 'discard').length, 2);
+  assert.deepEqual(s.log.find(entry => entry[0] === 'remove'), ['remove', [1, 2]]);
+  assert.deepEqual(s.log.filter(entry => ['unlink', 'link'].includes(entry[0])), [['unlink', 'SRC'], ['link', 'TGT', 1]]);
+  assert.equal(result.opened, 2);
+  assert.ok(s.log.filter(entry => entry[0] === 'create').every(entry => entry[3] === 1));
+  assert.deepEqual(s.log.at(-1)[1].openedIds, [100, 101]);
+});
+
+test('unlinked window: saves its tabs to a new group first, then opens and closes', async () => {
+  const s = setup({tabs: baseTabs(), target: group('TGT', ['https://t1.test'])});
+  await switchWindow({windowId: 1, targetId: 'TGT'}, s.deps);
+  const names = s.log.map(entry => entry[0]);
+  assert.deepEqual(s.log[0], ['save-new', [1, 2]]);
+  assert.equal(names.includes('sync'), false);
+  assert.equal(names.includes('unlink'), false);
+  assert.ok(names.indexOf('create') < names.indexOf('remove'));
+  assert.deepEqual(s.log.at(-2), ['link', 'TGT', 1]);
+});
+
+test('pinned tabs and browser pages are neither saved nor closed, even with pinned saving on', async () => {
+  const tabs = baseTabs();
+  assert.deepEqual(switchableTabs(tabs).map(tab => tab.id), [1, 2]);
+  const s = setup({tabs, target: group('TGT', ['https://t1.test'])});
+  await switchWindow({windowId: 1, targetId: 'TGT'}, s.deps);
+  assert.ok(s.live.has(3) && s.live.has(4));
+  assert.equal(s.live.has(1) || s.live.has(2), false);
+});
+
+test('saved pinned flags of the target are opened as normal tabs', async () => {
+  const target = group('TGT', ['https://t1.test']);
+  target.tabs[0].pinned = true;
+  const s = setup({tabs: baseTabs(), target});
+  await switchWindow({windowId: 1, targetId: 'TGT'}, s.deps);
+  assert.equal(s.log.find(entry => entry[0] === 'create')[2], false);
+});
+
+test('locked source group is not written; the window goes to a new group and the link moves', async () => {
+  const s = setup({tabs: baseTabs(), source: {id: 'SRC', doc: group('SRC', [], {locked: true, live_window: 1})},
+    target: group('TGT', ['https://t1.test'])});
+  await switchWindow({windowId: 1, targetId: 'TGT'}, s.deps);
+  const names = s.log.map(entry => entry[0]);
+  assert.equal(names.includes('sync'), false);
+  assert.equal(names[0], 'save-new');
+  assert.deepEqual(s.log.filter(entry => ['unlink', 'link'].includes(entry[0])), [['unlink', 'SRC'], ['link', 'TGT', 1]]);
+});
+
+test('a locked target group opens normally (read only)', async () => {
+  const s = setup({tabs: baseTabs(), target: group('TGT', ['https://t1.test'], {locked: true})});
+  await switchWindow({windowId: 1, targetId: 'TGT'}, s.deps);
+  assert.ok(s.log.some(entry => entry[0] === 'link'));
+});
+
+test('private window is refused before anything changes', async () => {
+  const s = setup({tabs: baseTabs(), incognito: true, target: group('TGT', ['https://t1.test'])});
+  await assert.rejects(switchWindow({windowId: 1, targetId: 'TGT'}, s.deps), /rivate/);
+  assert.deepEqual(s.log, []);
+});
+
+test('switching to the group the window is already linked to is refused', async () => {
+  const s = setup({tabs: baseTabs(), source: {id: 'TGT', doc: group('TGT', [], {live_window: 1})},
+    target: group('TGT', ['https://t1.test'])});
+  await assert.rejects(switchWindow({windowId: 1, targetId: 'TGT'}, s.deps), /already linked/);
+  assert.deepEqual(s.log, []);
+});
+
+test('a target with nothing openable is refused and nothing is closed', async () => {
+  const s = setup({tabs: baseTabs(), target: group('TGT', ['javascript:alert(1)'])});
+  await assert.rejects(switchWindow({windowId: 1, targetId: 'TGT'}, s.deps));
+  assert.deepEqual(s.log, []);
+});
+
+test('a window with nothing savable still opens the target and links it', async () => {
+  const s = setup({tabs: [page(3, 'https://pin.test', {pinned: true})], target: group('TGT', ['https://t1.test'])});
+  await switchWindow({windowId: 1, targetId: 'TGT'}, s.deps);
+  assert.ok(s.log.some(entry => entry[0] === 'create'));
+  assert.equal(s.log.some(entry => entry[0] === 'remove'), false);
+  assert.ok(s.live.has(3));
+});

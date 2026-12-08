@@ -793,6 +793,31 @@
  "liveWindow": {
   "message": "实时窗口"
  },
+ "switchWindow": {
+  "message": "将此窗口切换到此分组"
+ },
+ "paletteSwitch": {
+  "message": "将此窗口切换到：$P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "switchDone": {
+  "message": "窗口已切换到“$P1$”。",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errSwitchSame": {
+  "message": "此窗口已与该分组关联。"
+ },
+ "errSwitchPrivate": {
+  "message": "无法切换无痕窗口。"
+ },
  "loading": {
   "message": "正在加载…"
  },

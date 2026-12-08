@@ -1,0 +1,81 @@
+// "Switch this window to a group": the window's own tabs go to their group, the target group's tabs open asleep,
+// the old tabs close and the window is linked live to the target. Pinned tabs and browser pages stay untouched.
+
+import {t} from './i18n.js';
+import {eligible, closableTabs, restoreTabs} from './core.js';
+import {createLibraryTab} from './tab-opening.js';
+import {savedUrl} from './saved-url.js';
+
+// Tabs the switch may replace: savable (not a browser page), never pinned, regardless of the include-pinned setting.
+export const switchableTabs = tabs => tabs.filter(tab => eligible(tab) && !tab.pinned);
+
+async function openAsleep(api, tabs, windowId) {
+  const opened = [];
+  let chain = Promise.resolve();
+  // Tabs are created one by one in saved order; only the wait for the discard overlaps.
+  const serial = fn => { const step = chain.then(fn); chain = step.catch(() => {}); return step; };
+  try {
+    await restoreTabs(tabs, async tab => {
+      // Saved pinned flags are dropped: the window keeps its own pinned tabs, and a live link never stores pins.
+      const created = await createLibraryTab(api, {...tab, pinned: false}, {background: true}, windowId,
+        {target: 'current', discard: true, serial}, {});
+      opened.push(created.id);
+      return created;
+    }, async () => {}, {keep: true}, false, {concurrency: 3});
+  } catch (error) {
+    await api.tabs.remove(opened).catch(() => {});
+    throw error;
+  }
+  return opened;
+}
+
+// deps: api, call, permitted(), normalWindow(id), normalTabs(id), liveSource(windowId) -> {id, doc} | null,
+// syncLive(groupId, windowId), saveNewGroup(windows, close), recordLiveUndo(urls), unlink(groupId),
+// link(groupId, windowId), remember({targetId, windowId, openedIds})
+export async function switchWindow({windowId, targetId}, deps) {
+  const {api, call} = deps;
+  if (!Number.isInteger(windowId) || typeof targetId !== 'string' || !targetId) throw Error(t('errInvalidRequest'));
+  if (!await deps.permitted()) throw Error(t('reviewConsent'));
+  const info = await api.windows.get(windowId).catch(() => null);
+  if (!info) throw Error(t('errWindowNotFound'));
+  if (info.incognito) throw Error(t('errSwitchPrivate'));
+  if (!await deps.normalWindow(windowId)) throw Error(t('errWindowNotFound'));
+  const target = await call({op: 'read', id: targetId});
+  const toOpen = target.tabs.filter(tab => savedUrl(tab.url, true));
+  if (!toOpen.length) throw Error(t('errGroupEmpty'));
+  const source = await deps.liveSource(windowId);
+  if (source?.id === targetId) throw Error(t('errSwitchSame'));
+  const tabs = await deps.normalTabs(windowId);
+  if (!tabs) throw Error(t('errWindowNotFound'));
+  const movable = switchableTabs(tabs);
+  let openedIds = [];
+  const openTarget = async () => { openedIds = await openAsleep(api, toOpen, windowId); };
+  const closeOld = async list => {
+    const closable = await closableTabs(list, id => api.tabs.get(id));
+    if (closable.length) await api.tabs.remove(closable.map(tab => tab.id));
+  };
+  // Locked groups are read-only: their window is saved to a new group instead of being written back.
+  const writable = source && !source.doc.fields.locked;
+  if (writable) {
+    await deps.syncLive(source.id, windowId);
+    // The tabs are already in the source group; Undo only has to bring them back.
+    await deps.recordLiveUndo(movable.map(tab => tab.url));
+    await openTarget();
+    await closeOld(movable);
+  } else {
+    let opened = false;
+    await deps.saveNewGroup([{id: windowId, tabs: movable}], async ids => {
+      await openTarget();
+      opened = true;
+      await closeOld(movable.filter(tab => ids.includes(tab.id)));
+    });
+    // Nothing savable in the window: there was nothing to close, but the target must still open.
+    if (!opened) await openTarget();
+  }
+  if (source) await deps.unlink(source.id);
+  await deps.link(targetId, windowId);
+  // Discarding can give a tab a new id, so Undo also matches the opened addresses.
+  const openedUrls = [...new Set(toOpen.map(tab => savedUrl(tab.url, true)))];
+  await deps.remember({targetId, windowId, openedIds, openedUrls});
+  return {name: target.fields.name, opened: openedIds.length};
+}

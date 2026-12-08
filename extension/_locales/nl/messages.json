@@ -793,6 +793,31 @@
  "liveWindow": {
   "message": "Live venster"
  },
+ "switchWindow": {
+  "message": "Dit venster naar deze groep schakelen"
+ },
+ "paletteSwitch": {
+  "message": "Dit venster schakelen naar: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "switchDone": {
+  "message": "Venster geschakeld naar “$P1$”.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errSwitchSame": {
+  "message": "Dit venster is al gekoppeld aan die groep."
+ },
+ "errSwitchPrivate": {
+  "message": "Privévensters kunnen niet worden geschakeld."
+ },
  "loading": {
   "message": "Laden…"
  },

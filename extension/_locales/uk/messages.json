@@ -793,6 +793,31 @@
  "liveWindow": {
   "message": "Зв’язане вікно"
  },
+ "switchWindow": {
+  "message": "Перемкнути це вікно на цю групу"
+ },
+ "paletteSwitch": {
+  "message": "Перемкнути це вікно на: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "switchDone": {
+  "message": "Вікно перемкнено на «$P1$».",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errSwitchSame": {
+  "message": "Це вікно вже пов’язане з цією групою."
+ },
+ "errSwitchPrivate": {
+  "message": "Приватні вікна перемикати не можна."
+ },
  "loading": {
   "message": "Завантаження…"
  },

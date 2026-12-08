@@ -793,6 +793,31 @@
  "liveWindow": {
   "message": "लाइव विंडो"
  },
+ "switchWindow": {
+  "message": "इस विंडो को इस समूह पर स्विच करें"
+ },
+ "paletteSwitch": {
+  "message": "इस विंडो को स्विच करें: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "switchDone": {
+  "message": "विंडो “$P1$” पर स्विच हो गई।",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errSwitchSame": {
+  "message": "यह विंडो पहले से उसी समूह से जुड़ी है।"
+ },
+ "errSwitchPrivate": {
+  "message": "निजी विंडो स्विच नहीं की जा सकतीं।"
+ },
  "loading": {
   "message": "लोड हो रहा है…"
  },

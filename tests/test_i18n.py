@@ -14,7 +14,7 @@ EXTENSION = PROJECT / 'extension'
 LOCALES = ('en', 'tr', 'zh_CN', 'hi', 'es', 'fr', 'ar', 'pl',
            'de', 'pt_BR', 'ja', 'ru', 'it', 'ko', 'id', 'nl', 'uk', 'vi')
 PLURAL = re.compile(r'_(zero|one|two|few|many|other)$')
-SOURCES = ('library.js', 'background.js', 'core.js', 'tab-opening.js', 'open-tabs-review.js', 'settings-dialog.js', 'tab-actions.js')
+SOURCES = ('library.js', 'background.js', 'core.js', 'tab-opening.js', 'open-tabs-review.js', 'settings-dialog.js', 'tab-actions.js', 'workspace-switch.js')
 
 
 def extension_catalog(code):

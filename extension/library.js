@@ -827,6 +827,17 @@ async function toggleLive(group){
   await refresh();
 }
 
+// Private windows are never switched (the background refuses them too).
+const privateWindow=()=>!!chrome.extension?.inIncognitoContext;
+async function switchWindowTo(group){
+  if(!storageState.permitted)return showOnboarding();
+  const current=await chrome.windows.getCurrent();
+  const result=await chrome.runtime.sendMessage({type:'switch-window',groupId:group.id,windowId:current.id});
+  if(!result?.ok)throw Error(result?.error||t('errLive'));
+  $('alert').textContent=t('switchDone',group.name);
+  await refresh();
+}
+
 const escapeHtml = value => String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function groupHtml(group,d){
   const links=d.tabs.map(t=>{
@@ -1353,6 +1364,7 @@ function render(incremental = false, changed = new Set(), revealGroupId = null) 
         [group.archived?t('unarchive'):t('archiveAction'),()=>change(group,{archived:!group.archived})],
         [t('snooze')+'…',()=>snooze(group)],
         [group.live_window==null?t('liveBind'):t('liveUnbind'),()=>toggleLive(group)],
+        [t('switchWindow'),()=>switchWindowTo(group),{disabled:privateWindow()||!hasTabs(group)}],
         [t('copyLinks'),()=>copyGroup(group)],
         [t('copyAs'),()=>exportGroup(group,'copy')],
         [t('downloadHtml'),async()=>download('raf-'+group.id+'.html',standaloneHtml(groupHtml(group,await doc(group))),'text/html')],
@@ -3044,6 +3056,8 @@ function paletteCommands(){
     const location=group.folder?folderName(group.folder):t(group.archived?'viewArchive':'viewAll');
     actions.push([`${t('paletteGroup',group.name)} · ${location}`,()=>
       revealSavedGroup(state.groups.find(current=>current.id===group.id))]);
+    if(!privateWindow())actions.push([`${t('paletteSwitch',group.name)} · ${location}`,()=>
+      switchWindowTo(state.groups.find(current=>current.id===group.id))]);
   }
   return actions;
 }

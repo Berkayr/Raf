@@ -14,11 +14,13 @@ import {sameTabAddress} from './cleanup.js';
 import {devReloadCheck} from './dev-reload.js';
 import {runFolderBackup, STATE_KEY as BACKUP_STATE} from './folder-backup.js';
 import {backupHandle} from './folder-mirror.js';
+import {switchWindow} from './workspace-switch.js';
 
 // Handlers displaying text wait for the locale catalog.
 let i18nReady = initI18n(chrome);
 
 let lastSave;
+const SWITCH_UNDO='rafSwitchUndo';
 let undoPending;
 const windowCache = new Map();
 const windowCacheKey = 'rafWindowCache';
@@ -261,6 +263,7 @@ async function saveOptions() {
     excludedDomains: settings.excluded_domains || [],
     includePinned: settings.include_pinned === true,
     prepare: async groups => {
+      await chrome.storage.session?.remove(SWITCH_UNDO).catch(()=>{});
       await prepareSavedGroups(groups,settings,call,showLibrary);
       lastSave = {groups, tabs:[]};
     },
@@ -297,11 +300,55 @@ function writeUndoRecord({groups,tabs}) {
     groups:groups.map(({id,summary,trash_file})=>({id,summary,trash_file})),
     tabs:tabs.map(({url,opened})=>({url,opened:Boolean(opened)}))});
 }
+// Undoing a window switch also drops the live link to the target group and closes its untouched sleeping tabs,
+// so the reopened tabs are not written into the target group.
+async function undoSwitchLink() {
+  const stored=(await chrome.storage.session?.get(SWITCH_UNDO))?.[SWITCH_UNDO];
+  if(!stored)return;
+  await chrome.storage.session.remove(SWITCH_UNDO);
+  if(liveBindings.get(stored.targetId)===stored.windowId)await setLive(stored.targetId,null);
+  const urls=new Set(stored.openedUrls||[]);
+  const inWindow=await chrome.tabs.query({windowId:stored.windowId}).catch(()=>[]);
+  const ids=new Set([...stored.openedIds,...inWindow.filter(tab=>urls.has(tab.url)||urls.has(tab.pendingUrl)).map(tab=>tab.id)]);
+  for(const id of ids){
+    const tab=await chrome.tabs.get(id).catch(()=>null);
+    if(tab?.discarded&&!tab.pinned&&!tab.incognito)await chrome.tabs.remove(id).catch(()=>{});
+  }
+}
+async function saveForSwitch(windows, close) {
+  await i18nReady;
+  const options=await saveOptions();
+  return saveWindows(windows, call, close, {...options, includePinned:false,
+    name:t('autoNameTabs',new Date().toLocaleString(bcp47())), autoNamed:true,
+    // Take the undo record before any tab closes; skip the "open library after save" step.
+    prepare: async groups => {
+      lastSave={groups,tabs:[]};
+      await writeUndoRecord(lastSave);
+    }});
+}
+function switchThisWindow(request) {
+  return switchWindow(request,{api:chrome,call,t,
+    permitted:async()=>(await policy.read()).permitted,
+    normalWindow,normalTabs,
+    liveSource:async windowId=>{
+      for(const [id,bound] of liveBindings){
+        if(bound!==windowId)continue;
+        const doc=await call({op:'read',id}).catch(()=>null);
+        if(doc&&doc.fields.live_window===windowId&&doc.fields.live_session===await sessionToken())return {id,doc};
+      }
+      return null;
+    },
+    syncLive,saveNewGroup:saveForSwitch,
+    recordLiveUndo:async urls=>{lastSave={groups:[],tabs:urls.map(url=>({url}))};await writeUndoRecord(lastSave);},
+    unlink:groupId=>setLive(groupId,null),
+    link:setLive,
+    remember:value=>chrome.storage.session?.set({[SWITCH_UNDO]:value})});
+}
 async function resumeUndoSave() {
   let saved=lastSave;
   if(!saved){
     const record=await call({op:'read_last_save'});
-    if(!record.groups.length)throw Error(t('errNothingToUndo'));
+    if(!record.groups.length&&!record.tabs?.length)throw Error(t('errNothingToUndo'));
     if(record.tabs)saved=record;
     else {
       const docs=await Promise.all(record.groups.map(g=>call({op:'read',id:g.id})));
@@ -309,6 +356,7 @@ async function resumeUndoSave() {
     }
   }
   lastSave=saved;
+  await undoSwitchLink();
   await undoGroups(saved, group => call({op:'move_to_trash',id:group.id,expected_summary:group.summary}),
     tab => {
       const url=savedUrl(tab.url,true);
@@ -686,6 +734,10 @@ async function control(request, sender) {
       return chrome.alarms.create(`reminder:${request.groupId}:${request.tabId || 'all'}`,{when:request.when});
     case 'bind-live':
       return setLive(request.groupId,request.windowId);
+    case 'switch-window': {
+      if(sender.url.split(/[?#]/,1)[0]!==libraryUrl)throw Error(t('errInvalidRequest'));
+      return switchThisWindow({windowId:request.windowId,targetId:request.groupId});
+    }
     case 'native': {
       const payload=request.payload;
       if(!payload || typeof payload.op!=='string' || !localOperations.has(payload.op) ||

@@ -793,6 +793,31 @@
  "liveWindow": {
   "message": "Canlı pencere"
  },
+ "switchWindow": {
+  "message": "Bu pencereyi bu gruba geçir"
+ },
+ "paletteSwitch": {
+  "message": "Bu pencereyi şuna geçir: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "switchDone": {
+  "message": "Pencere “$P1$” grubuna geçirildi.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errSwitchSame": {
+  "message": "Bu pencere zaten o gruba bağlı."
+ },
+ "errSwitchPrivate": {
+  "message": "Gizli pencereler değiştirilemez."
+ },
  "loading": {
   "message": "Yükleniyor…"
  },
