@@ -11,7 +11,7 @@ import {DEFAULT_ALLOWLIST} from './cleanup.js';
 import {parseSiteList,appendDonation,settingsTabs,showDialog} from './settings-dialog.js';
 import {helperTimeMatches,searchedTabs,searchHelperFolders,searchMatcher} from './search-matching.js';
 import {syncMirror,mirrorHandle,backupHandle} from './folder-mirror.js';
-import {runFolderBackup,backupStale,exportDocument,STATE_KEY as BACKUP_KEY} from './folder-backup.js';
+import {runFolderBackup,configureFolderBackup,disableFolderBackup,backupStale,exportDocument,STATE_KEY as BACKUP_KEY} from './folder-backup.js';
 import {groupExportFormats,markdownLinks,prepareImport} from './import-export.js';
 import {libraryShortcut} from './library-shortcuts.js';
 import {commandPalette} from './command-palette.js';
@@ -2399,11 +2399,9 @@ const backupAllowed=()=>storageState.permitted&&storageState.storageMode==='brow
 const readBackupState=async()=>(await chrome.storage.local.get(BACKUP_KEY))[BACKUP_KEY]||null;
 async function runLibraryBackup(force=false){
   if(!backupAllowed())return;
-  const state=await readBackupState();
-  if(!state?.enabled)return;
-  const downloads=state.kind==='downloads'&&await chrome.permissions.contains(downloadsPerm)?chrome.downloads:null;
   try{
-    await runFolderBackup({storage:chrome.storage.local,getDir:()=>backupHandle.get(),downloads,force,
+    await runFolderBackup({storage:chrome.storage.local,getDir:()=>backupHandle.get(),force,
+      getDownloads:async()=>await chrome.permissions.contains(downloadsPerm)?chrome.downloads:null,
       exportFiles:async()=>(await ask({op:'export_library'})).files});
   }finally{await syncFolderBackup();}
 }
@@ -2433,13 +2431,12 @@ async function syncFolderBackup(){
   $('backupNotice').hidden=!stale||backupNoticeDismissed;
 }
 let backupNoticeDismissed=false;
-async function enableFolderBackup(kind){
-  await chrome.storage.local.set({[BACKUP_KEY]:{enabled:true,kind,enabledAt:new Date().toISOString(),last:null,error:null}});
+async function enableFolderBackup(kind,setDir){
+  await configureFolderBackup({storage:chrome.storage.local,kind,setDir});
   await runLibraryBackup(false);
 }
 async function stopFolderBackup(){
-  await chrome.storage.local.remove(BACKUP_KEY);
-  await backupHandle.clear().catch(()=>{});
+  await disableFolderBackup({storage:chrome.storage.local,clearDir:()=>backupHandle.clear()});
   await syncFolderBackup();
 }
 function createFolderBackupSettings(){
@@ -2451,8 +2448,7 @@ function createFolderBackupSettings(){
     try{dir=await window.showDirectoryPicker({id:'raf-backup',mode:'readwrite'});}
     catch(error){if(error?.name==='AbortError')return;throw error;}
     if(await dir.requestPermission({mode:'readwrite'})!=='granted')throw Error(t('permissionDenied'));
-    await backupHandle.set(dir);
-    await enableFolderBackup('folder');
+    await enableFolderBackup('folder',()=>backupHandle.set(dir));
   });
   add('folderBackupAllow','folderBackupAllow',async()=>{
     // The permission request must be the first awaited call so it stays inside the click gesture.

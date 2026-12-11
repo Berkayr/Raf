@@ -1,8 +1,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {BACKUP_KEEP, backupDue, backupName, backupStale, exportDocument, runFolderBackup, surplusNames,
-  writeDownloadBackup, writeFolderBackup} from './folder-backup.js';
+import {webcrypto} from 'node:crypto';
+import {BACKUP_KEEP, backupDue, backupName, backupStale, configureFolderBackup, disableFolderBackup,
+  exportDocument, runFolderBackup, surplusNames, writeDownloadBackup, writeFolderBackup} from './folder-backup.js';
 import {prepareImport} from './import-export.js';
+
+// Node 20/22 CI does not implement Web Locks; model FIFO only in this test file.
+if (!globalThis.navigator?.locks) {
+  const tails = new Map();
+  Object.defineProperty(globalThis.navigator ??= {}, 'locks', {value: {
+    request(name, callback) {
+      const run = (tails.get(name) ?? Promise.resolve()).then(callback);
+      tails.set(name, run.catch(() => {}));
+      return run;
+    },
+  }});
+}
+globalThis.crypto ??= webcrypto;
 
 const files = {'groups/A--a.md': '---\nid: A\n---\n- [x](<https://a.test/>)\n', 'settings.json': '{}'};
 
@@ -30,7 +44,14 @@ function directory(initial = {}, {short = false} = {}) {
 
 function memory(initial = {}) {
   const data = {...initial};
-  return {data, get: async key => ({[key]: data[key]}), set: async values => { Object.assign(data, values); }};
+  return {data, get: async key => ({[key]: data[key]}), set: async values => { Object.assign(data, values); },
+    remove: async key => { delete data[key]; }};
+}
+
+function deferred() {
+  let resolve;
+  const promise = new Promise(done => { resolve = done; });
+  return {promise, resolve};
 }
 
 test('names carry the local date and only matching files count as surplus', () => {
@@ -103,6 +124,75 @@ test('runFolderBackup records success, skips when done, and records failures', a
   assert.deepEqual(await runFolderBackup({storage: memory(), exportFiles: async () => files}), {skipped: 'off'});
 });
 
+for (const fails of [false, true]) {
+  test(`stopping a backup is preserved after late ${fails ? 'failure' : 'success'}`, async () => {
+    const storage = memory({folderBackup: {enabled: true, kind: 'folder', enabledAt: '2026-12-08T00:00:00.000Z'}});
+    const dir = directory();
+    const started = deferred();
+    const proceed = deferred();
+    const backup = runFolderBackup({storage, getDir: async () => dir, exportFiles: async () => {
+      started.resolve();
+      await proceed.promise;
+      if (fails) throw Error('export failed');
+      return files;
+    }});
+    await started.promise;
+    await disableFolderBackup({storage});
+    proceed.resolve();
+    if (fails) await assert.rejects(backup, /export failed/);
+    else assert.ok((await backup).written);
+    assert.equal(storage.data.folderBackup, undefined);
+    assert.deepEqual(await runFolderBackup({storage}), {skipped: 'off'});
+  });
+}
+
+test('a late outcome cannot overwrite a new folder configuration or its success', async () => {
+  const storage = memory(), oldDir = directory(), newDir = directory();
+  let selected;
+  await configureFolderBackup({storage, kind: 'folder', setDir: () => { selected = oldDir; }});
+  const old = storage.data.folderBackup;
+  const started = deferred(), proceed = deferred();
+  const now = new Date(2026, 11, 8, 9);
+  const backup = runFolderBackup({storage, getDir: () => selected, now, exportFiles: async () => {
+    started.resolve();
+    await proceed.promise;
+    return files;
+  }});
+  await started.promise;
+  await disableFolderBackup({storage, clearDir: async () => { selected = undefined; }});
+  await configureFolderBackup({storage, kind: 'folder', setDir: () => { selected = newDir; }});
+  assert.notEqual(storage.data.folderBackup.generation, old.generation);
+  storage.data.folderBackup.enabledAt = old.enabledAt;
+  const newTime = new Date(2026, 11, 8, 10);
+  await runFolderBackup({storage, getDir: () => selected, now: newTime, exportFiles: () => files});
+  const current = {...storage.data.folderBackup};
+  proceed.resolve();
+  assert.ok((await backup).written);
+  assert.deepEqual(storage.data.folderBackup, current);
+  assert.equal(current.last, newTime.toISOString());
+  assert.equal(oldDir.store.size, 1);
+  assert.equal(newDir.store.size, 1);
+});
+
+test('stop takes effect after a status write that is already in progress', async () => {
+  const storage = memory({folderBackup: {enabled: true, kind: 'folder'}});
+  const writing = deferred(), proceed = deferred();
+  const save = storage.set;
+  storage.set = async values => {
+    writing.resolve();
+    await proceed.promise;
+    return save(values);
+  };
+  const backup = runFolderBackup({storage, getDir: () => directory(), exportFiles: () => files});
+  await writing.promise;
+  const stop = disableFolderBackup({storage});
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(storage.data.folderBackup.enabled, true);
+  proceed.resolve();
+  await Promise.all([backup, stop]);
+  assert.equal(storage.data.folderBackup, undefined);
+});
+
 test('Firefox path downloads into Raf/ with overwrite and prunes older files', async () => {
   const calls = [];
   const listeners = new Set();
@@ -126,6 +216,11 @@ test('Firefox path downloads into Raf/ with overwrite and prunes older files', a
     conflictAction: 'overwrite', saveAs: false});
   assert.deepEqual(calls.slice(1), [['removeFile', 1], ['erase', 1]]);
   assert.equal(listeners.size, 0);
+
+  const storage = memory({folderBackup: {enabled: true, kind: 'downloads'}});
+  assert.equal((await runFolderBackup({storage, getDownloads: () => downloads, exportFiles: () => files})).written,
+    storage.data.folderBackup.name);
+  assert.ok(storage.data.folderBackup.last);
 
   const failing = {...downloads, async download() {
     queueMicrotask(() => listeners.forEach(fn => fn({id: 3, state: {current: 'interrupted'}, error: {current: 'USER_CANCELED'}})));

@@ -106,27 +106,63 @@ export async function writeDownloadBackup({downloads, files, now = new Date(), k
   return {name, removed};
 }
 
-// Runs one backup if due (or forced) and records the outcome in storage so the UI can show it.
-export async function runFolderBackup({storage, getDir, downloads, exportFiles, now = new Date(), force = false}) {
-  const state = (await storage.get(STATE_KEY))[STATE_KEY];
-  if (!state?.enabled) return {skipped: 'off'};
-  if (!force && !backupDue(state, now)) return {skipped: 'done'};
+// The library page and background worker share this lock, not a JS module instance.
+const withBackupState = callback => navigator.locks.request('raf:folderBackup', callback);
+const readState = async storage => (await storage.get(STATE_KEY))[STATE_KEY];
+
+export function configureFolderBackup({storage, kind, setDir}) {
+  return withBackupState(async () => {
+    if (setDir) await setDir();
+    await storage.set({[STATE_KEY]: {enabled: true, kind, generation: crypto.randomUUID(),
+      enabledAt: new Date().toISOString(), last: null, error: null}});
+  });
+}
+
+export function disableFolderBackup({storage, clearDir}) {
+  return withBackupState(async () => {
+    await storage.remove(STATE_KEY);
+    await clearDir?.().catch(() => {});
+  });
+}
+
+function recordOutcome(storage, started, fields) {
+  return withBackupState(async () => {
+    const current = await readState(storage);
+    if (!current?.enabled || current.generation !== started.generation) return;
+    // Older configurations do not have a generation until the next enable.
+    if (current.kind !== started.kind || current.enabledAt !== started.enabledAt) return;
+    await storage.set({[STATE_KEY]: {...current, ...fields}});
+  });
+}
+
+// Runs one backup if due (or forced) without holding the state lock during file I/O.
+export async function runFolderBackup({storage, getDir, getDownloads, exportFiles, now = new Date(), force = false}) {
+  let state;
   try {
+    const target = await withBackupState(async () => {
+      state = await readState(storage);
+      if (!state?.enabled) return {skipped: 'off'};
+      if (!force && !backupDue(state, now)) return {skipped: 'done'};
+      return state.kind === 'downloads' ? {downloads: await getDownloads?.()} : {dir: await getDir()};
+    });
+    if (target.skipped) return target;
     let result;
     if (state.kind === 'downloads') {
+      const {downloads} = target;
       if (!downloads) throw failure('backupPermission', 'The downloads permission is missing');
       result = await writeDownloadBackup({downloads, files: await exportFiles(), now});
     } else {
-      const dir = await getDir();
+      const {dir} = target;
       if (!dir) throw failure('backupNoFolder', 'No backup folder is selected');
       if (await dir.queryPermission({mode: 'readwrite'}) !== 'granted')
         throw failure('backupPermission', 'The browser needs permission to write to the backup folder');
       result = await writeFolderBackup({dir, files: await exportFiles(), now});
     }
-    await storage.set({[STATE_KEY]: {...state, last: now.toISOString(), name: result.name, error: null}});
+    await recordOutcome(storage, state, {last: now.toISOString(), name: result.name, error: null});
     return {written: result.name, removed: result.removed};
   } catch (error) {
-    await storage.set({[STATE_KEY]: {...state, error: error?.code || String(error?.message || error)}}).catch(() => {});
+    if (state?.enabled) await recordOutcome(storage, state,
+      {error: error?.code || String(error?.message || error)}).catch(() => {});
     throw error;
   }
 }

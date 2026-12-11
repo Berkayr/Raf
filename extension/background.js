@@ -12,7 +12,7 @@ import {agentTabs,saveOrCloseAgentTabs} from './open-tabs.js';
 import {createTabActions} from './tab-actions.js';
 import {sameTabAddress} from './cleanup.js';
 import {devReloadCheck} from './dev-reload.js';
-import {runFolderBackup, STATE_KEY as BACKUP_STATE} from './folder-backup.js';
+import {runFolderBackup} from './folder-backup.js';
 import {backupHandle} from './folder-mirror.js';
 import {switchWindow} from './workspace-switch.js';
 
@@ -277,11 +277,8 @@ async function saveOptions() {
 async function backupToFolder() {
   const status = await policy.read();
   if (status.storageMode !== 'browser' || !status.permitted) return;
-  const state = (await chrome.storage.local.get(BACKUP_STATE))[BACKUP_STATE];
-  if (!state?.enabled) return;
-  const downloads = state.kind === 'downloads' && await chrome.permissions.contains({permissions: ['downloads']})
-    ? chrome.downloads : null;
-  await runFolderBackup({storage: chrome.storage.local, getDir: () => backupHandle.get(), downloads,
+  await runFolderBackup({storage: chrome.storage.local, getDir: () => backupHandle.get(),
+    getDownloads: async () => await chrome.permissions.contains({permissions: ['downloads']}) ? chrome.downloads : null,
     exportFiles: async () => (await call({op: 'export_library'})).files});
 }
 async function scheduleAutosave() {
