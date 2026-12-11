@@ -1,12 +1,14 @@
-Guarda tus pestañas con un clic y vuelve a encontrarlas en segundos.
+Guarda todas las pestañas abiertas con un clic y encuentra cualquiera de ellas en segundos. Raf despeja tu navegador sin perder nada.
 
-**Sin cuenta. Sin servidor. Sin telemetría.** Tus pestañas nunca salen de tu dispositivo.
+**Sin cuenta. Sin servidor. Sin telemetría.** Tus pestañas se quedan en tu dispositivo. Nada se rastrea, nada se envía.
 
 **POR QUÉ RAF**
 
 - **Un clic, navegador limpio:** guarda todas las ventanas, solo esta ventana o únicamente las pestañas que elijas, y ciérralas.
 - **Encuentra cualquier cosa:** busca títulos, direcciones y notas en todo lo que has guardado.
 - **Vuelven dormidas:** reabre un grupo entero sin ralentizar tu ordenador. Cada pestaña se carga solo cuando haces clic en ella.
+- **Cambia de espacio de trabajo:** convierte la ventana actual en cualquier grupo guardado y deshazlo con un clic.
+- **Nada se pierde:** deshaz cualquier guardado, conserva los grupos eliminados en una Papelera local y haz copias de seguridad automáticas en una carpeta que elijas.
 - **Tuyo, no nuestro:** gratuito y de código abierto (MIT). Sin anuncios, sin registro, sin pagar nada.
 - **Archivos sencillos si los quieres:** conserva tu estantería como archivos Markdown en tu propio disco y sincronízalos con la herramienta que prefieras.
 
@@ -15,7 +17,8 @@ Guarda tus pestañas con un clic y vuelve a encontrarlas en segundos.
 - Guarda y cierra la ventana actual, las pestañas seleccionadas, una sola pestaña o un enlace desde el botón de la barra de herramientas, los atajos de teclado o los menús contextuales. Deshaz el último guardado con un clic.
 - Revisa las pestañas abiertas por ventana o dominio y limpia en un paso las pestañas idénticas y las vacías.
 - Organiza con carpetas, etiquetas, colores, estrellas, notas y recordatorios. Explora por cronología o en la vista Sitios. Escribe `raf` en la barra de direcciones para saltar a un grupo guardado.
-- Los grupos eliminados van a una Papelera local. Exporta e importa en JSON o HTML, o importa desde OneTab, marcadores y la Lista de lectura.
+- Guarda también las pestañas fijadas si quieres, y ordena las pestañas de un grupo por título, dirección o fecha.
+- Exporta e importa en JSON o HTML, o importa desde OneTab, Tab Session Manager, marcadores y la Lista de lectura.
 - Si quieres, copia la lista de pestañas al portapapeles para organizarla con ayuda de IA, revisa el texto y pega el plan recibido en Raf para aprobar los cambios. Raf no envía nada a ningún sitio.
 - Tema claro, oscuro o del sistema, colores de acento y 18 idiomas de interfaz.
 

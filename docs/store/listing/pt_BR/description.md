@@ -1,12 +1,14 @@
-Salve suas abas com um clique e encontre-as novamente em segundos.
+Salve todas as abas abertas com um clique e encontre qualquer uma delas em segundos. O Raf limpa seu navegador sem perder nada.
 
-**Sem conta. Sem servidor. Sem telemetria.** Suas abas nunca saem do seu dispositivo.
+**Sem conta. Sem servidor. Sem telemetria.** Suas abas ficam no seu dispositivo. Nada é rastreado, nada é enviado.
 
 **POR QUE RAF**
 
 - **Um clique, navegador limpo:** salve todas as janelas, só esta janela ou apenas as abas que você escolher, e feche-as.
 - **Encontre qualquer coisa:** busque títulos, endereços e notas em tudo o que você já salvou.
 - **Voltam dormindo:** reabra um grupo inteiro sem deixar o computador lento. Cada aba só carrega quando você clica nela.
+- **Troque de espaço de trabalho:** transforme a janela atual em qualquer grupo salvo e desfaça com um clique.
+- **Nada se perde:** desfaça qualquer salvamento, mantenha grupos excluídos em uma Lixeira local e faça backup automático em uma pasta que você escolher.
 - **Seu, não nosso:** gratuito e de código aberto (MIT). Sem anúncios, sem cadastro, nada a pagar.
 - **Arquivos simples, se quiser:** mantenha sua prateleira como arquivos Markdown no seu próprio disco e sincronize com a ferramenta que preferir.
 
@@ -15,7 +17,8 @@ Salve suas abas com um clique e encontre-as novamente em segundos.
 - Salve e feche a janela atual, as abas selecionadas, uma única aba ou um link pelo botão da barra de ferramentas, atalhos de teclado ou menus de contexto. Desfaça o último salvamento com um clique.
 - Revise as abas abertas por janela ou domínio e limpe duplicatas exatas e abas em branco em uma só etapa.
 - Organize com pastas, tags, cores, estrelas, notas e lembretes. Navegue pela linha do tempo ou na visualização Sites. Digite `raf` na barra de endereço para ir a um grupo salvo.
-- Grupos excluídos vão para uma Lixeira local. Exporte e importe em JSON ou HTML, ou importe do OneTab, dos favoritos e da Lista de leitura.
+- Salve também as abas fixadas, se quiser, e ordene as abas de um grupo por título, endereço ou data.
+- Exporte e importe em JSON ou HTML, ou importe do OneTab, do Tab Session Manager, dos favoritos e da Lista de leitura.
 - Se quiser, copie a lista de abas para a área de transferência para organizar com ajuda de IA, revise o texto e cole o plano recebido no Raf para aprovar as mudanças. O Raf em si não envia nada para lugar nenhum.
 - Tema claro, escuro ou do sistema, cores de destaque e 18 idiomas de interface.
 
