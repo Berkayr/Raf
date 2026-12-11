@@ -430,9 +430,26 @@ function savedLink(tab){
   if(url)label.href=url;
   return label;
 }
+// Collapse a row or card that is about to be removed, so the content below slides up instead of jumping.
+// Returns a function that restores the node if the action fails.
+function foldAway(node){
+  if(!node?.isConnected)return ()=>{};
+  node.style.pointerEvents='none';
+  const animation=matchMedia('(prefers-reduced-motion: reduce)').matches?null:node.animate(
+    [{height:node.offsetHeight+'px',opacity:1,overflow:'hidden'},
+      {height:'0px',opacity:0,paddingBlock:'0px',marginBlock:'0px',borderWidth:'0px',overflow:'hidden'}],
+    {duration:180,easing:'ease-in',fill:'forwards'});
+  return ()=>{animation?.cancel();node.style.pointerEvents='';};
+}
+const removesOnOpen=(group,event)=>{const mode=openMode(event,group.locked);return !mode.keep&&!mode.archive;};
+async function openSavedRow(link,group,tab,event){
+  const restore=removesOnOpen(group,event)?foldAway(link.closest('li')):()=>{};
+  try{await open(group,tab,event);}
+  catch(error){restore();throw error;}
+}
 function handleSavedLink(link,group,tab){
   if(!link.hasAttribute('href'))return;
-  link.addEventListener('click',guarded(event=>{event.preventDefault();return open(group,tab,event);}));
+  link.addEventListener('click',guarded(event=>{event.preventDefault();return openSavedRow(link,group,tab,event);}));
   link.addEventListener('auxclick',guarded(event=>{
     if(event.button===1){event.preventDefault();return open(group,tab,event);}
   }));
@@ -508,6 +525,9 @@ async function refresh() {
   const newSearch = state.searchIds && [...state.searchIds].sort().join(',');
   const stableControls = oldSettings === JSON.stringify(settings) && oldFolders === JSON.stringify(folders) && oldSearch === newSearch;
   if (!stableControls || changed.size || previous.size !== groups.length || !previous.size) {
+    // Load the tabs of changed on-screen cards first: a card redrawn without them paints short and the list jumps.
+    await Promise.all([...changed].filter(id=>$(id)).map(id=>loadDocument({id}).catch(()=>{})));
+    if(sequence!==refreshSequence)return;
     const card=document.activeElement?.closest?.('[data-group-id]');
     state.pendingFocus=card && (!stableControls || changed.has(card.dataset.groupId))?{id:card.dataset.groupId,
       index:[...card.querySelectorAll('button,input,a,h2[tabindex]')].indexOf(document.activeElement)}:null;
@@ -669,13 +689,13 @@ function confirmBulkOpen(count, defaults){
 }
 
 const matchesSelection=(tab,selected)=>tab.id===selected.id||(!tab.id&&tab.raw===selected.raw);
-async function open(group, selected, event = {}) {
-  return openItems([{group,tabs:selected?[selected]:null}],event,!!selected);
+async function open(group, selected, event = {}, card = null) {
+  return openItems([{group,tabs:selected?[selected]:null}],event,!!selected,card);
 }
 
 // Open multiple groups or tabs with one confirmation and one target window.
 // Tabs open sequentially, in the background by default, keeping focus on Raf.
-async function openItems(items, event = {}, single = false) {
+async function openItems(items, event = {}, single = false, card = null) {
   const prepared=[];
   let blockedAddress='';
   for(const item of items){
@@ -699,6 +719,9 @@ async function openItems(items, event = {}, single = false) {
     if(!options)return [];
   }
   const eventMode=openMode(event);
+  // Opening a whole group empties it and moves it to trash: fold its card away once the user has confirmed.
+  const restoreCard=card&&removesOnOpen(prepared[0].group,event)&&prepared[0].tabs.length===prepared[0].current.tabs.length?
+    foldAway(card):()=>{};
   const background=opensInBackground(state.settings,eventMode);
   const self=storageState.permitted ? await Promise.resolve(chrome.tabs.getCurrent?.()).catch(()=>null) : null;
   let windowId;
@@ -735,6 +758,9 @@ async function openItems(items, event = {}, single = false) {
       await recordOpened(group,current,opened,mode);
       all.push(...opened);
     }
+  } catch(error) {
+    restoreCard();
+    throw error;
   } finally {
     if(showProgress)$('alert').textContent='';
   }
@@ -1316,7 +1342,7 @@ function render(incremental = false, changed = new Set(), revealGroupId = null) 
     const side=text('div','', 'groupside');
     side.append(dateLabel(group.created));
     const actions=text('div','', 'actions');
-    const openAll=button('↗ '+t('openAll'),e=>open(group,null,e));
+    const openAll=button('↗ '+t('openAll'),e=>open(group,null,e,card));
     openAll.classList.add('group-open');
     actions.append(
       openAll,
@@ -1481,7 +1507,11 @@ function render(incremental = false, changed = new Set(), revealGroupId = null) 
         const target=card.querySelectorAll('button,input,a,h2[tabindex]')[state.pendingFocus.index];
         target?.focus({preventScroll:true});state.pendingFocus=null;
       }
-    }).catch(report);
+    }).catch(error=>{
+      // The group was emptied and moved to trash after this card was drawn; the next refresh removes the card.
+      if(error.message===`Group not found: ${group.id}`||error.message===group.id)return;
+      report(error);
+    });
     return card;
   });
   if(pageObserver)pageObserver.disconnect();
