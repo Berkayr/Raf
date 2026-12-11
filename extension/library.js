@@ -1160,7 +1160,7 @@ function syncOpenTabsView(){
 }
 
 function render(incremental = false, changed = new Set(), revealGroupId = null) {
-  timeGeneration++;
+  renderGeneration++;
   syncSearchLimit();
   syncExportReminder();
   document.body.classList.toggle('density-compact',isCompact());
@@ -1507,7 +1507,7 @@ function render(incremental = false, changed = new Set(), revealGroupId = null) 
   }
 }
 
-let timeGeneration=0;
+let renderGeneration=0;
 const duplicatesOnly=()=>state.view==='all'&&state.layout==='time'&&$('filterDuplicateAddresses').checked;
 function timeFilters(){
   const groups=state.groups.filter(group=>visible(group,true)).filter(group=>
@@ -1600,8 +1600,8 @@ function timeRow(row){
   li.append(tabSelector(group,row),icon,info,actions);return li;
 }
 async function renderTime(root){
-  const generation=timeGeneration;
-  const current=()=>generation===timeGeneration&&state.layout==='time';
+  const generation=renderGeneration;
+  const current=()=>generation===renderGeneration&&state.layout==='time';
   const request={op:'time_list',sort:$('timeSort').value,filter:timeFilters()};
   const askTime=async payload=>{
     const data=await ask(payload);
@@ -1949,8 +1949,10 @@ async function renderSites(root){
   root.append(list);
 }
 async function renderStats(root){
+  const generation=renderGeneration;
+  const current=()=>generation===renderGeneration&&state.view==='stats';
   const data=await statistics();
-  if(state.view!=='stats')return;
+  if(!current())return;
   root.append(text('h2',t('statistics')));
   const grid=text('div','', 'statgrid');
   for(const [label,value] of [[t('statGroups'),data.groups],[t('statTabs'),data.tabs],[t('statSites'),data.siteCount],
@@ -1960,6 +1962,7 @@ async function renderStats(root){
   root.append(grid);
   const cleanup=state.groups.find(g=>g.special==='cleanup');
   const pending=cleanup?(await doc(cleanup)).tabs:[];
+  if(!current())return;
   const oldest=pending.map(tab=>tab.cleanup_date).filter(Boolean).sort()[0];
   root.append(text('p',`${t('pendingCleanup',pending.length)} · ${t('oldest',oldest?fullDate(oldest):t('none'))}`));
   const layout=text('div','', 'statlayout');root.append(layout);
