@@ -1,6 +1,4 @@
-Coloque suas abas numa prateleira.
-
-Abas demais abertas? O Raf («prateleira» em turco) guarda tudo com um clique, e seu navegador volta a ficar limpo sem perder nada. Encontre qualquer aba depois em segundos e traga-a de volta na hora em que precisar.
+Salve suas abas com um clique e encontre-as novamente em segundos.
 
 **Sem conta. Sem servidor. Sem telemetria.** Suas abas nunca saem do seu dispositivo.
 

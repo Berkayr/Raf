@@ -1,6 +1,4 @@
-Odłóż swoje karty na półkę.
-
-Za dużo otwartych kart? Raf („półka” po turecku) odkłada je jednym kliknięciem, więc przeglądarka znów jest czysta, a nic nie ginie. Później znajdziesz każdą kartę w kilka sekund i przywrócisz ją, gdy tylko będzie potrzebna.
+Zapisz karty jednym kliknięciem i znajdź je ponownie w kilka sekund.
 
 **Bez konta. Bez serwera. Bez telemetrii.** Twoje karty nigdy nie opuszczają urządzenia.
 

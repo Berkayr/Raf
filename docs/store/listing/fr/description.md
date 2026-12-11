@@ -1,6 +1,4 @@
-Rangez vos onglets sur une étagère.
-
-Trop d'onglets ouverts ? Raf (« étagère » en turc) les range en un clic : votre navigateur est de nouveau propre et rien ne se perd. Retrouvez n'importe quel onglet en quelques secondes et rouvrez-le dès que vous en avez besoin.
+Enregistrez vos onglets en un clic et retrouvez-les en quelques secondes.
 
 **Pas de compte. Pas de serveur. Pas de télémétrie.** Vos onglets ne quittent jamais votre appareil.
 

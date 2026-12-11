@@ -78,7 +78,7 @@ When users install Raf from a browser store and later opt into Local helper mode
 - [ ] **Set Remote code = `No`:** Paste the remote-code justification from `docs/store/LISTING.md`.
 - [ ] **Complete Data Usage checkboxes and all 3 Certifications:** Check **Web history = Yes** and **Website content = Yes** (optional YouTube position), and make sure all other categories match `docs/store/LISTING.md`, and check all three Developer Data Usage Certification boxes.
 - [ ] **Paste Reviewer Test Instructions:** Copy the step-by-step reviewer instructions from `docs/store/LISTING.md` so reviewers know Raf works immediately in Browser storage mode without installing Python or creating an account.
-- [ ] **Manual clean-profile test before clicking Submit for Review:** Load the exact release build into a fresh browser profile, verify onboarding opens with automatic snapshots off, review duplicates in Open tabs, verify Save and close and Undo last save, inspect the filtered AI clipboard copy locally, test JSON export and `DELETE` erasure, and confirm zero console or Content Security Policy errors.
+- [ ] **Manual clean-profile test before clicking Submit for Review:** Load the exact release build into a fresh browser profile, verify that the first-run **Save open tabs** button saves in one click and **Settings > Privacy** shows automatic snapshots off, review duplicates in Open tabs, verify Save and close and Undo last save, inspect the filtered AI clipboard copy locally, test JSON export and `DELETE` erasure, and confirm zero console or Content Security Policy errors.
 
 ---
 

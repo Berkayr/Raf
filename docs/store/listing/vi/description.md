@@ -1,6 +1,4 @@
-Đặt các thẻ của bạn lên giá.
-
-Mở quá nhiều thẻ? Raf (nghĩa là "giá" trong tiếng Thổ Nhĩ Kỳ) cất chúng đi chỉ với một lần nhấp, để trình duyệt gọn gàng trở lại mà không mất gì. Sau đó, tìm bất kỳ thẻ nào trong vài giây và mở lại ngay khi bạn cần.
+Lưu các thẻ chỉ bằng một cú nhấp và tìm lại chúng trong vài giây.
 
 **Không tài khoản. Không máy chủ. Không thu thập dữ liệu.** Các thẻ của bạn không bao giờ rời khỏi thiết bị.
 

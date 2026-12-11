@@ -1,6 +1,4 @@
-Taruh tab Anda di rak.
-
-Terlalu banyak tab terbuka? Raf (artinya "rak" dalam bahasa Turki) menyimpannya dengan satu klik, sehingga browser Anda bersih lagi dan tidak ada yang hilang. Temukan tab apa pun nanti dalam hitungan detik dan buka kembali saat Anda membutuhkannya.
+Simpan tab Anda dengan sekali klik dan temukan kembali dalam hitungan detik.
 
 **Tanpa akun. Tanpa server. Tanpa telemetri.** Tab Anda tidak pernah meninggalkan perangkat Anda.
 

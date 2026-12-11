@@ -1,6 +1,4 @@
-Sekmelerini rafa kaldır.
-
-Çok mu sekme açık? Raf, hepsini tek tıkla kaldırır; tarayıcın yeniden temizlenir, hiçbir şey kaybolmaz. İstediğin sekmeyi sonra saniyeler içinde bulur, ihtiyaç duyduğun anda geri getirirsin.
+Sekmelerini tek tıkla kaydet, saniyeler içinde yeniden bul.
 
 **Hesap yok. Sunucu yok. İzleme yok.** Sekmelerin cihazından hiç çıkmaz.
 

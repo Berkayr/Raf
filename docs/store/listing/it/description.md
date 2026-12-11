@@ -1,6 +1,4 @@
-Metti le tue schede su uno scaffale.
-
-Troppe schede aperte? Raf («scaffale» in turco) le mette via con un clic, così il browser torna in ordine e non si perde nulla. Trova qualsiasi scheda in pochi secondi e riaprila nel momento in cui ti serve.
+Salva le tue schede con un clic e ritrovale in pochi secondi.
 
 **Nessun account. Nessun server. Nessuna telemetria.** Le tue schede non lasciano mai il tuo dispositivo.
 

@@ -15,9 +15,7 @@ This document contains the store metadata, permission justifications, data-usage
 `Put your tabs on a shelf: save them in one click, find them in seconds, reopen them asleep. No account, no server, no telemetry.`
 
 ### Detailed Description
-Put your tabs on a shelf.
-
-Too many tabs open? Raf ("shelf" in Turkish) puts them away in one click, so your browser is clean again and nothing gets lost. Find any tab later in seconds and bring it back the moment you need it.
+Save your tabs in one click and find them again in seconds.
 
 No account. No server. No telemetry. Your tabs never leave your device.
 
@@ -31,7 +29,7 @@ WHY RAF
 Raf is a local-first tab and window manager for Chromium browsers and Firefox.
 
 PROMINENT BROWSING DATA DISCLOSURE
-To function as a tab manager, Raf reads and processes browsing data from open non-incognito tabs: specifically tab URLs, tab titles, and tab group metadata. On first install, Raf presents a local consent screen before saving any tabs. Automatic window snapshots are turned off by default and only run if you opt in. Incognito windows are never saved or monitored. By default, all data stays on your device inside the browser's local IndexedDB storage. If you optionally install the local Python helper and grant permission, Raf writes plain Markdown files to a folder you choose on your own computer. Raf operates no servers and never transmits your browsing data over the network.
+To function as a tab manager, Raf reads and processes browsing data from open non-incognito tabs: specifically tab URLs, tab titles, and tab group metadata. On first install, Raf explains what it saves locally. Select Save open tabs to consent and save in one step. Automatic window snapshots are turned off by default and only run if you opt in. Incognito windows are never saved or monitored. By default, all data stays on your device inside the browser's local IndexedDB storage. If you optionally install the local Python helper and grant permission, Raf writes plain Markdown files to a folder you choose on your own computer. Raf operates no servers and never transmits your browsing data over the network.
 
 Raf is free and MIT-licensed. All features are included.
 
@@ -165,15 +163,12 @@ Paste the following instructions into the store dashboard's **Instructions for r
 ```text
 No account, login credentials, API key, or external companion program is required to test Raf.
 
-1. Fresh install & consent:
-   - Upon installation, Raf opens its local onboarding screen (library.html).
-   - Verify that "Automatic window snapshots" is OFF by default.
-   - Click "Agree and start". Raf defaults to local Browser storage (IndexedDB) and works immediately without installing the optional Python helper.
+1. Fresh install & first save (use a fresh test profile with disposable tabs only):
+   - Open 2 or 3 normal HTTP/HTTPS tabs. Install Raf and return to the first-run screen it opens.
+   - Click "Save open tabs" once. Verify the group is saved to local Browser storage (IndexedDB) and the original tabs close.
+   - In Settings -> Privacy, verify that "Automatic window snapshots" is OFF.
 
-2. Saving & restoring tabs (use a fresh test profile with disposable tabs only):
-   - Open 2 or 3 normal HTTP/HTTPS tabs in the window.
-   - Click the Raf toolbar icon (or press Alt+Shift+J, or right-click a page and choose a Raf save option).
-   - Verify that the open tabs are saved into a new group and closed.
+2. Restoring tabs:
    - Open the Raf library (Alt+Shift+K, or right-click the Raf toolbar icon -> Open Raf library / Open in side panel).
    - Search for a saved tab, assign a tag or folder, and click a saved tab or "Open all" to restore it.
 

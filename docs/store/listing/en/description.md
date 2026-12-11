@@ -1,6 +1,4 @@
-Put your tabs on a shelf.
-
-Too many tabs open? Raf ("shelf" in Turkish) puts them away in one click, so your browser is clean again and nothing gets lost. Find any tab later in seconds and bring it back the moment you need it.
+Save your tabs in one click and find them again in seconds.
 
 **No account. No server. No telemetry.** Your tabs never leave your device.
 
@@ -23,6 +21,6 @@ Too many tabs open? Raf ("shelf" in Turkish) puts them away in one click, so you
 
 **BROWSING DATA DISCLOSURE**
 
-To work as a tab manager, Raf reads the URLs and titles of your open tabs in normal (non-private) windows. On first install it asks for your consent before saving anything. Automatic window snapshots are off by default. Private (incognito) windows are never saved or monitored. All data stays on your device, in the browser's local storage. If you optionally install the local Python helper and grant permission, Raf writes plain Markdown files to a folder you choose. Raf runs no servers and never sends your browsing data over the network.
+To work as a tab manager, Raf reads the URLs and titles of your open tabs in normal (non-private) windows. On first install, select Save open tabs to consent and save in one step. Automatic window snapshots are off by default. Private (incognito) windows are never saved or monitored. All data stays on your device, in the browser's local storage. If you optionally install the local Python helper and grant permission, Raf writes plain Markdown files to a folder you choose. Raf runs no servers and never sends your browsing data over the network.
 
 Raf is a local-first tab and window manager for Chromium browsers and Firefox. It is free and MIT-licensed, and every feature is included.

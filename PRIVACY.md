@@ -33,8 +33,8 @@ Switching between Browser storage and Local helper does not automatically merge 
 
 On a fresh installation, Raf opens a local onboarding screen before saving any tabs or monitoring any windows. Automatic window snapshots are **off by default**.
 
-- Until consent is granted on the onboarding screen, Raf does not save tabs or record automatic snapshots.
-- Automatic window snapshots run only when the user turns on the **Automatic window snapshots** switch during onboarding or later under **Settings > Privacy**.
+- On the first-run screen, selecting **Save open tabs** grants consent and saves the open tabs locally in one action. Before that action, Raf does not save tabs or record automatic snapshots.
+- Automatic window snapshots run only when the user turns on the **Automatic window snapshots** switch under **Settings > Privacy**.
 - When upgrading an existing helper installation that predates the onboarding record, Raf preserves existing local operation and shows a dismissible notice in the library so the user can review or change privacy settings at any time.
 
 ## 4. Incognito and Private Windows

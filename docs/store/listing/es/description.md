@@ -1,6 +1,4 @@
-Pon tus pestañas en una estantería.
-
-¿Demasiadas pestañas abiertas? Raf («estante» en turco) las guarda con un clic, así tu navegador vuelve a estar limpio y no se pierde nada. Encuentra cualquier pestaña en segundos y recupérala en cuanto la necesites.
+Guarda tus pestañas con un clic y vuelve a encontrarlas en segundos.
 
 **Sin cuenta. Sin servidor. Sin telemetría.** Tus pestañas nunca salen de tu dispositivo.
 

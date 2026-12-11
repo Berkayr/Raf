@@ -1,6 +1,4 @@
-Leg deine Tabs ins Regal.
-
-Zu viele Tabs offen? Raf („Regal“ auf Türkisch) räumt sie mit einem Klick weg, damit dein Browser wieder aufgeräumt ist und nichts verloren geht. Finde jeden Tab später in Sekunden und hol ihn zurück, sobald du ihn brauchst.
+Speichere deine Tabs mit einem Klick und finde sie in Sekunden wieder.
 
 **Kein Konto. Kein Server. Keine Telemetrie.** Deine Tabs verlassen nie dein Gerät.
 

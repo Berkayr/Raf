@@ -1,6 +1,4 @@
-Zet je tabs op een plank.
-
-Te veel tabs open? Raf („plank“ in het Turks) ruimt ze met één klik op, zodat je browser weer overzichtelijk is en er niets verloren gaat. Vind later elke tab in seconden terug en haal hem terug zodra je hem nodig hebt.
+Sla je tabbladen met één klik op en vind ze in enkele seconden terug.
 
 **Geen account. Geen server. Geen telemetrie.** Je tabs verlaten nooit je apparaat.
 

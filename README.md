@@ -5,7 +5,7 @@
 <h1 align="center">Raf</h1>
 
 <p align="center">
-  <strong>Put all your tabs on a shelf — in your browser, or as plain Markdown files on your own disk.</strong><br>
+  <strong>Save your tabs in one click and find them again in seconds.</strong><br>
   A local-first tab manager for Chromium browsers and Firefox. No account, no server, no telemetry.
 </p>
 
@@ -133,7 +133,7 @@ Snap and Flatpak browsers are sandboxed and usually cannot start the helper. Saf
 
 Raf has no server, no account, no analytics, and no telemetry.
 
-- **Consent first, snapshots off by default:** On first install, Raf shows a local onboarding screen before saving any tabs. Automatic window snapshots are off by default and only run if you turn them on. You can withdraw consent at any time in **Settings > Privacy**.
+- **Consent first, snapshots off by default:** On first install, Raf explains what it saves locally. Select **Save open tabs** to consent and save in one step. Automatic window snapshots are off by default and can be turned on in **Settings > Privacy**. You can withdraw consent at any time in **Settings > Privacy**.
 - **What Raf reads:** The URL, title, and tab group metadata of non-incognito tabs you choose to save (or windows you bind live or opt into snapshotting), plus Chromium's local favicon cache (`/_favicon/`) to display icons without network requests. Incognito windows are never saved or monitored.
 - **Where data stays:** By default, inside your browser profile's local storage (IndexedDB and `chrome.storage`). If you switch to the optional local helper, data goes over the browser's native messaging channel only to the helper on your own computer, which writes Markdown files in the local folder you chose. Nothing is sent over the network.
 - **Copying tabs for AI.** A saved group’s **Copy links → AI context** copies its name, tab titles and URLs. It removes URL fragments and common tracking parameters from addresses. Titles, paths and other query values can still reveal private details. **Open tabs → Copy tab list for AI** also includes window and group IDs, tab order, state and last-access times. It strips URL credentials and masks recognized secrets and some identifying text. Set **Settings → AI → Hide from AI** to omit domains from both copies. Review the clipboard text before sharing. An external AI service receives it only when you paste it there yourself.
