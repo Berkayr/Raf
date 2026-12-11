@@ -1,12 +1,14 @@
-Save your tabs in one click and find them again in seconds.
+Save every open tab in one click and find any of them again in seconds. Raf clears your browser without losing a thing.
 
-**No account. No server. No telemetry.** Your tabs never leave your device.
+**No account. No server. No telemetry.** Your tabs stay on your device. Nothing is tracked, nothing is sent.
 
 **WHY RAF**
 
 - **One click, clean browser:** save every window, just this window, or only the tabs you pick, and close them.
 - **Find anything:** search titles, addresses and notes across everything you have ever saved.
 - **Comes back asleep:** reopen a whole group without slowing your computer down. Each tab loads only when you click it.
+- **Switch workspaces:** turn the current window into any saved group, and undo it in one click.
+- **Nothing gets lost:** undo any save, keep deleted groups in a local Trash, and back up automatically to a folder you choose.
 - **Yours, not ours:** free and open source (MIT). No ads, no sign-up, nothing to pay.
 - **Plain files if you want them:** keep your shelf as Markdown files on your own disk and sync them with any tool you like.
 
@@ -15,7 +17,8 @@ Save your tabs in one click and find them again in seconds.
 - Save and close the current window, selected tabs, a single tab or a link from the toolbar button, keyboard shortcuts or context menus. Undo the last save in one click.
 - Review open tabs by window or domain and clean up exact duplicates and blank tabs in one step.
 - Organize with folders, tags, colors, stars, notes and reminders. Browse by timeline or in the Sites view. Type `raf` in the address bar to jump to a saved group.
-- Deleted groups go to a local Trash. Export and import as JSON or HTML, or import from OneTab, bookmarks and the Reading List.
+- Save pinned tabs too if you like, and sort the tabs in a group by title, address or date.
+- Export and import as JSON or HTML, or import from OneTab, Tab Session Manager, bookmarks and the Reading List.
 - Optionally copy a tab list to your clipboard for AI-assisted organization, review the text, then paste a returned plan into Raf to approve the changes. Raf itself sends nothing anywhere.
 - Light, dark or system theme, accent colors, and 18 interface languages.
 
