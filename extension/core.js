@@ -1,4 +1,5 @@
 import {t, bcp47} from './i18n.js';
+import {LEGACY_AUTO_NAME} from './settings-migration.js';
 
 // Native messaging host name; the Python host and installers use the same constant.
 export const HOST = 'raf_host';
@@ -340,6 +341,20 @@ export async function closableTabs(tabs, get) {
     const now = current[index];
     return now && eligible(now) && now.url === tab.url && (!now.pendingUrl || now.pendingUrl === tab.url);
   });
+}
+
+export const isAutoNamed = group => group.name_source === 'automatic' || LEGACY_AUTO_NAME.test(group.name || '');
+
+export function automaticGroupLabel(group, tabs) {
+  if (!isAutoNamed(group)) return '';
+  const locale = bcp47();
+  const names = tabs.map(tab => {
+    try {
+      const site = new URL(tab.url).hostname.replace(/^www\./, '').split('.')[0];
+      return site.charAt(0).toLocaleUpperCase(locale) + site.slice(1);
+    } catch { return ''; }
+  }).filter(Boolean);
+  return [...new Set(names)].slice(0, 3).join(', ');
 }
 
 // Names a saved window after its most common sites; the date is already shown on the card.

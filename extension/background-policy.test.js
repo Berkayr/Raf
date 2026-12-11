@@ -311,6 +311,28 @@ test('a removed tab reminder leaves the group reminder intact', async t => {
   assert.equal(doc.fields.snooze_until,null);
 });
 
+test('group reminders use the same site labels as automatically named library cards', async t => {
+  const due='2026-12-01T10:00:00.000Z';
+  const doc={fields:{name:'Tabs 1',name_source:'automatic',revision:1,snooze_until:due},
+    tabs:['www.alpha','beta','alpha','gamma','delta'].map(site=>({url:`https://${site}.test/`})),summary:'current'};
+  const mock=backgroundApi(request=>{
+    if(request.op==='read')return doc;
+    if(request.op==='edit')return {};
+  });
+  mock.grant();
+  mock.data.storageMode='helper';
+  const fetch=globalThis.fetch;
+  const english=readFileSync(new URL('./_locales/en/messages.json',import.meta.url),'utf8');
+  globalThis.fetch=async()=>new Response(english);
+  globalThis.chrome=mock.api;
+  Object.assign((await import('./platform.js')).api,mock.api);
+  t.after(()=>{globalThis.fetch=fetch;delete globalThis.chrome;});
+  await import('./background.js?automatic-group-reminder');
+
+  await mock.events.alarm.listener({name:'reminder:g:all',scheduledTime:Date.parse(due)});
+  assert.deepEqual(mock.notifications,['Reminder: Alpha, Beta, Gamma']);
+});
+
 test('an earlier Snooze alarm preserves the updated group or tab reminder', async t => {
   const due='2026-12-01T10:00:00.000Z';
   const doc={fields:{name:'Group',revision:1,snooze_until:due},

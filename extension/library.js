@@ -1,7 +1,7 @@
-import {LEGACY_AUTO_NAME,migrateUiPrefs,visibleFolderIds,hasAiHistory} from './settings-migration.js';
+import {migrateUiPrefs,visibleFolderIds,hasAiHistory} from './settings-migration.js';
 import {openMode, restoreTabs, restoreGroups, reminderTime, reconcileGroupCards,
   computeStatistics, timeBuckets, openingPlan, matchesColorAndTag, sortGroups,
-  requireOpenTabs, toggleGroupList, hasTabs, mergeSites, normalizeNumericSettings} from './core.js';
+  requireOpenTabs, toggleGroupList, hasTabs, mergeSites, normalizeNumericSettings, isAutoNamed, automaticGroupLabel} from './core.js';
 import {createLibraryTab,opensInBackground,openTargetWindow,keepFocus,focusFirstOpened} from './tab-opening.js';
 import {initI18n,applyI18n,t,tp,has,bcp47,direction,LOCALES,NATIVE_NAMES,storedLanguage} from './i18n.js';
 import {api as chrome,supports,initPanelClose} from './platform.js';
@@ -125,8 +125,6 @@ const colorNames=Object.fromEntries(colors.map(color=>[color,t('color_'+color)])
 const colorOptions=[['',t('none')],...colors.map(color=>[color,colorNames[color]])];
 const statusOptions=[['',t('none')],['to_read',t('statusToRead')],['in_progress',t('statusInProgress')],['done',t('statusDone')]];
 const reasonLabel=code=>has('reason_'+code)?t('reason_'+code):code||t('reason_other');
-// Legacy automatic window names remain recognizable.
-const isAutoNamed=group=>group.name_source==='automatic'||LEGACY_AUTO_NAME.test(group.name||'');
 const tagText=value=>(value||[]).join(', ');
 const parseTags=value=>[...new Set(value.split(',').map(x=>x.trim().toLocaleLowerCase(LOCALE))
   .filter(Boolean))];
@@ -1380,13 +1378,10 @@ function render(incremental = false, changed = new Set(), revealGroupId = null) 
     title.setAttribute('aria-expanded',String(!ul.hidden));
     card.append(ul);
     doc(group).then(d=>{
-      if(isAutoNamed(group)){
-        const names=[...new Set(d.tabs.map(tab=>{
-          try{const site=new URL(tab.url).hostname.replace(/^www\./,'').split('.')[0];
-            return site.charAt(0).toLocaleUpperCase(LOCALE)+site.slice(1);}catch{return '';}
-        }).filter(Boolean))].slice(0,3);
-        if(names.length){title.textContent=`${names.join(', ')} · ${tp('nTabs',group.tab_count)}`;title.classList.add('unnamed');
-          title.title=t('unnamedGroup',group.name);}
+      const label=automaticGroupLabel(group,d.tabs);
+      if(label){
+        title.textContent=`${label} · ${tp('nTabs',group.tab_count)}`;title.classList.add('unnamed');
+        title.title=t('unnamedGroup',group.name);
       }
       let shown=group.special==='cleanup' ? [...d.tabs].sort((a,b)=>
         String(a.cleanup_reason).localeCompare(String(b.cleanup_reason))) : d.tabs;
