@@ -95,6 +95,20 @@
 * { box-sizing: border-box; }
 html { font: 14px/1.45 var(--font); -webkit-font-smoothing: antialiased; overflow-x: clip; }
 body { margin: 0; background: var(--page-bg); color: var(--text); min-height: 100vh; overflow-x: clip; }
+@media (prefers-reduced-motion: no-preference) {
+  body:where(:has(#onboarding:not([hidden]), #libraryShell:not([hidden]))) {
+    animation: raf-surface-open 180ms ease-out;
+  }
+  body.surface-closing { animation: raf-surface-close 180ms ease-in both; }
+}
+@keyframes raf-surface-open {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes raf-surface-close {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(4px); }
+}
 a { color: inherit; }
 button, select, input, textarea { font: inherit; color: inherit; }
 ::selection { background: var(--accent-soft); }
@@ -579,16 +593,12 @@ dialog label select { margin-inline-start: 6px; }
 }
 body:has(#libraryShell[hidden]) { display: flow-root; }
 #onboarding { box-shadow: var(--shadow-pop); font-size: 15px; line-height: 1.55; }
-.onboarding-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
-#onboarding .onboarding-top label { margin-top: 0; font-weight: 400; font-size: 13px; color: var(--muted); }
 #onboarding h1 { margin: var(--space-4) 0; font-size: 24px; line-height: 1.25; outline: none; }
-#onboarding ul { margin: 0; padding-inline-start: 1.25em; }
+#onboarding ul { margin: 0 0 var(--space-5); padding-inline-start: 1.25em; }
 #onboarding li { margin-block: var(--space-2); }
 #onboarding li::marker { color: var(--accent); }
-#onboarding p { margin: var(--space-1) 0 var(--space-5); color: var(--muted); font-size: 13px; }
 #onboarding .primary { padding: 10px 20px; font-size: 15px; }
 .onboarding-logo { display: block; width: 56px; height: 56px; }
-#onboarding label { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-5); font-weight: 600; }
 #onboarding button { margin: 0 8px 8px 0; }
 #helperNotice, #privacyNotice, #libraryExportReminder, #sortNotice, #backupNotice, .settings-inline-actions, .library-empty {
   display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap;

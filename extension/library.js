@@ -145,9 +145,6 @@ function createLanguageSelect(id){
   select.addEventListener('change',guarded(async()=>{
     await chrome.storage.local.set({uiLanguage:select.value});
     chrome.runtime.sendMessage({type:'settings-changed'}).catch(()=>{});
-    if(!$('onboarding').hidden && storageState.revoked){
-      const url=new URL(location.href);url.searchParams.set('onboarding','1');history.replaceState(null,'',url);
-    }
     location.reload();
   }));
   return select;
@@ -2193,10 +2190,10 @@ async function persistBrowserData(){
   if(storageState.storageMode!=='browser')return;
   persistenceRequest ??= (async()=>{
     try{
-      if(await navigator.storage?.persist?.())return true;
       if(await navigator.storage?.persisted?.())return true;
-      // unlimitedStorage already exempts extension data from eviction in Chromium.
-      return await chrome.permissions.contains({permissions:['unlimitedStorage']});
+      // The manifest already grants unlimitedStorage for the local library.
+      if(await chrome.permissions.contains({permissions:['unlimitedStorage']}))return true;
+      return Boolean(await navigator.storage?.persist?.());
     }catch{return false;}
   })();
   const persisted=await persistenceRequest;
@@ -2207,27 +2204,21 @@ function showOnboarding(){
   const root=$('onboarding');
   const title=text('h1',t('consentTitle'));title.id='consentTitle';title.tabIndex=-1;
   root.setAttribute('role','main');root.setAttribute('aria-labelledby',title.id);
-  const snapshots=document.createElement('input');snapshots.type='checkbox';snapshots.setAttribute('role','switch');snapshots.id='onboardSnapshots';
-  const option=text('label');option.append(snapshots,document.createTextNode(' '+t('automaticSnapshots')));
   const error=text('div',takePendingNotice());error.id='onboardingError';error.setAttribute('role','alert');
-  const agree=button(t('agreeAndStart'),async()=>{
+  const firstSave=storageState.storageMode==='browser'&&!storageState.revoked;
+  const agree=button(t(firstSave?'saveOpenTabs':'agreeAndStart'),async()=>{
     agree.disabled=true;
     try{
-      if(storageState.storageMode==='browser')await persistBrowserData();
-      await message('set-consent',{snapshots:snapshots.checked});
+      if(firstSave)await saveFromLibrary('first-save');
+      else await message('set-consent',{snapshots:false});
     }finally{agree.disabled=false;}
   });
   agree.className='primary';
   const details=storageState.storageMode==='browser'?'consentBrowserLocation':'consentHelperLocation';
   const logo=document.createElement('img');logo.src='icons/icon.svg';logo.alt='';logo.className='onboarding-logo';
-  const langLabel=text('label',t('language')+' ');
-  langLabel.append(createLanguageSelect('onboardingLanguage'));
-  const top=text('div','','onboarding-top');top.append(logo,langLabel);
   const facts=text('ul');
   for(const key of ['consentSavedTabs','consentClosesTabs',details,'consentLocalOnly'])facts.append(text('li',t(key)));
-  const hint=text('p',t('consentSnapshots'));hint.id='onboardSnapshotsHint';
-  snapshots.setAttribute('aria-describedby',hint.id);
-  root.replaceChildren(top,title,facts,option,hint,agree,error);
+  root.replaceChildren(logo,title,facts,agree,error);
   if(storageState.revoked)root.append(button(t('backToLibrary'),()=>{
     const url=new URL(location.href);url.searchParams.delete('onboarding');history.replaceState(null,'',url);
     root.hidden=true;$('libraryShell').hidden=false;$('save').focus();
@@ -2238,10 +2229,11 @@ function showOnboarding(){
 async function saveFromLibrary(type,windowId){
   refreshFailed=false;
   storageState=await message('storage-state');
-  if(!storageState.permitted)return showOnboarding();
+  if(!storageState.permitted&&type!=='first-save')return showOnboarding();
   if(type==='save-window'&&windowId===undefined)windowId=(await chrome.windows.getCurrent()).id;
   const result=await message(type,{windowId,modeAtRequest:storageState.storageMode});
-  await refresh();
+  if(type==='first-save'&&!$('onboarding').hidden)await initializeLibrary();
+  else await refresh();
   if(type==='save-window')await loadOpenTabs();
   if(!result.groups.length)$('alert').append(text('div',t('noTabsSaved')));
 }
@@ -2564,8 +2556,12 @@ function setupStorageSettings(){
   }));
   const revoke=button(t('withdrawConsent'),async()=>{await message('set-consent',{snapshots:null});await stopMirror();});revoke.id='withdrawConsent';
   const grant=button(t('reviewConsent'),()=>{dialog.close();showOnboarding();});grant.id='reviewConsent';
-  const snapshotLabel=labeledControl('snapshotConsent',t('automaticSnapshots'),check);
-  panels.privacy.prepend(snapshotLabel,revoke,grant);
+  const snapshotSetting=text('div');snapshotSetting.id='snapshotConsent';
+  const snapshotLabel=text('label',t('automaticSnapshots'));snapshotLabel.append(check);
+  const snapshotHelp=text('p',t('consentSnapshots'),'meta');snapshotHelp.id='snapshotHelp';
+  check.setAttribute('aria-describedby',snapshotHelp.id);
+  snapshotSetting.append(snapshotLabel,snapshotHelp);
+  panels.privacy.prepend(snapshotSetting,revoke,grant);
 
   const helper=text('section','','settings-section');helper.id='helperSettings';
   const os=selectControl('helperOs',[['linux','Linux'],['mac','macOS'],['windows','Windows']]);

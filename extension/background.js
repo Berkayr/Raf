@@ -659,6 +659,15 @@ chrome.commands.onCommand.addListener(command => {
   if (command === 'save-window') exclusive(()=>saveSelection('window')).catch(showSaveError);
 });
 
+async function setConsent(snapshots, before) {
+  const consent=snapshots===null ? null :
+    {version:1,at:before.consent?.at ?? new Date().toISOString(),snapshots};
+  await chrome.storage.local.set({consent,consentNotice:false});
+  if(!consent)await tabActions.clear({forgetNotes:true});
+  await resetTracking();
+  await startTracking();
+}
+
 async function control(request, sender) {
   await i18nReady;
   if(request.modeAtRequest!==undefined && request.modeAtRequest!==(await policy.read()).storageMode)
@@ -678,17 +687,9 @@ async function control(request, sender) {
       await startTracking();
       return;
     }
-    case 'set-consent': {
+    case 'set-consent':
       if(request.snapshots!==null && typeof request.snapshots!=='boolean')throw Error(t('errInvalidRequest'));
-      const before=await policy.read();
-      const consent=request.snapshots===null ? null :
-        {version:1,at:before.consent?.at ?? new Date().toISOString(),snapshots:request.snapshots};
-      await chrome.storage.local.set({consent,consentNotice:false});
-      if(!consent)await tabActions.clear({forgetNotes:true});
-      await resetTracking();
-      await startTracking();
-      return;
-    }
+      return setConsent(request.snapshots,await policy.read());
     case 'dismiss-consent-notice':
       return chrome.storage.local.set({consentNotice:false});
     case 'export-complete':
@@ -745,6 +746,13 @@ async function control(request, sender) {
           await chrome.tabs.remove(tab.id);
       });
       return agents.length;
+    }
+    case 'first-save': {
+      const before=await policy.read();
+      if(sender.url.split(/[?#]/,1)[0]!==libraryUrl || before.storageMode!=='browser' ||
+          before.permitted || before.revoked)throw Error(t('errInvalidRequest'));
+      await setConsent(false,before);
+      return saveAll(sender.tab);
     }
     case 'save-all':
       if(!(await policy.read()).permitted && sender.tab?.id!=null && sender.url.startsWith(libraryUrl)){

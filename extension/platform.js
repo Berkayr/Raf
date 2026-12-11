@@ -26,9 +26,10 @@ export async function openSidePanel(windowId) {
 
 // The library tab and sidebar share a document URL.
 export async function initPanelClose(button, api, view) {
+  let close;
   if (api.sidebarAction) {
     if (!api.extension.getViews({type: 'sidebar'}).includes(view)) return;
-    button.onclick = () => api.sidebarAction.close();
+    close = () => api.sidebarAction.close();
   } else {
     if (!api.sidePanel || await api.tabs.getCurrent()) return;
     // Chromium 114 has sidePanel but predates runtime.getContexts.
@@ -36,7 +37,21 @@ export async function initPanelClose(button, api, view) {
       contextTypes: ['SIDE_PANEL'], documentUrls: [view.location.href]
     });
     if (panels && !panels.length) return;
-    button.onclick = () => view.close();
+    close = () => view.close();
   }
+  button.onclick = async () => {
+    if (button.disabled) return;
+    button.disabled = true;
+    const surface = view.document.body;
+    surface.classList.add('surface-closing');
+    try {
+      const animation = surface.getAnimations().find(item => item.animationName === 'raf-surface-close');
+      if (animation) await animation.finished.catch(() => {});
+      await close();
+    } finally {
+      surface.classList.remove('surface-closing');
+      button.disabled = false;
+    }
+  };
   button.hidden = false;
 }
