@@ -291,6 +291,38 @@ async function scheduleAutosave() {
   if(minutes>0)await chrome.alarms.create('autosave',{periodInMinutes:Math.max(1,minutes)});
 }
 
+const reminderName=(groupId,tabId='all')=>`reminder:${groupId}:${tabId}`;
+
+async function restoreReminders() {
+  const active=new Set((await chrome.alarms.getAll()).map(alarm=>alarm.name));
+  async function restore(name, value) {
+    const when=Date.parse(value);
+    if(!Number.isFinite(when)||when<=Date.now()||active.has(name))return;
+    await chrome.alarms.create(name,{when});
+    active.add(name);
+  }
+  for(let page=0;page!=null;){
+    const {groups,next_page}=await call({op:'list',page,size:30});
+    for(const {id} of groups){
+      const {fields,tabs}=await call({op:'read',id});
+      await restore(reminderName(id),fields.snooze_until);
+      for(const tab of tabs)if(tab.id)await restore(reminderName(id,tab.id),tab.snooze_until);
+    }
+    page=next_page;
+  }
+}
+
+function restoreSessionReminders() {
+  return exclusive(async()=>{
+    const session=chrome.storage.session;
+    const key='rafRemindersRestored';
+    if((await session?.get(key))?.[key])return;
+    if((await policy.read()).storageMode==='helper' && !await hasHelperPermission())return;
+    await restoreReminders();
+    await session?.set({[key]:true});
+  }).catch(()=>console.warn('Raf: could not restore reminders at startup'));
+}
+
 function undoSave() {
   if(!undoPending)undoPending=exclusive(resumeUndoSave).finally(()=>{undoPending=null;});
   return undoPending;
@@ -589,10 +621,13 @@ chrome.runtime.onStartup.addListener(()=>{
   chrome.alarms.create('daily-cleanup',{periodInMinutes:1440}).catch(()=>{});
   exclusive(scheduleAutosave).catch(()=>{});
   exclusive(backupToFolder).catch(()=>{});
+  return restoreSessionReminders();
 });
 chrome.alarms.clear('refresh').catch(()=>{});
 devReloadCheck(chrome).then(state=>state==='absent'?chrome.alarms.clear('dev-reload'):chrome.alarms.create('dev-reload',{periodInMinutes:1})).catch(()=>{});
 exclusive(()=>startTracking(false)).catch(()=>{});
+// Reconcile on the first worker start even if the browser did not dispatch onStartup.
+if(chrome.storage.session && chrome.alarms.getAll)restoreSessionReminders();
 chrome.contextMenus.onClicked.addListener((info, tab) => {
   if(tab?.incognito)return;
   if(info.menuItemId==='sleep-other'){
@@ -731,7 +766,7 @@ async function control(request, sender) {
       await Promise.all([scheduleAutosave(),createMenus()]);
       return;
     case 'schedule-reminder':
-      return chrome.alarms.create(`reminder:${request.groupId}:${request.tabId || 'all'}`,{when:request.when});
+      return chrome.alarms.create(reminderName(request.groupId,request.tabId || undefined),{when:request.when});
     case 'bind-live':
       return setLive(request.groupId,request.windowId);
     case 'switch-window': {
