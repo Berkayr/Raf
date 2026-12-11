@@ -1,4 +1,4 @@
-import {HOST, STATUS_NOTIFICATION_ID, helperErrorMessage, reminderNotificationId, handleNotificationButton, handleNotificationClick, saveWindows, eligible, cleanUrl, ensureLibrary, undoGroups, youtubePlaybackSeconds, tabGroupMeta, buildLiveTabs, prepareSavedGroups, tabsToDiscard} from './core.js';
+import {HOST, STATUS_NOTIFICATION_ID, helperErrorMessage, reminderNotificationId, handleNotificationButton, handleNotificationClick, saveWindows, eligible, cleanUrl, ensureLibrary, undoGroups, youtubePlaybackSeconds, tabGroupMeta, buildLiveTabs, prepareSavedGroups, tabsToDiscard, automaticGroupLabel} from './core.js';
 import {initI18n, t, tp, bcp47, LOCALES} from './i18n.js';
 import {api as chrome, supports, openSidePanel} from './platform.js';
 import {createLocalStore, localOperations, localWrites} from './local-store.js';
@@ -827,7 +827,8 @@ chrome.alarms.onAlarm.addListener(async alarm => {
       if(tabId!=='all'&&!tab)return;
       const due=Date.parse((tab??doc.fields).snooze_until);
       if(!Number.isFinite(due)||due>alarm.scheduledTime)return;
-      await notify(t('reminderDue',tab?tab.title:doc.fields.name),false,notificationId);
+      const label=tab?tab.title:automaticGroupLabel(doc.fields,doc.tabs)||doc.fields.name;
+      await notify(t('reminderDue',label),false,notificationId);
       const tabs=tab?doc.tabs.map(t=>t.id===tabId?{...t,snooze_until:null}:t):undefined;
       await call({op:'edit',id:groupId,expected_revision:doc.fields.revision,
         expected_summary:doc.summary,fields:tab?{}:{snooze_until:null},...(tabs?{tabs:tabs}:{})});
