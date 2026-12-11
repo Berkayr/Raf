@@ -249,6 +249,27 @@ test('one Undo reopens agent tabs closed across windows, even after a worker res
     ['https://a.test/', 'https://b.test/']);
 });
 
+test('workspace Undo closes only its sleeping tabs still in the switched window', async t => {
+  const url = 'https://target.test/';
+  const oldUrl = 'https://source.test/';
+  const mock = await browser(t, [tab(1, oldUrl, {groupId: 10})],
+    {settings: {agent_tab_groups: 'Existing'}});
+  assert.equal((await mock.send('close-agent-tabs', {tabIds: [1]})).ok, true);
+  for (const [id, options] of [[10, {}], [11, {}], [12, {windowId: 2}], [13, {pinned: true}],
+    [14, {discarded: false}], [15, {active: true}], [16, {incognito: true}], [17, {url: 'https://else.test/', pendingUrl: url}]]) {
+    mock.open.set(id, tab(id, url, {discarded: true, ...options}));
+  }
+  // 11 and 17 were never opened by the switch; 18 is a recorded tab that is already gone.
+  mock.sessionData.rafSwitchUndo = {targetId: 'target', windowId: 1,
+    openedIds: [10, 12, 13, 14, 15, 16, 18], openedUrls: [url]};
+  await mock.restart();
+  assert.equal((await mock.send('undo-save')).ok, true);
+  assert.deepEqual(mock.removed, [1, 10]);
+  assert.deepEqual([...mock.open.keys()], [11, 12, 13, 14, 15, 16, 17]);
+  assert.ok(mock.calls.some(call => call?.url === oldUrl));
+  assert.equal(mock.sessionData.rafSwitchUndo, undefined);
+});
+
 test('agent tabs with addresses stay open if saving a later window fails', async t => {
   const mock = await browser(t, [
     tab(1, 'https://a.test/', {groupId: 10}), tab(2, 'https://b.test/', {windowId: 2, groupId: 20})

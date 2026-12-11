@@ -339,12 +339,11 @@ async function undoSwitchLink() {
   if(!stored)return;
   await chrome.storage.session.remove(SWITCH_UNDO);
   if(liveBindings.get(stored.targetId)===stored.windowId)await setLive(stored.targetId,null);
-  const urls=new Set(stored.openedUrls||[]);
-  const inWindow=await chrome.tabs.query({windowId:stored.windowId}).catch(()=>[]);
-  const ids=new Set([...stored.openedIds,...inWindow.filter(tab=>urls.has(tab.url)||urls.has(tab.pendingUrl)).map(tab=>tab.id)]);
-  for(const id of ids){
+  // Matching addresses do not prove the switch opened those tabs.
+  for(const id of stored.openedIds){
     const tab=await chrome.tabs.get(id).catch(()=>null);
-    if(tab?.discarded&&!tab.pinned&&!tab.incognito)await chrome.tabs.remove(id).catch(()=>{});
+    if(tab?.windowId===stored.windowId&&tab.discarded&&!tab.active&&!tab.pinned&&!tab.incognito)
+      await chrome.tabs.remove(id).catch(()=>{});
   }
 }
 async function saveForSwitch(windows, close) {

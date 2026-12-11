@@ -28,7 +28,10 @@ export function discardWhenCommitted(chrome, tabId, timeout=8000){
       if(finished)return;finished=true;
       chrome.tabs.onUpdated.removeListener(listener);clearTimeout(timer);
       if(ok){try{const tab=await chrome.tabs.get(tabId);
-        if(!tab.incognito&&!tab.active&&savedUrl(tab.url,true))await chrome.tabs.discard(tabId);}catch{}}
+        if(!tab.incognito&&!tab.active&&savedUrl(tab.url,true)){
+          resolve(await chrome.tabs.discard(tabId));
+          return;
+        }}catch{}}
       resolve();
     };
     const listener=(id,info,tab)=>{
@@ -60,7 +63,10 @@ export async function createLibraryTab(chrome, tab, mode, windowId, options={}, 
       ...(windowId?{windowId}:{})})};
   });
   if(existing)return existing;
-  if(discard&&!single&&!foreground&&options.matchExisting!==false)await discardWhenCommitted(chrome,created.id);
+  if(discard&&!single&&!foreground&&options.matchExisting!==false){
+    const discarded=await discardWhenCommitted(chrome,created.id);
+    if(Number.isInteger(discarded?.id)&&discarded.id>=0)return discarded;
+  }
   return created;
 }
 

@@ -74,8 +74,6 @@ export async function switchWindow({windowId, targetId}, deps) {
   }
   if (source) await deps.unlink(source.id);
   await deps.link(targetId, windowId);
-  // Discarding can give a tab a new id, so Undo also matches the opened addresses.
-  const openedUrls = [...new Set(toOpen.map(tab => savedUrl(tab.url, true)))];
-  await deps.remember({targetId, windowId, openedIds, openedUrls});
+  await deps.remember({targetId, windowId, openedIds});
   return {name: target.fields.name, opened: openedIds.length};
 }

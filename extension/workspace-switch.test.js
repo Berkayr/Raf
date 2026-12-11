@@ -59,6 +59,18 @@ test('linked window: writes back to its group, opens the target asleep, closes o
   assert.deepEqual(s.log.at(-1)[1].openedIds, [100, 101]);
 });
 
+test('workspace Undo records the replacement returned by discarding its own tab', async () => {
+  const s = setup({tabs: baseTabs(), target: group('TGT', ['https://t1.test'])});
+  s.api.tabs.discard = async id => {
+    const replacement = {...s.live.get(id), id: 200, discarded: true};
+    s.live.delete(id);
+    s.live.set(replacement.id, replacement);
+    return replacement;
+  };
+  await switchWindow({windowId: 1, targetId: 'TGT'}, s.deps);
+  assert.deepEqual(s.log.at(-1), ['remember', {targetId: 'TGT', windowId: 1, openedIds: [200]}]);
+});
+
 test('unlinked window: saves its tabs to a new group first, then opens and closes', async () => {
   const s = setup({tabs: baseTabs(), target: group('TGT', ['https://t1.test'])});
   await switchWindow({windowId: 1, targetId: 'TGT'}, s.deps);
