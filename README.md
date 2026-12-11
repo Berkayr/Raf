@@ -11,8 +11,8 @@
 
 <p align="center">
   <a href="https://chromewebstore.google.com/detail/ebaomeoikfoobbmoehibkippljgjieni"><img src="https://img.shields.io/chrome-web-store/v/ebaomeoikfoobbmoehibkippljgjieni?style=for-the-badge&logo=googlechrome&logoColor=white&label=Chrome%20Web%20Store&color=4285F4" alt="Get Raf on the Chrome Web Store"></a>
-  <img src="https://img.shields.io/badge/Firefox%20Add--ons-in%20review-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white" alt="Firefox Add-ons: in review">
-  <img src="https://img.shields.io/badge/Edge%20Add--ons-in%20review-0078D7?style=for-the-badge&logo=microsoftedge&logoColor=white" alt="Microsoft Edge Add-ons: in review">
+  <a href="https://addons.mozilla.org/firefox/addon/raf-tab-shelf/"><img src="https://img.shields.io/amo/v/raf-tab-shelf?style=for-the-badge&logo=firefoxbrowser&logoColor=white&label=Firefox%20Add--ons&color=FF7139" alt="Get Raf on Firefox Add-ons"></a>
+  <a href="https://microsoftedge.microsoft.com/addons/detail/hhbnalmljdcanahnhdmacgkjngkebkpa"><img src="https://img.shields.io/badge/Edge%20Add--ons-get%20it-0078D7?style=for-the-badge&logo=microsoftedge&logoColor=white" alt="Get Raf on Microsoft Edge Add-ons"></a>
 </p>
 
 <p align="center">
@@ -31,10 +31,10 @@
 
 ## Install
 
-- **Chrome, Brave, Vivaldi, Opera, Edge and other Chromium browsers:** install Raf from the
+- **Chrome, Brave, Vivaldi, Opera and other Chromium browsers:** install Raf from the
   [Chrome Web Store](https://chromewebstore.google.com/detail/ebaomeoikfoobbmoehibkippljgjieni).
-  In Edge, allow extensions from other stores when it asks.
-- **Firefox 128+:** the Firefox Add-ons listing is in review. Until then, load it from source.
+- **Microsoft Edge:** install Raf from [Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/hhbnalmljdcanahnhdmacgkjngkebkpa).
+- **Firefox 128+:** install Raf from [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/raf-tab-shelf/).
 - **Download:** every [release](../../releases/latest) has `raf-chrome-<version>.zip` and
   `raf-firefox-<version>.zip`. Unzip and load the folder as below.
 - **From source:** load the `extension/` folder (*Load unpacked* in Chromium browsers, *Load

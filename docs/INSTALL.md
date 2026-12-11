@@ -52,11 +52,13 @@ not tested. Native packages from your distribution or the vendor work.
 `cmaeobgbijmgkiplaoleppfheiggdkmn` (it is fixed by the `key` in `manifest.json`). The helper also
 accepts the Chrome Web Store install (`ebaomeoikfoobbmoehibkippljgjieni`) and the Microsoft Edge
 Add-ons install (`hhbnalmljdcanahnhdmacgkjngkebkpa`), so you can
-[install Raf from the store](https://chromewebstore.google.com/detail/ebaomeoikfoobbmoehibkippljgjieni) instead.
+install Raf from the [Chrome Web Store](https://chromewebstore.google.com/detail/ebaomeoikfoobbmoehibkippljgjieni)
+or [Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/hhbnalmljdcanahnhdmacgkjngkebkpa) instead.
 
 **Firefox / LibreWolf**: open `about:debugging#/runtime/this-firefox`, choose *Load Temporary
 Add-on…* and select `extension/manifest.json`. A temporary add-on is removed when the browser
-restarts. For a permanent installation Firefox requires a signed add-on: either sign it as an
+restarts. For a permanent installation, install Raf from [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/raf-tab-shelf/). To run your
+own build permanently, Firefox requires a signed add-on: either sign it as an
 *unlisted* add-on on addons.mozilla.org (`npx web-ext sign --channel unlisted`), or—in LibreWolf,
 Firefox ESR, Developer Edition or Nightly—set `xpinstall.signatures.required` to `false` in
 `about:config` and install the package built with `npx web-ext build --source-dir extension`.
