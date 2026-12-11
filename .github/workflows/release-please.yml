@@ -7,10 +7,10 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Release tag to upload, e.g. raf-v0.4.0
+        description: Release tag to upload, e.g. raf-v0.4.0 (main for amo-text)
         required: true
       stores:
-        description: Comma-separated stores (chrome, firefox, edge)
+        description: Comma-separated stores (chrome, firefox, edge; amo-text sends only the Firefox listing text)
         required: true
         default: chrome,firefox,edge
 
@@ -110,7 +110,7 @@ jobs:
             --channel listed --approval-timeout 0
 
       - name: Firefox Add-ons listing text
-        if: env.AMO_JWT_SECRET != '' && contains(env.STORES, 'firefox') && steps.firefox.outcome == 'success'
+        if: env.AMO_JWT_SECRET != '' && (contains(env.STORES, 'amo-text') || (contains(env.STORES, 'firefox') && steps.firefox.outcome == 'success'))
         # Store page text comes from docs/store/listing/<locale>/. A text failure must not block the other stores.
         continue-on-error: true
         run: node scripts/amo-listing.mjs --apply
