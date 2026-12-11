@@ -4,6 +4,28 @@ All notable changes are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/). New entries are written by release-please.
 
+## [0.4.0](https://github.com/Berkayr/Raf/compare/raf-v0.3.0...raf-v0.4.0) (2026-12-11)
+
+
+### Features
+
+* **i18n:** add German, Portuguese (Brazil), Japanese, Russian, Italian, Korean, Indonesian, Dutch, Ukrainian and Vietnamese ([dcc824f](https://github.com/Berkayr/Raf/commit/dcc824f2a0b25e14f44536f8c533f4769fae4a41))
+* **i18n:** add Polish ([209437f](https://github.com/Berkayr/Raf/commit/209437fd653800c21690e21cd1735a391dda3689))
+* **import:** read Tab Session Manager exports ([8ae67da](https://github.com/Berkayr/Raf/commit/8ae67daf15a22f4b62bf424d7308b2b326448917))
+* **onboarding:** save tabs in one step and animate the panel ([413e27c](https://github.com/Berkayr/Raf/commit/413e27cabcc26fc1ed4bb851a2d84df539aab095))
+* save pinned tabs, sort tabs in a group and back up to a folder ([bbc4071](https://github.com/Berkayr/Raf/commit/bbc4071bbae5d4738ed835a769d8f906f0dcdf0a))
+* **store:** keep listing text per language and update Firefox Add-ons from it ([73b5ff4](https://github.com/Berkayr/Raf/commit/73b5ff41267ee669ea315c30dd717ba5ee09fac6))
+* switch a window to another saved group ([142dc2d](https://github.com/Berkayr/Raf/commit/142dc2d1f181308faadd5584659658b73a8a2c9a))
+
+
+### Bug Fixes
+
+* **background:** restore missing reminder alarms on browser startup ([b281d5c](https://github.com/Berkayr/Raf/commit/b281d5cb5cefe9a052ef549cc1afbdf1177dadd8))
+* **backup:** keep Stop from being undone by an in-flight folder backup ([1242d3e](https://github.com/Berkayr/Raf/commit/1242d3e436547086666be08294314a4c5b010e29))
+* **library:** keep the list steady when saved tabs open ([8225bf1](https://github.com/Berkayr/Raf/commit/8225bf13fc50984570eb66ceebc02a3335673cb0))
+* **library:** undo a sort in browser storage without the helper journal ([1caf153](https://github.com/Berkayr/Raf/commit/1caf15325ce6ae329dc808ca46c3391237235abc))
+* **workspace:** undo closes only tabs the switch opened ([5919c33](https://github.com/Berkayr/Raf/commit/5919c33502bdcc8c8a26cfb5a243f10bd8befbbc))
+
 ## [0.3.0](https://github.com/Berkayr/Raf/compare/raf-v0.2.0...raf-v0.3.0) (2026-12-06)
 
 
