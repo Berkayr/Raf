@@ -3,11 +3,22 @@ name: Release Please
 on:
   push:
     branches: [main]
+  # Re-sends an existing release to chosen stores, e.g. after one store refused it.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to upload, e.g. raf-v0.4.0
+        required: true
+      stores:
+        description: Comma-separated stores (chrome, firefox, edge)
+        required: true
+        default: chrome,firefox,edge
 
 permissions: read-all
 
 jobs:
   release-please:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -35,7 +46,7 @@ jobs:
   # A store without credentials is skipped, so the release itself never depends on it.
   stores:
     needs: release-please
-    if: needs.release-please.outputs.release_created == 'true'
+    if: ${{ !cancelled() && (needs.release-please.outputs.release_created == 'true' || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -50,10 +61,12 @@ jobs:
       EDGE_PRODUCT_ID: ${{ vars.EDGE_PRODUCT_ID }}
       EDGE_CLIENT_ID: ${{ secrets.EDGE_CLIENT_ID }}
       EDGE_API_KEY: ${{ secrets.EDGE_API_KEY }}
+      TAG: ${{ needs.release-please.outputs.tag_name || inputs.tag }}
+      STORES: ${{ github.event_name == 'workflow_dispatch' && inputs.stores || 'chrome,firefox,edge' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ needs.release-please.outputs.tag_name }}
+          ref: ${{ env.TAG }}
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -70,8 +83,11 @@ jobs:
           python tools/package.py
           echo "VERSION=$(cat version.txt)" >> "$GITHUB_ENV"
 
+      # Each store runs even if an earlier one failed; the last step fails the job if any did.
       - name: Chrome Web Store
-        if: env.CWS_REFRESH_TOKEN != ''
+        id: chrome
+        if: env.CWS_REFRESH_TOKEN != '' && contains(env.STORES, 'chrome')
+        continue-on-error: true
         env:
           CLIENT_ID: ${{ env.CWS_CLIENT_ID }}
           CLIENT_SECRET: ${{ env.CWS_CLIENT_SECRET }}
@@ -81,7 +97,9 @@ jobs:
         run: npx --yes chrome-webstore-upload-cli@4.0.2 --source "dist/raf-chrome-$VERSION.zip"
 
       - name: Firefox Add-ons
-        if: env.AMO_JWT_SECRET != ''
+        id: firefox
+        if: env.AMO_JWT_SECRET != '' && contains(env.STORES, 'firefox')
+        continue-on-error: true
         env:
           WEB_EXT_API_KEY: ${{ env.AMO_JWT_ISSUER }}
           WEB_EXT_API_SECRET: ${{ env.AMO_JWT_SECRET }}
@@ -92,13 +110,15 @@ jobs:
             --channel listed --approval-timeout 0
 
       - name: Firefox Add-ons listing text
-        if: env.AMO_JWT_SECRET != ''
+        if: env.AMO_JWT_SECRET != '' && contains(env.STORES, 'firefox') && steps.firefox.outcome == 'success'
         # Store page text comes from docs/store/listing/<locale>/. A text failure must not block the other stores.
         continue-on-error: true
         run: node scripts/amo-listing.mjs --apply
 
       - name: Microsoft Edge Add-ons
-        if: env.EDGE_API_KEY != '' && env.EDGE_PRODUCT_ID != ''
+        id: edge
+        if: env.EDGE_API_KEY != '' && env.EDGE_PRODUCT_ID != '' && contains(env.STORES, 'edge')
+        continue-on-error: true
         run: |
           set -euo pipefail
           api="https://api.addons.microsoftedge.microsoft.com/v1/products/$EDGE_PRODUCT_ID/submissions"
@@ -123,3 +143,12 @@ jobs:
           id=$(operation -X POST "${auth[@]}" -H 'Content-Type: application/json' \
             -d "{\"notes\":\"Raf $VERSION. Changes: https://github.com/${GITHUB_REPOSITORY}/blob/main/CHANGELOG.md\"}" "$api")
           wait_for "$api/operations/$id"
+
+      - name: Store results
+        env:
+          CHROME: ${{ steps.chrome.outcome }}
+          FIREFOX: ${{ steps.firefox.outcome }}
+          EDGE: ${{ steps.edge.outcome }}
+        run: |
+          echo "chrome=$CHROME firefox=$FIREFOX edge=$EDGE"
+          ! grep -qw failure <<<"$CHROME $FIREFOX $EDGE"
