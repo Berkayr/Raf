@@ -35,7 +35,7 @@ class FirefoxCompatibilityTests(unittest.TestCase):
     def test_chromium_only_api_calls_stay_in_reviewed_fallbacks(self):
         # Each exception has a Firefox alternative or a hidden Chromium-only control.
         reviewed = {('platform.js', 'sidePanel.open'), ('platform.js', 'runtime.getContexts'),
-                    ('library.js', 'readingList.query')}
+                    ('browser-import.js', 'readingList.query')}
         calls = re.compile(r'\b(?:chrome|api)(?:\.|\?\.)(sidePanel|readingList|offscreen|'
                            r'system|tabCapture|runtime)(?:\.|\?\.)(\w+)(?:\?\.)?\s*\(')
         found = set()
