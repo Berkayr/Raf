@@ -700,7 +700,7 @@ async function setConsent(snapshots, before) {
   await chrome.storage.local.set({consent,consentNotice:false});
   if(!consent){
     await tabActions.clear({forgetNotes:true});
-    await autoClose.clear();
+    await autoClose.turnOff();
   }
   await resetTracking();
   await startTracking();
@@ -842,7 +842,7 @@ async function control(request, sender) {
         const result=await call(payload);
         lastSave=undefined;
         await tabActions.clear({forgetNotes:true});
-        await autoClose.clear();
+        await autoClose.turnOff();
         await chrome.storage.session?.remove(liveKey('browser'));
         await resetTracking();
         await scheduleAutosave();

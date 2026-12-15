@@ -54,6 +54,7 @@ Raf requests optional permissions at runtime only when the user chooses the corr
 - **`readingList`:** Requested only when the user clicks to import the browser Reading List in the Import dialog (on browsers that support the Reading List API). Used to copy Reading List titles and URLs into the local Raf library.
 - **`scripting` and `https://www.youtube.com/*`:** Requested only when the user clicks the YouTube permission button under **Settings > Privacy**.
 - **`downloads`:** Requested only when the user turns on **Settings > Backups > Also save to a folder** in a browser that cannot write to a chosen folder (such as Firefox). Used solely to write a daily backup file (`raf-backup-DATE.json`) into a `Raf` folder inside the user's Downloads folder and to delete the oldest of those files. Raf does not read or list any other download.
+- **`sessions`:** Requested only when the user turns on **Settings > AI > Close obvious junk automatically**. Used solely so **Undo** can reopen an automatically closed tab from the browser's recently closed list with its back/forward history, and to recognise a sleeping duplicate that has been idle for 10 minutes. Without it, Undo reopens the tab from its address. Turning the setting off, withdrawing consent, or **Delete all data** releases the permission. The addresses of automatically closed tabs are kept in `chrome.storage.local` (`rafAutoCloseJournal`) for 24 hours so Undo works after a browser restart; nothing leaves the device.
 
 ## 6. YouTube Playback Position
 
@@ -97,9 +98,9 @@ Both actions write to your system clipboard. Review the text before sharing. An 
 
 ## 11. Withdrawing Consent and Revoking Permissions
 
-- Users can withdraw consent at any time via **Settings > Privacy > Withdraw consent**. Withdrawing consent clears notes for open pages and immediately stops window tracking, live-window synchronization, and automatic snapshot alarms. Existing saved groups remain accessible in the library so the user can still view, export, or delete them, while new tab-saving actions pause until consent is granted again. The Markdown folder copy stops and Raf forgets the folder; files already written stay there.
+- Users can withdraw consent at any time via **Settings > Privacy > Withdraw consent**. Withdrawing consent clears notes for open pages and immediately stops window tracking, live-window synchronization, and automatic snapshot alarms. Existing saved groups remain accessible in the library so the user can still view, export, or delete them, while new tab-saving actions pause until consent is granted again. The Markdown folder copy stops and Raf forgets the folder; files already written stay there. **Close obvious junk automatically** is turned off, its 24-hour Undo record is deleted and the optional `sessions` permission is released.
 - Users can toggle **Automatic window snapshots** off independently under **Settings > Privacy** without withdrawing consent for manual tab saving.
-- Optional permissions (`nativeMessaging`, `bookmarks`, `readingList`, `scripting`, `downloads`, and `https://www.youtube.com/*`) can be revoked at any time in the browser's extension management settings.
+- Optional permissions (`nativeMessaging`, `bookmarks`, `readingList`, `scripting`, `downloads`, `sessions`, and `https://www.youtube.com/*`) can be revoked at any time in the browser's extension management settings.
 
 ## 12. Uninstalling Raf
 

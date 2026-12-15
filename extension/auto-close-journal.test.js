@@ -117,3 +117,15 @@ test('Undo consumes a tab already reopened from browser history, including pendi
   assert.deepEqual(await journal.undo(status.id), {restored:0,alreadyOpen:1,failed:0,journal:null});
   assert.deepEqual(calls, []);
 });
+
+test('turning off after withdrawn consent drops the journal, the setting and the sessions permission', async () => {
+  const removed = [];
+  const {api, storage, create} = fixture({journal:[batch('old', [])]});
+  storage.autoCloseJunk = true;
+  api.storage.local.remove = async keys => { for (const key of [].concat(keys)) delete storage[key]; };
+  api.permissions.remove = async permission => { removed.push(permission); return true; };
+  await create().turnOff();
+  assert.equal(storage.rafAutoCloseJournal, undefined);
+  assert.equal(storage.autoCloseJunk, undefined);
+  assert.deepEqual(removed, [{permissions:['sessions']}]);
+});

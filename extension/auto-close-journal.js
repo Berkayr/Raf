@@ -163,5 +163,12 @@ export function createAutoCloseJournal({api, sessionToken, isLiveWindow, listWin
     return status();
   }
 
-  return {close, hasSessions, status, undo, dismiss, clear: () => local.remove(journalKey)};
+  // Withdrawn consent or deleted data turns the feature off as well, so it never comes back on
+  // silently: the journal, the setting and the optional sessions permission all go.
+  async function turnOff() {
+    await local.remove([journalKey, autoCloseSetting]);
+    await api.permissions.remove?.(sessionsPermission).catch(warn);
+  }
+
+  return {close, hasSessions, status, undo, dismiss, clear: () => local.remove(journalKey), turnOff};
 }
