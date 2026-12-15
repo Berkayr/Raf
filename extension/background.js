@@ -39,7 +39,7 @@ const libraryUrl = chrome.runtime.getURL('library.html');
 const policy = storagePolicy(chrome.storage.local);
 const isLiveWindow = id => [...liveBindings.values()].includes(id);
 const autoClose = createAutoCloseJournal({api: chrome, sessionToken, isLiveWindow,
-  listWindows: () => normalWindows('normal'), reopened: id => trackPristine('exclude', id)});
+  listWindows: () => normalWindows('normal')});
 const pristineKey = 'rafPristineBlankTabs';
 let pristineReady = Promise.resolve(chrome.storage.session?.get(pristineKey))
   .then(stored => createPristineBlankTracker(stored?.[pristineKey]))

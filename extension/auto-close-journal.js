@@ -18,7 +18,7 @@ export function canReopenAutomaticallyClosed(url) {
     || (!isFirefox && /^data:/i.test(url)));
 }
 
-export function createAutoCloseJournal({api, sessionToken, isLiveWindow, listWindows, reopened = () => {}}) {
+export function createAutoCloseJournal({api, sessionToken, isLiveWindow, listWindows}) {
   const local = api.storage.local;
   const read = async () => unexpired((await local.get(journalKey))[journalKey] ?? []);
   const write = journal => local.set({[journalKey]: unexpired(journal)});
@@ -102,18 +102,12 @@ export function createAutoCloseJournal({api, sessionToken, isLiveWindow, listWin
 
   async function reopen(tab, window, sessionId) {
     const address = SAFE_NEW_TAB_URL.test(tab.url) ? {} : {url: tab.url};
-    if (!window) {
-      const created = await api.windows.create({...address, focused: false});
-      for (const opened of created.tabs ?? []) reopened(opened.id);
-      return created.id;
-    }
+    if (!window) return (await api.windows.create({...address, focused: false})).id;
     const restored = sessionId && await api.sessions.restore(sessionId).catch(() => null);
     if (restored?.tab) {
-      reopened(restored.tab.id);
       await api.tabs.move(restored.tab.id, {windowId: window.id, index: tab.index}).catch(warn);
     } else {
-      const created = await api.tabs.create({...address, windowId: window.id, index: tab.index, active: false});
-      if (created?.id != null) reopened(created.id);
+      await api.tabs.create({...address, windowId: window.id, index: tab.index, active: false});
     }
     return window.id;
   }
