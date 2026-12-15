@@ -6,7 +6,8 @@ import {savedUrl, errorQuery,consumeErrorQuery} from './saved-url.js';
 import {createLibraryTab} from './tab-opening.js';
 import {buildLiveTabs, eligible, saveWindows} from './core.js';
 import {LOCALES} from './i18n.js';
-import {exportHelper, importHelper, listedGroups, readHelperGroups} from './helper-transfer.js';
+import {exportHelper, importHelper, readHelperGroups} from './helper-transfer.js';
+import {listedGroups, startupWithGroups} from './group-pages.js';
 import {createLocalStore} from './local-store.js';
 import {migrateOpenTabsWarningThreshold} from './settings-migration.js';
 
@@ -243,4 +244,20 @@ test('the browser store reports next_offset so a resumed listing sees every grou
   const seen=[];
   for await(const {name} of listedGroups(request=>store.run(request),2))seen.push(name);
   assert.deepEqual(seen.sort(),['G0','G1','G2','G3','G4']);
+});
+
+test('a startup too large for one message fetches its group summaries page by page', async () => {
+  const ids=Array.from({length:5},(_,i)=>'g'+i);
+  const run=async request=>{
+    if(request.op==='startup')return {settings:{},folders:[],groups:[],groups_paged:true,total:ids.length};
+    const start=request.offset;
+    const groups=ids.slice(start,start+2).map(id=>({id}));
+    const end=start+groups.length;
+    return {groups,next_offset:end<ids.length?end:null};
+  };
+  const result=await startupWithGroups(run);
+  assert.deepEqual(result.groups.map(group=>group.id),ids);
+  assert.equal(result.total,5);
+  const small={settings:{},folders:[],groups:[{id:'x'}],total:1};
+  assert.equal(await startupWithGroups(async()=>small),small);
 });

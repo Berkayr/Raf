@@ -3,7 +3,8 @@ import {initI18n, t, tp, bcp47, LOCALES} from './i18n.js';
 import {api as chrome, supports, openSidePanel} from './platform.js';
 import {createLocalStore, localOperations, localWrites} from './local-store.js';
 import {idbAdapter} from './local-store-idb.js';
-import {exportHelper, importHelper, listedGroups, readHelperGroup, readHelperGroups, readHelperRecord} from './helper-transfer.js';
+import {exportHelper, importHelper, readHelperGroup, readHelperGroups, readHelperRecord} from './helper-transfer.js';
+import {listedGroups, startupWithGroups} from './group-pages.js';
 import {storagePolicy, trustedSender, validLocale} from './storage-policy.js';
 import {savedUrl} from './saved-url.js';
 import {migrateOpeningSettings,migrateOpenTabsWarningThreshold} from './settings-migration.js';
@@ -89,7 +90,7 @@ async function loadLiveBindings(mode){
   // Recover helper sessions created before live bindings were cached.
   if(mode!=='helper'||!stored.rafLiveSession)return;
   liveSession=stored.rafLiveSession;
-  const result=await call({op:'startup'});
+  const result=await startupWithGroups(call);
   for(const group of result.groups)if(group.live_window!=null&&group.live_session===liveSession)
     liveBindings.set(group.id,group.live_window);
   await chrome.storage.session.set({[key]:Object.fromEntries(liveBindings)});

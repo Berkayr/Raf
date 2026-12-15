@@ -341,6 +341,19 @@ class RevisionThreeTests(unittest.TestCase):
         self.assertEqual(after, before)
         self.assertTrue(self.raf.run({'op': 'backup', 'reason': 'fits'})['file'])
 
+    def test_startup_too_large_for_one_message_sends_groups_through_list(self):
+        for i in range(4):
+            self.create(f'Startup {i}', 1)
+        full = self.raf.run({'op': 'startup'})
+        self.assertEqual(len(full['groups']), 4)
+        self.assertNotIn('groups_paged', full)
+        without = len(json.dumps({**full, 'groups': [], 'groups_paged': True}, ensure_ascii=False).encode())
+        with patch('host.raf.LIMIT', without + 10):
+            paged = self.raf.run({'op': 'startup'})
+        self.assertEqual((paged['groups'], paged['groups_paged'], paged['total']), ([], True, 4))
+        with patch('host.raf.LIMIT', 10), self.assertRaises(ValueError):
+            self.raf.run({'op': 'startup'})
+
     def test_sort_split_merge_and_locked_source(self):
         first = self.create('A', 3)
         second = self.create('B', 1)

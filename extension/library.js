@@ -2,6 +2,7 @@ import {LEGACY_AUTO_NAME,migrateUiPrefs,visibleFolderIds,hasAiHistory} from './s
 import {openMode, restoreTabs, restoreGroups, reminderTime, reconcileGroupCards,
   computeStatistics, timeBuckets, openingPlan, matchesColorAndTag, sortGroups,
   requireOpenTabs, toggleGroupList, hasTabs, mergeSites, normalizeNumericSettings} from './core.js';
+import {startupWithGroups} from './group-pages.js';
 import {createLibraryTab,opensInBackground,openTargetWindow,keepFocus,focusFirstOpened} from './tab-opening.js';
 import {initI18n,applyI18n,t,tp,has,bcp47,direction,LOCALES,NATIVE_NAMES,storedLanguage} from './i18n.js';
 import {api as chrome,supports,initPanelClose} from './platform.js';
@@ -475,7 +476,7 @@ async function refresh() {
   const oldFolders = JSON.stringify(state.folders);
   let initial;
   try {
-    initial = await ask({op:'startup'});
+    initial = await startupWithGroups(ask);
     refreshFailed = false;
   } catch (error) {
     refreshFailed = true;

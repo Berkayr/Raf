@@ -1330,7 +1330,10 @@ class Raf:
                       'last_backup': datetime.fromtimestamp(backups[0].stat().st_mtime).astimezone().isoformat() if backups else None,
                       'counter': legacy.normalize(json.loads(counter.read_text(encoding='utf-8'))) if counter.exists() else []}
             if len(json.dumps(result, ensure_ascii=False).encode('utf-8')) > LIMIT:
-                raise ValueError(t('startup_too_large'))
+                # A large library sends its group summaries through `list` pages instead.
+                result.update(groups=[], groups_paged=True)
+                if len(json.dumps(result, ensure_ascii=False).encode('utf-8')) > LIMIT:
+                    raise ValueError(t('startup_too_large'))
             return result
         if op == 'statistics':
             return self.statistics()

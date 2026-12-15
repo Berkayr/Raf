@@ -1238,9 +1238,12 @@ const reads = {
   status: () => ({host: 'browser', data_root: null, extension_id: null, platform: null}),
   startup: o => {
     const groups = o.groups().map(summarize);
-    return limit({settings: o.settings(), folders: o.folders(), groups, conflicts: [], total: groups.length,
+    const result = {settings: o.settings(), folders: o.folders(), groups, conflicts: [], total: groups.length,
       trash_total: entries(o.data, 'trash').length, last_backup: snapshots(o.data)[0]?.date ?? null,
-      counter: o.data.counter ?? []}, o, 'startup_too_large');
+      counter: o.data.counter ?? []};
+    // A large library sends its group summaries through `list` pages instead.
+    if (bytes(json(result)) > RESPONSE_LIMIT) Object.assign(result, {groups: [], groups_paged: true});
+    return limit(result, o, 'startup_too_large');
   },
   list: groupList,
   read: (o, a) => {
