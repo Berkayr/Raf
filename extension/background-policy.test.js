@@ -345,3 +345,38 @@ test('an earlier Snooze alarm preserves the updated group or tab reminder', asyn
   await mock.events.alarm.listener({name:alarms[0],scheduledTime});
   assert.equal(mock.notifications.length,2);
 });
+
+test('a helper that never answers a read is cut off so the next request still gets through', async t => {
+  const mock=backgroundApi();
+  mock.grant();
+  mock.data.storageMode='helper';
+  mock.data.consent={version:1,at:'2026-11-30',snapshots:false};
+  const ports=[];
+  mock.api.runtime.connectNative=()=>{
+    const port={onMessage:event(),onDisconnect:event(),posts:[],disconnected:false,
+      disconnect(){port.disconnected=true;}};
+    // The first helper hangs (for example on a file lock); later ones answer.
+    const answers=ports.length>0;
+    port.postMessage=request=>{
+      port.posts.push(request.op);
+      if(answers)queueMicrotask(()=>port.onMessage.listener({ok:true,result:{host:'helper'},_raf_id:request._raf_id}));
+    };
+    ports.push(port);
+    return port;
+  };
+  globalThis.chrome=mock.api;
+  Object.assign((await import('./platform.js')).api,mock.api);
+  t.after(()=>{delete globalThis.chrome;});
+  await import('./background.js?native-timeout');
+  t.mock.timers.enable({apis:['setTimeout']});
+  const stuck=mock.send({type:'native',payload:{op:'status',_locale:'en'}});
+  for(let i=0;i<50 && !ports[0]?.posts.length;i++)await new Promise(resolve=>setImmediate(resolve));
+  assert.deepEqual(ports[0].posts,['status']);
+  t.mock.timers.tick(60000);
+  const first=await stuck;
+  assert.equal(first.ok,false);
+  assert.equal(ports[0].disconnected,true);
+  const next=mock.send({type:'native',payload:{op:'status',_locale:'en'}});
+  for(let i=0;i<50 && !ports[1]?.posts.length;i++)await new Promise(resolve=>setImmediate(resolve));
+  assert.deepEqual((await next).result,{host:'helper'});
+});

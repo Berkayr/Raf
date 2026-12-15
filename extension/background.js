@@ -396,6 +396,10 @@ async function resumeUndoSave() {
 
 let nativePort;
 let nextNativeId=0;
+// A helper that keeps the connection open but never answers (for example while it waits on a
+// file lock) must not hold the shared message queue forever. Reads give up after a minute and
+// restart the helper; writes get ten minutes and are never interrupted mid-write.
+const NATIVE_READ_TIMEOUT=60000, NATIVE_WRITE_TIMEOUT=600000;
 let nativeIdleTimer;
 const pendingNative=new Map();
 function closeIdlePort(){
@@ -419,23 +423,27 @@ function nativeConnection(){
     const entry=pendingNative.get(response?._raf_id);
     if(!entry)return;
     pendingNative.delete(response._raf_id);
+    clearTimeout(entry.timer);
     if(response.ok)entry.resolve(response.result);
     else entry.reject(Error(response.error||t('errHelperNoResponse')));
     scheduleNativeIdle();
   });
   port.onDisconnect.addListener(()=>{
     if(nativePort!==port)return;
-    nativePort=null;clearTimeout(nativeIdleTimer);
     // Firefox reports port errors on port.error; Chromium uses runtime.lastError.
-    const error=Error(helperErrorMessage(port.error?.message||chrome.runtime.lastError?.message,t));
-    const interrupted=[...pendingNative.values()];pendingNative.clear();
-    for(const entry of interrupted){
-      if(!mutating.has(entry.request.op) && !entry.retried){
-        entry.retried=true;sendNative(entry);
-      }else entry.reject(error);
-    }
+    nativeInterrupted(Error(helperErrorMessage(port.error?.message||chrome.runtime.lastError?.message,t)));
   });
   return port;
+}
+function nativeInterrupted(error){
+  nativePort=null;clearTimeout(nativeIdleTimer);
+  const interrupted=[...pendingNative.values()];pendingNative.clear();
+  for(const entry of interrupted){
+    clearTimeout(entry.timer);
+    if(!mutating.has(entry.request.op) && !entry.retried){
+      entry.retried=true;sendNative(entry);
+    }else entry.reject(error);
+  }
 }
 function sendNative(entry){
   let id;
@@ -444,6 +452,20 @@ function sendNative(entry){
     id=++nextNativeId;
     pendingNative.set(id,entry);
     clearTimeout(nativeIdleTimer);
+    const write=mutating.has(entry.request.op);
+    entry.timer=setTimeout(()=>{
+      if(pendingNative.get(id)!==entry)return;
+      pendingNative.delete(id);
+      entry.reject(Error(t('errHelperNoResponse')));
+      // A stuck read is safe to cut off: restart the helper so later requests reach a fresh one.
+      // Never while a write is in flight on the same helper.
+      const writing=[...pendingNative.values()].some(other=>mutating.has(other.request.op));
+      if(!write && !writing && nativePort===port){
+        port.disconnect();
+        nativeInterrupted(Error(t('errHelperNoResponse')));
+      }else scheduleNativeIdle();
+    },write?NATIVE_WRITE_TIMEOUT:NATIVE_READ_TIMEOUT);
+    entry.timer.unref?.();
     // Use the UI locale for host-generated names and errors.
     port.postMessage({_locale:bcp47(),...entry.request,_raf_id:id});
   }catch(error){if(id)pendingNative.delete(id);entry.reject(Error(helperErrorMessage(error?.message,t)));}
