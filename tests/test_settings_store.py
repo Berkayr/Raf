@@ -45,6 +45,15 @@ class SettingsStoreTests(unittest.TestCase):
         self.root.mkdir()
         self.raf = Raf(config(self.base / 'local' / 'config.json', self.root), auto_migrate=False)
 
+    def test_settings_added_on_main_survive_a_helper_save(self):
+        self.assertIs(self.effective()['include_pinned'], False)
+        save(self.raf, include_pinned=True, open_tabs_warning_threshold=40)
+        reread = Raf(config(self.base / 'local' / 'config.json', self.root), auto_migrate=False)
+        settings = reread.run({'op': 'read_settings'})
+        self.assertEqual((settings['include_pinned'], settings['open_tabs_warning_threshold']), (True, 40))
+        with self.assertRaises(ValueError):
+            save(self.raf, include_pinned='yes')
+
     def device(self, name, **entries):
         path = self.root / 'settings.d' / (name + '.json')
         put(path, document(name, **entries))
