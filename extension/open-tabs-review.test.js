@@ -150,7 +150,7 @@ test('quick cleanup opens a preview across the tab list without changing manual 
   assert.deepEqual(errors,[]);
 });
 
-test('AI context copies only redacted tabs in the selected window and falls back to selected text', async test => {
+test('AI copy previews redacted tabs from the selected window before writing the clipboard', async test => {
   const snapshot = {schema:'sekme-snapshot/1',tabs:[
     {tabId:1,windowId:5,title:'Visible'},
     {tabId:2,windowId:5,title:'Filtered'},

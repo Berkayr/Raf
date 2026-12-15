@@ -211,6 +211,7 @@ test('AI plan and Clean up show only safe labels for opaque tab addresses', asyn
 
   const listing = (await mock.send('cleanup-list')).result;
   assert.equal(listing.groups.duplicates[0].key, address);
+  assert.deepEqual(Object.keys(listing).sort(), ['groups', 'listId']);
   assert.doesNotMatch(JSON.stringify(listing), /payload|charset/);
   const preview = (await mock.cleanupPreview([1, 2, 3])).result;
   assert.deepEqual(preview.rejected.map(entry => entry.tab.url), [address, address, 'local:']);
@@ -312,6 +313,7 @@ test('quick cleanup leaves the last exact copy open if its keeper disappears', a
   mock.open.get(4).url = 'https://b.test/?utm_source=test';
   const {result: review} = await mock.send('cleanup-preview', {listId, tabIds:[1,3,5,7], quick:true});
   assert.deepEqual(review.close.map(({tab}) => tab.id),[1,5,7]);
+  assert.equal(review.close.some(action => 'keeper' in action),false);
   assert.deepEqual(review.rejected.map(({tab,reason}) => [tab.id,reason]),[[3,'no-copy']]);
   assert.deepEqual(mock.removed,[]);
 

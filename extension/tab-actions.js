@@ -296,8 +296,8 @@ export function createTabActions({api, libraryUrl, listWindows, getGroupTitles, 
         const listId = crypto.randomUUID();
         await writeState(owner, {...state, listing: {listId, tabs}});
         const {blank, domains, duplicates} = groupTabs(tabs.map(tab => ({...tab,
-          protectionReason: closeReason(tab, settings, context)})));
-        return {listId, settings, context, groups: {
+          protectionReason: closeReason(tab, settings, context)})), settings, context);
+        return {listId, groups: {
           blank: blank.map(reviewTab),
           domains: domains.map(({domain, tabs}) => ({domain, tabs: tabs.map(reviewTab)})),
           duplicates: duplicates.map(({key, keep, extras}) => ({
@@ -311,7 +311,7 @@ export function createTabActions({api, libraryUrl, listWindows, getGroupTitles, 
         const review = cleanupReview(request.tabIds, state.listing.tabs, await listTabs(), settings, context, request.quick === true);
         const previewId = crypto.randomUUID();
         await writeState(owner, {...state, review: {close: review.close, rejectedCount: review.rejected.length, previewId}});
-        return {close: review.close.map(reviewAction), rejected: review.rejected.map(reviewAction), previewId};
+        return {close: review.close.map(({keeper, ...action}) => reviewAction(action)), rejected: review.rejected.map(reviewAction), previewId};
       }
       case 'ai-tab-snapshot': {
         const tabs = await listTabs();
