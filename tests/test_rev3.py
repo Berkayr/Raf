@@ -329,6 +329,18 @@ class RevisionThreeTests(unittest.TestCase):
         with patch('host.raf.LIMIT', 10), self.assertRaises(ValueError):
             self.raf.run({'op': 'list', 'offset': 0})
 
+    def test_backup_refuses_what_restore_would_refuse(self):
+        self.create('Big backup', 1)
+        before = sorted(self.raf.path('backups').rglob('*.zip')) if self.raf.path('backups').exists() else []
+        files = len(self.raf.backup_files())
+        for name, value in (('BACKUP_FILE_LIMIT', files - 1), ('BACKUP_ENTRY_LIMIT', 1), ('BACKUP_BYTES_LIMIT', 1)):
+            with self.subTest(limit=name), patch(f'host.raf.{name}', value):
+                with self.assertRaises(ValueError):
+                    self.raf.run({'op': 'backup', 'reason': 'too-big'})
+        after = sorted(self.raf.path('backups').rglob('*.zip')) if self.raf.path('backups').exists() else []
+        self.assertEqual(after, before)
+        self.assertTrue(self.raf.run({'op': 'backup', 'reason': 'fits'})['file'])
+
     def test_sort_split_merge_and_locked_source(self):
         first = self.create('A', 3)
         second = self.create('B', 1)

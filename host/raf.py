@@ -484,13 +484,20 @@ class Raf:
                       and 'backups' not in p.relative_to(self.root).parts
                       and p.name != '.raf.lock' and not p.name.startswith('.raf-'))
 
-    def backup(self, reason='manual'):
+    def backup(self, reason='manual', strict=False):
         reason = re.sub(r'[^a-zA-Z0-9_-]+', '-', str(reason)).strip('-')[:50] or 'manual'
         stamp = datetime.now().strftime('%Y-%m/%Y-%m-%dT%H-%M-%S-%f')
         dest = self.path(f'backups/{stamp}--{reason}.zip')
         dest.parent.mkdir(parents=True, exist_ok=True)
         sources = {p.relative_to(self.root).as_posix(): p.read_bytes()
                    for p in self.backup_files()}
+        # An explicit backup refuses up front what restore_backup would refuse later, so it never
+        # reports success for an archive that cannot be restored. Automatic backups before a write
+        # keep going: refusing them would block every save of a very large library.
+        if strict and (len(sources) > BACKUP_FILE_LIMIT
+                or any(len(data) > BACKUP_ENTRY_LIMIT for data in sources.values())
+                or sum(len(data) for data in sources.values()) > BACKUP_BYTES_LIMIT):
+            raise ValueError(t('backup_too_large'))
         temp = dest.with_suffix('.tmp')
         try:
             with zipfile.ZipFile(temp, 'w', compression=zipfile.ZIP_DEFLATED) as archive:
@@ -1214,7 +1221,7 @@ class Raf:
                               'restore_trash_tab'}:
             with self.lock(), ExitStack() as rollback:
                 if op == 'backup':
-                    return self.backup(a.get('reason', 'manual'))
+                    return self.backup(a.get('reason', 'manual'), strict=True)
                 if op == 'restore_backup':
                     result = self.restore_backup(a['file'])
                     self.rebuild_index()
