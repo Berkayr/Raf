@@ -56,7 +56,7 @@ describe('validatePlan', () => {
     const tabs = ['/a1', '/a2', '/o1', '/o2', '/o3', '/why', '/junk', '/pin'].map((path, index) => ({
       id: index + 1, url: `https://example.test${path}`, windowId: 1, groupId: -1,
     }));
-    const ref = (index) => ({ tabId: tabs[index].id, url: tabs[index].url });
+    const ref = (index) => ({ tabId: tabs[index].id, url: redactUrl(tabs[index].url) });
     const example = { schema: PLAN_SCHEMA, source: 'e2e', summary: 's', actions: [
       { type: 'group', title: 'Grup A', color: 'blue', collapsed: true, tabs: [ref(0), ref(1)], reason: 'research' },
       { type: 'order', tabs: [ref(4), ref(2), ref(3)], reason: 'sort' },

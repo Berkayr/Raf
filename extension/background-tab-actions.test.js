@@ -1,12 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {redactUrl} from './plan.js';
 
 const libraryUrl = 'chrome-extension://raf/library.html';
 const tab = (id, url, options = {}) => ({id, url, title: `Tab ${id}`, windowId: 1,
   index: id, groupId: -1, ...options});
 const event = () => ({listener: null, addListener(listener) { this.listener = listener; }});
-const plan = (actions, extras = {}) => JSON.stringify({schema: 'sekme-plan/1', source: 'test', actions, ...extras});
+// Plans name tabs by the redacted address the snapshot shows; redactUrl leaves an already redacted one alone.
+const redactRef = ref => (typeof ref?.url === 'string' ? {...ref, url: redactUrl(ref.url)} : ref);
+const plan = (actions, extras = {}) => JSON.stringify({schema: 'sekme-plan/1', source: 'test',
+  actions: actions.map(action => ({...redactRef(action), ...(Array.isArray(action.tabs) ? {tabs: action.tabs.map(redactRef)} : {})})),
+  ...extras});
 
 async function browser(t, tabs, {consent = true, settings = {}, preferences = {}, groupTitle = 'Existing', sessions} = {}) {
   const open = new Map(tabs.map(entry => [entry.id, entry]));
@@ -679,7 +684,7 @@ test('only the pristine new tab auto closes and Dismiss persists across worker r
   mock.chrome.tabs.onCreated.listener(activated);
   mock.chrome.tabs.onActivated.listener({tabId:activated.id});
   const {result:snapshot} = await mock.send('ai-tab-snapshot');
-  const {result} = await mock.send('ai-plan-preview', {text:plan(snapshot.tabs.filter(item => item.url === url)
+  const {result} = await mock.send('ai-plan-preview', {text:plan(snapshot.tabs.filter(item => item.url === redactUrl(url))
     .map(({tabId,url}) => ({type:'close',tabId,url})))});
   assert.deepEqual(mock.removed, [1]);
   const {id} = result.journal;

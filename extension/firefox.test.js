@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {eligible, tabGroupMeta, restoreGroups} from './core.js';
-import {createTabActions} from './tab-actions.js';
 
 const event = () => ({listeners: [], addListener(fn) { this.listeners.push(fn); }});
 
@@ -72,6 +71,8 @@ test('missing tab group APIs leave metadata empty and skip grouping', async () =
 });
 
 test('Firefox 128 can clean up tabs and apply an AI plan with unsupported groups skipped', async () => {
+  // Imported here: tab-actions loads platform.js, which must first see the Firefox globals above.
+  const {createTabActions} = await import('./tab-actions.js');
   const libraryUrl = 'moz-extension://raf/library.html';
   const sender = {url: libraryUrl};
   const window = {id: 1, type: 'normal'};
@@ -80,7 +81,8 @@ test('Firefox 128 can clean up tabs and apply an AI plan with unsupported groups
   }]));
   const saved = [];
   const api = {
-    storage: {}, windows: {get: async () => window},
+    // Automatic closure is off: the AI plan path reads that setting from storage.local.
+    storage: {local: {get: async () => ({})}}, windows: {get: async () => window},
     tabs: {get: async id => {
       if (!tabs.has(id)) throw Error('Tab closed');
       return tabs.get(id);
