@@ -300,6 +300,20 @@ class RevisionThreeTests(unittest.TestCase):
             self.assertEqual(result['ops'][0]['status'], 'rejected')
         self.assertNotEqual([t['id'] for t in self.document(group)['tabs']], order)
 
+    def test_sort_tabs_keeps_both_tabs_of_an_old_record_with_a_shared_id(self):
+        group = self.create('Shared ids', 3)
+        path = self.raf.group_path(group['id'])
+        first, second = [t['id'] for t in self.document(group)['tabs'][:2]]
+        text = path.read_text(encoding='utf-8')
+        self.assertEqual(text.count(second), 1)
+        path.write_text(text.replace(second, first), encoding='utf-8')
+        self.assertEqual([t['id'] for t in self.document(group)['tabs']].count(first), 2)
+        before = sorted(t['url'] for t in self.document(group)['tabs'])
+        ids = [t['id'] for t in self.document(group)['tabs']]
+        result = self.plan(self.op('sort_tabs', group, order=list(reversed(ids))))
+        self.assertEqual(result['ops'][0]['status'], 'applied')
+        self.assertEqual(sorted(t['url'] for t in self.document(group)['tabs']), before)
+
     def test_sort_split_merge_and_locked_source(self):
         first = self.create('A', 3)
         second = self.create('B', 1)

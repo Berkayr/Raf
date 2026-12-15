@@ -192,7 +192,12 @@ def apply_plan(raf, request):
                 order = operation['order']
                 if Counter(order) != Counter(t['id'] for t in d['tabs']):
                     raise ValueError(t('tab_order_mismatch'))
-                d['tabs'] = [tab(d, tid) for tid in order]
+                # Old records can share a tab id; take each occurrence once, in its saved order,
+                # so a duplicate id never replaces the second tab with a copy of the first.
+                pending = {}
+                for item in d['tabs']:
+                    pending.setdefault(item['id'], []).append(item)
+                d['tabs'] = [pending[tid].pop(0) for tid in order]
                 changes.add(gid)
             elif kind == 'split_group':
                 source = group(gid)
