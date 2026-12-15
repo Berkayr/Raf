@@ -380,3 +380,34 @@ test('a helper that never answers a read is cut off so the next request still ge
   for(let i=0;i<50 && !ports[1]?.posts.length;i++)await new Promise(resolve=>setImmediate(resolve));
   assert.deepEqual((await next).result,{host:'helper'});
 });
+
+test('a write past its time limit keeps the helper running until it answers', async t => {
+  const mock=backgroundApi();
+  mock.grant();
+  mock.data.storageMode='helper';
+  mock.data.consent={version:1,at:'2026-11-30',snapshots:false};
+  const ports=[];
+  const notices=[];
+  mock.api.runtime.sendMessage=async value=>{notices.push(value);};
+  mock.api.runtime.connectNative=()=>{
+    const port={onMessage:event(),onDisconnect:event(),posts:[],disconnected:false,
+      disconnect(){port.disconnected=true;}};
+    port.postMessage=request=>port.posts.push(request);
+    ports.push(port);
+    return port;
+  };
+  globalThis.chrome=mock.api;
+  Object.assign((await import('./platform.js')).api,mock.api);
+  t.after(()=>{delete globalThis.chrome;});
+  await import('./background.js?write-timeout');
+  t.mock.timers.enable({apis:['setTimeout']});
+  const slow=mock.send({type:'native',payload:{op:'create',name:'Slow',tabs:[],_locale:'en'}});
+  for(let i=0;i<50 && !ports[0]?.posts.length;i++)await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(ports[0].posts[0].op,'create');
+  t.mock.timers.tick(600000);
+  assert.equal((await slow).ok,false);
+  t.mock.timers.tick(60000);
+  assert.equal(ports[0].disconnected,false,'the helper is not closed while the write may still run');
+  ports[0].onMessage.listener({ok:true,result:{id:'late'},_raf_id:ports[0].posts[0]._raf_id});
+  assert.ok(notices.some(notice=>notice.type==='changed'));
+});

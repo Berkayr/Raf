@@ -423,7 +423,9 @@ class Raf:
                 current = p.read_bytes()
                 # Sync tools and editors do not take Raf's lock. If the file changed after the
                 # caller checked it, report a conflict instead of replacing the newer content.
-                if expected is not None and current != expected.encode('utf-8'):
+                # Compare as read_text() sees it, so CRLF files written by other tools still match.
+                seen = current.decode('utf-8', errors='replace').replace('\r\n', '\n').replace('\r', '\n')
+                if expected is not None and seen != expected:
                     raise ValueError(t('revision_conflict'))
                 backup.write_bytes(current)
             elif expected is not None:
@@ -1617,6 +1619,7 @@ class Raf:
             updates = dict(a.get('fields', {}), revision=fields['revision'],
                            updated=fields['updated'], author=fields['author'])
             tabs = a.get('tabs')
+            trash = None
             if tabs is None:
                 body = doc['body']
                 for tab in doc['tabs']:
@@ -1635,7 +1638,14 @@ class Raf:
                     trash = self.path('trash/' + datetime.now().strftime('%Y-%m') + '/' + p.stem + '--previous-' + uid() + '.md')
                     self.atomic(trash, old)
                     self.write_json(trash.with_suffix('.trash.json'), {'trashed_at': now()})
-            self.atomic(p, data, expected=old)
+            try:
+                self.atomic(p, data, expected=old)
+            except ValueError:
+                # The group changed on disk meanwhile: the saved "previous" copy is not one.
+                if trash:
+                    trash.unlink(missing_ok=True)
+                    trash.with_suffix('.trash.json').unlink(missing_ok=True)
+                raise
             return self.summary(p)
         if op == 'move_to_trash':
             p = self.group_path(a['id'])

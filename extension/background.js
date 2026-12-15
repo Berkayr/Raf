@@ -424,6 +424,8 @@ function nativeConnection(){
     if(!entry)return;
     pendingNative.delete(response._raf_id);
     clearTimeout(entry.timer);
+    // A write that answered after its time limit still changed the library: tell open pages.
+    if(entry.stranded&&response.ok)announceChanged({});
     if(response.ok)entry.resolve(response.result);
     else entry.reject(Error(response.error||t('errHelperNoResponse')));
     scheduleNativeIdle();
@@ -453,18 +455,25 @@ function sendNative(entry){
     pendingNative.set(id,entry);
     clearTimeout(nativeIdleTimer);
     const write=mutating.has(entry.request.op);
+    // The helper answers in order, so a read queued behind other requests gets the long limit.
+    const limit=write||pendingNative.size>1?NATIVE_WRITE_TIMEOUT:NATIVE_READ_TIMEOUT;
     entry.timer=setTimeout(()=>{
       if(pendingNative.get(id)!==entry)return;
-      pendingNative.delete(id);
       entry.reject(Error(t('errHelperNoResponse')));
+      if(write){
+        // The write may still finish: keep it on record so the helper is not closed under it.
+        entry.stranded=true;entry.resolve=entry.reject=()=>{};
+        return;
+      }
+      pendingNative.delete(id);
       // A stuck read is safe to cut off: restart the helper so later requests reach a fresh one.
-      // Never while a write is in flight on the same helper.
+      // Never while a write is (or may still be) in flight on the same helper.
       const writing=[...pendingNative.values()].some(other=>mutating.has(other.request.op));
-      if(!write && !writing && nativePort===port){
+      if(!writing && nativePort===port){
         port.disconnect();
         nativeInterrupted(Error(t('errHelperNoResponse')));
       }else scheduleNativeIdle();
-    },write?NATIVE_WRITE_TIMEOUT:NATIVE_READ_TIMEOUT);
+    },limit);
     entry.timer.unref?.();
     // Use the UI locale for host-generated names and errors.
     port.postMessage({_locale:bcp47(),...entry.request,_raf_id:id});
