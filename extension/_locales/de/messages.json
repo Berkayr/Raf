@@ -526,6 +526,9 @@
    }
   }
  },
+ "errSettingsFreeBlocked": {
+  "message": "„Frei“ konnte nicht aktiviert werden. KI-Pläne brauchen weiterhin eine Freigabe. Prüfe die Einstellungsdateien der Bibliothek und versuche es erneut."
+ },
  "errRuleFormat": {
   "message": "Regelformat: Domain | Ordner-ID"
  },
@@ -662,6 +665,9 @@
  },
  "importSkippedTsm": {
   "message": "Nicht importiert: Tab-Verlauf, Favicons, Fenstergröße und -position, Sitzungs-Tags."
+ },
+ "errReleaseImportPermission": {
+  "message": "Raf konnte die Browserberechtigung für diesen Import nicht wieder freigeben."
  },
  "errImportFileLimit": {
   "message": "Importdateien sind auf 10 MB pro Datei und 100 MB insgesamt begrenzt."
@@ -1680,6 +1686,9 @@
  },
  "syncConflict": {
   "message": "Syncthing-Konflikt"
+ },
+ "invalidSettingsNotice": {
+  "message": "Raf hat ungültige Einstellungen gefunden und die betroffenen Werte ignoriert. Beim Speichern wird eine beschädigte settings.md ersetzt und eine Kopie in conflicts/settings-replaced/ behalten."
  },
  "syncConflicts_one": {
   "message": "$P1$ Syncthing-Konflikt. ",

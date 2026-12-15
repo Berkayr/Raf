@@ -526,6 +526,9 @@
    }
   }
  },
+ "errSettingsFreeBlocked": {
+  "message": "자유 모드를 켤 수 없습니다. AI 계획은 여전히 승인이 필요합니다. 라이브러리의 설정 파일을 확인한 뒤 다시 시도하세요."
+ },
  "errRuleFormat": {
   "message": "규칙 형식: 도메인 | 폴더 ID"
  },
@@ -662,6 +665,9 @@
  },
  "importSkippedTsm": {
   "message": "가져오지 않는 항목: 탭 기록, 파비콘, 창 크기와 위치, 세션 태그."
+ },
+ "errReleaseImportPermission": {
+  "message": "Raf가 이 가져오기에 사용한 브라우저 권한을 해제하지 못했습니다."
  },
  "errImportFileLimit": {
   "message": "가져오기 파일은 파일당 10MB, 전체 100MB로 제한됩니다."
@@ -1680,6 +1686,9 @@
  },
  "syncConflict": {
   "message": "Syncthing 충돌"
+ },
+ "invalidSettingsNotice": {
+  "message": "Raf가 잘못된 설정을 발견해 해당 값을 무시했습니다. 저장하면 손상된 settings.md가 교체되고 사본이 conflicts/settings-replaced/에 보관됩니다."
  },
  "syncConflicts_one": {
   "message": "Syncthing 충돌 $P1$건. ",

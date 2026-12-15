@@ -526,6 +526,9 @@
    }
   }
  },
+ "errSettingsFreeBlocked": {
+  "message": "Impossibile attivare la modalità Libera. I piani dell’IA richiedono ancora l’approvazione. Controlla i file delle impostazioni della libreria e riprova."
+ },
  "errRuleFormat": {
   "message": "Formato della regola: dominio | ID cartella"
  },
@@ -662,6 +665,9 @@
  },
  "importSkippedTsm": {
   "message": "Non importati: cronologia delle schede, favicon, dimensione e posizione delle finestre, tag della sessione."
+ },
+ "errReleaseImportPermission": {
+  "message": "Raf non è riuscito a rilasciare l’autorizzazione del browser per questa importazione."
  },
  "errImportFileLimit": {
   "message": "I file da importare sono limitati a 10 MB per file e 100 MB in totale."
@@ -1680,6 +1686,9 @@
  },
  "syncConflict": {
   "message": "Conflitto di Syncthing"
+ },
+ "invalidSettingsNotice": {
+  "message": "Raf ha trovato impostazioni non valide e ha ignorato i valori interessati. Il salvataggio sostituisce un settings.md danneggiato e ne conserva una copia in conflicts/settings-replaced/."
  },
  "syncConflicts_one": {
   "message": "$P1$ conflitto di Syncthing. ",

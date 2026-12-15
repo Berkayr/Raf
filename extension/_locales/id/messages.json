@@ -526,6 +526,9 @@
    }
   }
  },
+ "errSettingsFreeBlocked": {
+  "message": "Mode Bebas tidak dapat diaktifkan. Rencana AI masih memerlukan persetujuan. Periksa file pengaturan pustaka, lalu coba lagi."
+ },
  "errRuleFormat": {
   "message": "Format aturan: domain | id folder"
  },
@@ -662,6 +665,9 @@
  },
  "importSkippedTsm": {
   "message": "Tidak diimpor: riwayat tab, favicon, ukuran dan posisi jendela, tag sesi."
+ },
+ "errReleaseImportPermission": {
+  "message": "Raf tidak dapat melepaskan izin browser untuk impor ini."
  },
  "errImportFileLimit": {
   "message": "File impor dibatasi 10 MB per file dan 100 MB secara total."
@@ -1680,6 +1686,9 @@
  },
  "syncConflict": {
   "message": "Konflik Syncthing"
+ },
+ "invalidSettingsNotice": {
+  "message": "Raf menemukan pengaturan yang tidak valid dan mengabaikan nilai yang terdampak. Saat disimpan, settings.md yang rusak diganti dan salinannya disimpan di conflicts/settings-replaced/."
  },
  "syncConflicts_one": {
   "message": "$P1$ konflik Syncthing. ",

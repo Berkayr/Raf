@@ -526,6 +526,9 @@
    }
   }
  },
+ "errSettingsFreeBlocked": {
+  "message": "Não foi possível ativar o modo Livre. Os planos de IA ainda exigem aprovação. Verifique os arquivos de configuração da biblioteca e tente de novo."
+ },
  "errRuleFormat": {
   "message": "Formato da regra: domínio | id da pasta"
  },
@@ -662,6 +665,9 @@
  },
  "importSkippedTsm": {
   "message": "Não importados: histórico das abas, favicons, tamanho e posição das janelas, tags da sessão."
+ },
+ "errReleaseImportPermission": {
+  "message": "O Raf não conseguiu liberar a permissão do navegador usada nesta importação."
  },
  "errImportFileLimit": {
   "message": "Os arquivos de importação são limitados a 10 MB por arquivo e 100 MB no total."
@@ -1680,6 +1686,9 @@
  },
  "syncConflict": {
   "message": "Conflito do Syncthing"
+ },
+ "invalidSettingsNotice": {
+  "message": "O Raf encontrou configurações inválidas e ignorou os valores afetados. Ao salvar, um settings.md danificado é substituído e uma cópia fica em conflicts/settings-replaced/."
  },
  "syncConflicts_one": {
   "message": "$P1$ conflito do Syncthing. ",
