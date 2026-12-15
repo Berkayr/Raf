@@ -35,6 +35,18 @@ export function migrateOpeningSettings(settings) {
   return settings?.open_target==='incognito' ? {...settings,open_target:'new'} : settings;
 }
 
+export async function migrateOpenTabsWarningThreshold(local, run) {
+  const {openTabsWarningThreshold: value} = await local.get('openTabsWarningThreshold');
+  if (value === undefined) return;
+  if (Number.isSafeInteger(value) && value >= 0) {
+    const settings = await run({op: 'read_settings'});
+    if (!Object.hasOwn(settings, 'open_tabs_warning_threshold')) {
+      await run({op: 'write_settings', settings: {open_tabs_warning_threshold: value}});
+    }
+  }
+  await local.remove('openTabsWarningThreshold');
+}
+
 export function migrateSettings(value) {
   if(Array.isArray(value))return value.map(migrateSettings);
   if(!value || typeof value!=='object')return value;

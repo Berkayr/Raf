@@ -16,6 +16,8 @@ from host import legacy
 
 PROJECT = Path(__file__).resolve().parent.parent
 CHROMIUM_ID = 'cmaeobgbijmgkiplaoleppfheiggdkmn'
+CWS_ID = 'ebaomeoikfoobbmoehibkippljgjieni'
+EDGE_ID = 'hhbnalmljdcanahnhdmacgkjngkebkpa'
 
 
 class DoctorHostLocationTests(unittest.TestCase):
@@ -71,6 +73,8 @@ class BrowserArgumentTests(unittest.TestCase):
             text = (PROJECT / script).read_text(encoding='utf-8')
             self.assertIn(FIREFOX_ID, text)
             self.assertIn(CHROMIUM_ID, text)
+            self.assertIn(CWS_ID, text)
+            self.assertIn(EDGE_ID, text)
             self.assertIn(HOST, text)
 
 
@@ -135,7 +139,7 @@ class LinuxInstallerTests(unittest.TestCase):
         self.install('--browser', 'brave')
         brave = self.home / '.config/BraveSoftware/Brave-Browser/NativeMessagingHosts' / f'{HOST}.json'
         self.assertEqual(json.loads(brave.read_text(encoding='utf-8'))['allowed_origins'],
-                         [f'chrome-extension://{CHROMIUM_ID}/'])
+                         [f'chrome-extension://{CHROMIUM_ID}/', f'chrome-extension://{CWS_ID}/', f'chrome-extension://{EDGE_ID}/'])
         config = self.config()
         self.assertEqual(config['data_root'], str(data))
         self.assertEqual(config['manifest_path'], str(brave))

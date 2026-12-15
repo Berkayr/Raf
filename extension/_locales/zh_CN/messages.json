@@ -577,8 +577,23 @@
  "errSplitPick": {
   "message": "请选择要移到新分组的标签页。"
  },
+ "errSavedGroupMissing": {
+  "message": "此已保存的分组已不可用。"
+ },
+ "errSavedTabChanged": {
+  "message": "选中的标签页已更改或不可用。您的草稿仍在此处。"
+ },
+ "errSavedEditConflict": {
+  "message": "您编辑的某个字段已在其他地方更改。您的草稿仍在此处。关闭前请复制草稿，然后重新打开编辑器查看最新值。"
+ },
  "errTabMissing": {
   "message": "该标签页已不在分组中；列表已刷新。"
+ },
+ "errMovedTabStillInSource": {
+  "message": "已移动的标签页仍在源分组中。"
+ },
+ "errDeleteDataMigration": {
+  "message": "无法为删除所有数据做好准备：$1"
  },
  "errTabNotFound": {
   "message": "找不到标签页。"
@@ -646,7 +661,10 @@
   "message": "导入"
  },
  "importHelp": {
-  "message": "请选择 Raf、Session Buddy 或 Toby 的 JSON 导出文件，或 OneTab 文本文件。您也可以粘贴导出内容，或导入书签或阅读清单。"
+  "message": "请选择 Raf、Session Buddy、Tab Session Manager 或 Toby 的 JSON 导出文件，或 OneTab 文本文件。您也可以粘贴导出内容，或导入书签或阅读清单。"
+ },
+ "importSkippedTsm": {
+  "message": "不会导入：标签页历史记录、网站图标、窗口大小和位置、会话标签。"
  },
  "errReleaseImportPermission": {
   "message": "Raf 无法撤销此次导入所用的浏览器权限。"
@@ -780,6 +798,31 @@
  },
  "liveWindow": {
   "message": "实时窗口"
+ },
+ "switchWindow": {
+  "message": "将此窗口切换到此分组"
+ },
+ "paletteSwitch": {
+  "message": "将此窗口切换到：$P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "switchDone": {
+  "message": "窗口已切换到“$P1$”。",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errSwitchSame": {
+  "message": "此窗口已与该分组关联。"
+ },
+ "errSwitchPrivate": {
+  "message": "无法切换无痕窗口。"
  },
  "loading": {
   "message": "正在加载…"
@@ -1602,6 +1645,9 @@
  "starred": {
   "message": "已加星标"
  },
+ "duplicateFilterHelperUpdate": {
+  "message": "请更新 Raf 助手以使用重复地址筛选器。"
+ },
  "statDuplicates": {
   "message": "重复网址"
  },
@@ -2287,6 +2333,9 @@
  "searchOpenTabs": {
   "message": "搜索打开的标签页…"
  },
+ "searchOpenTabsWithNotes": {
+  "message": "搜索标题、网址或备注…"
+ },
  "emptyOpenTabs": {
   "message": "没有打开的标签页。"
  },
@@ -2341,6 +2390,15 @@
  },
  "supportRaf": {
   "message": "支持 Raf"
+ },
+ "openTabsWarningThreshold": {
+  "message": "打开的标签页提醒阈值（0 = 关闭）"
+ },
+ "openTabsTotal": {
+  "message": "所有窗口中打开的标签页（$1 个）。"
+ },
+ "openTabsAboveThreshold": {
+  "message": "已超过你设置的 $1 个标签页的阈值。"
  },
  "agentTabGroups": {
   "message": "代理标签组"
@@ -2483,8 +2541,23 @@
  "aiPlanResult": {
   "message": "关闭 $1 个 · 分组 $2 个 · 重排 $3 个 · 保留 $4 个 · 跳过 $5 个"
  },
+ "aiTabListNotePrompt": {
+  "message": "要说明标签页为何保持打开，请使用包含 tabId、url 和 reason 的 note 操作。"
+ },
+ "aiPlanNotesSaved": {
+  "message": "已保存的备注数：$1"
+ },
+ "aiPlanNoteStorage": {
+  "message": "Raf 会将已批准的备注保存在此浏览器个人资料中，并在你再次打开同一页面地址时显示。"
+ },
  "aiPlanSnapshotRequired": {
   "message": "请先复制标签页列表，再检查方案。"
+ },
+ "cleanupQuickReview": {
+  "message": "检查完全重复的标签页和空白标签页"
+ },
+ "cleanupNoCopy": {
+  "message": "已没有其他完全相同的标签页处于打开状态"
  },
  "cleanupNewList": {
   "message": "刷新标签页列表"
@@ -2509,5 +2582,94 @@
  },
  "cleanupByGroup": {
   "message": "标签页组"
+ },
+ "sortTabsByTitle": {
+  "message": "标签页排序：标题"
+ },
+ "sortTabsByAddress": {
+  "message": "标签页排序：网址"
+ },
+ "sortTabsByAdded": {
+  "message": "标签页排序：添加日期"
+ },
+ "tabsSorted": {
+  "message": "“$P1$”中的标签页已排序。",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tabsAlreadySorted": {
+  "message": "标签页已经是这个顺序。"
+ },
+ "settingIncludePinned": {
+  "message": "保存时包含固定标签页（它们会保持打开）"
+ },
+ "folderBackupTitle": {
+  "message": "同时保存到文件夹"
+ },
+ "folderBackupHelp": {
+  "message": "Raf 每天会把完整的资料库副本写入你选择的文件夹（raf-backup-日期.json），并保留最近 14 个文件。要恢复其中一个，请使用“$P1$”。",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupHelpDownloads": {
+  "message": "Raf 每天会把完整的资料库副本写入“下载”文件夹中的 Raf 文件夹（raf-backup-日期.json），并保留最近 14 个文件。要恢复其中一个，请使用“$P1$”。",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupChoose": {
+  "message": "选择备份文件夹"
+ },
+ "folderBackupAllow": {
+  "message": "允许保存到“下载”文件夹"
+ },
+ "folderBackupNow": {
+  "message": "立即备份"
+ },
+ "folderBackupStop": {
+  "message": "停止文件夹备份"
+ },
+ "folderBackupFolder": {
+  "message": "备份文件夹：$P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupLast": {
+  "message": "最近一次文件夹备份：$P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupNever": {
+  "message": "尚未进行过文件夹备份。"
+ },
+ "folderBackupStale": {
+  "message": "最近一次文件夹备份已超过 7 天。请确认该文件夹仍然可用，然后点击“$P1$”。",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupFailed": {
+  "message": "文件夹备份失败：$P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

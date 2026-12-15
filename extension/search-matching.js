@@ -12,10 +12,10 @@ export function searchMatcher(query, options) {
 
 export const tabSearchValues = tab => [tab.title, tab.blocked_url ?? tab.url, tab.note];
 
-export function prioritizeMatchingTabs(tabs, matches) {
-  const matching = [], remaining = [];
-  for (const tab of tabs) (matches(tabSearchValues(tab)) ? matching : remaining).push(tab);
-  return [...matching, ...remaining];
+// A search shows only the matching tabs. A group found by its name or folder keeps all its tabs.
+export function searchedTabs(tabs, matches) {
+  const matching = tabs.filter(tab => matches(tabSearchValues(tab)));
+  return matching.length ? matching : tabs;
 }
 
 export async function searchHelperFolders(ask, payload, folders) {

@@ -78,4 +78,30 @@ When users install Raf from a browser store and later opt into Local helper mode
 - [ ] **Set Remote code = `No`:** Paste the remote-code justification from `docs/store/LISTING.md`.
 - [ ] **Complete Data Usage checkboxes and all 3 Certifications:** Check **Web history = Yes** and **Website content = Yes** (optional YouTube position), and make sure all other categories match `docs/store/LISTING.md`, and check all three Developer Data Usage Certification boxes.
 - [ ] **Paste Reviewer Test Instructions:** Copy the step-by-step reviewer instructions from `docs/store/LISTING.md` so reviewers know Raf works immediately in Browser storage mode without installing Python or creating an account.
-- [ ] **Manual clean-profile test before clicking Submit for Review:** Load the exact release build into a fresh browser profile, verify onboarding opens with automatic snapshots off, review duplicates in Open tabs, verify Save and close and Undo last save, inspect the filtered AI clipboard copy locally, test JSON export and `DELETE` erasure, and confirm zero console or Content Security Policy errors.
+- [ ] **Manual clean-profile test before clicking Submit for Review:** Load the exact release build into a fresh browser profile, verify that the first-run **Save open tabs** button saves in one click and **Settings > Privacy** shows automatic snapshots off, review duplicates in Open tabs, verify Save and close and Undo last save, inspect the filtered AI clipboard copy locally, test JSON export and `DELETE` erasure, and confirm zero console or Content Security Policy errors.
+
+---
+
+## Automatic store uploads (after the first listing in each store)
+
+When release-please creates a release, `.github/workflows/release-please.yml` runs the tests, builds both packages and uploads them to every store whose credentials are configured. A store without credentials is skipped.
+
+| Store | Repository secret / variable | Where to create it |
+|---|---|---|
+| Chrome Web Store | secrets `CWS_CLIENT_ID`, `CWS_CLIENT_SECRET`, `CWS_REFRESH_TOKEN` | Google Cloud OAuth client with the Chrome Web Store API enabled |
+| Firefox Add-ons | secrets `AMO_JWT_ISSUER`, `AMO_JWT_SECRET` | https://addons.mozilla.org/developers/addon/api/key/ |
+| Microsoft Edge Add-ons | variable `EDGE_PRODUCT_ID`, secrets `EDGE_CLIENT_ID`, `EDGE_API_KEY` | Partner Center → Microsoft Edge → Publish API |
+
+Each store still reviews every version before it reaches users.
+
+---
+
+## 8. Listing text from `docs/store/listing/<locale>/`
+
+The store text lives in one folder per language: `name.txt`, `summary.txt` (at most 132 characters) and `description.md`.
+
+- **Firefox Add-ons (AMO):** automatic. The `stores` job in `.github/workflows/release-please.yml` runs `node scripts/amo-listing.mjs --apply` after the AMO upload when `AMO_JWT_SECRET` is set. Preview first with `node scripts/amo-listing.mjs` (dry run, sends nothing). AMO has no Arabic, Hindi or Indonesian locale, so those pages show the English text.
+- **Chrome Web Store:** no listing API, so fill it in by hand for now. In the Developer Dashboard open *Store listing*, pick a language, paste `summary.txt` into *Summary* and `description.md` into *Description* (the description is plain text there, so the `**` marks show as typed; remove them when pasting). Repeat per language.
+- **Microsoft Edge Add-ons:** same by hand in Partner Center under *Store listings*, one language at a time, from the same files.
+- Later: a bot for these two stores can read the same folders, so keep edits in `docs/store/listing/` and never in the dashboards.
+

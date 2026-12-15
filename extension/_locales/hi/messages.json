@@ -577,8 +577,23 @@
  "errSplitPick": {
   "message": "नए समूह में ले जाने के लिए टैब चुनें।"
  },
+ "errSavedGroupMissing": {
+  "message": "यह सहेजा गया समूह अब उपलब्ध नहीं है।"
+ },
+ "errSavedTabChanged": {
+  "message": "चुना गया टैब बदल गया है या अब उपलब्ध नहीं है। आपका मसौदा अभी भी यहाँ है।"
+ },
+ "errSavedEditConflict": {
+  "message": "आपने जिस फ़ील्ड को बदला है, वह कहीं और भी बदली गई है। आपका मसौदा अभी भी यहाँ है। बंद करने से पहले उसे कॉपी करें, फिर नवीनतम मान देखने के लिए संपादक दोबारा खोलें।"
+ },
  "errTabMissing": {
   "message": "टैब अब समूह में नहीं है; सूची ताज़ा की गई।"
+ },
+ "errMovedTabStillInSource": {
+  "message": "स्थानांतरित टैब अभी भी स्रोत समूह में है।"
+ },
+ "errDeleteDataMigration": {
+  "message": "सभी डेटा मिटाने की तैयारी नहीं हो सकी: $1"
  },
  "errTabNotFound": {
   "message": "टैब नहीं मिला।"
@@ -646,7 +661,10 @@
   "message": "आयात करें"
  },
  "importHelp": {
-  "message": "Raf, Session Buddy या Toby का JSON निर्यात या OneTab की टेक्स्ट फ़ाइल चुनें। आप निर्यात का डेटा पेस्ट कर सकते हैं या बुकमार्क और पढ़ने की सूची आयात कर सकते हैं।"
+  "message": "Raf, Session Buddy, Tab Session Manager या Toby का JSON निर्यात या OneTab की टेक्स्ट फ़ाइल चुनें। आप निर्यात का डेटा पेस्ट कर सकते हैं या बुकमार्क और पढ़ने की सूची आयात कर सकते हैं।"
+ },
+ "importSkippedTsm": {
+  "message": "आयात नहीं होगा: टैब का इतिहास, फ़ेविकॉन, विंडो का आकार और स्थान, सत्र टैग।"
  },
  "errReleaseImportPermission": {
   "message": "Raf इस आयात के लिए ब्राउज़र की अनुमति नहीं हटा सका।"
@@ -780,6 +798,31 @@
  },
  "liveWindow": {
   "message": "लाइव विंडो"
+ },
+ "switchWindow": {
+  "message": "इस विंडो को इस समूह पर स्विच करें"
+ },
+ "paletteSwitch": {
+  "message": "इस विंडो को स्विच करें: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "switchDone": {
+  "message": "विंडो “$P1$” पर स्विच हो गई।",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errSwitchSame": {
+  "message": "यह विंडो पहले से उसी समूह से जुड़ी है।"
+ },
+ "errSwitchPrivate": {
+  "message": "निजी विंडो स्विच नहीं की जा सकतीं।"
  },
  "loading": {
   "message": "लोड हो रहा है…"
@@ -1602,6 +1645,9 @@
  "starred": {
   "message": "तारांकित"
  },
+ "duplicateFilterHelperUpdate": {
+  "message": "डुप्लिकेट पते फ़िल्टर का उपयोग करने के लिए Raf हेल्पर को अपडेट करें।"
+ },
  "statDuplicates": {
   "message": "डुप्लिकेट पते"
  },
@@ -2287,6 +2333,9 @@
  "searchOpenTabs": {
   "message": "खुले टैब में खोजें…"
  },
+ "searchOpenTabsWithNotes": {
+  "message": "शीर्षक, पते या नोट खोजें…"
+ },
  "emptyOpenTabs": {
   "message": "कोई टैब खुला नहीं है।"
  },
@@ -2341,6 +2390,15 @@
  },
  "supportRaf": {
   "message": "Raf का समर्थन करें"
+ },
+ "openTabsWarningThreshold": {
+  "message": "खुले टैब की चेतावनी की सीमा (0 = बंद)"
+ },
+ "openTabsTotal": {
+  "message": "सभी विंडो में खुले टैब ($1)।"
+ },
+ "openTabsAboveThreshold": {
+  "message": "यह आपकी $1 टैब की सीमा से ज़्यादा है।"
  },
  "agentTabGroups": {
   "message": "एजेंट टैब समूह"
@@ -2483,8 +2541,23 @@
  "aiPlanResult": {
   "message": "$1 बंद · $2 समूहीकृत · $3 का क्रम बदला · $4 रखे · $5 छोड़े गए"
  },
+ "aiTabListNotePrompt": {
+  "message": "कोई टैब क्यों खुला है, यह बताने के लिए tabId, url और reason के साथ note कार्रवाई का उपयोग करें।"
+ },
+ "aiPlanNotesSaved": {
+  "message": "सहेजे गए नोट: $1"
+ },
+ "aiPlanNoteStorage": {
+  "message": "Raf मंज़ूर किए गए नोट इस ब्राउज़र प्रोफ़ाइल में सहेजता है और वही पेज पता दोबारा खोलने पर उन्हें दिखाता है।"
+ },
  "aiPlanSnapshotRequired": {
   "message": "योजना की समीक्षा से पहले टैब सूची कॉपी करें।"
+ },
+ "cleanupQuickReview": {
+  "message": "बिल्कुल एक जैसे और खाली टैब की समीक्षा करें"
+ },
+ "cleanupNoCopy": {
+  "message": "अब कोई दूसरी हूबहू प्रति खुली नहीं है"
  },
  "cleanupNewList": {
   "message": "टैब सूची रीफ़्रेश करें"
@@ -2509,5 +2582,94 @@
  },
  "cleanupByGroup": {
   "message": "टैब समूह"
+ },
+ "sortTabsByTitle": {
+  "message": "टैब क्रमबद्ध करें: शीर्षक"
+ },
+ "sortTabsByAddress": {
+  "message": "टैब क्रमबद्ध करें: पता"
+ },
+ "sortTabsByAdded": {
+  "message": "टैब क्रमबद्ध करें: जोड़ने की तारीख"
+ },
+ "tabsSorted": {
+  "message": "“$P1$” के टैब क्रमबद्ध किए गए।",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tabsAlreadySorted": {
+  "message": "टैब पहले से इसी क्रम में हैं।"
+ },
+ "settingIncludePinned": {
+  "message": "सहेजते समय पिन किए गए टैब भी शामिल करें (वे खुले रहेंगे)"
+ },
+ "folderBackupTitle": {
+  "message": "एक फ़ोल्डर में भी सहेजें"
+ },
+ "folderBackupHelp": {
+  "message": "Raf दिन में एक बार आपकी लाइब्रेरी की पूरी प्रति आपके चुने फ़ोल्डर में लिखता है (raf-backup-तारीख.json) और नवीनतम 14 फ़ाइलें रखता है। किसी को वापस लाने के लिए “$P1$” का उपयोग करें।",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupHelpDownloads": {
+  "message": "Raf दिन में एक बार आपकी लाइब्रेरी की पूरी प्रति डाउनलोड फ़ोल्डर के भीतर Raf फ़ोल्डर में लिखता है (raf-backup-तारीख.json) और नवीनतम 14 फ़ाइलें रखता है। किसी को वापस लाने के लिए “$P1$” का उपयोग करें।",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupChoose": {
+  "message": "बैकअप फ़ोल्डर चुनें"
+ },
+ "folderBackupAllow": {
+  "message": "डाउनलोड में सहेजने की अनुमति दें"
+ },
+ "folderBackupNow": {
+  "message": "अभी बैकअप लें"
+ },
+ "folderBackupStop": {
+  "message": "फ़ोल्डर बैकअप बंद करें"
+ },
+ "folderBackupFolder": {
+  "message": "बैकअप फ़ोल्डर: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupLast": {
+  "message": "अंतिम फ़ोल्डर बैकअप: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupNever": {
+  "message": "अभी तक कोई फ़ोल्डर बैकअप नहीं बना है।"
+ },
+ "folderBackupStale": {
+  "message": "अंतिम फ़ोल्डर बैकअप 7 दिन से पुराना है। जाँचें कि फ़ोल्डर अभी भी उपलब्ध है, फिर “$P1$” दबाएँ।",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupFailed": {
+  "message": "फ़ोल्डर बैकअप विफल रहा: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

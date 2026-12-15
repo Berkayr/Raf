@@ -24,7 +24,7 @@ SETTING_CHOICES = {
 }
 SETTING_FLAGS = (
     'clean_tracking', 'show_tab_date', 'confirm_open', 'discard_tabs', 'open_in_background',
-    'open_library_after_save', 'show_legacy_marks',
+    'open_library_after_save', 'show_legacy_marks', 'include_pinned',
 )
 SETTING_TEXT = ('agent_tab_groups', 'never_close_sites', 'hide_from_ai')
 SETTING_LISTS = ('excluded_domains', 'cleanup_rules')

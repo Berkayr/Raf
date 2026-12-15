@@ -84,3 +84,18 @@ test('foreground bulk open focuses the first opened tab, background keeps focus'
   await focusFirstOpened(chrome,[],false);
   assert.equal(calls.length,2);
 });
+
+test('restoring keeps the saved pinned state; unpinned and legacy tabs open normally',async()=>{
+  const created=async tab=>{
+    const mock=chromeMock();
+    await createLibraryTab(mock.chrome,tab,{},null,{single:true,discard:false},{});
+    return mock.calls.find(([action])=>action==='create')[1].pinned;
+  };
+  assert.equal(await created({url:'https://a.test',pinned:true}),true);
+  assert.equal(await created({url:'https://a.test',pinned:false}),false);
+  assert.equal(await created({url:'https://a.test'}),false);
+  // The "Pinned" opening target still pins everything, as before.
+  const mock=chromeMock();
+  await createLibraryTab(mock.chrome,{url:'https://a.test',pinned:false},{},null,{single:true,discard:false,target:'pinned'},{});
+  assert.equal(mock.calls[0][1].pinned,true);
+});

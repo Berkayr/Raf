@@ -9,13 +9,18 @@ import {ACCENTS,THEME_PRESETS,applyAppearance,loadAppearance,saveAppearance,imag
 import {savedUrl,consumeErrorQuery} from './saved-url.js';
 import {DEFAULT_ALLOWLIST} from './cleanup.js';
 import {aiModeChange,parseSiteList,appendDonation,settingsTabs,showDialog} from './settings-dialog.js';
-import {helperTimeMatches,prioritizeMatchingTabs,searchHelperFolders,searchMatcher} from './search-matching.js';
-import {syncMirror,mirrorHandle} from './folder-mirror.js';
-import {groupExportFormats,prepareImport} from './import-export.js';
+import {helperTimeMatches,searchedTabs,searchHelperFolders,searchMatcher} from './search-matching.js';
+import {syncMirror,mirrorHandle,backupHandle} from './folder-mirror.js';
+import {runFolderBackup,configureFolderBackup,disableFolderBackup,backupStale,exportDocument,STATE_KEY as BACKUP_KEY} from './folder-backup.js';
+import {groupExportFormats,markdownLinks,prepareImport} from './import-export.js';
 import {libraryShortcut} from './library-shortcuts.js';
-import {filterOpenTabs,agentTabs} from './open-tabs.js';
+import {commandPalette} from './command-palette.js';
+import {savedTabDrop, transferSavedTab} from './saved-tab-drop.js';
+import {filterOpenTabs,agentTabs,updateOpenTabCount,DEFAULT_OPEN_TABS_WARNING_THRESHOLD} from './open-tabs.js';
 import {readBrowserImport,withBrowserImport} from './browser-import.js';
 import {openTabsReview} from './open-tabs-review.js';
+import {MAX_TEXT_LENGTH} from './plan.js';
+import {sortPlan} from './tab-sort.js';
 
 await initI18n(chrome);
 applyI18n(document);
@@ -141,9 +146,6 @@ function createLanguageSelect(id){
   select.addEventListener('change',guarded(async()=>{
     await chrome.storage.local.set({uiLanguage:select.value});
     chrome.runtime.sendMessage({type:'settings-changed'}).catch(()=>{});
-    if(!$('onboarding').hidden && storageState.revoked){
-      const url=new URL(location.href);url.searchParams.set('onboarding','1');history.replaceState(null,'',url);
-    }
     location.reload();
   }));
   return select;
@@ -197,7 +199,38 @@ async function splitGroup(group){
       topic:topic,clusters}]}});
   await refresh();
 }
-function editFields(title, fields, confirmLabel=t('save')) {
+const SORT_LABELS={title:'sortTabsByTitle',address:'sortTabsByAddress',added:'sortTabsByAdded'};
+let sortUndo;
+function showSortNotice(message,undo){
+  sortUndo=undo;
+  $('sortNoticeText').textContent=message;
+  $('sortUndo').hidden=!undo;
+  $('sortNotice').hidden=false;
+}
+// Sorting is one organize step, so a single undo restores the previous order (helper: journal, browser: old order).
+async function sortGroupTabs(group,key){
+  const current=await doc(group);
+  const plan=sortPlan({id:group.id,revision:current.fields.revision},current.tabs,key,LOCALE);
+  if(!plan){showSortNotice(t('tabsAlreadySorted'));return;}
+  const before=current.tabs.map(tab=>tab.id);
+  const viaHelper=storageState.storageMode==='helper';
+  const result=await ask({op:'organize',author:'user',plan});
+  const failed=result.ops?.find(item=>item.status==='rejected');
+  if(failed)throw Error(failed.error);
+  await refresh();
+  showSortNotice(t('tabsSorted',group.name),async()=>{
+    // Browser storage also returns a journal name, but only the helper can replay it.
+    if(viaHelper&&result.journal)await ask({op:'undo_organize',journal:result.journal});
+    else{
+      const latest=await ask({op:'read',id:group.id});
+      await ask({op:'organize',author:'user',plan:{ops:[{op:'sort_tabs',group:group.id,
+        expected_revision:latest.fields.revision,order:before}]}});
+    }
+    await refresh();
+    $('sortNotice').hidden=true;
+  });
+}
+function editFields(title, fields, confirmLabel=t('save'), save) {
   return new Promise(resolve => {
     const dialog = $('editDialog');
     const body = $('editFields');
@@ -216,6 +249,7 @@ function editFields(title, fields, confirmLabel=t('save')) {
         }
       } else if (!field.multiline) control.type = field.type || 'text';
       if(field.pattern){control.required=true;control.pattern=field.pattern;}
+      if(field.maxLength!==undefined)control.maxLength=field.maxLength;
       control.value = field.value ?? '';
       label.append(control);
       if(field.suggestions?.length && control.tagName==='INPUT'){
@@ -237,15 +271,37 @@ function editFields(title, fields, confirmLabel=t('save')) {
       body.append(label);
       return control;
     });
-    const done = accepted => {
+    const initialValues = controls.map(control => control.value);
+    const confirmButton = $('confirmEdit');
+    const cancelButton = $('cancelEdit');
+    const done = async accepted => {
+      if(confirmButton.disabled)return;
+      if(accepted)controls.forEach((control,index)=>{
+        if(fields[index].trim)control.value=control.value.trim();
+      });
       if(accepted && !controls.every(control=>control.reportValidity()))return;
       const values = accepted ? controls.map(control => control.value) : null;
+      if(accepted && save){
+        const inputs = [...controls, confirmButton, cancelButton];
+        const focused = document.activeElement;
+        inputs.forEach(control=>{control.disabled=true;});
+        clearDialogError(dialog);
+        try {
+          await save(values,initialValues);
+        } catch(error) {
+          dialog.querySelector('.dialog-error').textContent=error?.message||String(error);
+          return;
+        } finally {
+          inputs.forEach(control=>{control.disabled=false;});
+          if(inputs.includes(focused))focused.focus();
+        }
+      }
       dialog.close();
       resolve(values);
     };
-    $('confirmEdit').textContent=confirmLabel;
-    $('confirmEdit').onclick = () => done(true);
-    $('cancelEdit').onclick = () => done(false);
+    confirmButton.textContent=confirmLabel;
+    confirmButton.onclick = () => done(true);
+    cancelButton.onclick = () => done(false);
     dialog.oncancel = event => {event.preventDefault();done(false);};
     showDialog(dialog);
     controls[0]?.focus();
@@ -345,6 +401,7 @@ const menuButton = items => {
     item.className='menuitem';
     item.setAttribute('role','menuitem');
     if(opts?.ai)aiTool(item);
+    if(opts?.disabled)item.disabled=true;
     menu.append(item);
   }
   const toggle=iconButton('⋯',t('moreOptions'),()=>{
@@ -374,9 +431,26 @@ function savedLink(tab){
   if(url)label.href=url;
   return label;
 }
+// Collapse a row or card that is about to be removed, so the content below slides up instead of jumping.
+// Returns a function that restores the node if the action fails.
+function foldAway(node){
+  if(!node?.isConnected)return ()=>{};
+  node.style.pointerEvents='none';
+  const animation=matchMedia('(prefers-reduced-motion: reduce)').matches?null:node.animate(
+    [{height:node.offsetHeight+'px',opacity:1,overflow:'hidden'},
+      {height:'0px',opacity:0,paddingBlock:'0px',marginBlock:'0px',borderWidth:'0px',overflow:'hidden'}],
+    {duration:180,easing:'ease-in',fill:'forwards'});
+  return ()=>{animation?.cancel();node.style.pointerEvents='';};
+}
+const removesOnOpen=(group,event)=>{const mode=openMode(event,group.locked);return !mode.keep&&!mode.archive;};
+async function openSavedRow(link,group,tab,event){
+  const restore=removesOnOpen(group,event)?foldAway(link.closest('li')):()=>{};
+  try{await open(group,tab,event);}
+  catch(error){restore();throw error;}
+}
 function handleSavedLink(link,group,tab){
   if(!link.hasAttribute('href'))return;
-  link.addEventListener('click',guarded(event=>{event.preventDefault();return open(group,tab,event);}));
+  link.addEventListener('click',guarded(event=>{event.preventDefault();return openSavedRow(link,group,tab,event);}));
   link.addEventListener('auxclick',guarded(event=>{
     if(event.button===1){event.preventDefault();return open(group,tab,event);}
   }));
@@ -452,6 +526,9 @@ async function refresh() {
   const newSearch = state.searchIds && [...state.searchIds].sort().join(',');
   const stableControls = oldSettings === JSON.stringify(settings) && oldFolders === JSON.stringify(folders) && oldSearch === newSearch;
   if (!stableControls || changed.size || previous.size !== groups.length || !previous.size) {
+    // Load the tabs of changed on-screen cards first: a card redrawn without them paints short and the list jumps.
+    await Promise.all([...changed].filter(id=>$(id)).map(id=>loadDocument({id}).catch(()=>{})));
+    if(sequence!==refreshSequence)return;
     const card=document.activeElement?.closest?.('[data-group-id]');
     state.pendingFocus=card && (!stableControls || changed.has(card.dataset.groupId))?{id:card.dataset.groupId,
       index:[...card.querySelectorAll('button,input,a,h2[tabindex]')].indexOf(document.activeElement)}:null;
@@ -506,13 +583,86 @@ async function doc(group) {
   return loadDocument(group);
 }
 
-async function change(group, fields = {}, tabs = undefined, allowedRemoval = 0) {
-  const current = await doc(group);
+async function change(group, fields = {}, tabs = undefined, allowedRemoval = 0, snapshot) {
+  // Use the snapshot the replacement tab list was built from, even after a refresh.
+  const current = snapshot ?? await doc(group);
+  await writeGroup(group,fields,tabs,allowedRemoval,current);
+  await refresh();
+}
+
+function writeGroup(group, fields, tabs, allowedRemoval, current) {
   const payload = {op:'edit',id:group.id,expected_revision:current.fields.revision,expected_summary:current.summary,fields:fields};
   if (tabs !== undefined) payload.tabs = tabs;
   if(allowedRemoval)payload.allowed_decrease=allowedRemoval;
-  await ask(payload);
-  await refresh();
+  return ask(payload);
+}
+
+async function readSavedGroup(group) {
+  try {
+    const {documents}=await ask({op:'read_many',ids:[group.id]});
+    if(documents?.[group.id])return documents[group.id];
+  } catch(error) {
+    // Older helpers return only the ID for a missing group.
+    if(error.message!==group.id && error.message!==`Group not found: ${group.id}`)throw error;
+  }
+  throw Error(t('errSavedGroupMissing'));
+}
+
+function savedTabReference(current, tab) {
+  if(tab.id && current.tabs.filter(item=>item.id===tab.id).length===1)return {id:tab.id};
+  return {id:tab.id,tab_position:current.tabs.indexOf(tab),group_summary:current.summary};
+}
+
+function savedTabIndex(current, selected, initial) {
+  const sameId=tab=>tab.id===selected.id;
+  if(selected.tab_position===undefined){
+    const index=current.tabs.findIndex(sameId);
+    return selected.id && index===current.tabs.findLastIndex(sameId)?index:-1;
+  }
+  const position=selected.tab_position;
+  if(current.summary===selected.group_summary && current.tabs[position] && sameId(current.tabs[position]))return position;
+  if(!initial)return -1;
+  // A legacy ID is ambiguous once the matching rows themselves change.
+  const before=initial.tabs.filter(sameId);
+  const after=current.tabs.filter(sameId);
+  if(JSON.stringify(before)!==JSON.stringify(after))return -1;
+  return current.tabs.indexOf(after[before.indexOf(initial.tabs[position])]);
+}
+
+async function editSavedFields(group, title, fields, selected) {
+  const initial=await readSavedGroup(group);
+  const index=selected?savedTabIndex(initial,selected):-1;
+  if(selected && index<0){
+    await refresh();
+    throw Error(t('errTabMissing'));
+  }
+  const item=selected?initial.tabs[index]:initial.fields;
+  const controls=fields.map(field=>{
+    const value=item[field.key];
+    return {...field,value:String((field.format?field.format(value):value)??'')};
+  });
+  const saved=await editFields(title,controls,t('save'),
+    async (values,initialValues)=>{
+      const edits=fields.flatMap((field,i)=>values[i]===initialValues[i]?[]:[{...field,value:values[i]}]);
+      if(!edits.length)return;
+      const patch=Object.fromEntries(edits.map(({key,parse,value})=>[key,parse?parse(value):value]));
+      const write=(current,target)=>selected
+        ? writeGroup(group,{},current.tabs.map((tab,i)=>i===target?{...tab,...patch}:tab),0,current)
+        : writeGroup(group,patch,undefined,0,current);
+      try {
+        await write(initial,index);
+      } catch(error) {
+        const latest=await readSavedGroup(group);
+        if(latest.summary===initial.summary)throw error;
+        const target=selected?savedTabIndex(latest,selected,initial):-1;
+        if(selected && target<0)throw Error(t('errSavedTabChanged'));
+        const updated=selected?latest.tabs[target]:latest.fields;
+        if(edits.some(({key})=>JSON.stringify(updated[key]??'')!==JSON.stringify(item[key]??'')))
+          throw Error(t('errSavedEditConflict'));
+        await write(latest,target);
+      }
+    });
+  if(saved)await refresh();
 }
 
 async function createTab(tab, mode, windowId, options={}) {
@@ -540,13 +690,13 @@ function confirmBulkOpen(count, defaults){
 }
 
 const matchesSelection=(tab,selected)=>tab.id===selected.id||(!tab.id&&tab.raw===selected.raw);
-async function open(group, selected, event = {}) {
-  return openItems([{group,tabs:selected?[selected]:null}],event,!!selected);
+async function open(group, selected, event = {}, card = null) {
+  return openItems([{group,tabs:selected?[selected]:null}],event,!!selected,card);
 }
 
 // Open multiple groups or tabs with one confirmation and one target window.
 // Tabs open sequentially, in the background by default, keeping focus on Raf.
-async function openItems(items, event = {}, single = false) {
+async function openItems(items, event = {}, single = false, card = null) {
   const prepared=[];
   let blockedAddress='';
   for(const item of items){
@@ -570,6 +720,9 @@ async function openItems(items, event = {}, single = false) {
     if(!options)return [];
   }
   const eventMode=openMode(event);
+  // Opening a whole group empties it and moves it to trash: fold its card away once the user has confirmed.
+  const restoreCard=card&&removesOnOpen(prepared[0].group,event)&&prepared[0].tabs.length===prepared[0].current.tabs.length?
+    foldAway(card):()=>{};
   const background=opensInBackground(state.settings,eventMode);
   const self=storageState.permitted ? await Promise.resolve(chrome.tabs.getCurrent?.()).catch(()=>null) : null;
   let windowId;
@@ -606,6 +759,9 @@ async function openItems(items, event = {}, single = false) {
       await recordOpened(group,current,opened,mode);
       all.push(...opened);
     }
+  } catch(error) {
+    restoreCard();
+    throw error;
   } finally {
     if(showProgress)$('alert').textContent='';
   }
@@ -671,7 +827,7 @@ async function snooze(group, tab=null){
   if(when<=Date.now())throw Error(t('errFutureDate'));
   const d=await doc(group);
   const iso=new Date(when).toISOString();
-  if(tab)await change(group,{},d.tabs.map(t=>t.id===tab.id?{...t,snooze_until:iso}:t));
+  if(tab)await change(group,{},d.tabs.map(t=>t.id===tab.id?{...t,snooze_until:iso}:t),0,d);
   else await change(group,{snooze_until:iso});
   const result=await chrome.runtime.sendMessage({type:'schedule-reminder',groupId:group.id,tabId:tab?.id,when});
   if(!result?.ok)throw Error(result?.error||t('errSnooze'));
@@ -692,6 +848,17 @@ async function toggleLive(group){
   }
   const result=await chrome.runtime.sendMessage({type:'bind-live',groupId:group.id,windowId});
   if(!result?.ok)throw Error(result?.error||t('errLive'));
+  await refresh();
+}
+
+// Private windows are never switched (the background refuses them too).
+const privateWindow=()=>!!chrome.extension?.inIncognitoContext;
+async function switchWindowTo(group){
+  if(!storageState.permitted)return showOnboarding();
+  const current=await chrome.windows.getCurrent();
+  const result=await chrome.runtime.sendMessage({type:'switch-window',groupId:group.id,windowId:current.id});
+  if(!result?.ok)throw Error(result?.error||t('errLive'));
+  $('alert').textContent=t('switchDone',group.name);
   await refresh();
 }
 
@@ -871,7 +1038,8 @@ function visible(group, skipSearch = false) {
   }
   if (state.view === 'all' && group.archived && !$('filterArchive').checked) return false;
   const q=state.query.toLocaleLowerCase(LOCALE);
-  if(skipSearch)return true;
+  // Array.filter passes the index as the second argument; only an explicit true skips the search.
+  if(skipSearch===true)return true;
   const folderName=group.folder && state.folders.find(folder=>folder.id===group.folder)?.name;
   return state.searchIds ? state.searchIds.has(group.id) : (!q || [group.name,group.note,group.folder,folderName].some(v => String(v||'').toLocaleLowerCase(LOCALE).includes(q)));
 }
@@ -893,6 +1061,7 @@ const activeSearch=()=>$(state.view==='open-tabs'?'openTabsSearch':'search');
 const tabReview=openTabsReview({message,report,refresh:loadOpenTabs});
 
 function drawOpenTabs(){
+  drawOpenTabCount();
   const root=$('openTabsList');
   const focused=root.contains(document.activeElement)?document.activeElement:undefined;
   root.replaceChildren();
@@ -902,10 +1071,12 @@ function drawOpenTabs(){
   }
   if(!openWindows){root.append(text('p',t('loading'),'meta'));return;}
   const query=$('openTabsSearch').value;
-  const windows=filterOpenTabs(openWindows,query,LOCALE);
+  const withNotesOnly=$('openTabsWithNotes').checked;
+  const agentOnly=$('openTabsAgentOnly').checked;
   const agents=agentTabs(openWindows,state.settings.agent_tab_groups?.split(',')||['Claude','Codex','Gemini','Agent'])
     .flatMap(window=>window.tabs.map(tab=>({...tab,windowId:window.id})));
   const agentIds=new Set(agents.map(tab=>tab.id));
+  const windows=filterOpenTabs(openWindows,query,LOCALE,{withNotesOnly,onlyIds:agentOnly?agentIds:undefined});
   for(const window of windows)for(const tab of window.tabs)tab.agent=agentIds.has(tab.id);
   if(agents.length)root.append(button(t('closeAgentTabs',agents.length),async()=>{
     const saved=agents.filter(tab=>tab.url&&tab.url!=='about:blank').length;
@@ -914,7 +1085,7 @@ function drawOpenTabs(){
     await message('close-agent-tabs',{tabIds:agents.map(tab=>tab.id)});
     await loadOpenTabs();
   }));
-  if(!windows.length)root.append(text('p',t(query.trim()?'emptySearch':'emptyOpenTabs'),'meta'));
+  if(!windows.length)root.append(text('p',t(query.trim()||withNotesOnly||agentOnly?'emptySearch':'emptyOpenTabs'),'meta'));
   for(const {id,number,tabs} of windows){
     const card=text('article','','group open-window');
     const head=text('div','','grouphead');
@@ -931,6 +1102,16 @@ function drawOpenTabs(){
   if(focused)($(focused.id)||activeSearch()).focus({preventScroll:true});
 }
 
+function openTabsThreshold(){
+  const value=state.settings.open_tabs_warning_threshold;
+  return Number.isSafeInteger(value)&&value>=0?value:DEFAULT_OPEN_TABS_WARNING_THRESHOLD;
+}
+
+function drawOpenTabCount(){
+  updateOpenTabCount($('openTabsTotal'),storageState.permitted ? openWindows : null,
+    openTabsThreshold());
+}
+
 function openTabRow(tab){
   const row=text('li');
   const icon=document.createElement('img');icon.className='favicon';icon.alt='';
@@ -939,16 +1120,34 @@ function openTabRow(tab){
   const title=tab.title||tab.url||t('untitledOpenTab');
   const activate=button('',()=>message('focus-open-tab',{tabId:tab.id}));
   activate.id='focus-open-tab-'+tab.id;
-  activate.className='tabinfo open-tab-link';
+  activate.className='open-tab-link';
   activate.append(text('span',title),text('span',tab.url,'address'));
+  const info=text('div','','tabinfo');
+  info.append(activate);
+  if(tab.note){
+    const note=text('span','','meta open-tab-note');
+    note.append(text('strong',t('tabNote')),' ',tab.note);
+    info.append(note);
+  }
   const close=iconButton('✕',t('closeOpenTab',title),async()=>{
-    await message('close-open-tab',{tabId:tab.id});
+    await message('close-open-tab',{tabId:tab.id,url:tab.url,pendingUrl:tab.pendingUrl});
     await loadOpenTabs();
   });
   close.id='close-open-tab-'+tab.id;
-  row.append(icon,activate);
+  row.append(icon,info);
   if(tab.duplicate)row.append(text('span',t('duplicateOpenTab'),'group-badge'));
   if(tab.agent)row.append(text('span',t('agentBadge'),'group-badge'));
+  if(savedUrl(tab.url,true)){
+    const edit=iconButton('✎',t('editNote'),async()=>{
+      const answer=await editFields(t('editNote'),[{label:t('tabNote'),value:tab.note,
+        multiline:true,trim:true,maxLength:MAX_TEXT_LENGTH}]);
+      if(!answer)return;
+      await message('edit-open-tab-note',{tabId:tab.id,url:tab.url,text:answer[0]});
+      await loadOpenTabs();
+    });
+    edit.id='edit-open-tab-note-'+tab.id;
+    row.append(edit);
+  }
   row.append(close);
   return row;
 }
@@ -976,17 +1175,18 @@ function syncOpenTabsView(){
     if(changed || !storageState.permitted){
       openWindows=undefined;
       drawOpenTabs();
-    }
+    }else drawOpenTabCount();
     $('exportHtml').disabled=true;
     loadOpenTabs().catch(report);
   }else if(changed){
     openWindows=undefined;
+    drawOpenTabCount();
     $('openTabsList').replaceChildren();
   }
   return active;
 }
 
-function render(incremental = false, changed = new Set()) {
+function render(incremental = false, changed = new Set(), revealGroupId = null) {
   timeGeneration++;
   syncSearchLimit();
   syncExportReminder();
@@ -998,6 +1198,7 @@ function render(incremental = false, changed = new Set()) {
   $('filterTask').closest('label').hidden=!state.settings.show_legacy_marks;
   if(!state.settings.show_legacy_marks)$('filterTask').checked=false;
   $('sort').hidden=state.layout==='time';$('timeSort').hidden=state.layout!=='time';
+  $('duplicateAddressFilter').hidden=state.view!=='all'||state.layout!=='time';
   if($('siteBadge')){$('siteBadge').hidden=!state.siteFilter;
     $('siteBadge').textContent=state.siteFilter?`site:${state.siteFilter} ✕`:'';}
   if($('siteScope')){$('siteScope').hidden=!state.siteFilter;
@@ -1056,7 +1257,7 @@ function render(incremental = false, changed = new Set()) {
   if (state.view === 'journals') {$('exportHtml').disabled=!state.groups.filter(visible).length;renderJournals(root).catch(report);return;}
   if (state.view === 'suggestions') {$('exportHtml').disabled=!state.groups.filter(visible).length;renderSuggestions(root).catch(report);return;}
   if(state.layout==='time'){
-    $('exportHtml').disabled=!state.groups.filter(visible).length;
+    $('exportHtml').disabled=duplicatesOnly()||!state.groups.filter(visible).length;
     renderTime(root).catch(report);
     return;
   }
@@ -1067,6 +1268,7 @@ function render(incremental = false, changed = new Set()) {
   if(state.view==='topics')list.sort((a,b)=>String(a.topic).localeCompare(String(b.topic),LOCALE)||
     Number(a.part?.order||0)-Number(b.part?.order||0));
   if(state.view==='cleanup')list.sort((a,b)=>a.name.localeCompare(b.name,LOCALE));
+  if(revealGroupId)visibleLimit=Math.max(visibleLimit,list.findIndex(group=>group.id===revealGroupId)+1);
   $('count').textContent = state.view === 'all' ? '' : tp('nGroups',list.length);
   if(!list.length){
     pageObserver?.disconnect();
@@ -1087,21 +1289,15 @@ function render(incremental = false, changed = new Set()) {
     selector.addEventListener('change',()=>{if(selector.checked)state.selected.add(group.id);else state.selected.delete(group.id);updateSelectionBar();});
     card.append(selector);
     card.addEventListener('dragover',e=>e.preventDefault());
-    card.addEventListener('drop',guarded(async e=>{
-      e.preventDefault();
-      const moved=JSON.parse(e.dataTransfer.getData('application/x-raf-tab'));
-      if(!moved || moved.group===group.id)return;
+    card.addEventListener('drop',guarded(e=>savedTabDrop(e,group.id,null,async (moved,copy)=>{
       const source=state.groups.find(g=>g.id===moved.group);
       if(!source || source.locked)throw Error(t('errLockedMove'));
-      const from=await doc(source),to=await doc(group);
-      const tab=from.tabs.find(t=>t.id===moved.tab);
-      if(!tab)throw Error(t('errTabNotFound'));
-      await change(group,{},[...to.tabs,tab]);
-      if(!e.ctrlKey) {
-        const current=await doc(source);
-        await change(source,{},current.tabs.filter(t=>t.id!==moved.tab),1);
+      try{
+        await transferSavedTab(source,group,moved.tab,copy,{read:readSavedGroup,write:writeGroup});
+      }finally{
+        await refresh().catch(report);
       }
-    }));
+    })));
     const head=text('div','', 'grouphead');
     const titleBox=text('div','', 'titlebox');
     titleBox.draggable=!group.locked;
@@ -1147,7 +1343,7 @@ function render(incremental = false, changed = new Set()) {
     const side=text('div','', 'groupside');
     side.append(dateLabel(group.created));
     const actions=text('div','', 'actions');
-    const openAll=button('↗ '+t('openAll'),e=>open(group,null,e));
+    const openAll=button('↗ '+t('openAll'),e=>open(group,null,e,card));
     openAll.classList.add('group-open');
     actions.append(
       openAll,
@@ -1159,20 +1355,15 @@ function render(incremental = false, changed = new Set()) {
         [t('openInNewWindow'),()=>open(group,null,{shiftKey:true})],
         [t('rename'),async()=>{const result=await editFields(t('groupName'),[{label:t('name'),value:group.name}]);
           if(result?.[0]?.trim())return change(group,{name:result[0].trim()});}],
-        [t('editNote'),async()=>{const d=await doc(group);
-          const result=await editFields(t('groupNote'),[{label:t('note'),value:d.fields.note||'',multiline:true}]);
-          if(result)return change(group,{note:result[0]});}],
+        [t('editNote'),()=>editSavedFields(group,t('groupNote'),[
+          {key:'note',label:t('note'),multiline:true}])],
         [t('color')+'…',()=>editColor([group])],
         [t('importance')+'…',()=>editImportance(group)],
         [t('tags')+'…',()=>editTags([group])],
-        [t('details')+'…',async()=>{
-          const answer=await editFields(t('groupDetails'),[
-            {label:t('summary'),value:group.description||''},
-            {label:t('status'),value:group.status||'',options:statusOptions},
-            {label:t('dueDate'),value:group.due_date||'',type:'date'}]);
-          if(answer)await change(group,{summary:answer[0],status:answer[1]||null,
-            due_date:answer[2]||null});
-        }],
+        [t('details')+'…',()=>editSavedFields(group,t('groupDetails'),[
+          {key:'summary',label:t('summary')},
+          {key:'status',label:t('status'),options:statusOptions,parse:value=>value||null},
+          {key:'due_date',label:t('dueDate'),type:'date',parse:value=>value||null}])],
         [t('noteForAi')+'…',async()=>{
           const answer=await editFields(t('noteForAi'),[{label:t('aiInstruction'),value:group.ai_note||'',multiline:true}]);
           if(answer)await change(group,{ai_note:answer[0]});
@@ -1185,6 +1376,7 @@ function render(incremental = false, changed = new Set()) {
             part:answer[1]&&answer[2]?{order:Number(answer[1]),total:Number(answer[2])}:null});
         }],
         [t('split')+'…',()=>splitGroup(group)],
+        ...Object.entries(SORT_LABELS).map(([key,label])=>[t(label),()=>sortGroupTabs(group,key),{disabled:group.locked}]),
         [t('moveToFolder'),async()=>{const result=await editFields(t('moveToFolder'),[{label:t('folder'),
           value:group.folder||'',options:[['',t('root')],...state.folders.map(f=>[f.id,f.name])]}]);
           if(result)return change(group,{folder:result[0]||null});}],
@@ -1196,6 +1388,7 @@ function render(incremental = false, changed = new Set()) {
         [group.archived?t('unarchive'):t('archiveAction'),()=>change(group,{archived:!group.archived})],
         [t('snooze')+'…',()=>snooze(group)],
         [group.live_window==null?t('liveBind'):t('liveUnbind'),()=>toggleLive(group)],
+        [t('switchWindow'),()=>switchWindowTo(group),{disabled:privateWindow()||!hasTabs(group)}],
         [t('copyLinks'),()=>copyGroup(group)],
         [t('copyAs'),()=>exportGroup(group,'copy')],
         [t('downloadHtml'),async()=>download('raf-'+group.id+'.html',standaloneHtml(groupHtml(group,await doc(group))),'text/html')],
@@ -1224,7 +1417,7 @@ function render(incremental = false, changed = new Set()) {
       }
       let shown=group.special==='cleanup' ? [...d.tabs].sort((a,b)=>
         String(a.cleanup_reason).localeCompare(String(b.cleanup_reason))) : d.tabs;
-      if(matchesTab)shown=prioritizeMatchingTabs(shown,matchesTab);
+      if(matchesTab)shown=searchedTabs(shown,matchesTab);
       const newest=d.tabs.filter(tab=>Number.isInteger(tab.source_order)&&
         String(tab.source_order_source||'').startsWith('onetab'))
         .reduce((best,tab)=>!best||tab.source_order<best.source_order?tab:best,null);
@@ -1241,18 +1434,15 @@ function render(incremental = false, changed = new Set()) {
         li.draggable=true;
         li.addEventListener('dragstart',e=>e.dataTransfer.setData('application/x-raf-tab',JSON.stringify({group:group.id,tab:tab.id})));
         li.addEventListener('dragover',e=>e.preventDefault());
-        li.addEventListener('drop',guarded(async e=>{
-          e.preventDefault();e.stopPropagation();
-          const moved=JSON.parse(e.dataTransfer.getData('application/x-raf-tab')||'null');
-          if(moved?.group!==group.id || moved.tab===tab.id)return;
+        li.addEventListener('drop',guarded(e=>savedTabDrop(e,group.id,tab.id??'',async moved=>{
           const latest=await doc(group);
           const from=latest.tabs.findIndex(t=>t.id===moved.tab);
           const to=latest.tabs.findIndex(t=>t.id===tab.id);
           if(from<0||to<0)return;
           const reordered=[...latest.tabs];
           const [picked]=reordered.splice(from,1);reordered.splice(to,0,picked);
-          await change(group,{},reordered);
-        }));
+          await change(group,{},reordered,0,latest);
+        })));
         a.title=`${tab.title||tab.blocked_url||tab.url}\n${tab.blocked_url||tab.url}\n`+
           tp('lastOpenedTooltip',tab.open_count||0,tab.last_opened?fullDate(tab.last_opened):t('never'));
         handleSavedLink(a,group,tab);
@@ -1276,51 +1466,29 @@ function render(incremental = false, changed = new Set()) {
         if(tab.cleanup_reason)sub.append(text('span',reasonLabel(tab.cleanup_reason),'meta'));
         info.append(sub);
         const tools=text('div','', 'tabtools');
+        const selected=()=>savedTabReference(d,tab);
         tools.append(
           iconButton('⚙',t('tabFields'),async()=>{
             const includeAi=showAiTools();
             const fields=[
-              {label:t('tagsComma'),value:tagText(tab.tags),
+              {key:'tags',label:t('tagsComma'),format:tagText,parse:parseTags,
                 suggestions:[...new Set(state.groups.flatMap(g=>g.tags||[]))]},
-              {label:t('color'),value:tab.color||'',options:colorOptions},
-              {label:t('importance'),value:String(tab.priority||''),options:[['',t('none')],
+              {key:'color',label:t('color'),options:colorOptions,parse:value=>value||null},
+              {key:'priority',label:t('importance'),parse:value=>value?Number(value):null,options:[['',t('none')],
                 ...[1,2,3,4,5].map(n=>[String(n),String(n)])]},
-              {label:t('kind'),value:tab.kind||'',options:[['',t('none')],
+              {key:'kind',label:t('kind'),parse:value=>value||null,options:[['',t('none')],
                 ...['video','article','document','tool','shopping','social','other']
                   .map(value=>[value,t('kind_'+value)])]},
-              {label:t('durationMinutes'),value:tab.duration||'',type:'number'},
-              {label:t('status'),value:tab.status||'',options:statusOptions}];
-            if(includeAi)fields.push({label:t('aiNote'),value:tab.ai_note||''});
-            const answer=await editFields(t('tabFields'),fields);
-            if(!answer)return;
-            const latest=await doc(group);
-            const changed=latest.tabs.map(item=>item.id===tab.id?{...item,
-              tags:parseTags(answer[0]),color:answer[1]||null,
-              priority:answer[2]?Number(answer[2]):null,kind:answer[3]||null,
-              duration:answer[4]?Number(answer[4]):null,status:answer[5]||null,
-              ai_note:includeAi?answer[6]:item.ai_note}:item);
-            await change(group,{},changed);
+              {key:'duration',label:t('durationMinutes'),type:'number',parse:value=>value?Number(value):null},
+              {key:'status',label:t('status'),options:statusOptions,parse:value=>value||null}];
+            if(includeAi)fields.push({key:'ai_note',label:t('aiNote')});
+            await editSavedFields(group,t('tabFields'),fields,selected());
           }),
-          iconButton('✎',t('editTitleAddress'),async()=>{
-            const latest=await doc(group);
-            const result=await editFields(t('editTab'),[{label:t('title'),value:tab.title},
-              {label:t('address'),value:tab.url}]);if(!result)return;
-            const tabs=latest.tabs.map(t=>t.id===tab.id?{...t,title:result[0],url:result[1]}:t);
-            await change(group,{},tabs);
-          }),
-          iconButton('📝',t('note'),async()=>{
-            const result=await editFields(t('tabNote'),[{label:t('note'),value:tab.note||'',multiline:true}]);if(!result)return;
-            const latest=await doc(group);
-            await change(group,{},latest.tabs.map(t=>t.id===tab.id?{...t,note:result[0]}:t));
-          }),
+          iconButton('✎',t('editTitleAddress'),()=>editSavedTabTitle(group,selected())),
+          iconButton('📝',t('note'),()=>editSavedTabNote(group,selected())),
           iconButton('⏰',t('snooze'),()=>snooze(group,tab)),
           iconButton(group.special==='cleanup'?t('toTrash'):'✕',
-            group.special==='cleanup'?t('moveToTrash'):t('removeFromList'),async()=>{
-            if(group.locked)throw Error(t('errLockedDelete'));
-            const latest=await doc(group);
-            if(latest.tabs.length===1)await ask({op:'move_to_trash',id:group.id,expected_summary:latest.summary}).then(refresh);
-            else await change(group,{},latest.tabs.filter(t=>t.id!==tab.id),1);
-          }));
+            group.special==='cleanup'?t('moveToTrash'):t('removeFromList'),()=>removeSavedTab(group,selected())));
         li.append(tabSelector(group,tab),number,icon,info,tools);
         if(group.special==='cleanup'){
           tools.append(button(t('keep'),async()=>{
@@ -1340,7 +1508,11 @@ function render(incremental = false, changed = new Set()) {
         const target=card.querySelectorAll('button,input,a,h2[tabindex]')[state.pendingFocus.index];
         target?.focus({preventScroll:true});state.pendingFocus=null;
       }
-    }).catch(report);
+    }).catch(error=>{
+      // The group was emptied and moved to trash after this card was drawn; the next refresh removes the card.
+      if(error.message===`Group not found: ${group.id}`||error.message===group.id)return;
+      report(error);
+    });
     return card;
   });
   if(pageObserver)pageObserver.disconnect();
@@ -1367,6 +1539,7 @@ function render(incremental = false, changed = new Set()) {
 }
 
 let timeGeneration=0;
+const duplicatesOnly=()=>state.view==='all'&&state.layout==='time'&&$('filterDuplicateAddresses').checked;
 function timeFilters(){
   const groups=state.groups.filter(group=>visible(group,true)).filter(group=>
     (!$('filterStar').checked||group.starred)&&(!$('filterTask').checked||group.task)&&
@@ -1377,7 +1550,7 @@ function timeFilters(){
   return {groups:groups.map(group=>group.id),query:state.query,
     site:state.siteFilter,subdomains:state.siteSubdomains,
     with_notes:$('filterNote').checked,case_sensitive:$('filterCase').checked,
-    whole_word:$('filterWord').checked};
+    whole_word:$('filterWord').checked,duplicates_only:duplicatesOnly()};
 }
 function timeSection(row){
   if(!row.added){
@@ -1390,6 +1563,42 @@ function timeSection(row){
   if(d>=weekStart&&d<=today)return t('thisWeek');
   const month=new Intl.DateTimeFormat(LOCALE,{month:'long',year:'numeric'}).format(d);
   return month.charAt(0).toLocaleUpperCase(LOCALE)+month.slice(1);
+}
+function revealSavedGroup(group){
+  if(!group||!hasTabs(group))return;
+  clearTimeout(searchTimer);
+  searchSequence++;
+  state.layout='folder';$('layout').value='folder';
+  state.view=group.folder?'folder:'+group.folder:group.archived?'archive':'all';
+  state.query='';$('search').value='';state.searchIds=null;state.searchLimited=false;
+  state.colorFilter=null;state.tagFilter=null;state.siteFilter=null;state.siteSubdomains=false;
+  for(const input of document.querySelectorAll('.advanced input')){
+    if(input.type==='checkbox')input.checked=false;
+    else input.value='';
+  }
+  render(false,new Set(),group.id);
+  $(group.id)?.querySelector('.toggle-title')?.focus();
+}
+function editSavedTabTitle(group, selected){
+  return editSavedFields(group,t('editTab'),[
+    {key:'title',label:t('title')},{key:'url',label:t('address')}],selected);
+}
+function editSavedTabNote(group, selected){
+  return editSavedFields(group,t('tabNote'),[{key:'note',label:t('note'),multiline:true}],selected);
+}
+async function removeSavedTab(group, selected){
+  if(group.locked)throw Error(t('errLockedDelete'));
+  const current=await readSavedGroup(group);
+  if(current.fields.locked)throw Error(t('errLockedDelete'));
+  const index=savedTabIndex(current,selected);
+  if(index<0){
+    await refresh();
+    throw Error(t('errTabMissing'));
+  }
+  if(current.tabs.length===1){
+    await ask({op:'move_to_trash',id:group.id,expected_summary:current.summary});
+    await refresh();
+  }else await change(group,{},current.tabs.filter((tab,i)=>i!==index),1,current);
 }
 function timeRow(row){
   const group=state.groups.find(item=>item.id===row.group);
@@ -1407,60 +1616,42 @@ function timeRow(row){
     Number.isInteger(row.source_order)?t(String(row.source_order_source||'').startsWith('onetab')?
       'oneTabOrder':'sourceOrder',row.source_order):''].filter(Boolean).join(' · '),'tabdate'));
   const badge=button(group.name,()=>{
-    state.layout='folder';uiPrefs.layout='folder';$('layout').value='folder';savePrefs();
-    $('sort').hidden=false;$('timeSort').hidden=true;
-    state.query='';$('search').value='';state.searchIds=null;
-    state.colorFilter=null;state.tagFilter=null;
-    state.view=group.folder?'folder:'+group.folder:'all';
-    render();
-    const index=sortGroups(state.groups.filter(visible),$('sort').value).findIndex(item=>item.id===group.id);
-    if(index>=visibleLimit){visibleLimit=index+30;render(true);}
-    requestAnimationFrame(()=>document.querySelector(`[data-group-id="${group.id}"]`)?.scrollIntoView());
+    uiPrefs.layout='folder';savePrefs();
+    revealSavedGroup(group);
   });badge.className='group-badge';
   if(group.color)badge.prepend(colorDot(group.color));
   sub.append(badge,text('span',folderName(group.folder),'folder-muted'));
   info.append(link,sub);
   const actions=text('div','', 'tabtools');
   actions.append(
-    iconButton('✎',t('editTitleAddress'),async()=>{
-      const current=await doc(group);
-      const answer=await editFields(t('editTab'),[
-        {label:t('title'),value:row.title},{label:t('address'),value:row.url}]);
-      if(answer)await change(group,{},current.tabs.map(tab=>tab.id===row.id?
-        {...tab,title:answer[0],url:answer[1]}:tab));
-    }),
-    iconButton('📝',t('note'),async()=>{
-      const answer=await editFields(t('tabNote'),[{label:t('note'),value:row.note||'',multiline:true}]);
-      if(!answer)return;
-      const current=await doc(group);
-      await change(group,{},current.tabs.map(tab=>tab.id===row.id?{...tab,note:answer[0]}:tab));
-    }),
+    iconButton('✎',t('editTitleAddress'),()=>editSavedTabTitle(group,row)),
+    iconButton('📝',t('note'),()=>editSavedTabNote(group,row)),
     iconButton('⏰',t('snooze'),()=>snooze(group,row)),
-    iconButton('✕',t('removeFromList'),async()=>{
-      if(group.locked)throw Error(t('errLockedDelete'));
-      const current=await doc(group);
-      if(current.tabs.length===1)await ask({op:'move_to_trash',id:group.id,
-        expected_summary:current.summary}).then(refresh);
-      else await change(group,{},current.tabs.filter(tab=>tab.id!==row.id),1);
-    }));
+    iconButton('✕',t('removeFromList'),()=>removeSavedTab(group,row)));
   li.append(tabSelector(group,row),icon,info,actions);return li;
 }
 async function renderTime(root){
   const generation=timeGeneration;
   const current=()=>generation===timeGeneration&&state.layout==='time';
   const request={op:'time_list',sort:$('timeSort').value,filter:timeFilters()};
+  const askTime=async payload=>{
+    const data=await ask(payload);
+    // Older helpers ignore the filter and return every matching tab.
+    if(current()&&request.filter.duplicates_only&&!data.duplicates_only)throw Error(t('duplicateFilterHelperUpdate'));
+    return data;
+  };
   const rows=storageState.storageMode==='helper'?
-    await helperTimeMatches(ask,request,state.groups,state.folders,current):null;
+    await helperTimeMatches(askTime,request,state.groups,state.folders,current):null;
   let page=0,lastSection='';
   const load=async()=>{
     if(!current())return;
     const data=rows?{rows:rows.slice(page*200,(page+1)*200),total:rows.length,
-      next_page:(page+1)*200<rows.length?page+1:null}:await ask({...request,page});
+      next_page:(page+1)*200<rows.length?page+1:null}:await askTime({...request,page});
     if(!current())return;
     $('count').textContent=tp('nTabs',data.total);
     if(page===0&&!data.rows.length){
       const empty=text('div','', 'library-empty');
-      empty.append(text('p',emptyViewMessage()));
+      empty.append(text('p',request.filter.duplicates_only?t('emptySearch'):emptyViewMessage()));
       root.append(empty);
       return;
     }
@@ -1588,6 +1779,7 @@ function updateSelectionBar(){
   $('selectedCount').textContent=tabs?t('selectedGroupsTabs',tp('nGroups',groupCount),tp('nTabs',tabs)):
     t('selectedGroups',tp('nGroups',groupCount));
   $('merge').disabled=groupCount<2;
+  for(const id of ['selectAll','selectInvert','selectAbove','selectBelow'])$(id).hidden=duplicatesOnly();
   for(const btn of $('selectionBar').querySelectorAll('[data-group-bulk]'))btn.disabled=groupCount===0;
 }
 function updateViewCounts(trashCount){
@@ -2029,10 +2221,10 @@ async function persistBrowserData(){
   if(storageState.storageMode!=='browser')return;
   persistenceRequest ??= (async()=>{
     try{
-      if(await navigator.storage?.persist?.())return true;
       if(await navigator.storage?.persisted?.())return true;
-      // unlimitedStorage already exempts extension data from eviction in Chromium.
-      return await chrome.permissions.contains({permissions:['unlimitedStorage']});
+      // The manifest already grants unlimitedStorage for the local library.
+      if(await chrome.permissions.contains({permissions:['unlimitedStorage']}))return true;
+      return Boolean(await navigator.storage?.persist?.());
     }catch{return false;}
   })();
   const persisted=await persistenceRequest;
@@ -2043,27 +2235,21 @@ function showOnboarding(){
   const root=$('onboarding');
   const title=text('h1',t('consentTitle'));title.id='consentTitle';title.tabIndex=-1;
   root.setAttribute('role','main');root.setAttribute('aria-labelledby',title.id);
-  const snapshots=document.createElement('input');snapshots.type='checkbox';snapshots.setAttribute('role','switch');snapshots.id='onboardSnapshots';
-  const option=text('label');option.append(snapshots,document.createTextNode(' '+t('automaticSnapshots')));
   const error=text('div',takePendingNotice());error.id='onboardingError';error.setAttribute('role','alert');
-  const agree=button(t('agreeAndStart'),async()=>{
+  const firstSave=storageState.storageMode==='browser'&&!storageState.revoked;
+  const agree=button(t(firstSave?'saveOpenTabs':'agreeAndStart'),async()=>{
     agree.disabled=true;
     try{
-      if(storageState.storageMode==='browser')await persistBrowserData();
-      await message('set-consent',{snapshots:snapshots.checked});
+      if(firstSave)await saveFromLibrary('first-save');
+      else await message('set-consent',{snapshots:false});
     }finally{agree.disabled=false;}
   });
   agree.className='primary';
   const details=storageState.storageMode==='browser'?'consentBrowserLocation':'consentHelperLocation';
   const logo=document.createElement('img');logo.src='icons/icon.svg';logo.alt='';logo.className='onboarding-logo';
-  const langLabel=text('label',t('language')+' ');
-  langLabel.append(createLanguageSelect('onboardingLanguage'));
-  const top=text('div','','onboarding-top');top.append(logo,langLabel);
   const facts=text('ul');
   for(const key of ['consentSavedTabs','consentClosesTabs',details,'consentLocalOnly'])facts.append(text('li',t(key)));
-  const hint=text('p',t('consentSnapshots'));hint.id='onboardSnapshotsHint';
-  snapshots.setAttribute('aria-describedby',hint.id);
-  root.replaceChildren(top,title,facts,option,hint,agree,error);
+  root.replaceChildren(logo,title,facts,agree,error);
   if(storageState.revoked)root.append(button(t('backToLibrary'),()=>{
     const url=new URL(location.href);url.searchParams.delete('onboarding');history.replaceState(null,'',url);
     root.hidden=true;$('libraryShell').hidden=false;$('save').focus();
@@ -2074,10 +2260,11 @@ function showOnboarding(){
 async function saveFromLibrary(type,windowId){
   refreshFailed=false;
   storageState=await message('storage-state');
-  if(!storageState.permitted)return showOnboarding();
+  if(!storageState.permitted&&type!=='first-save')return showOnboarding();
   if(type==='save-window'&&windowId===undefined)windowId=(await chrome.windows.getCurrent()).id;
   const result=await message(type,{windowId,modeAtRequest:storageState.storageMode});
-  await refresh();
+  if(type==='first-save'&&!$('onboarding').hidden)await initializeLibrary();
+  else await refresh();
   if(type==='save-window')await loadOpenTabs();
   if(!result.groups.length)$('alert').append(text('div',t('noTabsSaved')));
 }
@@ -2123,16 +2310,15 @@ async function initializeLibrary(){
   }
   await refresh();
   const targetId=location.hash.slice(1);
-  if(/^[0-9A-HJKMNP-TV-Z]{26}$/.test(targetId)){
-    document.querySelector(`[data-group-id="${targetId}"]`)?.scrollIntoView();
-  }
+  if(/^[0-9A-HJKMNP-TV-Z]{26}$/.test(targetId))revealSavedGroup(state.groups.find(group=>group.id===targetId));
   if(mirrorAllowed())runMirror(false).catch(report);
+  runLibraryBackup(false).catch(()=>{});
 }
 
 async function exportData(){
   const {files}=await ask({op:'export_library'});
   const date=new Date().toISOString().slice(0,10);
-  download(`raf-export-${date}.json`,JSON.stringify({format:'raf-export',version:1,files}),'application/json');
+  download(`raf-export-${date}.json`,exportDocument(files),'application/json');
   await message('export-complete');
   storageState.lastExport=new Date().toISOString();
   syncStorageSettings();
@@ -2229,6 +2415,81 @@ function createMirrorSettings(){
   box.append(text('h3',t('mirrorTitle')),text('p',t('mirrorHelp'),'meta'),actions,status);
   return box;
 }
+// Independent daily backup (see folder-backup.js): a folder in Chromium, Downloads/Raf in Firefox.
+const downloadsPerm={permissions:['downloads']};
+const folderBackupKind=()=>typeof window.showDirectoryPicker==='function'?'folder':'downloads';
+const backupAllowed=()=>storageState.permitted&&storageState.storageMode==='browser';
+const readBackupState=async()=>(await chrome.storage.local.get(BACKUP_KEY))[BACKUP_KEY]||null;
+async function runLibraryBackup(force=false){
+  if(!backupAllowed())return;
+  try{
+    await runFolderBackup({storage:chrome.storage.local,getDir:()=>backupHandle.get(),force,
+      getDownloads:async()=>await chrome.permissions.contains(downloadsPerm)?chrome.downloads:null,
+      exportFiles:async()=>(await ask({op:'export_library'})).files});
+  }finally{await syncFolderBackup();}
+}
+async function syncFolderBackup(){
+  const box=$('folderBackup');
+  if(!box)return;
+  box.hidden=!backupAllowed();
+  const state=await readBackupState();
+  const enabled=Boolean(state?.enabled);
+  const dir=enabled&&state.kind==='folder'?await backupHandle.get().catch(()=>null):null;
+  const granted=Boolean(dir&&await dir.queryPermission({mode:'readwrite'})==='granted');
+  const kind=enabled?state.kind:folderBackupKind();
+  $('folderBackupHelp').textContent=t(kind==='folder'?'folderBackupHelp':'folderBackupHelpDownloads',t('importData'));
+  $('folderBackupChoose').hidden=enabled||kind!=='folder';
+  $('folderBackupAllow').hidden=enabled||kind!=='downloads';
+  $('folderBackupReconnect').hidden=!(enabled&&kind==='folder'&&dir&&!granted);
+  $('folderBackupNow').hidden=!enabled;
+  $('folderBackupStop').hidden=!enabled;
+  const lines=[];
+  if(enabled&&kind==='folder'&&dir)lines.push(t('folderBackupFolder',dir.name));
+  if(enabled)lines.push(state.last?t('folderBackupLast',new Date(state.last).toLocaleString(LOCALE)):t('folderBackupNever'));
+  if(enabled&&state.error)lines.push(state.error==='backupPermission'?t('permissionDenied'):t('folderBackupFailed',state.error));
+  const stale=backupAllowed()&&backupStale(state);
+  if(stale)lines.push(t('folderBackupStale',t('folderBackupNow')));
+  $('folderBackupStatus').textContent=lines.join(' ');
+  $('backupNoticeText').textContent=stale?t('folderBackupStale',t('folderBackupNow')):'';
+  $('backupNotice').hidden=!stale||backupNoticeDismissed;
+}
+let backupNoticeDismissed=false;
+async function enableFolderBackup(kind,setDir){
+  await configureFolderBackup({storage:chrome.storage.local,kind,setDir});
+  await runLibraryBackup(false);
+}
+async function stopFolderBackup(){
+  await disableFolderBackup({storage:chrome.storage.local,clearDir:()=>backupHandle.clear()});
+  await syncFolderBackup();
+}
+function createFolderBackupSettings(){
+  const box=text('section','','settings-section');box.id='folderBackup';
+  const actions=text('div','','settings-inline-actions');
+  const add=(id,label,run)=>{const item=button(t(label),run);item.id=id;item.hidden=true;actions.append(item);};
+  add('folderBackupChoose','folderBackupChoose',async()=>{
+    let dir;
+    try{dir=await window.showDirectoryPicker({id:'raf-backup',mode:'readwrite'});}
+    catch(error){if(error?.name==='AbortError')return;throw error;}
+    if(await dir.requestPermission({mode:'readwrite'})!=='granted')throw Error(t('permissionDenied'));
+    await enableFolderBackup('folder',()=>backupHandle.set(dir));
+  });
+  add('folderBackupAllow','folderBackupAllow',async()=>{
+    // The permission request must be the first awaited call so it stays inside the click gesture.
+    if(!await chrome.permissions.request(downloadsPerm))throw Error(t('permissionDenied'));
+    await enableFolderBackup('downloads');
+  });
+  add('folderBackupReconnect','mirrorReconnect',async()=>{
+    const dir=await backupHandle.get();
+    if(dir&&await dir.requestPermission({mode:'readwrite'})==='granted')await runLibraryBackup(true);
+    await syncFolderBackup();
+  });
+  add('folderBackupNow','folderBackupNow',()=>runLibraryBackup(true));
+  add('folderBackupStop','folderBackupStop',stopFolderBackup);
+  const help=text('p','','meta');help.id='folderBackupHelp';
+  const status=text('p');status.id='folderBackupStatus';status.setAttribute('role','status');
+  box.append(text('h3',t('folderBackupTitle')),help,actions,status);
+  return box;
+}
 function openImport(){
   clearDialogError($('importDialog'));
   showDialog($('importDialog'));
@@ -2237,6 +2498,7 @@ async function deleteBrowserData(){
   const result=await editFields(t('deleteAllData'),[{label:t('typeDelete'),pattern:'DELETE'}],t('deleteAllData'));
   if(result?.[0]!=='DELETE')return;
   await stopMirror();
+  await stopFolderBackup();
   await mirrorHandle.reset();
   await ask({op:'delete_all_data',confirmation:result[0]});
   $('settingsDialog').close();
@@ -2265,11 +2527,15 @@ function setupStorageSettings(){
     ai:'settingsAi',backups:'backups',privacy:'settingsPrivacy',advanced:'settingsAdvanced'
   },t);
   const panels=settingsNav.panels;
-  moveSettings(panels.general,['settingLanguage','settingLegacy','settingOpenAfterSave','settingTabDate',
+  moveSettings(panels.general,['settingLanguage','settingLegacy','settingOpenAfterSave','settingTabDate','settingIncludePinned',
     'settingAddress','settingDuplicate','settingTitle','settingColorMeanings']);
   const agentNames=text('input');agentNames.id='agentTabGroups';agentNames.type='text';
   panels.general.append(labeledControl('agentTabGroupsRow',t('agentTabGroups'),agentNames));
   agentNames.value='Claude, Codex, Gemini, Agent';
+  const tabThreshold=text('input');
+  tabThreshold.id='settingOpenTabsWarningThreshold';tabThreshold.type='number';tabThreshold.min='0';
+  tabThreshold.max=String(Number.MAX_SAFE_INTEGER);tabThreshold.required=true;
+  panels.general.append(labeledControl('openTabsWarningThresholdRow',t('openTabsWarningThreshold'),tabThreshold));
   panels.general.append(text('p',t('libraryKeyboardShortcuts'),'meta'));
   appendDonation(panels.general,t);
   moveSettings(panels.opening,['settingConfirmOpen','settingOpenThreshold','settingOpenTarget',
@@ -2314,15 +2580,19 @@ function setupStorageSettings(){
     dataActions,text('p',t('exportScope'),'meta'),reminder,createMirrorSettings(),browserData);
 
   const backups=button(t('backups'),()=>{dialog.close();state.view='backups';render();});
-  panels.backups.append(backups);
+  panels.backups.append(backups,createFolderBackupSettings());
   const check=document.createElement('input');check.type='checkbox';check.setAttribute('role','switch');check.id='automaticSnapshots';
   check.addEventListener('change',()=>message('set-consent',{snapshots:check.checked}).catch(error=>{
     check.checked=!check.checked;report(error);
   }));
   const revoke=button(t('withdrawConsent'),async()=>{await message('set-consent',{snapshots:null});await stopMirror();});revoke.id='withdrawConsent';
   const grant=button(t('reviewConsent'),()=>{dialog.close();showOnboarding();});grant.id='reviewConsent';
-  const snapshotLabel=labeledControl('snapshotConsent',t('automaticSnapshots'),check);
-  panels.privacy.prepend(snapshotLabel,revoke,grant);
+  const snapshotSetting=text('div');snapshotSetting.id='snapshotConsent';
+  const snapshotLabel=text('label',t('automaticSnapshots'));snapshotLabel.append(check);
+  const snapshotHelp=text('p',t('consentSnapshots'),'meta');snapshotHelp.id='snapshotHelp';
+  check.setAttribute('aria-describedby',snapshotHelp.id);
+  snapshotSetting.append(snapshotLabel,snapshotHelp);
+  panels.privacy.prepend(snapshotSetting,revoke,grant);
 
   const helper=text('section','','settings-section');helper.id='helperSettings';
   const os=selectControl('helperOs',[['linux','Linux'],['mac','macOS'],['windows','Windows']]);
@@ -2381,6 +2651,7 @@ function syncStorageSettings(){
   const helperAiToggle=$('aiToolsToggle');
   if(helperAiToggle)helperAiToggle.closest('label').hidden=browser;
   syncMirrorSettings().catch(report);
+  syncFolderBackup().catch(report);
   if(browser&&['ai_locked','journals','suggestions'].includes(state.view))state.view='all';
   syncAiTools();
 }
@@ -2515,6 +2786,8 @@ document.querySelector('.filters').append(siteBadge,siteScope);
 
 $('search').value=state.query;
 $('openTabsSearch').addEventListener('input',drawOpenTabs);
+$('openTabsWithNotes').addEventListener('change',drawOpenTabs);
+$('openTabsAgentOnly').addEventListener('change',drawOpenTabs);
 let searchTimer;
 $('search').addEventListener('input',e=>{
   const match=e.target.value.match(/(?:^|\s)site:([^\s]+)/i);
@@ -2580,7 +2853,10 @@ $('undo').addEventListener('click',guarded(async()=>{
 function openSettings(category){
   const s=state.settings;
   $('settingTracking').checked=!!s.clean_tracking;
+  $('settingIncludePinned').checked=s.include_pinned===true;
   $('agentTabGroups').value=s.agent_tab_groups??'Claude, Codex, Gemini, Agent';
+  const tabThreshold=$('settingOpenTabsWarningThreshold');
+  tabThreshold.value=tabThreshold.defaultValue=String(openTabsThreshold());
   $('neverCloseSites').value=s.never_close_sites??DEFAULT_ALLOWLIST.join(', ');
   $('hideFromAi').value=s.hide_from_ai??'';
   $('settingLegacy').checked=!!s.show_legacy_marks;
@@ -2627,6 +2903,14 @@ $('youtubePermission').addEventListener('click',guarded(async()=>{
   await syncYoutubePermission();
 }));
 async function saveSettings(){
+  const tabThreshold=$('settingOpenTabsWarningThreshold');
+  const thresholdChanged=tabThreshold.value!==tabThreshold.defaultValue;
+  if(thresholdChanged&&!tabThreshold.validity.valid){
+    settingsNav.select('general',false);
+    tabThreshold.reportValidity();
+    return;
+  }
+  const threshold=tabThreshold.valueAsNumber;
   const rules=$('settingRules').value.split('\n').filter(Boolean).map(line=>{
     const [domain,folder]=line.split(' | ');if(!domain?.trim()||!folder?.trim())throw Error(t('errRuleFormat'));
     return {domain:domain.trim(),folder:folder.trim()};
@@ -2642,9 +2926,11 @@ async function saveSettings(){
   const {ai_mode, ...currentSettings}=state.settings;
   const modeChange=aiModeChange($('settingAiMode'),storageState.storageMode);
   const settings={...currentSettings,clean_tracking:$('settingTracking').checked,
+    include_pinned:$('settingIncludePinned').checked,
     show_legacy_marks:$('settingLegacy').checked,
     open_library_after_save:$('settingOpenAfterSave').checked,
     show_tab_date:$('settingTabDate').checked,
+    ...(thresholdChanged?{open_tabs_warning_threshold:threshold}:{}),
     agent_tab_groups:$('agentTabGroups').value,
     never_close_sites:parseSiteList($('neverCloseSites').value),
     hide_from_ai:parseSiteList($('hideFromAi').value),
@@ -2696,6 +2982,10 @@ $('exportJsonMenu').addEventListener('click',guarded(()=>{
   closeMenus(true);
   $('exportData').click();
 }));
+$('backupNoticeNow').addEventListener('click',guarded(()=>runLibraryBackup(true)));
+$('dismissBackupNotice').addEventListener('click',()=>{backupNoticeDismissed=true;$('backupNotice').hidden=true;});
+$('sortUndo').addEventListener('click',guarded(()=>sortUndo?.()));
+$('dismissSortNotice').addEventListener('click',()=>{$('sortNotice').hidden=true;});
 $('dismissExportReminder').addEventListener('click',()=>{
   exportReminderDismissed=true;
   syncExportReminder();
@@ -2719,12 +3009,12 @@ $('importText').addEventListener('input',()=>{
 $('previewButton').addEventListener('click',guarded(async()=>{
   const value=$('importText').value;
   const prepared=prepareImport(value);
-  const {group_count,tab_count,...request}=prepared;
+  const {group_count,tab_count,skipped,...request}=prepared;
   let summary;
   if(request.op==='import_library'){
     summary=t('rafExportReady');
   }else if(request.op==='import_external'){
-    summary=[tp('nGroups',group_count),tp('nTabs',tab_count)].join(', ');
+    summary=[tp('nGroups',group_count),tp('nTabs',tab_count)].join(', ')+(skipped?'. '+skipped:'');
   }else{
     const result=await ask({op:'preview_onetab',text:value});
     if($('importText').value!==value)return;
@@ -2779,22 +3069,31 @@ function importBrowser(kind){
 $('importBookmarks').addEventListener('click',importBrowser('bookmarks'));
 $('importReading').addEventListener('click',importBrowser('readingList'));
 $('importReading').hidden=!supports.readingList;
-function paletteResults(){
-  const q=$('paletteQuery').value.toLocaleLowerCase(LOCALE);
-  const box=$('paletteResults');box.replaceChildren();
-  const actions=[[t('search'),()=>{$('palette').close();activeSearch().focus();}],
-    [t('settings'),()=>{$('palette').close();$('settingsButton').focus();$('settingsButton').click();}],
-    [t('statistics'),()=>{$('palette').close();state.view='stats';render();}],
-    [t('viewSites'),()=>{$('palette').close();document.querySelector('aside [data-view="sites"]').click();}],
-    [t('exportHtml'),()=>{$('palette').close();$('exportHtml').click();}]];
-  for(const g of state.groups)actions.push([t('paletteGroup',g.name),()=>{$('palette').close();document.querySelector(`[data-group-id="${g.id}"]`)?.scrollIntoView();}]);
-  for(const [label,action] of actions.filter(([label])=>label.toLocaleLowerCase(LOCALE).includes(q)).slice(0,20))box.append(button(label,action));
+function paletteCommands(){
+  const actions=[[t('search'),()=>activeSearch().focus()],
+    [t('settings'),()=>{$('settingsButton').focus();$('settingsButton').click();}],
+    [t('viewOpenTabs'),()=>document.querySelector('aside [data-view="open-tabs"]').click()],
+    [t('statistics'),()=>document.querySelector('aside [data-view="stats"]').click()],
+    [t('viewSites'),()=>document.querySelector('aside [data-view="sites"]').click()]];
+  if(!$('exportHtml').disabled)actions.push([t('exportHtml'),()=>$('exportHtml').click()]);
+  for(const group of state.groups.filter(hasTabs)){
+    const location=group.folder?folderName(group.folder):t(group.archived?'viewArchive':'viewAll');
+    actions.push([`${t('paletteGroup',group.name)} · ${location}`,()=>
+      revealSavedGroup(state.groups.find(current=>current.id===group.id))]);
+    if(!privateWindow())actions.push([`${t('paletteSwitch',group.name)} · ${location}`,()=>
+      switchWindowTo(state.groups.find(current=>current.id===group.id))]);
+  }
+  return actions;
 }
-$('paletteQuery').addEventListener('input',paletteResults);
-$('closePalette').addEventListener('click',()=>$('palette').close());
+const openPalette=commandPalette({dialog:$('palette'),query:$('paletteQuery'),results:$('paletteResults'),
+  empty:$('paletteEmpty'),close:$('closePalette'),launcher:$('commandsMenu'),commands:paletteCommands,
+  button,closeMenu:()=>closeMenus(true),locale:LOCALE});
 document.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){
-    e.preventDefault();clearDialogError($('palette'));paletteResults();showDialog($('palette'));$('paletteQuery').focus();return;
+    if(!$('libraryShell').hidden&&!document.querySelector('dialog[open]')){
+      e.preventDefault();openPalette();
+    }
+    return;
   }
   const openMenu=document.querySelector('.menu.open');
   if(openMenu){
@@ -2812,7 +3111,6 @@ document.addEventListener('keydown',e=>{
     }
     return;
   }
-  if(e.key==='Escape'&&$('palette').open){$('palette').close();return;}
   if(document.querySelector('dialog[open]')||$('onboarding').hidden===false)return;
   libraryShortcut(e,$(state.view==='open-tabs'?'openTabsList':'groups'),activeSearch());
   // Delete only trashes a group when its group heading is focused, never from a tab link.
@@ -2828,6 +3126,7 @@ initializeLibrary().catch(error=>{
 chrome.storage.onChanged?.addListener((changes,area)=>{
   if(area!=='local')return;
   if(changes.storageMode){location.reload();return;}
+  if(changes[BACKUP_KEY]){syncFolderBackup().catch(()=>{});}
   if(changes.lastExport){
     storageState.lastExport=changes.lastExport.newValue;
     syncExportReminder();

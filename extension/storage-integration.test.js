@@ -8,11 +8,13 @@ import {buildLiveTabs, eligible, saveWindows} from './core.js';
 import {LOCALES} from './i18n.js';
 import {exportHelper, importHelper, readHelperGroups} from './helper-transfer.js';
 import {createLocalStore} from './local-store.js';
+import {migrateOpenTabsWarningThreshold} from './settings-migration.js';
 
 function storage(initial={}) {
   const state = {...initial};
   return {state, async get() { return structuredClone(state); },
-    async set(patch) { Object.assign(state,patch); }};
+    async set(patch) { Object.assign(state,patch); },
+    async remove(key) { delete state[key]; }};
 }
 
 test('mode defaults to helper until install is classified, and pending calls see the installed mode', async () => {
@@ -48,7 +50,9 @@ test('mode defaults to helper until install is classified, and pending calls see
 test('reading during a pending install write waits instead of choosing the helper', async () => {
   const saved=storage();
   const set=saved.set;
-  const gate=Promise.withResolvers();
+  // Promise.withResolvers needs Node 22; the test matrix also runs Node 20.
+  const gate={};
+  gate.promise=new Promise(resolve=>{gate.resolve=resolve;});
   saved.set=async patch=>{await gate.promise;await set(patch);};
   const policy=storagePolicy(saved);
   const installing=policy.install('install');
@@ -121,7 +125,7 @@ test('the error query is capped and written to the existing alert as text', () =
   assert.equal(cleaned,'https://raf.test/library.html?keep=1');
 });
 
-test('the integration catalog uses the same message keys in all seven languages', () => {
+test('the integration catalog uses the same message keys in all supported languages', () => {
   const catalog=locale=>JSON.parse(readFileSync(new URL(`./_locales/${locale}/messages.json`,import.meta.url)));
   const expected=Object.keys(catalog('en')).sort();
   for(const locale of LOCALES)assert.deepEqual(Object.keys(catalog(locale)).sort(),expected);
@@ -135,15 +139,22 @@ function memoryStore(){
   }});
 }
 
-test('browser export, import and permanent deletion preserve group data across round trip', async () => {
+test('browser export and import preserve a migrated warning threshold and deletion resets it', async () => {
   const source=memoryStore(), destination=memoryStore();
+  const legacy=storage({openTabsWarningThreshold:0});
+  await migrateOpenTabsWarningThreshold(legacy,source.run);
+  assert.deepEqual(legacy.state,{});
   await source.run({op:'create',name:'Library',tabs:[{url:'https://example.test'}]});
   await source.run({op:'save_snapshot',windows:[{tabs:[{url:'https://snapshot.test'}]}]});
   const {files}=await source.run({op:'export_library'});
   await destination.run({op:'import_library',files});
-  assert.equal((await destination.run({op:'startup'})).total,1);
+  const imported=await destination.run({op:'startup'});
+  assert.equal(imported.total,1);
+  assert.equal(imported.settings.open_tabs_warning_threshold,0);
   await source.run({op:'delete_all_data'});
-  assert.equal((await source.run({op:'startup'})).total,0);
+  const deleted=await source.run({op:'startup'});
+  assert.equal(deleted.total,0);
+  assert.equal(deleted.settings.open_tabs_warning_threshold,undefined);
   assert.deepEqual((await source.run({op:'list_snapshots'})).records,[]);
   assert.deepEqual((await source.run({op:'list_backups'})).backups,[]);
 });

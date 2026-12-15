@@ -16,6 +16,7 @@ class PackageTests(unittest.TestCase):
                 self.assertNotIn('key', data)
                 self.assertEqual('browser_specific_settings' in data, target == 'firefox')
                 self.assertFalse([n for n in names if 'test' in n or n.endswith(('.mjs', '.pem'))])
+                self.assertNotIn('dev-reload.json', names)
                 self.assertIn('library.html', names)
                 self.assertIn('_locales/en/messages.json', names)
                 self.assertEqual(len(names), len(set(names)))

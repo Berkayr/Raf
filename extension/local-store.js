@@ -27,7 +27,7 @@ const defaults = {
   show_tab_date: true, confirm_open: true, open_confirmation_threshold: 8, open_target: 'current',
   discard_tabs: true, open_in_background: true, open_batch_size: 5, trash_retention: '30',
   open_library_after_save: false, show_legacy_marks: false, color_meanings: {}, ai_mode: 'free',
-  cleanup_rules: []
+  cleanup_rules: [], include_pinned: false
 };
 
 const fail = message => { throw new Error(message); };
@@ -46,6 +46,14 @@ const part = (file, prefix) => file.slice(prefix.length + 1);
 const fieldObject = (fields, keys) => Object.fromEntries(keys.map(key => [key, fields[key] ?? null]));
 const extras = body => body.split('\n').filter(line =>
   line.trim() && !line.startsWith('# ') && !LINK.test(line) && !line.startsWith('  - meta: ')).join('\n');
+function trashBody({body}) {
+  const lines = body.split('\n');
+  const first = lines.findIndex(line => line.trim());
+  const heading = lines[first]?.startsWith('# ') ? lines.splice(first, 1)[0] : undefined;
+  const extra = lines.filter(line => !LINK.test(line) && !line.startsWith('  - meta: '))
+    .join('\n').replace(/^\n+|\n+$/gu, '');
+  return {heading, extra};
+}
 const withoutFixed = ({id, schema, revision, ...fields}) => fields;
 const normalizedScheme = url => url.replace(/^[\x00-\x20]+|[\t\r\n]/g, '');
 const unsafe = url => /^(?:javascript|data|vbscript):/i.test(normalizedScheme(url));
@@ -221,8 +229,8 @@ function headerField(key, value) {
   return key + ': ' + json(value);
 }
 
-function renderBody(fields, tabs, extra, uid) {
-  const lines = ['', '# ' + plainLine(fields.name), '', ...tabs.flatMap(tab => renderTab(tab, uid))];
+function renderBody(fields, tabs, extra, uid, heading = '# ' + plainLine(fields.name)) {
+  const lines = ['', heading, '', ...tabs.flatMap(tab => renderTab(tab, uid))];
   if (extra) {
     const body = extra.replace(/\r\n/g, '\n').replace(/\n+$/u, '');
     if (body.split('\n').some(line => /^- \[|^  - meta: /u.test(line))) fail('Invalid extra Markdown body');
@@ -268,11 +276,24 @@ function timeList(groups, folderNames, request, error) {
   const allowed = filter.groups && new Set(filter.groups);
   const site = String(filter.site || '').toLowerCase().replace(/^[. ]+|[. ]+$/g, '');
   const rows = [], batch = new Map();
+  const duplicateAddresses = filter.duplicates_only ? new Map() : null;
+  if (duplicateAddresses) {
+    for (const {tabs} of groups) for (const tab of tabs) {
+      const address = tab.blocked_url ?? tab.url;
+      if (address) duplicateAddresses.set(address, (duplicateAddresses.get(address) || 0) + 1);
+    }
+  }
   const matches = searchMatcher(filter.query, filter);
-  for (const {fields: f, tabs} of groups) {
+  for (const {fields: f, tabs, summary} of groups) {
     if (allowed && !allowed.has(f.id)) continue;
+    const seenIds = new Set(), duplicateIds = new Set();
+    for (const {id} of tabs) {
+      if (seenIds.has(id)) duplicateIds.add(id);
+      seenIds.add(id);
+    }
     const groupMatch = matches([f.name, f.note, f.folder, folderNames.get(f.folder)]);
     for (const [position, tab] of tabs.entries()) {
+      if (duplicateAddresses && !(duplicateAddresses.get(tab.blocked_url ?? tab.url) > 1)) continue;
       const domain = host(tab.url);
       if (site && domain !== site && !(filter.subdomains && domain.endsWith('.' + site))) continue;
       if (filter.with_notes && !f.note && !tab.note) continue;
@@ -285,7 +306,8 @@ function timeList(groups, folderNames, request, error) {
         row: {id: tab.id, group: f.id, group_name: f.name, folder: f.folder ?? null,
           group_color: f.color ?? null, ...fieldObject(tab, ['title', 'url', 'added', 'source_order',
             'source_order_source', 'note', 'color']), imported: tab.imported || f.imported || null,
-          tags: tab.tags || []}});
+          tags: tab.tags || [], ...(!tab.id || duplicateIds.has(tab.id)
+            ? {tab_position: position, group_summary: summary} : {})}});
     }
   }
   const stamp = ({row, stamp}) => (!row.added && Number.isInteger(row.source_order)
@@ -294,7 +316,8 @@ function timeList(groups, folderNames, request, error) {
     cmp(b.row.group, a.row.group) || a.position - b.position);
   if (sort === 'oldest') rows.reverse();
   return {rows: rows.slice(page * 200, (page + 1) * 200).map(item => item.row),
-    total: rows.length, next_page: (page + 1) * 200 < rows.length ? page + 1 : null};
+    total: rows.length, next_page: (page + 1) * 200 < rows.length ? page + 1 : null,
+    ...(duplicateAddresses && {duplicates_only: true})};
 }
 
 function statistics(groups, folders, current, label) {
@@ -400,6 +423,7 @@ const ENGLISH = {
   setting_invalid: 'Invalid setting',
   sort_invalid: 'Invalid sort order',
   startup_too_large: 'The startup response exceeds the 1 MB limit',
+  tab_order_mismatch: 'The tab order ids do not match',
   tab_count_dropped: 'The tab count dropped unexpectedly; the operation was rolled back',
   tab_not_found: 'Tab not found',
   time_page_too_large: 'The time page exceeds the 1 MB limit',
@@ -603,14 +627,14 @@ class Operation {
     return updated;
   }
 
-  async putGroup(fields, tabs, extra = '', file = groupFile(fields.id, fields.name)) {
-    const text = header(fields) + renderBody(fields, tabs, extra, this.uid);
+  async putGroup(fields, tabs, extra = '', file = groupFile(fields.id, fields.name), heading) {
+    const text = header(fields) + renderBody(fields, tabs, extra, this.uid, heading);
     const record = await makeRecord(file, text, tabs.length);
     this.data['group:' + fields.id] = record;
     return record;
   }
 
-  async create(request) {
+  async create(request, heading) {
     const {source = 'raf', author = 'brave', system = null} = request;
     const id = this.newId('group');
     const name = request.name || this.label('name_new_group', 'New group');
@@ -656,7 +680,7 @@ class Operation {
       } : {}),
       open_count: tab.open_count ?? 0, system: tab.system || fields.system
     }));
-    return summarize(await this.putGroup(fields, prepared, request.extra_body, groupFile(id, name)));
+    return summarize(await this.putGroup(fields, prepared, request.extra_body, groupFile(id, name), heading));
   }
 
   async edit(request) {
@@ -714,8 +738,14 @@ class Operation {
     if (!Array.isArray(ids) || new Set(ids).size < 2) this.error('merge_needs_two');
     const originals = ids.map(id => this.group(id));
     if (originals.some(doc => doc.fields.locked)) this.error('merge_locked');
+    const seen = new Set();
+    const tabs = originals.flatMap(doc => doc.tabs).map(tab => {
+      if (seen.has(tab.id)) return {...tab, id: null};
+      seen.add(tab.id);
+      return tab;
+    });
     const group = await this.create({name: name || originals[0].fields.name,
-      tabs: originals.flatMap(doc => doc.tabs), fields: {merged_from: ids}, skip_duplicates: true});
+      tabs, fields: {merged_from: ids}, skip_duplicates: true});
     for (const record of originals) this.moveToTrash({id: record.fields.id, expected_summary: record.summary});
     return group;
   }
@@ -725,13 +755,14 @@ class Operation {
     const single = request.op === 'restore_trash_tab';
     const picked = single ? old.tabs.find(tab => tab.id === request.tab) : null;
     if (single && !picked) this.error('tab_not_found');
-    const created = await this.create({name: old.fields.name, fields: withoutFixed(old.fields),
-      tabs: single ? [picked] : old.tabs, skip_duplicates: true});
     const remaining = single ? old.tabs.filter(tab => tab !== picked) : [];
+    const {heading, extra} = trashBody(old);
+    const created = await this.create({name: old.fields.name, fields: withoutFixed(old.fields),
+      extra_body: remaining.length ? '' : extra,
+      tabs: single ? [picked] : old.tabs, skip_duplicates: true}, remaining.length ? undefined : heading);
     const key = 'trash:' + request.file;
     if (remaining.length) {
-      const extra = extras(old.body);
-      const text = header(old.fields) + renderBody(old.fields, remaining, extra, this.uid);
+      const text = header(old.fields) + renderBody(old.fields, remaining, extra, this.uid, heading);
       this.data[key] = {...await makeRecord(old.file, text, remaining.length), trashed_at: old.trashed_at};
     } else delete this.data[key];
     return created;
@@ -1057,7 +1088,7 @@ async function runLocalPlan(operation, request) {
     : typeof request.plan === 'string' ? JSON.parse(request.plan) : request.plan;
   checkData(plan);
   if (!object(plan) || !Array.isArray(plan.ops) || plan.ops.some(item => !object(item))) operation.error('plan_needs_ops');
-  if (!cleanup && (request.author !== 'user' || plan.ops.some(item => item.op !== 'split_group')))
+  if (!cleanup && (request.author !== 'user' || plan.ops.some(item => !['split_group', 'sort_tabs'].includes(item.op))))
     fail(operation.t('errHelperOnly'));
 
   let staged = new Map();
@@ -1098,6 +1129,8 @@ async function runLocalPlan(operation, request) {
         if (target.fields.ai_locked) fail(operation.label('ai_locked', 'AI lock: the group is locked for AI'));
         target.tabs.push({...tab, cleanup_reason: step.reason, cleanup_description: '',
           cleanup_source: step.group, cleanup_date: time});
+      } else if (step.op === 'sort_tabs') {
+        sortTabs(operation, source, step);
       } else {
         splitGroup(operation, source, step, (name, fields) => add(draft, name, fields));
       }
@@ -1117,6 +1150,17 @@ async function runLocalPlan(operation, request) {
   }
   return {ops, changed: staged.size,
     journal: `organize-log/${month(time)}/${minutePrefix(time)}-${operation.uid()}--${author}.json`};
+}
+
+// Same contract as the helper's sort_tabs: `order` must list every tab id of the group exactly once.
+function sortTabs(operation, source, step) {
+  if (source.fields.locked) operation.error('locked_no_move');
+  const {order} = step;
+  const ids = source.tabs.map(tab => tab.id);
+  if (!Array.isArray(order) || order.length !== ids.length || new Set(order).size !== order.length ||
+      order.some(id => !ids.includes(id))) operation.error('tab_order_mismatch');
+  const byId = new Map(source.tabs.map(tab => [tab.id, tab]));
+  source.tabs = order.map(id => byId.get(id));
 }
 
 function splitGroup(operation, source, step, add) {

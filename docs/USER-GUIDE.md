@@ -39,9 +39,13 @@ Run the doctor command from [INSTALL.md](INSTALL.md), using the config path for 
 
 Click **Save tabs to Raf** in the browser toolbar. Raf saves eligible tabs from all open windows into group files and closes those tabs. The toolbar badge briefly shows the number saved. A notification offers an Undo button.
 
+Tabs pinned before the save starts are skipped, unless you turn on **Settings → General → Include pinned tabs when saving**: then they are saved as pinned, stay open, and reopen pinned. A tab pinned during the save stays open, even if its address was already included in a saved group. **Undo last save** reopens only the tabs Raf closed.
+
 ### Keyboard shortcuts
 
 The default shortcuts are **Alt+Shift+J** for **Save this window** and **Alt+Shift+K** for **Open the Raf library**. Browser shortcut settings may let you change them.
+
+In the Raf library, choose **More → Commands** or press **Ctrl+K** (**⌘K** on macOS). Type a command, group name, or folder name. Press **Enter** in the search box to run the first result, or use **Tab** to reach another result. Choosing a group switches to its folder, **All**, or **Archive** and focuses the group heading. It clears the current library search and filters so the group can appear.
 
 ### Context menu
 
@@ -62,7 +66,11 @@ The library is the place to find and manage saved groups and tabs.
 ### Sidebar views
 
 - **All** shows active groups; **Starred** shows starred groups; **Sites** groups saved tabs by site; **Archive** shows archived groups.
-- **Open tabs** lists current tabs by browser window after you give Raf access. Search by title or address, click a tab to switch to it, or use its close button. **Save window** runs the usual save and close action for that window. Tabs with the same address in different windows are marked **Duplicate**. Private windows are excluded.
+- **Open tabs** lists current tabs by browser window after you give Raf access. Search by title, address or note. Select **With notes** to show only tabs that have a note, with or without a search term. Click a tab to switch to it or use its close button. **Save window** runs the usual save and close action for that window. Tabs with the same address in different windows are marked **Duplicate**. Private windows are excluded.
+  The total covers every normal window, even while you search. The view warns when the total exceeds 30. To change it, open **Settings → General → Open tab warning threshold (0 = off)** and select **Save**. Raf keeps this preference in the current browser profile. With the warning off, the total still updates.
+  If a tab navigates before you click its close button in a stale list, Raf reports **Tab address changed** and leaves the tab open. Check the refreshed row before trying again.
+  Select **Agent tabs** to show only tabs with the **Agent** badge. Raf marks tabs in groups named under **Settings → General → Agent tab groups**, along with eligible blank tabs. Pinned tabs, tabs playing audio, and tabs loading a page are excluded. You can combine this filter with search and **With notes**. **Save window** still acts on the whole window, and **Close agent tabs** uses its own count across all windows. A blank tab that starts loading or changes address before Raf closes it stays open.
+  **Close agent tabs** saves one group per window for tabs with addresses. Choose **Undo last save** in the library toolbar to reopen those tabs from all the windows processed by that action. Blank tabs close without a saved copy.
 - **Ready to delete** lists cleanup candidates, and **Empty groups** lists groups without tabs.
 - **Statistics** summarizes groups, tabs, sites, duplicates, unopened or stale tabs, imports without dates, and activity.
 - **Snapshots** shows saved snapshots of open browser windows. **Trash** contains deleted groups and tabs that can be restored or permanently removed.
@@ -71,27 +79,39 @@ The library is the place to find and manage saved groups and tabs.
 
 ### Review open tabs
 
-In **Open tabs**, turn on **Clean up**. Select individual tabs or a group of duplicates, blank pages or tabs from one domain. Choose **Review** to see which tabs can close and why others will stay open. **Save and close** saves addressed tabs in one library group per window. **Undo last save** in the library toolbar reopens the addressed tabs Raf closed. Blank pages close without a saved copy.
+In **Open tabs**, turn on **Clean up**. Search by title or address, then select individual tabs or a group of duplicates, blank pages or tabs from one domain. Choose **Review** to see which tabs can close and why others will stay open. **Save and close** saves addressed tabs in one library group per window. **Undo last save** in the library toolbar reopens the addressed tabs Raf closed. Blank pages close without a saved copy.
+
+Choose **Review exact duplicates and blank tabs** to preview eligible tabs from all normal windows in one step, even while the list is filtered by search. Raf compares complete addresses, including query parameters and fragments, and checks that another exact copy is still open before closing a duplicate. Select **Save and close** to apply the preview.
 
 Set **Settings → General → Never close these sites** to protect a domain and its subdomains during cleanup. Active, pinned and audible tabs and Raf pages are also protected.
 
-To ask an AI for a plan, first set **Settings → AI → Hide from AI** for any domains you want to omit. In **Open tabs**, choose **Copy tab list for AI** and paste the list into the AI service of your choice. In the same Raf view, choose **Paste AI plan**, paste the reply and select **Review AI plan**. Check the proposed closures, groups and ordering, then choose **Apply plan**. Explanatory notes appear in the preview only.
+To ask an AI for a plan, first set **Settings → AI → Hide from AI** for any domains you want to omit. In **Open tabs**, choose **Copy tab list for AI** and paste the list into the AI service of your choice. In the same Raf view, choose **Paste AI plan**, paste the reply and select **Review AI plan**. Check the proposed closures, groups, ordering and notes, then choose **Apply plan**.
+
+### Notes on open tabs
+
+In the regular **Open tabs** list, choose the pencil (**Add / edit note**) next to a page. Write why you kept it in **Tab note** (up to 300 characters) and choose **Save**. You can also ask for a `note` action with the tab's `tabId`, `url` and a short `reason`, then apply a plan containing only that note. Explanations attached to other actions stay in the preview.
+
+Raf shows one note per exact page address, including when you reopen the page after restarting the browser. Edit the note or approve a new one for that address to replace its text. Notes stay in this browser profile and are omitted from copied AI tab lists and library exports. **Settings → Privacy → Withdraw consent** clears these notes and pauses access to open tabs.
 
 ### Folders and tags
 
 Folders appear in the sidebar. Use **New folder** to create one; folders can be nested, reordered, collapsed, renamed, deleted, and searched with **Search folders**. Move a group with **Move to folder**, or drag its title to a folder or **All** to move it to the folder or remove its folder assignment. Tags can be added to groups or tabs; choose a tag or use **Search tags** to filter.
 
+In **All → By folder**, drag a saved tab onto another group's header or any of its visible tab rows to move it to the end of that group. Hold **Ctrl** while dropping to copy it, including its note. You can edit each new copy's title and note independently. Drop on a tab in the same group to reorder it.
+
 ### Search and filters
 
 Search the library with **Search titles, addresses, notes or folders…**. Sort by **Newest**, **Oldest**, **A–Z**, or **Recently changed**. Switch layout between **By folder** and **By time**. The fold control uses **Collapse all** and **Expand all**. Expand **Search filters** to filter **Starred**, **With notes**, **Task**, **Archive**, or **Named only**, and to enable **Match case**, **Whole word**, or a **From** / **To** date range.
+
+In **All**, set **View** to **By time**, then open **Search filters** and select **Duplicate addresses**. Raf compares complete saved addresses across the library, including query parameters and fragments. Search or add another filter to narrow the results. Each copy shows its saved group. With the optional Markdown helper, use a helper version that supports this filter.
 
 Press **/** to focus search and **Esc** to clear it and leave the search box. In the group view, **j** or **↓** moves focus to the next group and **k** or **↑** moves to the previous one. Press **Enter** to expand or collapse the focused group, or **o** to open its tabs with the usual bulk-opening confirmation.
 
 ### Import saved tabs
 
-Choose **Import** from the library menu, select a file or paste the export, and choose **Preview** and then **Import**. Raf recognizes Raf JSON, OneTab text, Session Buddy v3 and v4 JSON, and Toby JSON by their contents. The dialog also offers **Bookmarks** and **Reading list**.
+Choose **Import** from the library menu, select a file or paste the export, and choose **Preview** and then **Import**. Raf recognizes Raf JSON, OneTab text, Session Buddy v3 and v4 JSON, Tab Session Manager JSON, and Toby JSON by their contents. The dialog also offers **Bookmarks** and **Reading list**.
 
-Session Buddy sessions and collections become Raf groups. Tabs from multiple windows stay in source order in the same group. Each Toby list becomes a group, with custom card titles taking precedence when present. Both browser storage and the local helper support these imports.
+Session Buddy sessions and collections become Raf groups. Tabs from multiple windows stay in source order in the same group. Each Tab Session Manager session becomes a group named after the session, with its windows and tabs in source order, pinned tabs marked pinned, and browser tab groups kept as each tab's group name and color; tab history, favicons, window size and position, and session tags are not imported, and the preview says so. Each Toby list becomes a group, with custom card titles taking precedence when present. Both browser storage and the local helper support these imports.
 
 Press **Ctrl+K** or **Cmd+K** to open **Commands** and search commands or groups. Press **/** outside a text field to focus the search box.
 
@@ -107,7 +127,13 @@ When opening multiple tabs above the **Confirmation threshold** (default 8), Raf
 
 You can attach a group to a browser window with **Link live to a window**. Changes to that window's tabs are reflected in the linked group. Choose **Stop live link** to unlink it. A link ends when its browser window closes.
 
+### Switch this window to a group
+
+Open a group's **More options** menu and choose **Switch this window to this group** (also in the command palette, `Ctrl+K`, as **Switch this window to: …**). Raf first saves the current window's tabs: back into the group the window is linked to, or into a new group if the window isn't linked or that group is **Locked**. It then opens the chosen group's tabs as sleeping tabs in the same window, closes the old tabs, and links the window live to the chosen group. Pinned tabs and browser pages (for example Settings) stay where they are, whatever **Include pinned tabs when saving** is set to. A locked group can be opened this way, but is never written to. The switch isn't available in private windows. Use **Undo last save** to bring the closed tabs back and drop the link; the sleeping tabs it opened are closed if you haven't touched them. The link still ends when the window closes.
+
 ## 6. Organising
+
+Select two or more saved groups and choose **Merge**. Raf keeps each tab in the merged group, including copies from a source group restored from **Trash**. Each copy keeps its own note and can be edited separately.
 
 ### Folders and rules
 
@@ -123,9 +149,19 @@ Use **Star** or **Remove star** to mark priority groups. **Importance** can be s
 
 Add Markdown notes to a group with **Group note**, or to a tab with **Tab note** / **Add / edit note**. Use **Snooze** to set a reminder: **In 1 hour**, **Tomorrow 09:00**, **Monday 09:00**, or **Custom ISO date**. Raf shows a browser notification when it is due.
 
+Choose **Snooze** again on the same saved tab or group to postpone its reminder. If the previous alarm is still waiting to run, Raf keeps the new time and shows the notification when the postponed reminder is due.
+
+In **By folder**, open the group's **More options (⋯) → Add / edit note** to edit its current **Group note**. In **By folder** or **By time**, use a saved tab's **Note** button to edit its current **Tab note**. If the group changes while either editor is open, Raf reports a conflict. Reopen the editor to see the latest text and apply your edit again.
+
+Open the group's **More options (⋯) → Details…** to edit its **Summary**, **Status** and **Due date**. If Raf reports a revision conflict on save, reopen **Details…** to load the latest values before applying your edit again.
+
+If the group changes while you edit a saved tab, Raf can report a revision conflict. The newer changes stay in the group. Reopen the tab's edit dialog from the updated list and apply your edit again.
+
 ### Merge, split, and locks
 
 Select groups and choose **Merge**, then enter the merged group's name. Use **Split** on a group to divide it by **Topic**, **Tabs per part (default 12)**, or **Only these positions (comma-separated; empty = fixed-size parts)**. **Lock** prevents accidental removal, movement, or automatic modification; **Unlock** removes that protection. **AI lock** is separate and prevents external AI plans from changing the group.
+
+To reorder the tabs of one group, open its **⋯** menu and choose **Sort tabs: title**, **address** or **date added** (oldest first; tabs without a date go last). A notice with **Undo** appears afterwards and restores the previous order in one step. Locked groups cannot be sorted.
 
 ## 7. Safety
 
@@ -139,9 +175,17 @@ Raf creates daily backups and backups before risky operations. Open **Backups** 
 
 The native helper keeps its pending recovery ZIP (`restore-pending.zip`) next to its configuration file. Keep this configuration folder local to each device and outside the synced library. After an interrupted restore, the helper uses this file to recover the library it was created for. If the configured library has changed, Raf reports an error and keeps the recovery file in place. Once recovery or restoration completes, the ZIP appears in **Backups** as a **before-restore** backup.
 
+**Also save to a folder** (Settings → Backups, Browser storage only) writes a separate daily copy of the whole library as `raf-backup-YYYY-MM-DD.json` and keeps the latest 14. Chromium browsers write into the folder you choose; Firefox writes into `Downloads/Raf` after you allow the optional downloads permission. Restore a file with **Import a file**. Raf shows the date of the last folder backup and warns when it is more than 7 days old.
+
 ### Trash
 
 Deleted groups and tabs go to **Trash**. Restore a group with **Restore**, or an individual tab with **Restore tab**. **Empty trash** asks for confirmation. **Keep items in the trash** can be set to **Delete permanently after 30 days** or **Never delete**.
+
+Extra text in a group's Markdown file comes back with **Restore**. When you use **Restore tab**, that text stays with the group in **Trash** until you restore its last tab.
+
+If an older Markdown group contains copies with a shared tab ID, **Restore tab** recovers the first remaining copy with that ID. The other copies stay in **Trash** and can be restored in turn.
+
+If the tab you chose to remove has already moved out of its group, Raf refreshes the list and leaves the remaining tabs in that group.
 
 ### Snapshots
 
@@ -210,7 +254,7 @@ Yes. Sync the data folder with a file synchronization tool such as Syncthing. Ra
 See [DATA-FORMAT.md](DATA-FORMAT.md) for the `raf/v2` format.
 
 **Which languages does Raf support?**  
-English, Turkish, Spanish, French, Arabic, Hindi, and Simplified Chinese are included. The README notes that translations other than English and Turkish have not been reviewed by native speakers.
+English, Turkish, Spanish, French, Arabic, Hindi, Simplified Chinese, Polish, German, Brazilian Portuguese, Japanese, Russian, Italian, Korean, Indonesian, Dutch, Ukrainian, and Vietnamese are included. The README notes that translations other than English and Turkish have not been reviewed by native speakers.
 
 **Is telemetry or tracking included?**  
 No. Raf has no account, server, analytics, or telemetry. The README describes the browser data Raf reads and confirms that it stays in the browser or goes only to the local helper. See [PRIVACY.md](../PRIVACY.md).

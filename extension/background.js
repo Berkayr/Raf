@@ -6,15 +6,21 @@ import {idbAdapter} from './local-store-idb.js';
 import {exportHelper, importHelper, readHelperGroup, readHelperGroups, readHelperRecord} from './helper-transfer.js';
 import {storagePolicy, trustedSender, validLocale} from './storage-policy.js';
 import {savedUrl} from './saved-url.js';
-import {migrateOpeningSettings} from './settings-migration.js';
+import {migrateOpeningSettings,migrateOpenTabsWarningThreshold} from './settings-migration.js';
 import {focusBrowserTab} from './tab-opening.js';
 import {agentTabs,saveOrCloseAgentTabs} from './open-tabs.js';
 import {createTabActions} from './tab-actions.js';
+import {sameTabAddress} from './cleanup.js';
+import {devReloadCheck} from './dev-reload.js';
+import {runFolderBackup} from './folder-backup.js';
+import {backupHandle} from './folder-mirror.js';
+import {switchWindow} from './workspace-switch.js';
 
 // Handlers displaying text wait for the locale catalog.
 let i18nReady = initI18n(chrome);
 
 let lastSave;
+const SWITCH_UNDO='rafSwitchUndo';
 let undoPending;
 const windowCache = new Map();
 const windowCacheKey = 'rafWindowCache';
@@ -255,7 +261,9 @@ async function saveOptions() {
   return {getTab: id => chrome.tabs.get(id), tabMeta, system: status.platform,
     cleanTracking: !!settings.clean_tracking,
     excludedDomains: settings.excluded_domains || [],
+    includePinned: settings.include_pinned === true,
     prepare: async groups => {
+      await chrome.storage.session?.remove(SWITCH_UNDO).catch(()=>{});
       await prepareSavedGroups(groups,settings,call,showLibrary);
       lastSave = {groups, tabs:[]};
     },
@@ -265,11 +273,51 @@ async function saveOptions() {
     },
     rollback: group => call({op: 'move_to_trash', id: group.id, expected_summary: group.summary})};
 }
+// Daily independent backup (folder or Downloads/Raf). Silent: failures are stored and shown in the library.
+async function backupToFolder() {
+  const status = await policy.read();
+  if (status.storageMode !== 'browser' || !status.permitted) return;
+  await runFolderBackup({storage: chrome.storage.local, getDir: () => backupHandle.get(),
+    getDownloads: async () => await chrome.permissions.contains({permissions: ['downloads']}) ? chrome.downloads : null,
+    exportFiles: async () => (await call({op: 'export_library'})).files});
+}
 async function scheduleAutosave() {
   await chrome.alarms.clear('autosave');
   if(!(await policy.read()).snapshots)return;
   const minutes=Number((await call({op:'read_settings'})).autosave_minutes);
   if(minutes>0)await chrome.alarms.create('autosave',{periodInMinutes:Math.max(1,minutes)});
+}
+
+const reminderName=(groupId,tabId='all')=>`reminder:${groupId}:${tabId}`;
+
+async function restoreReminders() {
+  const active=new Set((await chrome.alarms.getAll()).map(alarm=>alarm.name));
+  async function restore(name, value) {
+    const when=Date.parse(value);
+    if(!Number.isFinite(when)||when<=Date.now()||active.has(name))return;
+    await chrome.alarms.create(name,{when});
+    active.add(name);
+  }
+  for(let page=0;page!=null;){
+    const {groups,next_page}=await call({op:'list',page,size:30});
+    for(const {id} of groups){
+      const {fields,tabs}=await call({op:'read',id});
+      await restore(reminderName(id),fields.snooze_until);
+      for(const tab of tabs)if(tab.id)await restore(reminderName(id,tab.id),tab.snooze_until);
+    }
+    page=next_page;
+  }
+}
+
+function restoreSessionReminders() {
+  return exclusive(async()=>{
+    const session=chrome.storage.session;
+    const key='rafRemindersRestored';
+    if((await session?.get(key))?.[key])return;
+    if((await policy.read()).storageMode==='helper' && !await hasHelperPermission())return;
+    await restoreReminders();
+    await session?.set({[key]:true});
+  }).catch(()=>console.warn('Raf: could not restore reminders at startup'));
 }
 
 function undoSave() {
@@ -281,11 +329,54 @@ function writeUndoRecord({groups,tabs}) {
     groups:groups.map(({id,summary,trash_file})=>({id,summary,trash_file})),
     tabs:tabs.map(({url,opened})=>({url,opened:Boolean(opened)}))});
 }
+// Undoing a window switch also drops the live link to the target group and closes its untouched sleeping tabs,
+// so the reopened tabs are not written into the target group.
+async function undoSwitchLink() {
+  const stored=(await chrome.storage.session?.get(SWITCH_UNDO))?.[SWITCH_UNDO];
+  if(!stored)return;
+  await chrome.storage.session.remove(SWITCH_UNDO);
+  if(liveBindings.get(stored.targetId)===stored.windowId)await setLive(stored.targetId,null);
+  // Matching addresses do not prove the switch opened those tabs.
+  for(const id of stored.openedIds){
+    const tab=await chrome.tabs.get(id).catch(()=>null);
+    if(tab?.windowId===stored.windowId&&tab.discarded&&!tab.active&&!tab.pinned&&!tab.incognito)
+      await chrome.tabs.remove(id).catch(()=>{});
+  }
+}
+async function saveForSwitch(windows, close) {
+  await i18nReady;
+  const options=await saveOptions();
+  return saveWindows(windows, call, close, {...options, includePinned:false,
+    name:t('autoNameTabs',new Date().toLocaleString(bcp47())), autoNamed:true,
+    // Take the undo record before any tab closes; skip the "open library after save" step.
+    prepare: async groups => {
+      lastSave={groups,tabs:[]};
+      await writeUndoRecord(lastSave);
+    }});
+}
+function switchThisWindow(request) {
+  return switchWindow(request,{api:chrome,call,t,
+    permitted:async()=>(await policy.read()).permitted,
+    normalWindow,normalTabs,
+    liveSource:async windowId=>{
+      for(const [id,bound] of liveBindings){
+        if(bound!==windowId)continue;
+        const doc=await call({op:'read',id}).catch(()=>null);
+        if(doc&&doc.fields.live_window===windowId&&doc.fields.live_session===await sessionToken())return {id,doc};
+      }
+      return null;
+    },
+    syncLive,saveNewGroup:saveForSwitch,
+    recordLiveUndo:async urls=>{lastSave={groups:[],tabs:urls.map(url=>({url}))};await writeUndoRecord(lastSave);},
+    unlink:groupId=>setLive(groupId,null),
+    link:setLive,
+    remember:value=>chrome.storage.session?.set({[SWITCH_UNDO]:value})});
+}
 async function resumeUndoSave() {
   let saved=lastSave;
   if(!saved){
     const record=await call({op:'read_last_save'});
-    if(!record.groups.length)throw Error(t('errNothingToUndo'));
+    if(!record.groups.length&&!record.tabs?.length)throw Error(t('errNothingToUndo'));
     if(record.tabs)saved=record;
     else {
       const docs=await Promise.all(record.groups.map(g=>call({op:'read',id:g.id})));
@@ -293,6 +384,7 @@ async function resumeUndoSave() {
     }
   }
   lastSave=saved;
+  await undoSwitchLink();
   await undoGroups(saved, group => call({op:'move_to_trash',id:group.id,expected_summary:group.summary}),
     tab => {
       const url=savedUrl(tab.url,true);
@@ -406,12 +498,14 @@ async function saveTabWindows(windows, close, name) {
     {...await saveOptions(), name: name || t('autoNameTabs',new Date().toLocaleString(bcp47())), autoNamed: !name});
 }
 
-async function saveTabs(tabs, name) {
-  const result = await saveTabWindows([{tabs}], async ids => {
-    const all=await normalTabs(tabs[0].windowId);
-    if(all?.length===ids.length)closingForSave.add(tabs[0].windowId);
+async function saveTabs(windows) {
+  const windowIds=new Map(windows.flatMap(({id,tabs})=>tabs.map(tab=>[tab.id,id])));
+  const result = await saveTabWindows(windows, async ids => {
+    const windowId=windowIds.get(ids[0]);
+    const all=await normalTabs(windowId);
+    if(all?.length===ids.length)closingForSave.add(windowId);
     await chrome.tabs.remove(ids);
-  }, name);
+  });
   if(result.groups.length){
     await showSaveSuccess(result.groups.reduce((n,g)=>n+g.tab_count,0));
   }else await notify(t('noTabsSaved')).catch(()=>{});
@@ -457,7 +551,7 @@ async function saveSelection(mode, info, tab) {
     await showSaveSuccess(1);
     return {groups: [saved], skipped: 0};
   }
-  return saveTabs(selected);
+  return saveTabs([{id:window.id,tabs:selected}]);
 }
 
 chrome.action.onClicked.addListener(tab => exclusive(()=>saveAll(tab)).catch(showSaveError));
@@ -525,9 +619,14 @@ chrome.runtime.onInstalled.addListener(details => {
 chrome.runtime.onStartup.addListener(()=>{
   chrome.alarms.create('daily-cleanup',{periodInMinutes:1440}).catch(()=>{});
   exclusive(scheduleAutosave).catch(()=>{});
+  exclusive(backupToFolder).catch(()=>{});
+  return restoreSessionReminders();
 });
 chrome.alarms.clear('refresh').catch(()=>{});
+devReloadCheck(chrome).then(state=>state==='absent'?chrome.alarms.clear('dev-reload'):chrome.alarms.create('dev-reload',{periodInMinutes:1})).catch(()=>{});
 exclusive(()=>startTracking(false)).catch(()=>{});
+// Reconcile on the first worker start even if the browser did not dispatch onStartup.
+if(chrome.storage.session && chrome.alarms.getAll)restoreSessionReminders();
 chrome.contextMenus.onClicked.addListener((info, tab) => {
   if(tab?.incognito)return;
   if(info.menuItemId==='sleep-other'){
@@ -563,6 +662,15 @@ chrome.commands.onCommand.addListener(command => {
   if (command === 'save-window') exclusive(()=>saveSelection('window')).catch(showSaveError);
 });
 
+async function setConsent(snapshots, before) {
+  const consent=snapshots===null ? null :
+    {version:1,at:before.consent?.at ?? new Date().toISOString(),snapshots};
+  await chrome.storage.local.set({consent,consentNotice:false});
+  if(!consent)await tabActions.clear({forgetNotes:true});
+  await resetTracking();
+  await startTracking();
+}
+
 async function control(request, sender) {
   await i18nReady;
   if(request.modeAtRequest!==undefined && request.modeAtRequest!==(await policy.read()).storageMode)
@@ -582,17 +690,9 @@ async function control(request, sender) {
       await startTracking();
       return;
     }
-    case 'set-consent': {
+    case 'set-consent':
       if(request.snapshots!==null && typeof request.snapshots!=='boolean')throw Error(t('errInvalidRequest'));
-      const before=await policy.read();
-      const consent=request.snapshots===null ? null :
-        {version:1,at:before.consent?.at ?? new Date().toISOString(),snapshots:request.snapshots};
-      await chrome.storage.local.set({consent,consentNotice:false});
-      if(!consent)await tabActions.clear();
-      await resetTracking();
-      await startTracking();
-      return;
-    }
+      return setConsent(request.snapshots,await policy.read());
     case 'dismiss-consent-notice':
       return chrome.storage.local.set({consentNotice:false});
     case 'export-complete':
@@ -600,8 +700,10 @@ async function control(request, sender) {
     case 'list-open-tabs': {
       if(!(await policy.read()).permitted)return null;
       const windows=await normalWindows('normal');
+      const notes=await tabActions.notesFor(windows.flatMap(window=>window.tabs));
       return (await withGroupTitles(windows)).map(({id,tabs})=>({id,tabs:tabs.map(tab=>({
-        id:tab.id,title:tab.title||'',url:tab.url||'',
+        id:tab.id,title:tab.title||'',url:tab.url||'',pendingUrl:tab.pendingUrl,status:tab.status,
+        ...(notes.has(tab.id) ? {note:notes.get(tab.id)} : {}),
         ...(tab.groupTitle ? {groupTitle:tab.groupTitle} : {}),
         pinned:!!tab.pinned,audible:!!tab.audible,
         ...(!supports.favicon && tab.favIconUrl?.startsWith('data:image/') ? {favicon:tab.favIconUrl} : {})
@@ -611,10 +713,12 @@ async function control(request, sender) {
     case 'cleanup-preview':
     case 'ai-tab-snapshot':
     case 'ai-plan-preview':
+    case 'edit-open-tab-note':
     case 'apply-tab-preview': {
       if(!(await policy.read()).permitted)throw Error(t('reviewConsent'));
       const page=sender.url.split(/[?#]/,1)[0];
       if(page!==libraryUrl)throw Error(t('errInvalidRequest'));
+      if(request.type==='edit-open-tab-note')return tabActions.editNote(request);
       return tabActions.run(request,sender);
     }
     case 'focus-open-tab':
@@ -625,6 +729,9 @@ async function control(request, sender) {
       const window=tab && !tab.incognito && await normalWindow(tab.windowId);
       if(!window || (window.type && window.type!=='normal'))throw Error(t('errTabNotFound'));
       if(request.type==='focus-open-tab')return focusBrowserTab(chrome,tab);
+      if(typeof request.url!=='string' || (request.pendingUrl!==undefined && typeof request.pendingUrl!=='string'))
+        throw Error(t('errInvalidRequest'));
+      if(!sameTabAddress(request,tab))throw Error(t('cleanupProtectedChanged'));
       await chrome.tabs.remove(tab.id);
       return;
     }
@@ -635,8 +742,20 @@ async function control(request, sender) {
       const selected=new Set(Array.isArray(request.tabIds)?request.tabIds.filter(Number.isInteger):[]);
       const agents=agentTabs(windows,names).flatMap(window=>window.tabs.map(tab=>({...tab,windowId:window.id})))
         .filter(tab=>selected.has(tab.id));
-      await saveOrCloseAgentTabs(agents,tabs=>saveTabs(tabs),tab=>chrome.tabs.remove(tab.id));
+      await saveOrCloseAgentTabs(agents,saveTabs,async tab=>{
+        const current=await chrome.tabs.get(tab.id).catch(()=>null);
+        if(current && !current.incognito && !current.pinned && !current.audible &&
+            current.windowId===tab.windowId && current.status!=='loading' && sameTabAddress(tab,current))
+          await chrome.tabs.remove(tab.id);
+      });
       return agents.length;
+    }
+    case 'first-save': {
+      const before=await policy.read();
+      if(sender.url.split(/[?#]/,1)[0]!==libraryUrl || before.storageMode!=='browser' ||
+          before.permitted || before.revoked)throw Error(t('errInvalidRequest'));
+      await setConsent(false,before);
+      return saveAll(sender.tab);
     }
     case 'save-all':
       if(!(await policy.read()).permitted && sender.tab?.id!=null && sender.url.startsWith(libraryUrl)){
@@ -654,13 +773,19 @@ async function control(request, sender) {
       await Promise.all([scheduleAutosave(),createMenus()]);
       return;
     case 'schedule-reminder':
-      return chrome.alarms.create(`reminder:${request.groupId}:${request.tabId || 'all'}`,{when:request.when});
+      return chrome.alarms.create(reminderName(request.groupId,request.tabId || undefined),{when:request.when});
     case 'bind-live':
       return setLive(request.groupId,request.windowId);
+    case 'switch-window': {
+      if(sender.url.split(/[?#]/,1)[0]!==libraryUrl)throw Error(t('errInvalidRequest'));
+      return switchThisWindow({windowId:request.windowId,targetId:request.groupId});
+    }
     case 'native': {
       const payload=request.payload;
       if(!payload || typeof payload.op!=='string' || !localOperations.has(payload.op) ||
         !validLocale(payload._locale,LOCALES))throw Error(t('errInvalidRequest'));
+      const migrateThreshold=()=>migrateOpenTabsWarningThreshold(chrome.storage.local,
+        request=>call({...request,_locale:payload._locale}));
       if(payload.op==='save_snapshot')throw Error(t('errInvalidRequest'));
       if(payload.op==='apply_folder_changes'){
         const status=await policy.read();
@@ -668,14 +793,18 @@ async function control(request, sender) {
       }
       if(payload.op==='delete_all_data'){
         if(payload.confirmation!=='DELETE')throw Error(t('errInvalidRequest'));
+        if((await policy.read()).storageMode==='browser')await migrateThreshold().catch(error=>{
+          throw Error(t('errDeleteDataMigration',error?.message||String(error)),{cause:error});
+        });
         const result=await call(payload);
         lastSave=undefined;
-        await tabActions.clear();
+        await tabActions.clear({forgetNotes:true});
         await chrome.storage.session?.remove(liveKey('browser'));
         await resetTracking();
         await scheduleAutosave();
         return result;
       }
+      if(['startup','read_settings','write_settings','export_library'].includes(payload.op))await migrateThreshold().catch(error=>console.warn('Raf threshold migration:',error));
       const result=await call(payload);
       if(['import_library','import_external','restore_backup'].includes(payload.op))await scheduleAutosave().catch(()=>{});
       return result;
@@ -691,6 +820,7 @@ chrome.runtime.onMessage.addListener((request, sender, reply) => {
   return true;
 });
 chrome.alarms.onAlarm.addListener(async alarm => {
+  if(alarm.name==='dev-reload'){await devReloadCheck(chrome).catch(()=>{});return}
   if(alarm.name.startsWith('reminder:')){
     const [,groupId,tabId]=alarm.name.split(':');
     const notificationId=reminderNotificationId(alarm.name);
@@ -698,6 +828,8 @@ chrome.alarms.onAlarm.addListener(async alarm => {
       const doc=await call({op:'read',id:groupId});
       const tab=tabId==='all'?null:doc.tabs.find(t=>t.id===tabId);
       if(tabId!=='all'&&!tab)return;
+      const due=Date.parse((tab??doc.fields).snooze_until);
+      if(!Number.isFinite(due)||due>alarm.scheduledTime)return;
       await notify(t('reminderDue',tab?tab.title:doc.fields.name),false,notificationId);
       const tabs=tab?doc.tabs.map(t=>t.id===tabId?{...t,snooze_until:null}:t):undefined;
       await call({op:'edit',id:groupId,expected_revision:doc.fields.revision,
@@ -718,6 +850,7 @@ chrome.alarms.onAlarm.addListener(async alarm => {
   }
   if (alarm.name === 'daily-cleanup') {
     await exclusive(()=>call({op:'prune_trash'})).catch(()=>chrome.action.setBadgeText({text:'!'}));
+    await exclusive(backupToFolder).catch(()=>{});
   }
 });
 const xmlEntities={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'};

@@ -577,8 +577,23 @@
  "errSplitPick": {
   "message": "Yeni gruba taşınacak sekmeleri seçin."
  },
+ "errSavedGroupMissing": {
+  "message": "Bu kayıtlı grup artık kullanılamıyor."
+ },
+ "errSavedTabChanged": {
+  "message": "Seçili sekme değişti veya artık grupta yok. Taslağınız bu pencerede duruyor."
+ },
+ "errSavedEditConflict": {
+  "message": "Düzenlediğiniz alanlardan biri başka bir yerde değişti. Taslağınız bu pencerede duruyor. Pencereyi kapatmadan önce taslağı kopyalayın, ardından güncel değeri görmek için düzenlemeyi yeniden açın."
+ },
  "errTabMissing": {
   "message": "Sekme grupta bulunamadı; liste yenilendi."
+ },
+ "errMovedTabStillInSource": {
+  "message": "Taşınan sekme kaynak grupta hâlâ duruyor."
+ },
+ "errDeleteDataMigration": {
+  "message": "Verileri silme hazırlığı tamamlanamadı: $1"
  },
  "errTabNotFound": {
   "message": "Sekme bulunamadı."
@@ -601,7 +616,7 @@
   "message": "HTML dışa aktar"
  },
  "extDescription": {
-  "message": "Açık sekmeleri tarayıcındaki özel kitaplığa kaydet, sonra bul ve uykuda geri aç. Hesap yok, sunucu yok."
+  "message": "Sekmelerini rafa kaldır: tek tıkla kaydet, saniyede bul, uykuda geri aç. Hesap yok, sunucu yok, izleme yok."
  },
  "extName": {
   "message": "Raf"
@@ -646,7 +661,10 @@
   "message": "İçe aktar"
  },
  "importHelp": {
-  "message": "Raf, Session Buddy veya Toby JSON dışa aktarımını ya da bir OneTab metin dosyasını seçin. Dışa aktarımı yapıştırabilir, yer imlerini veya okuma listenizi de içe aktarabilirsiniz."
+  "message": "Raf, Session Buddy, Tab Session Manager veya Toby JSON dışa aktarımını ya da bir OneTab metin dosyasını seçin. Dışa aktarımı yapıştırabilir, yer imlerini veya okuma listenizi de içe aktarabilirsiniz."
+ },
+ "importSkippedTsm": {
+  "message": "İçe aktarılmayanlar: sekme geçmişi, site simgeleri, pencere boyutu ve konumu, oturum etiketleri."
  },
  "errReleaseImportPermission": {
   "message": "Raf bu içe aktarma için aldığı tarayıcı iznini geri bırakamadı."
@@ -780,6 +798,31 @@
  },
  "liveWindow": {
   "message": "Canlı pencere"
+ },
+ "switchWindow": {
+  "message": "Bu pencereyi bu gruba geçir"
+ },
+ "paletteSwitch": {
+  "message": "Bu pencereyi şuna geçir: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "switchDone": {
+  "message": "Pencere “$P1$” grubuna geçirildi.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errSwitchSame": {
+  "message": "Bu pencere zaten o gruba bağlı."
+ },
+ "errSwitchPrivate": {
+  "message": "Gizli pencereler değiştirilemez."
  },
  "loading": {
   "message": "Yükleniyor…"
@@ -1602,6 +1645,9 @@
  "starred": {
   "message": "Yıldızlı"
  },
+ "duplicateFilterHelperUpdate": {
+  "message": "Kopya adres filtresini kullanmak için Raf yardımcısını güncelleyin."
+ },
  "statDuplicates": {
   "message": "Kopya adres"
  },
@@ -2287,6 +2333,9 @@
  "searchOpenTabs": {
   "message": "Açık sekmelerde ara…"
  },
+ "searchOpenTabsWithNotes": {
+  "message": "Başlık, adres veya not ara…"
+ },
  "emptyOpenTabs": {
   "message": "Açık sekme yok."
  },
@@ -2341,6 +2390,15 @@
  },
  "supportRaf": {
   "message": "Raf’ı destekle"
+ },
+ "openTabsWarningThreshold": {
+  "message": "Açık sekme uyarı eşiği (0 = kapalı)"
+ },
+ "openTabsTotal": {
+  "message": "Tüm pencerelerdeki açık sekme sayısı ($1)."
+ },
+ "openTabsAboveThreshold": {
+  "message": "Belirlediğiniz $1 sekme eşiği aşıldı."
  },
  "agentTabGroups": {
   "message": "Yapay zekâ ajanlarının sekme grupları"
@@ -2483,8 +2541,23 @@
  "aiPlanResult": {
   "message": "$1 kapatıldı · $2 gruplandı · $3 sıralandı · $4 açık kaldı · $5 atlandı"
  },
+ "aiTabListNotePrompt": {
+  "message": "Bir sekmenin neden açık olduğunu açıklamak için tabId, url ve reason içeren bir note eylemi kullan."
+ },
+ "aiPlanNotesSaved": {
+  "message": "Kaydedilen not sayısı: $1"
+ },
+ "aiPlanNoteStorage": {
+  "message": "Raf, onayladığınız notları bu tarayıcı profilinde saklar ve aynı sayfa adresini yeniden açtığınızda gösterir."
+ },
  "aiPlanSnapshotRequired": {
   "message": "Planı incelemeden önce sekme listesini kopyala."
+ },
+ "cleanupQuickReview": {
+  "message": "Birebir kopyaları ve boş sekmeleri incele"
+ },
+ "cleanupNoCopy": {
+  "message": "Birebir aynı adresli başka bir sekme artık açık değil"
  },
  "cleanupNewList": {
   "message": "Sekme listesini yenile"
@@ -2509,5 +2582,94 @@
  },
  "cleanupByGroup": {
   "message": "Sekme grupları"
+ },
+ "sortTabsByTitle": {
+  "message": "Sekmeleri sırala: başlık"
+ },
+ "sortTabsByAddress": {
+  "message": "Sekmeleri sırala: adres"
+ },
+ "sortTabsByAdded": {
+  "message": "Sekmeleri sırala: eklenme tarihi"
+ },
+ "tabsSorted": {
+  "message": "“$P1$” grubundaki sekmeler sıralandı.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tabsAlreadySorted": {
+  "message": "Sekmeler zaten bu sırada."
+ },
+ "settingIncludePinned": {
+  "message": "Kaydederken sabitlenmiş sekmeleri de dahil et (açık kalırlar)"
+ },
+ "folderBackupTitle": {
+  "message": "Ayrıca bir klasöre de kaydet"
+ },
+ "folderBackupHelp": {
+  "message": "Raf günde bir kez kitaplığının tam kopyasını seçtiğin klasöre yazar (raf-backup-TARİH.json) ve en yeni 14 dosyayı tutar. Birini geri yüklemek için “$P1$” düğmesini kullan.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupHelpDownloads": {
+  "message": "Raf günde bir kez kitaplığının tam kopyasını İndirilenler klasörünün içindeki Raf klasörüne yazar (raf-backup-TARİH.json) ve en yeni 14 dosyayı tutar. Birini geri yüklemek için “$P1$” düğmesini kullan.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupChoose": {
+  "message": "Yedek klasörünü seç"
+ },
+ "folderBackupAllow": {
+  "message": "İndirilenler’e kaydetmeye izin ver"
+ },
+ "folderBackupNow": {
+  "message": "Şimdi yedekle"
+ },
+ "folderBackupStop": {
+  "message": "Klasör yedeklerini durdur"
+ },
+ "folderBackupFolder": {
+  "message": "Yedek klasörü: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupLast": {
+  "message": "Son klasör yedeği: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupNever": {
+  "message": "Henüz klasöre yedek alınmadı."
+ },
+ "folderBackupStale": {
+  "message": "Son klasör yedeği 7 günden eski. Klasörün hâlâ erişilebilir olduğunu kontrol et, sonra “$P1$” düğmesine bas.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupFailed": {
+  "message": "Klasör yedeği başarısız oldu: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

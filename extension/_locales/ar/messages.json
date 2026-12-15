@@ -552,8 +552,23 @@
  "errSplitPick": {
   "message": "اختر علامات التبويب التي ستنتقل إلى المجموعة الجديدة."
  },
+ "errSavedGroupMissing": {
+  "message": "هذه المجموعة المحفوظة لم تعد متاحة."
+ },
+ "errSavedTabChanged": {
+  "message": "تغيّرت علامة التبويب المحددة أو لم تعد متاحة. لا تزال مسودتك هنا."
+ },
+ "errSavedEditConflict": {
+  "message": "تغيّر أحد الحقول التي عدّلتها في مكان آخر. لا تزال مسودتك هنا. انسخها قبل الإغلاق، ثم أعد فتح المحرر للاطلاع على أحدث قيمة."
+ },
  "errTabMissing": {
   "message": "لم تعد علامة التبويب في المجموعة؛ تم تحديث القائمة."
+ },
+ "errMovedTabStillInSource": {
+  "message": "لا تزال علامة التبويب المنقولة في المجموعة المصدر."
+ },
+ "errDeleteDataMigration": {
+  "message": "تعذّر التحضير لحذف جميع البيانات: $1"
  },
  "errTabNotFound": {
   "message": "لم يُعثر على علامة التبويب."
@@ -621,7 +636,10 @@
   "message": "استيراد"
  },
  "importHelp": {
-  "message": "اختر ملف تصدير JSON من Raf أو Session Buddy أو Toby، أو ملف OneTab نصيًا. يمكنك أيضًا لصق البيانات المُصدّرة أو استيراد الإشارات المرجعية أو قائمة القراءة."
+  "message": "اختر ملف تصدير JSON من Raf أو Session Buddy أو Tab Session Manager أو Toby، أو ملف OneTab نصيًا. يمكنك أيضًا لصق البيانات المُصدّرة أو استيراد الإشارات المرجعية أو قائمة القراءة."
+ },
+ "importSkippedTsm": {
+  "message": "لن يُستورد: سجل التبويبات وأيقونات المواقع وحجم النافذة وموضعها ووسوم الجلسات."
  },
  "errReleaseImportPermission": {
   "message": "تعذّر على Raf إلغاء إذن المتصفح لهذا الاستيراد."
@@ -752,6 +770,31 @@
  },
  "liveWindow": {
   "message": "نافذة مباشرة"
+ },
+ "switchWindow": {
+  "message": "تبديل هذه النافذة إلى هذه المجموعة"
+ },
+ "paletteSwitch": {
+  "message": "تبديل هذه النافذة إلى: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "switchDone": {
+  "message": "تم تبديل النافذة إلى «$P1$».",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errSwitchSame": {
+  "message": "هذه النافذة مرتبطة بهذه المجموعة بالفعل."
+ },
+ "errSwitchPrivate": {
+  "message": "لا يمكن تبديل النوافذ الخاصة."
  },
  "loading": {
   "message": "جارٍ التحميل…"
@@ -1504,6 +1547,9 @@
  "starred": {
   "message": "المميزة بنجمة"
  },
+ "duplicateFilterHelperUpdate": {
+  "message": "حدّث مساعد Raf لاستخدام عامل تصفية العناوين المكررة."
+ },
  "statDuplicates": {
   "message": "روابط مكررة"
  },
@@ -2174,6 +2220,9 @@
  "searchOpenTabs": {
   "message": "ابحث في علامات التبويب المفتوحة…"
  },
+ "searchOpenTabsWithNotes": {
+  "message": "ابحث في العناوين أو الروابط أو الملاحظات…"
+ },
  "emptyOpenTabs": {
   "message": "لا توجد علامات تبويب مفتوحة."
  },
@@ -2229,6 +2278,15 @@
  "supportRaf": {
   "message": "ادعم Raf"
  },
+ "openTabsWarningThreshold": {
+  "message": "حدّ التنبيه لعلامات التبويب المفتوحة (0 = إيقاف)"
+ },
+ "openTabsTotal": {
+  "message": "علامات التبويب المفتوحة في جميع النوافذ ($1)."
+ },
+ "openTabsAboveThreshold": {
+  "message": "تجاوز العدد الحد الذي حددته ($1)."
+ },
  "agentTabGroups": {
   "message": "مجموعات علامات تبويب الوكلاء"
  },
@@ -2236,7 +2294,7 @@
   "message": "وكيل"
  },
  "agentTabs": {
-  "message": "علامة وكيل"
+  "message": "علامات تبويب الوكلاء"
  },
  "closeAgentTabs": {
   "message": "إغلاق علامات الوكلاء ($1)"
@@ -2370,8 +2428,23 @@
  "aiPlanResult": {
   "message": "أُغلقت $1 · جُمّعت $2 · أُعيد ترتيب $3 · أُبقيت $4 · تم تخطي $5"
  },
+ "aiTabListNotePrompt": {
+  "message": "لتوضيح سبب فتح علامة تبويب، استخدم إجراء note مع tabId وurl وreason."
+ },
+ "aiPlanNotesSaved": {
+  "message": "الملاحظات المحفوظة: $1"
+ },
+ "aiPlanNoteStorage": {
+  "message": "يحفظ Raf الملاحظات المعتمدة في ملف تعريف المتصفح هذا ويعرضها عند فتح عنوان الصفحة نفسه مجددًا."
+ },
  "aiPlanSnapshotRequired": {
   "message": "انسخ قائمة علامات التبويب قبل مراجعة الخطة."
+ },
+ "cleanupQuickReview": {
+  "message": "راجع النسخ المكررة المطابقة وعلامات التبويب الفارغة"
+ },
+ "cleanupNoCopy": {
+  "message": "لم تعد هناك نسخة أخرى مطابقة مفتوحة"
  },
  "cleanupNewList": {
   "message": "تحديث قائمة علامات التبويب"
@@ -2396,5 +2469,94 @@
  },
  "cleanupByGroup": {
   "message": "مجموعات علامات التبويب"
+ },
+ "sortTabsByTitle": {
+  "message": "ترتيب علامات التبويب: العنوان"
+ },
+ "sortTabsByAddress": {
+  "message": "ترتيب علامات التبويب: العنوان الإلكتروني"
+ },
+ "sortTabsByAdded": {
+  "message": "ترتيب علامات التبويب: تاريخ الإضافة"
+ },
+ "tabsSorted": {
+  "message": "تم ترتيب علامات التبويب في «$P1$».",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tabsAlreadySorted": {
+  "message": "علامات التبويب مرتبة بهذا الشكل بالفعل."
+ },
+ "settingIncludePinned": {
+  "message": "تضمين علامات التبويب المثبّتة عند الحفظ (تبقى مفتوحة)"
+ },
+ "folderBackupTitle": {
+  "message": "الحفظ أيضًا في مجلد"
+ },
+ "folderBackupHelp": {
+  "message": "مرة واحدة يوميًا يكتب Raf نسخة كاملة من مكتبتك في المجلد الذي تختاره (raf-backup-التاريخ.json) ويحتفظ بأحدث 14 ملفًا. لاستعادة أحدها استخدم «$P1$».",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupHelpDownloads": {
+  "message": "مرة واحدة يوميًا يكتب Raf نسخة كاملة من مكتبتك في مجلد Raf داخل مجلد التنزيلات (raf-backup-التاريخ.json) ويحتفظ بأحدث 14 ملفًا. لاستعادة أحدها استخدم «$P1$».",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupChoose": {
+  "message": "اختيار مجلد النسخ الاحتياطي"
+ },
+ "folderBackupAllow": {
+  "message": "السماح بالحفظ في مجلد التنزيلات"
+ },
+ "folderBackupNow": {
+  "message": "نسخ احتياطي الآن"
+ },
+ "folderBackupStop": {
+  "message": "إيقاف النسخ الاحتياطي إلى المجلد"
+ },
+ "folderBackupFolder": {
+  "message": "مجلد النسخ الاحتياطي: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupLast": {
+  "message": "آخر نسخة احتياطية في المجلد: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupNever": {
+  "message": "لم يتم إنشاء أي نسخة احتياطية في المجلد بعد."
+ },
+ "folderBackupStale": {
+  "message": "مضى على آخر نسخة احتياطية في المجلد أكثر من 7 أيام. تأكد من أن المجلد لا يزال متاحًا ثم اضغط «$P1$».",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupFailed": {
+  "message": "فشل النسخ الاحتياطي إلى المجلد: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

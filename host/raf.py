@@ -185,6 +185,15 @@ def parse(text):
     return legacy.normalize({'fields': fields, 'tabs': tabs, 'body': text[pos + 5:]})
 
 
+def trash_body(doc):
+    lines = doc['body'].split('\n')
+    first = next((index for index, line in enumerate(lines) if line.strip()), None)
+    heading = lines.pop(first) if first is not None and lines[first].startswith('# ') else None
+    extra = '\n'.join(line for line in lines if not LINK.match(line)
+                      and not line.startswith('  - meta: ')).strip('\n')
+    return heading, extra
+
+
 def update_header(old, updates):
     old = legacy.markdown(old)
     pos = old.find('\n---\n', 4)
@@ -212,8 +221,10 @@ def scalar(v):
     return json.dumps(v, ensure_ascii=False, separators=(',', ':'))
 
 
-def render(fields, tabs, body_extra=''):
-    lines = ['---'] + [f'{k}: {scalar(v)}' for k, v in fields.items()] + ['---', '', '# ' + str(fields.get('name', t('name_new_group'))), '']
+def render(fields, tabs, body_extra='', heading=None):
+    if heading is None:
+        heading = '# ' + str(fields.get('name', t('name_new_group')))
+    lines = ['---'] + [f'{k}: {scalar(v)}' for k, v in fields.items()] + ['---', '', heading, '']
     for tab in tabs:
         title = re.sub(r'([\[\]\\])', r'\\\1', str(tab.get('title') or tab.get('url') or '').replace('\n', ' '))
         url = str(tab.get('url') or '').replace('>', '%3E')
@@ -1049,7 +1060,7 @@ class Raf:
                 result['trashed_at'] = None
         return result
 
-    def create(self, a):
+    def create(self, a, heading=None):
         ident = uid()
         name = a.get('name') or t('name_new_group')
         settings = self.settings()
@@ -1102,7 +1113,7 @@ class Raf:
                  'open_count': tab.get('open_count', 0),
                  'system': tab.get('system') or fields.get('system')}
                 for index, tab in enumerate(tabs_in)]
-        data = render(fields, tabs, a.get('extra_body', ''))
+        data = render(fields, tabs, a.get('extra_body', ''), heading)
         self.atomic(p, data)
         return self.summary(p)
 
@@ -1200,14 +1211,22 @@ class Raf:
         needle = query if case else query.casefold()
         site = str(filt.get('site') or '').lower().strip('. ')
         site_subdomains = bool(filt.get('subdomains', False))
+        documents = (self.group_document(p) for p in self.files())
+        duplicate_addresses = None
+        if filt.get('duplicates_only'):
+            documents = list(documents)
+            duplicate_addresses = Counter(tab['url'] for doc in documents for tab in doc['tabs']
+                                          if tab.get('url'))
         rows = []
-        for p in self.files():
-            doc = self.group_document(p)
+        for doc in documents:
             fields = doc['fields']
             gid = fields['id']
             if allowed is not None and gid not in allowed:
                 continue
+            tab_ids = Counter(tab.get('id') for tab in doc['tabs'])
             for position, tab in enumerate(doc['tabs']):
+                if duplicate_addresses is not None and duplicate_addresses[tab.get('url')] < 2:
+                    continue
                 if site:
                     hostname = (urlsplit(tab.get('url') or '').hostname or '').lower()
                     if hostname != site and not (site_subdomains and hostname.endswith('.' + site)):
@@ -1235,6 +1254,8 @@ class Raf:
                        'source_order_source': tab.get('source_order_source'),
                        'note': tab.get('note'), 'color': tab.get('color'),
                        'tags': tab.get('tags') or []}
+                if not row['id'] or tab_ids[row['id']] > 1:
+                    row.update(tab_position=position, group_summary=doc['summary'])
                 rows.append((stamp, source_order, gid, position, row))
         # An import can span several seconds; undated tabs from one source share an instant.
         # Otherwise timestamp differences would override the original source order.
@@ -1259,6 +1280,8 @@ class Raf:
         start = page * 200
         result = {'rows': [item[4] for item in rows[start:start + 200]],
                   'total': len(rows), 'next_page': page + 1 if start + 200 < len(rows) else None}
+        if duplicate_addresses is not None:
+            result['duplicates_only'] = True
         if len(json.dumps(result, ensure_ascii=False).encode('utf-8')) > LIMIT:
             raise ValueError(t('time_page_too_large'))
         return result
@@ -1832,7 +1855,13 @@ class Raf:
             if len(set(ids)) < 2: raise ValueError(t('merge_needs_two'))
             originals = [(self.group_path(ident), self._run({'op':'read','id':ident})) for ident in ids]
             if any(doc['fields'].get('locked') for _, doc in originals): raise ValueError(t('merge_locked'))
-            tabs = [tab for _, doc in originals for tab in doc['tabs']]
+            seen = set()
+            tabs = []
+            for _, doc in originals:
+                for tab in doc['tabs']:
+                    tab_id = tab.get('id')
+                    tabs.append({**tab, 'id': None} if tab_id in seen else tab)
+                    seen.add(tab_id)
             created = self.create({'name':a.get('name') or originals[0][1]['fields']['name'],
                                    'tabs':tabs, 'fields':{'merged_from':ids}, 'skip_duplicates':True})
             moved = []
@@ -1985,19 +2014,18 @@ class Raf:
             if not relative.startswith('trash/') or not relative.endswith('.md'):
                 raise ValueError(t('trash_path_invalid'))
             p = self.path(relative)
-            doc = self.group_document(p)
+            doc = self.group_document(p, full=True)
             picked = next((t for t in doc['tabs'] if t.get('id') == a['tab']), None)
             if picked is None:
                 raise ValueError(t('tab_not_found'))
             fields = {k:v for k,v in doc['fields'].items() if k not in ('id','schema','revision')}
+            remaining = [t for t in doc['tabs'] if t is not picked]
+            heading, extra = trash_body(doc)
             created = self.create({'name': fields.get('name', t('name_recovered_tab')),
-                'fields': fields, 'tabs': [picked], 'skip_duplicates': True})
-            remaining = [t for t in doc['tabs'] if t.get('id') != a['tab']]
+                'extra_body': '' if remaining else extra,
+                'fields': fields, 'tabs': [picked], 'skip_duplicates': True}, None if remaining else heading)
             if remaining:
-                extra = '\n'.join(line for line in doc['body'].splitlines()
-                    if not LINK.match(line) and not line.startswith('  - meta:')
-                    and line != '# ' + str(doc['fields'].get('name', t('name_new_group')))).strip()
-                self.atomic(p, render(doc['fields'], remaining, extra))
+                self.atomic(p, render(doc['fields'], remaining, extra, heading))
             else:
                 self.remove_file(p)
                 self.remove_file(p.with_suffix('.trash.json'), missing_ok=True)
@@ -2009,8 +2037,9 @@ class Raf:
             p = self.path(relative)
             doc = parse(self.read_library_text(p))
             fields = {k:v for k,v in doc['fields'].items() if k not in ('id','schema','revision')}
+            heading, extra = trash_body(doc)
             created = self.create({'name':fields.get('name',t('name_recovered_group')),'fields':fields,
-                                   'tabs':doc['tabs'],'skip_duplicates':True})
+                                   'extra_body':extra, 'tabs':doc['tabs'],'skip_duplicates':True}, heading)
             self.remove_file(p)
             self.remove_file(p.with_suffix('.trash.json'), missing_ok=True)
             return created

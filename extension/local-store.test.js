@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
 import {t} from './i18n.js';
 import {createLocalStore, FILE_LIMIT, importFiles} from './local-store.js';
 import {prepareImport} from './import-export.js';
 import {idbAdapter} from './local-store-idb.js';
+import {transferSavedTab} from './saved-tab-drop.js';
 
 const day = 86_400_000;
 const instant = Date.parse('2026-11-25T12:00:00Z');
@@ -43,6 +45,253 @@ function fixture(initial = {}, settings = {}) {
 
 const expected = doc => ({id: doc.id, expected_revision: doc.revision, expected_summary: doc.summary});
 const groupPath = id => 'groups/' + id + '--fixture.md';
+
+function savedEditor(run, group) {
+  const node = () => ({
+    dataset: {}, children: [], value: '', disabled: false,
+    append(...children) { this.children.push(...children); },
+    replaceChildren() { this.children = []; },
+    focus() {}, reportValidity() { return true; }
+  });
+  const error = node();
+  const dialog = {open: false, querySelector: () => error, close() { this.open = false; }};
+  const body = node(), confirm = node(), cancel = node();
+  const elements = {editDialog: dialog, editFields: body, editTitle: node(), confirmEdit: confirm, cancelEdit: cancel};
+  const buttons = new Map();
+  let showed;
+  const deps = {
+    $: id => elements[id], group, state: {groups: [group]}, text: node, document: {createElement: node},
+    setFavicon() {}, savedLink: node, handleSavedLink() {}, fullDate() {}, button: node, folderName() {}, tabSelector() {},
+    t: key => key, statusOptions: [['', 'None'], ['to_read', 'To read'], ['in_progress', 'In progress']],
+    iconButton: (icon, label, action) => buttons.set(label, action),
+    ask: ({op, ...fields}) => run(op, fields), async refresh() {},
+    clearDialogError() { error.textContent = ''; },
+    showDialog() { dialog.open = true; showed(); }
+  };
+  const source = readFileSync(new URL('./library.js', import.meta.url), 'utf8');
+  const controls = source.slice(source.indexOf('function editFields('), source.indexOf('const folderName'));
+  const editing = source.slice(source.indexOf('async function change('), source.indexOf('async function createTab('));
+  const rows = source.slice(source.indexOf('function editSavedTabTitle('), source.indexOf('async function renderTime('));
+  const note = source.slice(source.indexOf("[t('editNote'),"), source.indexOf("[t('color')+'…'"));
+  const details = source.slice(source.indexOf("[t('details')+'…'"), source.indexOf("[t('noteForAi')+'…'"));
+  const actions = new Function(...Object.keys(deps),
+    [controls, editing, rows, 'return {timeRow, note: [' + note + '][0][1], details: [' + details + '][0][1]};']
+      .join('\n'))(...Object.values(deps));
+  return {
+    ...actions, dialog, error,
+    row(row, label) { actions.timeRow({...row, group: group.id}); return buttons.get(label); },
+    async open(action) {
+      const shown = new Promise(resolve => { showed = resolve; });
+      const closed = action();
+      await Promise.race([shown, closed]);
+      return {closed, inputs: body.children.map(label => label.children[0])};
+    },
+    save: () => confirm.onclick(), cancel: () => cancel.onclick()
+  };
+}
+
+test('editing a saved tab from By time retries and preserves concurrent changes to other fields', async () => {
+  const {run} = fixture();
+  const group = await run('create', {name: 'Examples', tabs: [alpha, beta]});
+  const read = () => run('read', {id: group.id});
+  const [first, second] = (await read()).tabs;
+  const editor = savedEditor(run, group);
+  const {closed, inputs} = await editor.open(editor.row(first, 'editTitleAddress'));
+  inputs[0].value = 'Updated title';
+  const address = 'https://example.test/updated';
+  await run('edit', {...expected(group), fields: {},
+    tabs: [{...first, url: address}, {...second, note: 'Written in another library page'}]});
+
+  await editor.save();
+  assert.equal(editor.dialog.open, false);
+  await closed;
+  const saved = await read();
+  assert.equal(saved.tabs[0].title, 'Updated title');
+  assert.equal(saved.tabs[0].url, address);
+  assert.equal(saved.tabs[1].note, 'Written in another library page');
+});
+
+test('a concurrent saved tab note keeps the editor open with its draft', async () => {
+  const {run} = fixture();
+  const group = await run('create', {name: 'Examples', tabs: [{...alpha, note: 'Current note'}]});
+  const read = () => run('read', {id: group.id});
+  const [tab] = (await read()).tabs;
+  const editor = savedEditor(run, group);
+  const action = editor.row({...tab, note: 'Outdated row note'}, 'note');
+  const {closed, inputs: [note]} = await editor.open(action);
+  assert.equal(note.value, 'Current note');
+  note.value = 'My draft';
+  await run('edit', {...expected(group), fields: {}, tabs: [{...tab, note: 'Newer note'}]});
+
+  await editor.save();
+  assert.equal(editor.dialog.open, true);
+  assert.equal(editor.error.textContent, 'errSavedEditConflict');
+  assert.equal(note.value, 'My draft');
+  assert.equal(note.disabled, false);
+  assert.equal((await read()).tabs[0].note, 'Newer note');
+
+  await editor.cancel();
+  await closed;
+  const reopened = await editor.open(action);
+  assert.equal(reopened.inputs[0].value, 'Newer note');
+  reopened.inputs[0].value = note.value;
+  await editor.save();
+  await reopened.closed;
+  assert.equal((await read()).tabs[0].note, 'My draft');
+});
+
+test('a concurrent group note keeps the editor open with its draft', async () => {
+  const {run} = fixture();
+  const group = await run('create', {name: 'Examples', tabs: [alpha], fields: {note: 'Original'}});
+  const editor = savedEditor(run, group);
+  const {closed, inputs: [note]} = await editor.open(editor.note);
+  assert.equal(note.value, 'Original');
+  note.value = 'My group draft';
+  await run('edit', {...expected(group), fields: {note: 'Newer group note'}});
+
+  await editor.save();
+  assert.equal(editor.dialog.open, true);
+  assert.equal(editor.error.textContent, 'errSavedEditConflict');
+  assert.equal(note.value, 'My group draft');
+  assert.equal((await run('read', {id: group.id})).fields.note, 'Newer group note');
+  await editor.cancel();
+  await closed;
+});
+
+test('editing the group summary preserves newer status and due date changes', async () => {
+  const {run} = fixture();
+  const group = await run('create', {name: 'Examples', tabs: [alpha],
+    fields: {summary: 'Original', status: 'to_read', due_date: '2026-12-10'}});
+  const editor = savedEditor(run, group);
+  const {closed, inputs} = await editor.open(editor.details);
+  assert.deepEqual(inputs.map(input => input.value), ['Original', 'to_read', '2026-12-10']);
+  inputs[0].value = 'Edited summary';
+  const newer = {status: 'in_progress', due_date: '2026-12-20'};
+  await run('edit', {...expected(group), fields: newer});
+
+  await editor.save();
+  assert.equal(editor.dialog.open, false);
+  await closed;
+  const saved = await run('read', {id: group.id});
+  assert.equal(saved.fields.summary, 'Edited summary');
+  assert.equal(saved.fields.status, newer.status);
+  assert.equal(saved.fields.due_date, newer.due_date);
+});
+
+test('editing and removing a legacy By time row affects only the selected copy', async () => {
+  const {run} = fixture();
+  const id = '01ARZ3NDEKTSV4RRFFQ69G5FAV';
+  const group = await run('create', {name: 'Examples', tabs: [
+    {...alpha, id, note: 'First'}, {...alpha, id, note: 'Second'}]});
+  const read = () => run('read', {id: group.id});
+  const editor = savedEditor(run, group);
+  const row = async () => (await run('time_list', {sort: 'oldest'})).rows[0];
+  const {closed, inputs: [note]} = await editor.open(editor.row(await row(), 'note'));
+  assert.equal(note.value, 'Second');
+  note.value = 'Edited second copy';
+  await editor.save();
+  assert.equal(editor.dialog.open, false);
+  await closed;
+  assert.deepEqual((await read()).tabs.map(tab => tab.note), ['First', 'Edited second copy']);
+
+  await editor.row(await row(), 'removeFromList')();
+  assert.deepEqual((await read()).tabs.map(tab => tab.note), ['First']);
+});
+
+test('a group trashed before opening the editor reports that it is no longer available', async () => {
+  const {run} = fixture();
+  const group = await run('create', {name: 'Examples', tabs: [alpha]});
+  const [row] = (await run('time_list')).rows;
+  const editor = savedEditor(run, group);
+  await run('move_to_trash', expected(group));
+  for (const action of [editor.note, editor.details, editor.row(row, 'note')]) {
+    await assert.rejects(action(), /errSavedGroupMissing/);
+  }
+  assert.equal(editor.dialog.open, false);
+});
+
+test('drag copies get independent saved tab identities even when copied twice into one group', async () => {
+  const {run, failNextCommit} = fixture();
+  const source = await run('create', {name: 'Source', tabs: [{...alpha, note: 'Read later'}]});
+  const target = await run('create', {name: 'Target', tabs: [beta]});
+  const read = ({id}) => run('read', {id});
+  const write = ({id}, fields, tabs, allowed_decrease, current) => run('edit', {
+    id, expected_revision: current.fields.revision, expected_summary: current.summary, fields, tabs, allowed_decrease
+  });
+  const [original] = (await read(source)).tabs;
+  await transferSavedTab(source, target, original.id, true, {read, write});
+  await transferSavedTab(source, target, original.id, true, {read, write});
+  const current = await read(target);
+  const [existing, first, second] = current.tabs;
+  assert.equal(new Set([original.id, first.id, second.id]).size, 3);
+  assert.equal(existing.url, beta.url);
+  assert.deepEqual([first, second].map(({url, note}) => [url, note]),
+    [[original.url, 'Read later'], [original.url, 'Read later']]);
+  await write(target, {}, current.tabs.map(
+    tab => tab.id === first.id ? {...tab, note: 'Done'} : tab), 0, current);
+  assert.deepEqual((await read(target)).tabs.slice(1).map(tab => tab.note), ['Done', 'Read later']);
+  assert.deepEqual((await read(source)).tabs, [original]);
+  failNextCommit(Error('target write failed'));
+  await assert.rejects(transferSavedTab(source, target, original.id, false, {read, write}), /target write failed/);
+  assert.deepEqual((await read(source)).tabs, [original]);
+  await transferSavedTab(source, target, original.id, false, {read, write});
+  assert.deepEqual((await read(target)).tabs.map(tab => tab.id), [existing.id, first.id, second.id, original.id]);
+  assert.deepEqual((await read(source)).tabs, []);
+
+  const legacy = await run('create', {name: 'Old copy', tabs: [{...original, note: 'Old note'}]});
+  await transferSavedTab(target, legacy, original.id, false, {read, write});
+  const [oldCopy, moved] = (await read(legacy)).tabs;
+  assert.equal(oldCopy.id, original.id);
+  assert.notEqual(moved.id, oldCopy.id);
+  assert.deepEqual([oldCopy.note, moved.note], ['Old note', 'Read later']);
+  assert.deepEqual((await read(target)).tabs.map(tab => tab.id), [existing.id, first.id, second.id]);
+});
+
+test('a saved tab move retries a stale source revision or warns that the source copy remains', async t => {
+  const cases = [
+    {name: 'retries and preserves edits to other source tabs'},
+    {name: 'warns after a second source write rejection', failRetry: true},
+    {name: 'warns and preserves edits to the moved tab', editedMovedTab: true}
+  ];
+  for (const {name, failRetry, editedMovedTab} of cases) {
+    await t.test(name, async () => {
+      const {run, failNextCommit} = fixture();
+      const source = await run('create', {name: 'Source', tabs: [alpha, beta]});
+      const target = await run('create', {name: 'Target', tabs: [beta]});
+      const read = ({id}) => run('read', {id});
+      const edit = ({id}, fields, tabs, allowed_decrease, current) => run('edit', {
+        id, expected_revision: current.fields.revision, expected_summary: current.summary, fields, tabs, allowed_decrease
+      });
+      const initial = await read(source);
+      const [moved, kept] = initial.tabs;
+      const revisions = [];
+      const move = transferSavedTab(source, target, moved.id, false, {
+        read,
+        async write(group, fields, tabs, allowed, current) {
+          if (group.id === source.id) {
+            revisions.push(current.fields.revision);
+            if (revisions.length === 1) {
+              const changedId = editedMovedTab ? moved.id : kept.id;
+              const edited = current.tabs.map(tab => tab.id === changedId ? {...tab, note: 'Edited during the move'} : tab);
+              await edit(source, {}, edited, 0, current);
+            } else if (failRetry) {
+              failNextCommit(Error('source write failed'));
+            }
+          }
+          return edit(group, fields, tabs, allowed, current);
+        }
+      });
+      if (failRetry || editedMovedTab) await assert.rejects(move, /Moved tab is still in the source group/);
+      else await move;
+      assert.deepEqual(revisions, editedMovedTab
+        ? [initial.fields.revision] : [initial.fields.revision, initial.fields.revision + 1]);
+      assert.deepEqual((await read(target)).tabs.map(({url}) => url), [beta.url, moved.url]);
+      const remaining = (await read(source)).tabs;
+      assert.deepEqual(remaining.map(({id}) => id), failRetry || editedMovedTab ? [moved.id, kept.id] : [kept.id]);
+      assert.equal((editedMovedTab ? remaining[0] : remaining.at(-1)).note, 'Edited during the move');
+    });
+  }
+});
 
 test('Session Buddy v3 and v4 preserve names, dates and window order', () => {
   const v3 = prepareImport(JSON.stringify({sessions: [{name: 'Research', date: '2024-02-03 11:12:13',
@@ -174,6 +423,56 @@ test('nested folders, merge, trash recovery and retention', async () => {
   assert.equal((await run('list_trash')).total, 0);
 });
 
+test('trash restore keeps one edited title and preserves extra Markdown', async () => {
+  const extra = '# Reading notes\n\nRead the introduction first.\n\n    Example code';
+  for (const mode of ['group', 'remaining group', 'last tab']) {
+    const {run} = fixture();
+    const original = await run('create', {name: 'Reading', tabs: [alpha, beta], extra_body: extra});
+    const {text} = await run('read', {id: original.id});
+    await run('import_library', {files: {[original.file]: text.replace('# Reading\n', '# Edited reading title\n')}});
+    const {groups} = await run('list');
+    const group = groups.find(group => group.id !== original.id);
+    const {file} = await run('move_to_trash', expected(group));
+    const {tabs: [first, last]} = await run('read_trash', {file});
+    if (mode !== 'group') {
+      const partial = await run('restore_trash_tab', {file, tab: first.id});
+      assert.doesNotMatch((await run('read', {id: partial.id})).body, /Reading notes/);
+    }
+    const restored = mode === 'last tab' ? await run('restore_trash_tab', {file, tab: last.id}) :
+      await run('restore_trash', {file});
+    const doc = await run('read', {id: restored.id});
+    assert.deepEqual(doc.tabs.map(tab => tab.url), mode === 'group' ? [alpha.url, beta.url] : [beta.url]);
+    assert.equal(doc.fields.name, 'Reading');
+    assert.deepEqual(doc.body.match(/^# .+$/gm), ['# Edited reading title', '# Reading notes']);
+    assert.ok(doc.body.includes(extra), mode + '\n' + doc.body);
+    assert.equal((await run('list_trash')).total, 0);
+  }
+});
+
+test('merging a restored source group keeps both saved copies independently editable', async () => {
+  const {run} = fixture();
+  const first = await run('create', {name: 'First', tabs: [{...alpha, note: 'Original'}]});
+  const second = await run('create', {name: 'Second', tabs: [beta]});
+  const merged = await run('merge', {ids: [first.id, second.id]});
+  const {groups} = await run('list_trash');
+  const restored = await run('restore_trash', {file: groups.find(group => group.id === first.id).file});
+  const restoredDoc = await run('read', {id: restored.id});
+  await run('edit', {...expected(restored), fields: {},
+    tabs: [{...restoredDoc.tabs[0], note: 'Restored copy'}]});
+
+  const combined = await run('merge', {ids: [merged.id, restored.id]});
+  const {tabs} = await run('read', {id: combined.id});
+  const [original, other, copy] = tabs;
+  assert.deepEqual(tabs.map(tab => tab.url), [alpha.url, beta.url, alpha.url]);
+  assert.equal(original.id, restoredDoc.tabs[0].id);
+  assert.equal(new Set(tabs.map(tab => tab.id)).size, 3);
+  assert.deepEqual(tabs.map(tab => tab.note), ['Original', other.note, 'Restored copy']);
+  await run('edit', {...expected(combined), fields: {},
+    tabs: tabs.map(tab => tab.id === copy.id ? {...tab, note: 'Edited copy'} : tab)});
+  assert.deepEqual((await run('read', {id: combined.id})).tabs.map(tab => tab.note),
+    ['Original', other.note, 'Edited copy']);
+});
+
 test('folder names match browser group searches and timeline rows',async()=>{
   const {run}=fixture();
   const folder=await run('create_folder',{name:'C++ Research'});
@@ -183,6 +482,25 @@ test('folder names match browser group searches and timeline rows',async()=>{
   assert.deepEqual(await run('search',filter),{ids:[group.id],limited:false});
   assert.deepEqual((await run('time_list',{filter})).rows.map(row=>row.group),[group.id,group.id]);
   assert.deepEqual(await run('search',{...filter,case_sensitive:true}),{ids:[],limited:false});
+});
+
+test('the duplicate address filter finds saved copies across groups before applying search', async () => {
+  const {run, commits} = fixture();
+  const url = 'https://example.test/article';
+  const first = await run('create', {name: 'First', tabs: [
+    {url, title: 'Reading copy'}, {url: url + '?edition=2', title: 'Different edition'}
+  ]});
+  const second = await run('create', {name: 'Second', tabs: [{url, title: 'Reference copy'}]});
+  const before = commits();
+  const filter = {duplicates_only: true};
+  const copies = await run('time_list', {filter});
+  assert.equal(copies.duplicates_only, true);
+  assert.equal(copies.total, 2);
+  assert.deepEqual(new Set(copies.rows.map(row => row.group)), new Set([first.id, second.id]));
+  assert(copies.rows.every(row => row.url === url));
+  const narrowed = await run('time_list', {filter: {...filter, groups: [first.id], query: 'Reading'}});
+  assert.deepEqual(narrowed.rows.map(row => row.title), ['Reading copy']);
+  assert.equal(commits(), before);
 });
 
 test('old browser opening settings resolve to New window and explicit preferences win',async()=>{
@@ -405,6 +723,49 @@ test('manual split and cleanup keep tab identities; helper-only operations repor
   ]) await assert.rejects(run(op, request), error => error.message === t('errHelperOnly'));
 });
 
+test('sort_tabs reorders a group in one plan step, previews it and refuses bad orders and locked groups', async () => {
+  const {run} = fixture();
+  const group = await run('create', {name: 'Sort', tabs: [alpha, beta, {title: 'Gamma', url: 'https://example.test/c'}]});
+  const ids = (await run('read', {id: group.id})).tabs.map(tab => tab.id);
+  const reversed = [...ids].reverse();
+  const plan = order => ({ops: [{op: 'sort_tabs', group: group.id, expected_revision: group.revision, order}]});
+
+  const preview = await run('organize', {author: 'user', plan: plan(reversed), dry_run: true});
+  assert.equal(preview.ops[0].status, 'applied');
+  assert.deepEqual((await run('read', {id: group.id})).tabs.map(tab => tab.id), ids);
+
+  const bad = await run('organize', {author: 'user', plan: plan([ids[0], ids[0], ids[1]])});
+  assert.equal(bad.ops[0].status, 'rejected');
+  assert.equal((await run('organize', {author: 'user', plan: plan(ids.slice(1))})).ops[0].status, 'rejected');
+
+  assert.equal((await run('organize', {author: 'user', plan: plan(reversed)})).changed, 1);
+  const sorted = await run('read', {id: group.id});
+  assert.deepEqual(sorted.tabs.map(tab => tab.id), reversed);
+  assert.equal(sorted.fields.revision, group.revision + 1);
+
+  // Undo is the same step with the previous order and the new revision.
+  const undo = {ops: [{op: 'sort_tabs', group: group.id, expected_revision: sorted.fields.revision, order: ids}]};
+  await run('organize', {author: 'user', plan: undo});
+  assert.deepEqual((await run('read', {id: group.id})).tabs.map(tab => tab.id), ids);
+
+  const current = await run('read', {id: group.id});
+  await run('edit', {id: group.id, expected_revision: current.fields.revision, expected_summary: current.summary,
+    fields: {locked: true}});
+  const locked = await run('read', {id: group.id});
+  const refused = await run('organize', {author: 'user', plan: {ops: [{op: 'sort_tabs', group: group.id,
+    expected_revision: locked.fields.revision, order: reversed}]}});
+  assert.equal(refused.ops[0].status, 'rejected');
+  await assert.rejects(run('organize', {author: 'ai', plan: plan(reversed)}), error => error.message === t('errHelperOnly'));
+});
+
+test('pinned state is stored per tab and the include_pinned setting defaults off', async () => {
+  const {run} = fixture();
+  assert.equal((await run('read_settings')).include_pinned, false);
+  assert.equal((await run('write_settings', {settings: {include_pinned: true}})).include_pinned, true);
+  const group = await run('create', {name: 'Pins', tabs: [{...alpha, pinned: true}, {...beta, pinned: false}, {url: 'https://example.test/c'}]});
+  assert.deepEqual((await run('read', {id: group.id})).tabs.map(tab => tab.pinned), [true, false, undefined]);
+});
+
 test('IndexedDB uses one strict write transaction, resolves on completion and forwards abort causes', async () => {
   const opens = [];
   const requests = [];
@@ -518,4 +879,53 @@ test('external import files make dangerous addresses inert before reaching the h
   const text = Object.values(files)[0];
   assert.doesNotMatch(text, /\]\(javascript:/i);
   assert.match(text, /https:\/\/example\.com/);
+});
+
+// Shape follows Tab Session Manager's saveCurrentSession() (src/background/save.js) and export.js.
+const tsmSession = (extra = {}) => ({
+  windows: {
+    '101': {
+      '7': {id: 7, index: 1, windowId: 101, groupId: 55, pinned: false, title: 'Second', url: 'https://example.test/two',
+        favIconUrl: 'https://example.test/f.ico', incognito: false, sessionHistory: [{url: 'https://old.test'}]},
+      '6': {id: 6, index: 0, windowId: 101, groupId: -1, pinned: true, title: 'Pinned', url: 'https://example.test/one'},
+      '8': {id: 8, index: 2, windowId: 101, groupId: -1, title: '', url: 'javascript:alert(1)'},
+      '9': {id: 9, index: 3, windowId: 101, groupId: -1, title: 'No URL'}
+    },
+    '202': {'12': {id: 12, index: 0, windowId: 202, groupId: 55, title: 'Other window', url: 'https://example.test/three'}}
+  },
+  windowsNumber: 2, windowsInfo: {'101': {id: 101, type: 'normal'}, '202': {id: 202, type: 'normal'}},
+  tabsNumber: 5, name: 'Research', date: 1706958733000, lastEditedTime: 1707000000000, tag: ['work'],
+  sessionStartTime: 1706950000000, id: 'b2f5', tabGroups: [{id: 55, windowId: 101, title: 'Papers', color: 'blue', collapsed: true}],
+  ...extra
+});
+
+test('Tab Session Manager sessions keep window and tab order, pinned state, groups and dates', () => {
+  const prepared = prepareImport(JSON.stringify([tsmSession(), tsmSession({name: '', date: '2024-02-03T11:12:13Z', tabGroups: undefined})]));
+  assert.equal(prepared.op, 'import_external');
+  assert.equal(prepared.group_count, 2);
+  assert.equal(prepared.tab_count, 8);
+  assert.equal(prepared.skipped, t('importSkippedTsm'));
+  const docs = [...importFiles(prepared.files).groups.values()];
+  const [first, second] = docs;
+  assert.equal(first.fields.name, 'Research');
+  assert.equal(first.fields.created, '2024-02-03T11:12:13.000Z');
+  assert.equal(first.fields.updated, '2024-02-03T22:40:00.000Z');
+  assert.deepEqual(first.tabs.map(tab => [tab.url, tab.title, tab.source_order, tab.source_window]), [
+    ['https://example.test/one', 'Pinned', 0, 0], ['https://example.test/two', 'Second', 1, 0],
+    ['about:invalid', 'javascript:alert(1)', 2, 0], ['https://example.test/three', 'Other window', 3, 1]]);
+  assert.equal(first.tabs[0].pinned, true);
+  assert.equal(first.tabs[0].tab_group, undefined);
+  assert.deepEqual(first.tabs[1].tab_group, {name: 'Papers', color: 'blue', collapsed: true});
+  assert.equal(first.tabs[3].tab_group, undefined); // group 55 belongs to window 101, not 202
+  assert.equal(second.fields.name, 'Tab Session Manager 2024-02-03');
+  assert.equal(second.tabs[1].tab_group, undefined);
+});
+
+test('Tab Session Manager detection needs its session keys and does not capture other JSON', () => {
+  assert.throws(() => prepareImport('[]'), {message: t('errNothingToImport')});
+  assert.throws(() => prepareImport(JSON.stringify([{windows: {}, name: 'x'}])), {message: t('errNothingToImport')});
+  assert.throws(() => prepareImport(JSON.stringify([tsmSession({windows: {'1': {'2': {url: ''}}}})])),
+    {message: t('errNothingToImport')});
+  assert.equal(prepareImport(JSON.stringify({sessions: [{name: 'SB', windows: [{tabs: [alpha]}]}]})).op, 'import_external');
+  assert.equal(prepareImport(JSON.stringify({sessions: [{name: 'SB', windows: [{tabs: [alpha]}]}]})).skipped, undefined);
 });

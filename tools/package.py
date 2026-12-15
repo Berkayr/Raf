@@ -7,7 +7,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / 'extension'
-SKIP = {'package.json', 'locale-setup.mjs', 'manifest.json'}
+# dev-reload.json is an untracked local development file and must never ship.
+SKIP = {'package.json', 'locale-setup.mjs', 'manifest.json', 'dev-reload.json'}
 KEEP = {'.js', '.html', '.css', '.json', '.png', '.svg'}
 
 

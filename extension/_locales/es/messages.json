@@ -577,8 +577,23 @@
  "errSplitPick": {
   "message": "Elige las pestañas que pasarán al grupo nuevo."
  },
+ "errSavedGroupMissing": {
+  "message": "Este grupo guardado ya no está disponible."
+ },
+ "errSavedTabChanged": {
+  "message": "La pestaña seleccionada cambió o ya no está disponible. Tu borrador sigue aquí."
+ },
+ "errSavedEditConflict": {
+  "message": "Uno de los campos que editaste cambió en otro lugar. Tu borrador sigue aquí. Cópialo antes de cerrar y vuelve a abrir el editor para ver el valor más reciente."
+ },
  "errTabMissing": {
   "message": "La pestaña ya no está en el grupo; se actualizó la lista."
+ },
+ "errMovedTabStillInSource": {
+  "message": "La pestaña movida sigue en el grupo de origen."
+ },
+ "errDeleteDataMigration": {
+  "message": "No se pudo preparar la eliminación de todos los datos: $1"
  },
  "errTabNotFound": {
   "message": "No se encontró la pestaña."
@@ -646,7 +661,10 @@
   "message": "Importar"
  },
  "importHelp": {
-  "message": "Elige una exportación JSON de Raf, Session Buddy o Toby, o un archivo de texto de OneTab. También puedes pegar la exportación o importar tus marcadores o tu lista de lectura."
+  "message": "Elige una exportación JSON de Raf, Session Buddy, Tab Session Manager o Toby, o un archivo de texto de OneTab. También puedes pegar la exportación o importar tus marcadores o tu lista de lectura."
+ },
+ "importSkippedTsm": {
+  "message": "No se importa: historial de pestañas, favicons, tamaño y posición de ventanas, etiquetas de sesión."
  },
  "errReleaseImportPermission": {
   "message": "Raf no pudo retirar el permiso del navegador para esta importación."
@@ -780,6 +798,31 @@
  },
  "liveWindow": {
   "message": "Ventana en vivo"
+ },
+ "switchWindow": {
+  "message": "Cambiar esta ventana a este grupo"
+ },
+ "paletteSwitch": {
+  "message": "Cambiar esta ventana a: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "switchDone": {
+  "message": "Ventana cambiada a «$P1$».",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errSwitchSame": {
+  "message": "Esta ventana ya está vinculada a ese grupo."
+ },
+ "errSwitchPrivate": {
+  "message": "Las ventanas privadas no se pueden cambiar."
  },
  "loading": {
   "message": "Cargando…"
@@ -1602,6 +1645,9 @@
  "starred": {
   "message": "Destacados"
  },
+ "duplicateFilterHelperUpdate": {
+  "message": "Actualiza el asistente de Raf para usar el filtro de direcciones duplicadas."
+ },
  "statDuplicates": {
   "message": "Direcciones duplicadas"
  },
@@ -2287,6 +2333,9 @@
  "searchOpenTabs": {
   "message": "Buscar en las pestañas abiertas…"
  },
+ "searchOpenTabsWithNotes": {
+  "message": "Buscar títulos, direcciones o notas…"
+ },
  "emptyOpenTabs": {
   "message": "No hay pestañas abiertas."
  },
@@ -2342,6 +2391,15 @@
  "supportRaf": {
   "message": "Apoyar a Raf"
  },
+ "openTabsWarningThreshold": {
+  "message": "Umbral de aviso de pestañas abiertas (0 = desactivado)"
+ },
+ "openTabsTotal": {
+  "message": "Pestañas abiertas en todas las ventanas ($1)."
+ },
+ "openTabsAboveThreshold": {
+  "message": "Se ha superado tu umbral de $1 pestañas."
+ },
  "agentTabGroups": {
   "message": "Grupos de pestañas de agentes"
  },
@@ -2349,7 +2407,7 @@
   "message": "Agente"
  },
  "agentTabs": {
-  "message": "Pestaña de agente"
+  "message": "Pestañas de agente"
  },
  "closeAgentTabs": {
   "message": "Cerrar pestañas de agente ($1)"
@@ -2483,8 +2541,23 @@
  "aiPlanResult": {
   "message": "$1 cerradas · $2 agrupadas · $3 reordenadas · $4 conservadas · $5 omitidas"
  },
+ "aiTabListNotePrompt": {
+  "message": "Para explicar por qué está abierta una pestaña, usa una acción note con tabId, url y reason."
+ },
+ "aiPlanNotesSaved": {
+  "message": "Notas guardadas: $1"
+ },
+ "aiPlanNoteStorage": {
+  "message": "Raf guarda las notas aprobadas en este perfil del navegador y las muestra cuando vuelves a abrir la misma dirección."
+ },
  "aiPlanSnapshotRequired": {
   "message": "Copia la lista de pestañas antes de revisar el plan."
+ },
+ "cleanupQuickReview": {
+  "message": "Revisar duplicados exactos y pestañas en blanco"
+ },
+ "cleanupNoCopy": {
+  "message": "Ya no queda abierta otra copia exacta"
  },
  "cleanupNewList": {
   "message": "Actualizar la lista de pestañas"
@@ -2509,5 +2582,94 @@
  },
  "cleanupByGroup": {
   "message": "Grupos de pestañas"
+ },
+ "sortTabsByTitle": {
+  "message": "Ordenar pestañas: título"
+ },
+ "sortTabsByAddress": {
+  "message": "Ordenar pestañas: dirección"
+ },
+ "sortTabsByAdded": {
+  "message": "Ordenar pestañas: fecha de adición"
+ },
+ "tabsSorted": {
+  "message": "Se ordenaron las pestañas de “$P1$”.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tabsAlreadySorted": {
+  "message": "Las pestañas ya están en este orden."
+ },
+ "settingIncludePinned": {
+  "message": "Incluir las pestañas fijadas al guardar (siguen abiertas)"
+ },
+ "folderBackupTitle": {
+  "message": "Guardar también en una carpeta"
+ },
+ "folderBackupHelp": {
+  "message": "Una vez al día, Raf escribe una copia completa de tu biblioteca en la carpeta que elijas (raf-backup-FECHA.json) y conserva las 14 más recientes. Para restaurar una, usa “$P1$”.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupHelpDownloads": {
+  "message": "Una vez al día, Raf escribe una copia completa de tu biblioteca en la carpeta Raf dentro de Descargas (raf-backup-FECHA.json) y conserva las 14 más recientes. Para restaurar una, usa “$P1$”.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupChoose": {
+  "message": "Elegir carpeta de copias"
+ },
+ "folderBackupAllow": {
+  "message": "Permitir guardar en Descargas"
+ },
+ "folderBackupNow": {
+  "message": "Hacer copia ahora"
+ },
+ "folderBackupStop": {
+  "message": "Detener las copias en carpeta"
+ },
+ "folderBackupFolder": {
+  "message": "Carpeta de copias: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupLast": {
+  "message": "Última copia en carpeta: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupNever": {
+  "message": "Todavía no se ha hecho ninguna copia en carpeta."
+ },
+ "folderBackupStale": {
+  "message": "La última copia en carpeta tiene más de 7 días. Comprueba que la carpeta sigue disponible y pulsa “$P1$”.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupFailed": {
+  "message": "Falló la copia en carpeta: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

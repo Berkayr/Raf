@@ -577,8 +577,23 @@
  "errSplitPick": {
   "message": "Choose the tabs to move to the new group."
  },
+ "errSavedGroupMissing": {
+  "message": "This saved group is no longer available."
+ },
+ "errSavedTabChanged": {
+  "message": "The selected tab changed or is no longer available. Your draft is still here."
+ },
+ "errSavedEditConflict": {
+  "message": "A field you edited changed elsewhere. Your draft is still here. Copy it before closing, then reopen the editor to see the latest value."
+ },
  "errTabMissing": {
   "message": "The tab is no longer in the group; the list was refreshed."
+ },
+ "errMovedTabStillInSource": {
+  "message": "Moved tab is still in the source group."
+ },
+ "errDeleteDataMigration": {
+  "message": "Could not prepare to delete all data: $1"
  },
  "errTabNotFound": {
   "message": "Tab not found."
@@ -601,7 +616,7 @@
   "message": "Export HTML"
  },
  "extDescription": {
-  "message": "Save open tabs to a private library in your browser, find them later and reopen them asleep. No account, no server."
+  "message": "Put your tabs on a shelf: save them in one click, find them in seconds, reopen them asleep. No account, no server, no telemetry."
  },
  "extName": {
   "message": "Raf"
@@ -646,7 +661,10 @@
   "message": "Import"
  },
  "importHelp": {
-  "message": "Choose a Raf, Session Buddy, or Toby JSON export, or a OneTab text file. You can also paste the export, import bookmarks, or import your reading list."
+  "message": "Choose a Raf, Session Buddy, Tab Session Manager, or Toby JSON export, or a OneTab text file. You can also paste the export, import bookmarks, or import your reading list."
+ },
+ "importSkippedTsm": {
+  "message": "Not imported: tab history, favicons, window size and position, session tags."
  },
  "errReleaseImportPermission": {
   "message": "Raf could not release the browser permission for this import."
@@ -780,6 +798,31 @@
  },
  "liveWindow": {
   "message": "Live window"
+ },
+ "switchWindow": {
+  "message": "Switch this window to this group"
+ },
+ "paletteSwitch": {
+  "message": "Switch this window to: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "switchDone": {
+  "message": "Window switched to “$P1$”.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errSwitchSame": {
+  "message": "This window is already linked to that group."
+ },
+ "errSwitchPrivate": {
+  "message": "Private windows cannot be switched."
  },
  "loading": {
   "message": "Loading…"
@@ -1602,6 +1645,9 @@
  "starred": {
   "message": "Starred"
  },
+ "duplicateFilterHelperUpdate": {
+  "message": "Update the Raf helper to use the Duplicate addresses filter."
+ },
  "statDuplicates": {
   "message": "Duplicate addresses"
  },
@@ -2287,6 +2333,9 @@
  "searchOpenTabs": {
   "message": "Search open tabs…"
  },
+ "searchOpenTabsWithNotes": {
+  "message": "Search titles, addresses or notes…"
+ },
  "emptyOpenTabs": {
   "message": "There are no open tabs."
  },
@@ -2341,6 +2390,15 @@
  },
  "supportRaf": {
   "message": "Support Raf"
+ },
+ "openTabsWarningThreshold": {
+  "message": "Open tab warning threshold (0 = off)"
+ },
+ "openTabsTotal": {
+  "message": "Open tabs across all windows ($1)."
+ },
+ "openTabsAboveThreshold": {
+  "message": "Above your threshold of $1."
  },
  "agentTabGroups": {
   "message": "Agent tab groups"
@@ -2483,8 +2541,23 @@
  "aiPlanResult": {
   "message": "$1 closed · $2 grouped · $3 reordered · $4 kept · $5 skipped"
  },
+ "aiTabListNotePrompt": {
+  "message": "To explain why a tab is open, use a note action with tabId, url and reason."
+ },
+ "aiPlanNotesSaved": {
+  "message": "Notes saved: $1"
+ },
+ "aiPlanNoteStorage": {
+  "message": "Raf saves approved notes in this browser profile and shows them when you open the same page address again."
+ },
  "aiPlanSnapshotRequired": {
   "message": "Copy the tab list before reviewing a plan."
+ },
+ "cleanupQuickReview": {
+  "message": "Review exact duplicates and blank tabs"
+ },
+ "cleanupNoCopy": {
+  "message": "No other exact copy is still open"
  },
  "cleanupNewList": {
   "message": "Refresh tab list"
@@ -2509,5 +2582,94 @@
  },
  "cleanupByGroup": {
   "message": "Tab groups"
+ },
+ "sortTabsByTitle": {
+  "message": "Sort tabs: title"
+ },
+ "sortTabsByAddress": {
+  "message": "Sort tabs: address"
+ },
+ "sortTabsByAdded": {
+  "message": "Sort tabs: date added"
+ },
+ "tabsSorted": {
+  "message": "Tabs in “$P1$” were sorted.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tabsAlreadySorted": {
+  "message": "The tabs are already in this order."
+ },
+ "settingIncludePinned": {
+  "message": "Include pinned tabs when saving (they stay open)"
+ },
+ "folderBackupTitle": {
+  "message": "Also save to a folder"
+ },
+ "folderBackupHelp": {
+  "message": "Once a day Raf writes a full copy of your library to the folder you choose (raf-backup-DATE.json) and keeps the latest 14. To restore one, use “$P1$”.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupHelpDownloads": {
+  "message": "Once a day Raf writes a full copy of your library to the Raf folder inside your Downloads folder (raf-backup-DATE.json) and keeps the latest 14. To restore one, use “$P1$”.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupChoose": {
+  "message": "Choose backup folder"
+ },
+ "folderBackupAllow": {
+  "message": "Allow saving to Downloads"
+ },
+ "folderBackupNow": {
+  "message": "Back up now"
+ },
+ "folderBackupStop": {
+  "message": "Stop folder backups"
+ },
+ "folderBackupFolder": {
+  "message": "Backup folder: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupLast": {
+  "message": "Last folder backup: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupNever": {
+  "message": "No folder backup has been made yet."
+ },
+ "folderBackupStale": {
+  "message": "The last folder backup is more than 7 days old. Check that the folder is still available, then press “$P1$”.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupFailed": {
+  "message": "Folder backup failed: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

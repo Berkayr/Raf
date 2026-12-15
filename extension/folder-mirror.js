@@ -453,6 +453,13 @@ function handleStore(mode, action) {
   });
 }
 
+// The independent backup folder is a second handle in the same store; it never takes part in sync.
+export const backupHandle = {
+  get: () => handleStore('readonly', store => store.get('backup-dir')),
+  set: dir => handleStore('readwrite', store => store.put(dir, 'backup-dir')),
+  clear: () => handleStore('readwrite', store => store.delete('backup-dir'))
+};
+
 // Directory handles are kept apart from the library so clearing one never touches the other.
 export const mirrorHandle = {
   get: () => handleStore('readonly', store => store.get('dir')),

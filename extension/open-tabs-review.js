@@ -1,5 +1,5 @@
 import {t,tp,bcp47} from './i18n.js';
-import {cleanupChoices} from './open-tabs.js';
+import {cleanupChoices,quickCleanupIds} from './open-tabs.js';
 import {TAB_GROUP_COLORS} from './plan.js';
 import {showDialog} from './settings-dialog.js';
 
@@ -16,7 +16,8 @@ const reasonKeys = {
   own:'cleanupProtectedOwn', incognito:'cleanupProtectedIncognito', pinned:'cleanupProtectedPinned',
   audible:'cleanupProtectedAudible', active:'cleanupProtectedActive', allowlist:'cleanupProtectedAllowlist',
   gone:'cleanupProtectedGone', changed:'cleanupProtectedChanged', hidden:'cleanupProtectedHidden',
-  unavailable:'cleanupProtectedUnavailable', unsupported:'cleanupProtectedUnsupported'
+  unavailable:'cleanupProtectedUnavailable', unsupported:'cleanupProtectedUnsupported',
+  'no-copy':'cleanupNoCopy'
 };
 const reasonLabel = reason => t(reasonKeys[reason] || 'cleanupActionSkipped');
 
@@ -72,6 +73,7 @@ function drawPreview(root, preview, ai) {
       reviewRow(item,t('aiPlanGroup',item.title,t('color_'+item.color))));
     listSection(root,t('aiPlanOrder'),preview.order,item => reviewRow({...item,ordered:true}));
     listSection(root,t('aiPlanKeep'),preview.keep,item => reviewRow(item));
+    if (preview.note.length) root.append(element('p',t('aiPlanNoteStorage'),'meta'));
     listSection(root,t('aiPlanNote'),preview.note,item => reviewRow(item));
   }
   listSection(root,t('cleanupSkipped'),preview.rejected,rejectedRow);
@@ -81,10 +83,13 @@ export function openTabsReview({message,report,refresh}) {
   const scope = crypto.randomUUID();
   const ask = (type,fields) => message(type,{...fields,scope});
   const toggle = $('openTabsCleanup');
+  const search = $('openTabsSearch');
+  const listFilters = $('openTabsListFilters');
   const cleanupPanel = $('openTabsCleanupPanel');
   const cleanupList = $('openTabsCleanupList');
   const cleanupReview = $('openTabsCleanupReview');
   const cleanupReload = $('openTabsCleanupReload');
+  const quickReview = $('openTabsQuickReview');
   const resultLine = $('openTabsResult');
   const dialog = $('openTabsReviewDialog');
   const paste = $('openTabsAiText');
@@ -95,6 +100,7 @@ export function openTabsReview({message,report,refresh}) {
   const dialogError = dialog.querySelector('.dialog-error');
   const selected = new Set();
   let listing;
+  let quickIds = [];
   let previewId;
   let aiPreview;
   let busy = false;
@@ -111,6 +117,7 @@ export function openTabsReview({message,report,refresh}) {
     }
     cleanupReview.textContent = tp('cleanupReview',selected.size);
     cleanupReview.disabled = !selected.size || busy;
+    quickReview.disabled = !quickIds.length || busy;
   }
 
   function choice(label, tabs) {
@@ -152,7 +159,7 @@ export function openTabsReview({message,report,refresh}) {
 
   function drawCleanup() {
     if (!listing || !toggle.checked) return;
-    const query = $('openTabsSearch').value;
+    const query = search.value;
     const {domains,duplicates,blank} = cleanupChoices(listing.groups,query,bcp47());
     const rows = [];
     if (duplicates.length) {
@@ -171,6 +178,7 @@ export function openTabsReview({message,report,refresh}) {
 
   function resetListing() {
     listing = undefined;
+    quickIds = [];
     selected.clear();
     cleanupList.replaceChildren();
     updateChoices();
@@ -185,6 +193,7 @@ export function openTabsReview({message,report,refresh}) {
       const next = await ask('cleanup-list');
       if (current !== revision) return;
       listing = next;
+      quickIds = quickCleanupIds(next.groups);
       drawCleanup();
     } catch (error) {
       if (current !== revision) return;
@@ -196,6 +205,9 @@ export function openTabsReview({message,report,refresh}) {
   function setMode() {
     cleanupPanel.hidden = !toggle.checked;
     $('openTabsList').hidden = toggle.checked;
+    listFilters.hidden = !available || toggle.checked;
+    search.placeholder = t(toggle.checked ? 'searchOpenTabs' : 'searchOpenTabsWithNotes');
+    search.setAttribute('aria-label',search.placeholder);
     if (toggle.checked) return loadCleanup();
     revision++;
     resetListing();
@@ -208,7 +220,8 @@ export function openTabsReview({message,report,refresh}) {
     paste.hidden = true;
     inspect.hidden = true;
     apply.hidden = false;
-    const actionable = preview.close.length || (ai && (preview.group.length || preview.order.length || preview.keep.length));
+    const actionable = preview.close.length ||
+      (ai && (preview.group.length || preview.order.length || preview.keep.length || preview.note.length));
     apply.disabled = !actionable;
     apply.textContent = t(ai ? 'aiPlanApply' : 'cleanupConfirm');
     const help = $('openTabsReviewHelp');
@@ -239,7 +252,7 @@ export function openTabsReview({message,report,refresh}) {
     if (busy || !available) return;
     busy = true;
     dialogError.textContent = '';
-    cleanupReview.disabled = inspect.disabled = cancel.disabled = true;
+    cleanupReview.disabled = quickReview.disabled = inspect.disabled = cancel.disabled = true;
     try {
       await work();
     } catch (error) {
@@ -275,17 +288,21 @@ export function openTabsReview({message,report,refresh}) {
   });
 
   toggle.addEventListener('change',setMode);
-  $('openTabsSearch').addEventListener('input',drawCleanup);
+  search.addEventListener('input',drawCleanup);
   cleanupReload.addEventListener('click',loadCleanup);
-  cleanupReview.addEventListener('click',() => run(async () => {
-    if (!listing || !selected.size) return;
+  const reviewCleanup = (tabIds, quick = false) => run(async () => {
+    if (!listing || !tabIds.length) return;
     const current = revision;
-    const preview = await ask('cleanup-preview',{listId:listing.listId,tabIds:[...selected]});
-    if (available && toggle.checked && current === revision) showPreview(preview,false,cleanupReview);
-  }));
+    const preview = await ask('cleanup-preview',{listId:listing.listId,tabIds,quick});
+    if (available && toggle.checked && current === revision)
+      showPreview(preview,false,quick ? quickReview : cleanupReview);
+  });
+  cleanupReview.addEventListener('click',() => reviewCleanup([...selected]));
+  quickReview.addEventListener('click',() => reviewCleanup(quickIds,true));
   $('openTabsCopyAi').addEventListener('click',() => run(async () => {
     const tabList = await ask('ai-tab-snapshot');
-    previewCopy(t('aiTabListPrompt',TAB_GROUP_COLORS.join(', ')) + '\n\n' + JSON.stringify(tabList,null,2));
+    const prompt = t('aiTabListPrompt',TAB_GROUP_COLORS.join(', ')) + ' ' + t('aiTabListNotePrompt');
+    previewCopy(prompt + '\n\n' + JSON.stringify(tabList,null,2));
   }));
   $('openTabsPasteAi').addEventListener('click',openPaste);
   inspect.addEventListener('click',() => run(async () => {
@@ -316,11 +333,12 @@ export function openTabsReview({message,report,refresh}) {
     }
     dialog.close();
     if (!available) return;
-    const {closed,skipped,grouped,ordered,kept} = outcome;
+    const {closed,skipped,grouped,ordered,kept,noted} = outcome;
     resultLine.textContent = aiPreview ? t('aiPlanResult',closed,grouped,ordered,kept,skipped)
       : t('cleanupResult',closed,skipped);
+    if (noted) resultLine.textContent += ' · ' + t('aiPlanNotesSaved',noted);
     if (toggle.checked) {
-      if (!aiPreview && (document.activeElement === cleanupReview ||
+      if (!aiPreview && (document.activeElement === cleanupReview || document.activeElement === quickReview ||
         document.activeElement === document.body || dialog.contains(document.activeElement)))
         cleanupReload.focus();
       await loadCleanup();
@@ -333,9 +351,9 @@ export function openTabsReview({message,report,refresh}) {
       if (available === value) return;
       available = value;
       $('openTabsTools').hidden = !value;
-      if (value) return;
-      toggle.checked = false;
+      if (!value) toggle.checked = false;
       setMode();
+      if (value) return;
       resultLine.textContent = '';
       dialog.close();
       $('openTabsCopyDialog').close();

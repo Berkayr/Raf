@@ -6,7 +6,8 @@ export const STATUS_NOTIFICATION_ID = 'raf-status';
 // Exclude browser internal pages and extension pages, including Raf itself.
 // Both Chromium and Firefox internal URL schemes are covered.
 export const internal = url => !url || /^(?:brave|chrome|chrome-extension|about|devtools|moz-extension|resource|view-source):/i.test(url);
-export const eligible = tab => !tab.incognito && !tab.pinned && !internal(tab.url);
+// `includePinned` is an options object, not a boolean, because callers pass `eligible` straight to Array#filter.
+export const eligible = (tab, options) => !tab.incognito && (options?.includePinned === true || !tab.pinned) && !internal(tab.url);
 export function tabsToDiscard(tabs, windowId) {
   return tabs.filter(tab => !tab.incognito && tab.windowId === windowId && !tab.active && !tab.pinned &&
     !tab.audible && !tab.discarded);
@@ -332,12 +333,12 @@ export function cleanUrl(address, enabled = false) {
   return url.href === address ? {url: address} : {url: url.href, original_url: address};
 }
 
-// A tab that moved to another address after it was saved must stay open.
+// Recheck save eligibility because a tab can be pinned after the initial snapshot.
 export async function closableTabs(tabs, get) {
   const current = await Promise.all(tabs.map(tab => get(tab.id).catch(() => null)));
   return tabs.filter((tab, index) => {
     const now = current[index];
-    return now && now.url === tab.url && (!now.pendingUrl || now.pendingUrl === tab.url);
+    return now && eligible(now) && now.url === tab.url && (!now.pendingUrl || now.pendingUrl === tab.url);
   });
 }
 
@@ -368,7 +369,7 @@ export async function saveWindows(windows, write, close, options = {}) {
   for (const [index, window] of windows.entries()) {
     if (window.incognito) continue;
     const tabs = (window.tabs || []).filter(tab => {
-      if (!eligible(tab)) { skipped++; return false; }
+      if (!eligible(tab, options)) { skipped++; return false; }
       const excluded = options.excludedDomains?.some(domain => {
         try { const host = new URL(tab.url).hostname; return host === domain || host.endsWith('.' + domain); }
         catch { return false; }
@@ -386,14 +387,16 @@ export async function saveWindows(windows, write, close, options = {}) {
           const url=new URL(address.url);url.searchParams.set('t',String(Math.floor(youtubeSeconds))+'s');
           address.url=url.href;
         }
-        return {title:tab.title||tab.url,...address,pinned:false,source_window:index,...meta};
+        // Pinned tabs are only recorded as pinned when the user opted in; otherwise they never get here.
+        return {title:tab.title||tab.url,...address,pinned:options.includePinned===true&&tab.pinned===true,source_window:index,...meta};
       })),
       // Automatic names are identified independently of their translated display text.
       fields: {system: options.system || null, ...(!options.name || options.autoNamed ? {name_source: 'automatic'} : {})}
     };
     const saved = await write(payload);
     if (!saved?.id || !saved?.summary) throw Error(t('errNotVerified'));
-    closings.push(tabs);
+    // Pinned tabs are saved but stay open.
+    closings.push(tabs.filter(tab => !tab.pinned));
     groups.push(saved);
   }
   if (closings.length && options.prepare) await options.prepare(groups);

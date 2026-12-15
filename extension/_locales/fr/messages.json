@@ -577,8 +577,23 @@
  "errSplitPick": {
   "message": "Choisissez les onglets à déplacer dans le nouveau groupe."
  },
+ "errSavedGroupMissing": {
+  "message": "Ce groupe enregistré n’est plus disponible."
+ },
+ "errSavedTabChanged": {
+  "message": "L’onglet sélectionné a changé ou n’est plus disponible. Votre brouillon est toujours ici."
+ },
+ "errSavedEditConflict": {
+  "message": "Un champ que vous avez modifié a changé ailleurs. Votre brouillon est toujours ici. Copiez-le avant de fermer, puis rouvrez l’éditeur pour voir la valeur la plus récente."
+ },
  "errTabMissing": {
   "message": "L’onglet n’est plus dans le groupe ; la liste a été actualisée."
+ },
+ "errMovedTabStillInSource": {
+  "message": "L’onglet déplacé se trouve toujours dans le groupe source."
+ },
+ "errDeleteDataMigration": {
+  "message": "Impossible de préparer la suppression de toutes les données : $1"
  },
  "errTabNotFound": {
   "message": "Onglet introuvable."
@@ -646,7 +661,10 @@
   "message": "Importer"
  },
  "importHelp": {
-  "message": "Choisissez un export JSON de Raf, Session Buddy ou Toby, ou un fichier texte OneTab. Vous pouvez aussi coller l’export ou importer vos favoris ou votre liste de lecture."
+  "message": "Choisissez un export JSON de Raf, Session Buddy, Tab Session Manager ou Toby, ou un fichier texte OneTab. Vous pouvez aussi coller l’export ou importer vos favoris ou votre liste de lecture."
+ },
+ "importSkippedTsm": {
+  "message": "Non importés : historique des onglets, favicons, taille et position des fenêtres, étiquettes de session."
  },
  "errReleaseImportPermission": {
   "message": "Raf n’a pas pu retirer l’autorisation du navigateur pour cet import."
@@ -780,6 +798,31 @@
  },
  "liveWindow": {
   "message": "Fenêtre en direct"
+ },
+ "switchWindow": {
+  "message": "Basculer cette fenêtre vers ce groupe"
+ },
+ "paletteSwitch": {
+  "message": "Basculer cette fenêtre vers : $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "switchDone": {
+  "message": "Fenêtre basculée vers « $P1$ ».",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "errSwitchSame": {
+  "message": "Cette fenêtre est déjà liée à ce groupe."
+ },
+ "errSwitchPrivate": {
+  "message": "Les fenêtres privées ne peuvent pas être basculées."
  },
  "loading": {
   "message": "Chargement…"
@@ -1602,6 +1645,9 @@
  "starred": {
   "message": "Favoris"
  },
+ "duplicateFilterHelperUpdate": {
+  "message": "Mettez à jour l’assistant Raf pour utiliser le filtre des adresses en double."
+ },
  "statDuplicates": {
   "message": "Adresses en double"
  },
@@ -2287,6 +2333,9 @@
  "searchOpenTabs": {
   "message": "Rechercher dans les onglets ouverts…"
  },
+ "searchOpenTabsWithNotes": {
+  "message": "Rechercher des titres, des adresses ou des notes…"
+ },
  "emptyOpenTabs": {
   "message": "Aucun onglet ouvert."
  },
@@ -2341,6 +2390,15 @@
  },
  "supportRaf": {
   "message": "Soutenir Raf"
+ },
+ "openTabsWarningThreshold": {
+  "message": "Seuil d’alerte pour les onglets ouverts (0 = désactivé)"
+ },
+ "openTabsTotal": {
+  "message": "Onglets ouverts dans toutes les fenêtres ($1)."
+ },
+ "openTabsAboveThreshold": {
+  "message": "Votre seuil de $1 onglets est dépassé."
  },
  "agentTabGroups": {
   "message": "Groupes d’onglets des agents"
@@ -2483,8 +2541,23 @@
  "aiPlanResult": {
   "message": "$1 fermés · $2 regroupés · $3 réordonnés · $4 conservés · $5 ignorés"
  },
+ "aiTabListNotePrompt": {
+  "message": "Pour expliquer pourquoi un onglet est ouvert, utilise une action note avec tabId, url et reason."
+ },
+ "aiPlanNotesSaved": {
+  "message": "Notes enregistrées : $1"
+ },
+ "aiPlanNoteStorage": {
+  "message": "Raf conserve les notes approuvées dans ce profil de navigateur et les affiche quand vous ouvrez à nouveau la même adresse."
+ },
  "aiPlanSnapshotRequired": {
   "message": "Copiez la liste des onglets avant d’examiner un plan."
+ },
+ "cleanupQuickReview": {
+  "message": "Vérifier les doublons exacts et les onglets vides"
+ },
+ "cleanupNoCopy": {
+  "message": "Il ne reste aucune autre copie exacte ouverte"
  },
  "cleanupNewList": {
   "message": "Actualiser la liste des onglets"
@@ -2509,5 +2582,94 @@
  },
  "cleanupByGroup": {
   "message": "Groupes d’onglets"
+ },
+ "sortTabsByTitle": {
+  "message": "Trier les onglets : titre"
+ },
+ "sortTabsByAddress": {
+  "message": "Trier les onglets : adresse"
+ },
+ "sortTabsByAdded": {
+  "message": "Trier les onglets : date d'ajout"
+ },
+ "tabsSorted": {
+  "message": "Les onglets de « $P1$ » ont été triés.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "tabsAlreadySorted": {
+  "message": "Les onglets sont déjà dans cet ordre."
+ },
+ "settingIncludePinned": {
+  "message": "Inclure les onglets épinglés lors de l’enregistrement (ils restent ouverts)"
+ },
+ "folderBackupTitle": {
+  "message": "Enregistrer aussi dans un dossier"
+ },
+ "folderBackupHelp": {
+  "message": "Une fois par jour, Raf écrit une copie complète de votre bibliothèque dans le dossier choisi (raf-backup-DATE.json) et conserve les 14 plus récentes. Pour en restaurer une, utilisez « $P1$ ».",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupHelpDownloads": {
+  "message": "Une fois par jour, Raf écrit une copie complète de votre bibliothèque dans le dossier Raf de votre dossier Téléchargements (raf-backup-DATE.json) et conserve les 14 plus récentes. Pour en restaurer une, utilisez « $P1$ ».",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupChoose": {
+  "message": "Choisir le dossier de sauvegarde"
+ },
+ "folderBackupAllow": {
+  "message": "Autoriser l’enregistrement dans Téléchargements"
+ },
+ "folderBackupNow": {
+  "message": "Sauvegarder maintenant"
+ },
+ "folderBackupStop": {
+  "message": "Arrêter les sauvegardes dans le dossier"
+ },
+ "folderBackupFolder": {
+  "message": "Dossier de sauvegarde : $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupLast": {
+  "message": "Dernière sauvegarde dans le dossier : $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupNever": {
+  "message": "Aucune sauvegarde dans le dossier n’a encore été faite."
+ },
+ "folderBackupStale": {
+  "message": "La dernière sauvegarde dans le dossier date de plus de 7 jours. Vérifiez que le dossier est toujours disponible, puis appuyez sur « $P1$ ».",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "folderBackupFailed": {
+  "message": "Échec de la sauvegarde dans le dossier : $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

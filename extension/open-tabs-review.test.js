@@ -7,6 +7,7 @@ import {t} from './i18n.js';
 class Node extends EventTarget {
   children = [];
   value = '';
+  checked = false;
   constructor(tag) { super(); this.tag = tag; }
   append(...nodes) { this.children.push(...nodes); }
   replaceChildren(...nodes) { this.children = nodes; }
@@ -16,6 +17,7 @@ class Node extends EventTarget {
     ]);
   }
   querySelector() { return this.error ??= new Node('div'); }
+  setAttribute(name,value) { this[name] = value; }
   showModal() { this.open = true; }
   close() { if (this.open) this.dispatchEvent(new Event('close')); this.open = false; }
   contains(node) { return this.children.includes(node); }
@@ -58,6 +60,29 @@ function setup(test, responses, clipboard = {}) {
 const tab = {id:1, title:'Article', url:'https://example.test/a'};
 const pinned = {id:2, title:'Reference', url:'https://example.test/b', protectionReason:'pinned'};
 
+test('the notes and agent filters are available in the regular list and hide during cleanup', async test => {
+  const {get,ui,errors} = setup(test,{
+    'cleanup-list': {groups:{blank:[],duplicates:[],domains:[]}}
+  });
+  assert.equal(get('ListFilters').hidden,false);
+  assert.equal(get('Search').placeholder,t('searchOpenTabsWithNotes'));
+  get('WithNotes').checked = true;
+  get('AgentOnly').checked = true;
+  get('Cleanup').checked = true;
+  get('Cleanup').dispatchEvent(new Event('change'));
+  await settle();
+  assert.equal(get('ListFilters').hidden,true);
+  assert.equal(get('Search')['aria-label'],t('searchOpenTabs'));
+  get('Cleanup').checked = false;
+  get('Cleanup').dispatchEvent(new Event('change'));
+  assert.equal(get('ListFilters').hidden,false);
+  assert.equal(get('WithNotes').checked,true);
+  assert.equal(get('AgentOnly').checked,true);
+  ui.setAvailable(false);
+  assert.equal(get('ListFilters').hidden,true);
+  assert.deepEqual(errors,[]);
+});
+
 test('cleanup reviews the selected group, shows protected tabs and waits for confirmation', async test => {
   const {get,requests,errors} = setup(test,{
     'cleanup-list': {listId:'list-1',groups:{
@@ -94,7 +119,38 @@ test('cleanup reviews the selected group, shows protected tabs and waits for con
   assert.deepEqual(errors,[]);
 });
 
-test('AI copy previews redacted tabs from the selected window before writing the clipboard', async test => {
+test('quick cleanup opens a preview across the tab list without changing manual selections', async test => {
+  const extra = {...tab,id:3};
+  const blank = {id:4,url:'about:blank'};
+  const {get,requests,errors} = setup(test,{
+    'cleanup-list': {listId:'list-1',groups:{
+      blank:[blank],duplicates:[{key:tab.url,keep:tab,extras:[extra]}],
+      domains:[{domain:'example.test',tabs:[tab,extra,pinned]}]
+    }},
+    'cleanup-preview': {previewId:'preview-1',close:[{tab:extra},{tab:blank}],rejected:[]}
+  });
+  assert.equal(get('QuickReview').disabled,true);
+  get('Cleanup').checked = true;
+  get('Cleanup').dispatchEvent(new Event('change'));
+  await settle();
+  get('Search').value = 'Reference';
+  get('Search').dispatchEvent(new Event('input'));
+  const [,reference] = get('CleanupList').querySelectorAll('input');
+  reference.checked = true;
+  reference.dispatchEvent(new Event('change'));
+  get('QuickReview').click();
+  await settle();
+  assert.deepEqual(requests.map(([type]) => type),['cleanup-list','cleanup-preview']);
+  assert.deepEqual(requests[1][1].tabIds,[4,3]);
+  assert.equal(requests[1][1].quick,true);
+  assert.match(get('ReviewBody').text,/about:blank/);
+  assert.equal(get('ReviewApply').disabled,false);
+  get('ReviewCancel').click();
+  assert.equal(reference.checked,true);
+  assert.deepEqual(errors,[]);
+});
+
+test('AI context copies only redacted tabs in the selected window and falls back to selected text', async test => {
   const snapshot = {schema:'sekme-snapshot/1',tabs:[
     {tabId:1,windowId:5,title:'Visible'},
     {tabId:2,windowId:5,title:'Filtered'},
@@ -119,6 +175,7 @@ test('AI copy previews redacted tabs from the selected window before writing the
   assert.ok(get('ManualCopy').value.includes('sekme-snapshot/1'));
   assert.ok(get('ManualCopy').value.includes('"source": "AI"'));
   assert.ok(get('ManualCopy').value.includes('grey, blue'));
+  assert.ok(get('ManualCopy').value.includes(t('aiTabListNotePrompt')));
   assert.deepEqual(errors,[]);
 });
 
@@ -145,5 +202,26 @@ test('pasting AI text only requests a preview and displays annotations before ap
   assert.deepEqual(requests.map(([type]) => type),['ai-plan-preview','apply-tab-preview']);
   assert.equal(requests[1][1].previewId,'preview-ai');
   assert.equal(get('Result').textContent,t('aiPlanResult',0,0,0,1,0));
+  assert.deepEqual(errors,[]);
+});
+
+test('a note-only plan can be confirmed and reports the saved note', async test => {
+  const {get,requests,errors} = setup(test,{
+    'ai-plan-preview': {
+      previewId:'note-only',close:[],group:[],order:[],keep:[],
+      note:[{tab,reason:'Finish this article'}],rejected:[]
+    },
+    'apply-tab-preview': {closed:0,grouped:0,ordered:0,kept:0,skipped:0,noted:1}
+  });
+  get('PasteAi').click();
+  get('InspectPlan').click();
+  await settle();
+  assert.equal(get('ReviewApply').disabled,false);
+  assert.match(get('ReviewBody').text,/Finish this article/);
+  assert.ok(get('ReviewBody').text.includes(t('aiPlanNoteStorage')));
+  get('ReviewApply').click();
+  await settle();
+  assert.equal(requests[1][1].previewId,'note-only');
+  assert.ok(get('Result').textContent.includes(t('aiPlanNotesSaved',1)));
   assert.deepEqual(errors,[]);
 });

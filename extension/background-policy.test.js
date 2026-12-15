@@ -8,13 +8,13 @@ const event=()=>({listener:null,addListener(listener){this.listener=listener;}})
 function backgroundApi(handleNative = () => undefined){
   const opened=[], queries=[], posts=[], notices=[], notifications=[];
   const data={settingsSchema:'raf/v2'};
-  const events={installed:event(),message:event(),alarm:event(),action:event(),created:event(),updated:event()};
+  const events={installed:event(),startup:event(),message:event(),alarm:event(),action:event(),created:event(),updated:event()};
   let granted=false;
   let windowOpen=true;
   let windowClosed;
   const storage={async get(){return {...data};},async set(patch){Object.assign(data,patch);}};
   const runtime={id:'raf',getURL:path=>'chrome-extension://raf/'+path,onInstalled:events.installed,
-    onMessage:events.message,onStartup:event(),sendMessage:async value=>{notices.push(value);},
+    onMessage:events.message,onStartup:events.startup,sendMessage:async value=>{notices.push(value);},
     connectNative(){
       const port={onMessage:event(),onDisconnect:event(),disconnect(){}};
       port.postMessage=request=>{
@@ -54,6 +54,42 @@ function backgroundApi(handleNative = () => undefined){
     setWindowOpen(open){windowOpen=open;},waitForClose:()=>windowClosed};
 }
 
+test('startup restores future group and tab reminders without duplicating an existing alarm', async t=>{
+  const when=Date.now()+86400000, future=new Date(when).toISOString();
+  const past=new Date(0).toISOString();
+  const documents={
+    a:{fields:{snooze_until:future},tabs:[{id:'tab',snooze_until:future},{id:'old',snooze_until:past}]},
+    b:{fields:{snooze_until:future},tabs:[{id:'invalid',snooze_until:'invalid'}]}
+  };
+  const mock=backgroundApi(request=>{
+    if(request.op==='list')return request.page===0 ? {groups:[{id:'a'}],next_page:1} :
+      {groups:[{id:'b'}],next_page:null};
+    if(request.op==='read')return documents[request.id];
+  });
+  mock.data.storageMode='helper';
+  const alarms=new Map([['reminder:a:all',{name:'reminder:a:all',scheduledTime:when}]]);
+  const created=[];
+  mock.api.alarms.getAll=async()=>[...alarms.values()];
+  mock.api.alarms.create=async(name,options)=>{
+    created.push([name,options]);
+    alarms.set(name,{name,scheduledTime:options.when});
+  };
+  globalThis.chrome=mock.api;
+  t.after(()=>{delete globalThis.chrome;});
+  await import('./background.js?startup-reminders');
+  await mock.events.startup.listener();
+  assert.deepEqual(mock.posts,[]);
+  assert.deepEqual([...alarms.keys()].filter(name=>name.startsWith('reminder:')),['reminder:a:all']);
+  mock.grant();
+  await mock.events.startup.listener();
+  await mock.events.startup.listener();
+  assert.deepEqual(created.filter(([name])=>name.startsWith('reminder:')),[
+    ['reminder:a:tab',{when}],['reminder:b:all',{when}]
+  ]);
+  assert.deepEqual(mock.notifications,[]);
+  assert.equal(mock.posts.some(({op})=>op==='edit'),false);
+});
+
 test('dispatcher blocks tab reads before consent, protects sender, and tracks only normal windows after consent', async()=>{
   const mock=backgroundApi();
   const fetch=globalThis.fetch;
@@ -63,6 +99,7 @@ test('dispatcher blocks tab reads before consent, protects sender, and tracks on
     return new Response(english);
   };
   globalThis.chrome=mock.api;
+  Object.assign((await import('./platform.js')).api,mock.api);
   try{
     await import('./background.js');
     const {events,opened,queries,posts,sender,send}=mock;
@@ -78,7 +115,7 @@ test('dispatcher blocks tab reads before consent, protects sender, and tracks on
     await send({type:'save-window',windowId:1});
     assert.equal((await send({type:'list-open-tabs'})).result,null);
     assert.equal((await send({type:'focus-open-tab',tabId:1})).ok,false);
-    assert.equal((await send({type:'close-open-tab',tabId:1})).ok,false);
+    assert.equal((await send({type:'close-open-tab',tabId:1,url:'https://fixture.test'})).ok,false);
     assert.equal((await send({type:'close-agent-tabs',tabIds:[1]})).ok,false);
     assert.deepEqual(queries,[]);
     assert.deepEqual(posts,[]);
@@ -198,9 +235,17 @@ async function checkOpenTabs({api,send}) {
     assert.deepEqual(sameWindow.flatMap(window=>window.tabs.map(tab=>tab.duplicate)),[false,false]);
     assert.deepEqual(filterOpenTabs(result,'absent','en'),[]);
     assert.equal((await send({type:'focus-open-tab',tabId:30})).ok,true);
-    assert.equal((await send({type:'close-open-tab',tabId:10})).ok,true);
+    const listedTab=result[0].tabs[0];
+    const close={type:'close-open-tab',tabId:listedTab.id,url:listedTab.url,pendingUrl:listedTab.pendingUrl};
+    tabs[0].pendingUrl='https://fixture.test/loading';
+    assert.deepEqual(await send(close),{ok:false,error:'Tab address changed'});
+    delete tabs[0].pendingUrl;
+    tabs[0].url='https://fixture.test/navigated';
+    assert.deepEqual(await send(close),{ok:false,error:'Tab address changed'});
+    tabs[0].url=listedTab.url;
+    assert.equal((await send(close)).ok,true);
     assert.equal((await send({type:'focus-open-tab',tabId:40})).ok,false);
-    assert.equal((await send({type:'close-open-tab',tabId:50})).ok,false);
+    assert.equal((await send({...close,tabId:50})).ok,false);
     assert.deepEqual(calls,[['window',3,{focused:true}],['tab',30,{active:true}],['remove',10]]);
   } finally {
     Object.assign(api.windows,originalWindows);
@@ -258,10 +303,45 @@ test('a removed tab reminder leaves the group reminder intact', async t => {
   Object.assign((await import('./platform.js')).api,mock.api);
   t.after(()=>{delete globalThis.chrome;});
   await import('./background.js?reminder');
-  await mock.events.alarm.listener({name:'reminder:g:removed'});
+  await mock.events.alarm.listener({name:'reminder:g:removed',scheduledTime:Date.parse(due)});
   assert.deepEqual(mock.notifications,[]);
   assert.equal(doc.fields.snooze_until,due);
-  await mock.events.alarm.listener({name:'reminder:g:all'});
+  await mock.events.alarm.listener({name:'reminder:g:all',scheduledTime:Date.parse(due)});
   assert.equal(mock.notifications.length,1);
   assert.equal(doc.fields.snooze_until,null);
+});
+
+test('an earlier Snooze alarm preserves the updated group or tab reminder', async t => {
+  const due='2026-12-01T10:00:00.000Z';
+  const doc={fields:{name:'Group',revision:1,snooze_until:due},
+    tabs:[{id:'tab',title:'Saved tab',url:'https://fixture.test/',snooze_until:due}],summary:'current'};
+  const mock=backgroundApi(request=>{
+    if(request.op==='read')return doc;
+    if(request.op==='edit'){
+      Object.assign(doc.fields,request.fields);
+      if(request.tabs)doc.tabs=request.tabs;
+      return {};
+    }
+  });
+  mock.grant();
+  mock.data.storageMode='helper';
+  globalThis.chrome=mock.api;
+  Object.assign((await import('./platform.js')).api,mock.api);
+  t.after(()=>{delete globalThis.chrome;});
+  await import('./background.js?rescheduled-reminder');
+
+  const scheduledTime=Date.parse(due);
+  const alarms=['reminder:g:all','reminder:g:tab'];
+  for(const name of alarms)await mock.events.alarm.listener({name,scheduledTime:scheduledTime-3600000});
+  assert.deepEqual(mock.notifications,[]);
+  assert.equal(doc.fields.snooze_until,due);
+  assert.equal(doc.tabs[0].snooze_until,due);
+
+  for(const name of alarms)await mock.events.alarm.listener({name,scheduledTime});
+  assert.equal(mock.notifications.length,2);
+  assert.equal(doc.fields.snooze_until,null);
+  assert.equal(doc.tabs[0].snooze_until,null);
+
+  await mock.events.alarm.listener({name:alarms[0],scheduledTime});
+  assert.equal(mock.notifications.length,2);
 });

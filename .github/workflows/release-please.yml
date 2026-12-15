@@ -3,17 +3,152 @@ name: Release Please
 on:
   push:
     branches: [main]
+  # Re-sends an existing release to chosen stores, e.g. after one store refused it.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to upload, e.g. raf-v0.4.0 (main for amo-text)
+        required: true
+      stores:
+        description: Comma-separated stores (chrome, firefox, edge; amo-text sends only the Firefox listing text)
+        required: true
+        default: chrome,firefox,edge
 
 permissions: read-all
 
 jobs:
   release-please:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
       contents: write
       pull-requests: write
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
     steps:
-      - uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+      - id: release
+        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
         with:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+
+  assets:
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/release-assets.yml
+    with:
+      tag: ${{ needs.release-please.outputs.tag_name }}
+
+  # Uploads the released version to each store whose credentials are configured.
+  # A store without credentials is skipped, so the release itself never depends on it.
+  stores:
+    needs: release-please
+    if: ${{ !cancelled() && (needs.release-please.outputs.release_created == 'true' || github.event_name == 'workflow_dispatch') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      CWS_EXTENSION_ID: ebaomeoikfoobbmoehibkippljgjieni
+      CWS_PUBLISHER_ID: 8d1aba93-3bce-4f10-a2f0-6149533a7f95
+      CWS_CLIENT_ID: ${{ secrets.CWS_CLIENT_ID }}
+      CWS_CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET }}
+      CWS_REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
+      AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+      AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+      EDGE_PRODUCT_ID: ${{ vars.EDGE_PRODUCT_ID }}
+      EDGE_CLIENT_ID: ${{ secrets.EDGE_CLIENT_ID }}
+      EDGE_API_KEY: ${{ secrets.EDGE_API_KEY }}
+      TAG: ${{ needs.release-please.outputs.tag_name || inputs.tag }}
+      STORES: ${{ github.event_name == 'workflow_dispatch' && inputs.stores || 'chrome,firefox,edge' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.TAG }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+      - name: Tests
+        run: |
+          python -m unittest discover -s tests -t .
+          cd extension && npm test
+      - name: Build store packages
+        run: |
+          python tools/package.py
+          echo "VERSION=$(cat version.txt)" >> "$GITHUB_ENV"
+
+      # Each store runs even if an earlier one failed; the last step fails the job if any did.
+      - name: Chrome Web Store
+        id: chrome
+        if: env.CWS_REFRESH_TOKEN != '' && contains(env.STORES, 'chrome')
+        continue-on-error: true
+        env:
+          CLIENT_ID: ${{ env.CWS_CLIENT_ID }}
+          CLIENT_SECRET: ${{ env.CWS_CLIENT_SECRET }}
+          REFRESH_TOKEN: ${{ env.CWS_REFRESH_TOKEN }}
+          PUBLISHER_ID: ${{ env.CWS_PUBLISHER_ID }}
+          EXTENSION_ID: ${{ env.CWS_EXTENSION_ID }}
+        run: npx --yes chrome-webstore-upload-cli@4.0.2 --source "dist/raf-chrome-$VERSION.zip"
+
+      - name: Firefox Add-ons
+        id: firefox
+        if: env.AMO_JWT_SECRET != '' && contains(env.STORES, 'firefox')
+        continue-on-error: true
+        env:
+          WEB_EXT_API_KEY: ${{ env.AMO_JWT_ISSUER }}
+          WEB_EXT_API_SECRET: ${{ env.AMO_JWT_SECRET }}
+        run: |
+          mkdir -p build/firefox
+          unzip -q "dist/raf-firefox-$VERSION.zip" -d build/firefox
+          npx --yes web-ext@10.8.0 sign --source-dir build/firefox --artifacts-dir build/web-ext \
+            --channel listed --approval-timeout 0
+
+      - name: Firefox Add-ons listing text
+        if: env.AMO_JWT_SECRET != '' && (contains(env.STORES, 'amo-text') || (contains(env.STORES, 'firefox') && steps.firefox.outcome == 'success'))
+        # Store page text comes from docs/store/listing/<locale>/. A text failure must not block the other stores.
+        continue-on-error: true
+        run: node scripts/amo-listing.mjs --apply
+
+      - name: Microsoft Edge Add-ons
+        id: edge
+        if: env.EDGE_API_KEY != '' && env.EDGE_PRODUCT_ID != '' && contains(env.STORES, 'edge')
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          api="https://api.addons.microsoftedge.microsoft.com/v1/products/$EDGE_PRODUCT_ID/submissions"
+          auth=(-H "Authorization: ApiKey $EDGE_API_KEY" -H "X-ClientID: $EDGE_CLIENT_ID")
+          operation() {  # prints the operation id from the Location header of a 202 response
+            curl -sS --fail-with-body -D - -o /dev/null "$@" | tr -d '\r' \
+              | awk 'tolower($1)=="location:"{print $2}' | xargs basename
+          }
+          wait_for() {  # polls an operation until it leaves InProgress; fails unless it succeeded
+            for _ in $(seq 60); do
+              body=$(curl -sS --fail-with-body "${auth[@]}" "$1")
+              status=$(jq -r .status <<<"$body")
+              [ "$status" != "InProgress" ] && break
+              sleep 10
+            done
+            echo "$body"
+            [ "$status" = "Succeeded" ]
+          }
+          id=$(operation -X POST "${auth[@]}" -H 'Content-Type: application/zip' \
+            --data-binary "@dist/raf-chrome-$VERSION.zip" "$api/draft/package")
+          wait_for "$api/draft/package/operations/$id"
+          id=$(operation -X POST "${auth[@]}" -H 'Content-Type: application/json' \
+            -d "{\"notes\":\"Raf $VERSION. Changes: https://github.com/${GITHUB_REPOSITORY}/blob/main/CHANGELOG.md\"}" "$api")
+          wait_for "$api/operations/$id"
+
+      - name: Store results
+        env:
+          CHROME: ${{ steps.chrome.outcome }}
+          FIREFOX: ${{ steps.firefox.outcome }}
+          EDGE: ${{ steps.edge.outcome }}
+        run: |
+          echo "chrome=$CHROME firefox=$FIREFOX edge=$EDGE"
+          ! grep -qw failure <<<"$CHROME $FIREFOX $EDGE"
