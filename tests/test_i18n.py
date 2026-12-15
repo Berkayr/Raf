@@ -118,7 +118,7 @@ class ExtensionCatalogTests(unittest.TestCase):
                 continue
             if PLURAL.sub('', key) not in literals:
                 unused.add(key)
-        known = {'agentTabs', 'importOneTab', 'importFromOneTab', 'noticeWelcome',
+        known = {'importOneTab', 'importFromOneTab', 'noticeWelcome',
                  'readingListUnsupported'}
         self.assertEqual(unused, known)
 
