@@ -2662,5 +2662,29 @@
     "content": "$1"
    }
   }
+ },
+ "openReceiptNew": {
+  "message": "nowe: $1"
+ },
+ "openReceiptExisting": {
+  "message": "już otwarte: $1"
+ },
+ "openReceiptSkipped": {
+  "message": "pominięte: $1"
+ },
+ "openReceiptUnconfirmed": {
+  "message": "niepotwierdzone: $1"
+ },
+ "openReceiptUntried": {
+  "message": "niepróbowane: $1"
+ },
+ "openReceiptWriteFailed": {
+  "message": "Karty zostały otwarte; Raf nie mógł zaktualizować biblioteki."
+ },
+ "showInRaf": {
+  "message": "Pokaż w Raf"
+ },
+ "openReceiptGone": {
+  "message": "Tych wierszy nie ma już w bibliotece."
  }
 }

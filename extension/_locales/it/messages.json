@@ -2662,5 +2662,29 @@
     "content": "$1"
    }
   }
+ },
+ "openReceiptNew": {
+  "message": "$1 nuove"
+ },
+ "openReceiptExisting": {
+  "message": "$1 già aperte"
+ },
+ "openReceiptSkipped": {
+  "message": "$1 saltate"
+ },
+ "openReceiptUnconfirmed": {
+  "message": "$1 non confermate"
+ },
+ "openReceiptUntried": {
+  "message": "$1 non tentate"
+ },
+ "openReceiptWriteFailed": {
+  "message": "Le schede sono state aperte; Raf non è riuscito ad aggiornare la libreria."
+ },
+ "showInRaf": {
+  "message": "Mostra in Raf"
+ },
+ "openReceiptGone": {
+  "message": "Queste righe non sono più nella libreria."
  }
 }

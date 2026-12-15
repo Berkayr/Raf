@@ -2662,5 +2662,29 @@
     "content": "$1"
    }
   }
+ },
+ "openReceiptNew": {
+  "message": "$1 nieuw"
+ },
+ "openReceiptExisting": {
+  "message": "$1 al open"
+ },
+ "openReceiptSkipped": {
+  "message": "$1 overgeslagen"
+ },
+ "openReceiptUnconfirmed": {
+  "message": "$1 niet bevestigd"
+ },
+ "openReceiptUntried": {
+  "message": "$1 niet geprobeerd"
+ },
+ "openReceiptWriteFailed": {
+  "message": "Tabbladen zijn geopend; Raf kon de bibliotheek niet bijwerken."
+ },
+ "showInRaf": {
+  "message": "Tonen in Raf"
+ },
+ "openReceiptGone": {
+  "message": "Die rijen staan niet meer in de bibliotheek."
  }
 }

@@ -2662,5 +2662,29 @@
     "content": "$1"
    }
   }
+ },
+ "openReceiptNew": {
+  "message": "$1 novas"
+ },
+ "openReceiptExisting": {
+  "message": "$1 já abertas"
+ },
+ "openReceiptSkipped": {
+  "message": "$1 ignoradas"
+ },
+ "openReceiptUnconfirmed": {
+  "message": "$1 não confirmadas"
+ },
+ "openReceiptUntried": {
+  "message": "$1 não tentadas"
+ },
+ "openReceiptWriteFailed": {
+  "message": "As abas foram abertas; o Raf não conseguiu atualizar a biblioteca."
+ },
+ "showInRaf": {
+  "message": "Mostrar no Raf"
+ },
+ "openReceiptGone": {
+  "message": "Essas linhas não estão mais na biblioteca."
  }
 }

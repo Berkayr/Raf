@@ -2662,5 +2662,29 @@
     "content": "$1"
    }
   }
+ },
+ "openReceiptNew": {
+  "message": "$1 new"
+ },
+ "openReceiptExisting": {
+  "message": "$1 already open"
+ },
+ "openReceiptSkipped": {
+  "message": "$1 skipped"
+ },
+ "openReceiptUnconfirmed": {
+  "message": "$1 could not be confirmed"
+ },
+ "openReceiptUntried": {
+  "message": "$1 not tried"
+ },
+ "openReceiptWriteFailed": {
+  "message": "Tabs opened; Raf could not update the library."
+ },
+ "showInRaf": {
+  "message": "Show in Raf"
+ },
+ "openReceiptGone": {
+  "message": "Those rows are no longer in the library."
  }
 }

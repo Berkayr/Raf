@@ -2662,5 +2662,29 @@
     "content": "$1"
    }
   }
+ },
+ "openReceiptNew": {
+  "message": "$1 yeni"
+ },
+ "openReceiptExisting": {
+  "message": "$1 zaten açıktı"
+ },
+ "openReceiptSkipped": {
+  "message": "$1 atlandı"
+ },
+ "openReceiptUnconfirmed": {
+  "message": "$1 açıldığı doğrulanamadı"
+ },
+ "openReceiptUntried": {
+  "message": "$1 denenmedi"
+ },
+ "openReceiptWriteFailed": {
+  "message": "Sekmeler açıldı; Raf kütüphaneyi güncelleyemedi."
+ },
+ "showInRaf": {
+  "message": "Rafta göster"
+ },
+ "openReceiptGone": {
+  "message": "Bu satırlar artık kütüphanede yok."
  }
 }

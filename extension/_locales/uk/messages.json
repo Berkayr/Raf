@@ -2662,5 +2662,29 @@
     "content": "$1"
    }
   }
+ },
+ "openReceiptNew": {
+  "message": "нових: $1"
+ },
+ "openReceiptExisting": {
+  "message": "уже відкрито: $1"
+ },
+ "openReceiptSkipped": {
+  "message": "пропущено: $1"
+ },
+ "openReceiptUnconfirmed": {
+  "message": "не підтверджено: $1"
+ },
+ "openReceiptUntried": {
+  "message": "не випробувано: $1"
+ },
+ "openReceiptWriteFailed": {
+  "message": "Вкладки відкрито, але Raf не зміг оновити бібліотеку."
+ },
+ "showInRaf": {
+  "message": "Показати в Raf"
+ },
+ "openReceiptGone": {
+  "message": "Цих рядків більше немає в бібліотеці."
  }
 }
