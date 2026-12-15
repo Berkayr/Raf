@@ -1,7 +1,7 @@
 import {LEGACY_AUTO_NAME,migrateUiPrefs,visibleFolderIds,hasAiHistory} from './settings-migration.js';
 import {openMode, restoreTabs, restoreGroups, reminderTime, dueReminders, reconcileGroupCards,
   computeStatistics, timeBuckets, openingPlan, matchesColorAndTag, sortGroups,
-  requireOpenTabs, toggleGroupList, hasTabs, mergeSites, normalizeNumericSettings} from './core.js';
+  requireOpenTabs, toggleGroupList, hasTabs, mergeSites, normalizeNumericSettings, isAutoNamed, automaticGroupLabel} from './core.js';
 import {startupWithGroups} from './group-pages.js';
 import {createLibraryTab,opensInBackground,openTargetWindow,keepFocus,focusFirstOpened} from './tab-opening.js';
 import {initI18n,applyI18n,t,tp,has,backupReasonLabel,bcp47,direction,LOCALES,NATIVE_NAMES,storedLanguage} from './i18n.js';
@@ -130,8 +130,6 @@ const colorNames=Object.fromEntries(colors.map(color=>[color,t('color_'+color)])
 const colorOptions=[['',t('none')],...colors.map(color=>[color,colorNames[color]])];
 const statusOptions=[['',t('none')],['to_read',t('statusToRead')],['in_progress',t('statusInProgress')],['done',t('statusDone')]];
 const reasonLabel=code=>has('reason_'+code)?t('reason_'+code):code||t('reason_other');
-// Legacy automatic window names remain recognizable.
-const isAutoNamed=group=>group.name_source==='automatic'||LEGACY_AUTO_NAME.test(group.name||'');
 const tagText=value=>(value||[]).join(', ');
 const parseTags=value=>[...new Set(value.split(',').map(x=>x.trim().toLocaleLowerCase(LOCALE))
   .filter(Boolean))];
@@ -1229,7 +1227,7 @@ function syncOpenTabsView(){
 }
 
 function render(incremental = false, changed = new Set(), revealGroupId = null) {
-  timeGeneration++;
+  renderGeneration++;
   syncSearchLimit();
   syncExportReminder();
   document.body.classList.toggle('density-compact',isCompact());
@@ -1449,13 +1447,10 @@ function render(incremental = false, changed = new Set(), revealGroupId = null) 
     title.setAttribute('aria-expanded',String(!ul.hidden));
     card.append(ul);
     doc(group).then(d=>{
-      if(isAutoNamed(group)){
-        const names=[...new Set(d.tabs.map(tab=>{
-          try{const site=new URL(tab.url).hostname.replace(/^www\./,'').split('.')[0];
-            return site.charAt(0).toLocaleUpperCase(LOCALE)+site.slice(1);}catch{return '';}
-        }).filter(Boolean))].slice(0,3);
-        if(names.length){title.textContent=`${names.join(', ')} · ${tp('nTabs',group.tab_count)}`;title.classList.add('unnamed');
-          title.title=t('unnamedGroup',group.name);}
+      const label=automaticGroupLabel(group,d.tabs);
+      if(label){
+        title.textContent=`${label} · ${tp('nTabs',group.tab_count)}`;title.classList.add('unnamed');
+        title.title=t('unnamedGroup',group.name);
       }
       let shown=group.special==='cleanup' ? [...d.tabs].sort((a,b)=>
         String(a.cleanup_reason).localeCompare(String(b.cleanup_reason))) : d.tabs;
@@ -1580,7 +1575,7 @@ function render(incremental = false, changed = new Set(), revealGroupId = null) 
   }
 }
 
-let timeGeneration=0;
+let renderGeneration=0;
 const duplicatesOnly=()=>state.view==='all'&&state.layout==='time'&&$('filterDuplicateAddresses').checked;
 function timeFilters(){
   const groups=state.groups.filter(group=>visible(group,true)).filter(group=>
@@ -1673,8 +1668,8 @@ function timeRow(row){
   li.append(tabSelector(group,row),icon,info,actions);return li;
 }
 async function renderTime(root){
-  const generation=timeGeneration;
-  const current=()=>generation===timeGeneration&&state.layout==='time';
+  const generation=renderGeneration;
+  const current=()=>generation===renderGeneration&&state.layout==='time';
   const request={op:'time_list',sort:$('timeSort').value,filter:timeFilters()};
   const askTime=async payload=>{
     const data=await ask(payload);
@@ -2022,8 +2017,10 @@ async function renderSites(root){
   root.append(list);
 }
 async function renderStats(root){
+  const generation=renderGeneration;
+  const current=()=>generation===renderGeneration&&state.view==='stats';
   const data=await statistics();
-  if(state.view!=='stats')return;
+  if(!current())return;
   root.append(text('h2',t('statistics')));
   const grid=text('div','', 'statgrid');
   for(const [label,value] of [[t('statGroups'),data.groups],[t('statTabs'),data.tabs],[t('statSites'),data.siteCount],
@@ -2033,6 +2030,7 @@ async function renderStats(root){
   root.append(grid);
   const cleanup=state.groups.find(g=>g.special==='cleanup');
   const pending=cleanup?(await doc(cleanup)).tabs:[];
+  if(!current())return;
   const oldest=pending.map(tab=>tab.cleanup_date).filter(Boolean).sort()[0];
   root.append(text('p',`${t('pendingCleanup',pending.length)} · ${t('oldest',oldest?fullDate(oldest):t('none'))}`));
   const layout=text('div','', 'statlayout');root.append(layout);
