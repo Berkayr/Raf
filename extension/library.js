@@ -12,7 +12,7 @@ import {aiModeChange,parseSiteList,appendDonation,settingsTabs,showDialog} from 
 import {helperTimeMatches,searchedTabs,searchHelperFolders,searchMatcher} from './search-matching.js';
 import {syncMirror,mirrorHandle,backupHandle} from './folder-mirror.js';
 import {runFolderBackup,configureFolderBackup,disableFolderBackup,backupStale,exportDocument,STATE_KEY as BACKUP_KEY} from './folder-backup.js';
-import {groupExportFormats,markdownLinks,prepareImport} from './import-export.js';
+import {groupExportFormats,prepareImport} from './import-export.js';
 import {libraryShortcut} from './library-shortcuts.js';
 import {commandPalette} from './command-palette.js';
 import {savedTabDrop, transferSavedTab} from './saved-tab-drop.js';
