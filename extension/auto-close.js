@@ -69,10 +69,13 @@ function visitedOtherUrl({ url, pendingUrl }) {
 
 export function createPristineBlankTracker(ids = []) {
   const pristine = new Set(ids);
+  // Tabs Raf itself brought back with Undo; they are never "untouched" junk again.
+  const excluded = new Set();
 
   return {
     created(tab) {
-      if (tab.openerTabId != null || visitedOtherUrl(tab) || tab.active) return pristine.delete(tab.id);
+      if (excluded.has(tab.id) || tab.openerTabId != null || visitedOtherUrl(tab) || tab.active)
+        return pristine.delete(tab.id);
       if (pristine.has(tab.id)) return false;
       pristine.add(tab.id);
       return true;
@@ -81,6 +84,10 @@ export function createPristineBlankTracker(ids = []) {
       return (visitedOtherUrl(change) || visitedOtherUrl(tab)) && pristine.delete(id);
     },
     removed(id) {
+      return pristine.delete(id);
+    },
+    exclude(id) {
+      excluded.add(id);
       return pristine.delete(id);
     },
     isPristine(id) {

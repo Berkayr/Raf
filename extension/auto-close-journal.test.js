@@ -37,9 +37,10 @@ function fixture({permission = false, journal = []} = {}) {
       restore: async id => { calls.push(['restore',id]); return {tab:{id:99}}; }
     }
   };
-  return {api, calls, tabs, storage, create:() => createAutoCloseJournal({
+  const reopened = [];
+  return {api, calls, tabs, storage, reopened, create:() => createAutoCloseJournal({
     api, sessionToken:async () => 'current', isLiveWindow:() => false,
-    listWindows:async () => [{tabs:[...tabs.values()]}]
+    listWindows:async () => [{tabs:[...tabs.values()]}], reopened:id => reopened.push(id)
   }), refuseWrites:() => { refuseWrite = true; }};
 }
 
@@ -128,4 +129,13 @@ test('turning off after withdrawn consent drops the journal, the setting and the
   assert.equal(storage.rafAutoCloseJournal, undefined);
   assert.equal(storage.autoCloseJunk, undefined);
   assert.deepEqual(removed, [{permissions:['sessions']}]);
+});
+
+test('tabs brought back by Undo are reported so blank tracking never treats them as untouched', async () => {
+  const {create, tabs, reopened} = fixture({permission:true});
+  tabs.delete(1);
+  const journal = create();
+  await journal.close([tab(2,1)], async () => true);
+  await journal.undo((await journal.status()).id);
+  assert.deepEqual(reopened, [99]);
 });

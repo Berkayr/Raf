@@ -185,6 +185,17 @@ it('recognizes an observed blank until removal and forgets history on restart', 
   assert.equal(classifyBlank(tracker), null);
 });
 
+it('a tab reopened by Undo is never counted as an untouched blank again', () => {
+  const tracker = createPristineBlankTracker();
+  tracker.exclude(blank.id);
+  tracker.created(blank);
+  assert.equal(classifyBlank(tracker), null);
+  const later = createPristineBlankTracker();
+  later.created(blank);
+  later.exclude(blank.id);
+  assert.equal(classifyBlank(later), null);
+});
+
 for (const [name, initial, change, current] of [
   ['the original opener was closed', { openerTabId: 99 }, { openerTabId: undefined }, blank],
   ['it was created for a different URL', { url }, { url: blank.url }, blank],
