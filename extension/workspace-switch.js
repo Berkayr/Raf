@@ -1,8 +1,9 @@
-// "Switch this window to a group": the window's own tabs go to their group, the target group's tabs open asleep,
+// "Switch this window to a group": the window's own tabs go to their group, the target group's tabs open asleep
+// (back in their saved browser tab groups),
 // the old tabs close and the window is linked live to the target. Pinned tabs and browser pages stay untouched.
 
 import {t} from './i18n.js';
-import {eligible, closableTabs, restoreTabs} from './core.js';
+import {eligible, closableTabs, restoreTabs, restoreGroups} from './core.js';
 import {createLibraryTab} from './tab-opening.js';
 import {savedUrl} from './saved-url.js';
 
@@ -10,7 +11,7 @@ import {savedUrl} from './saved-url.js';
 export const switchableTabs = tabs => tabs.filter(tab => eligible(tab) && !tab.pinned);
 
 async function openAsleep(api, tabs, windowId) {
-  const opened = [];
+  const opened = [], grouped = [];
   let chain = Promise.resolve();
   // Tabs are created one by one in saved order; only the wait for the discard overlaps.
   const serial = fn => { const step = chain.then(fn); chain = step.catch(() => {}); return step; };
@@ -20,12 +21,16 @@ async function openAsleep(api, tabs, windowId) {
       const created = await createLibraryTab(api, {...tab, pinned: false}, {background: true}, windowId,
         {target: 'current', discard: true, serial}, {});
       opened.push(created.id);
+      if (tab.tab_group?.name || tab.tab_group?.color) grouped.push({tab, result: created});
       return created;
     }, async () => {}, {keep: true}, false, {concurrency: 3});
   } catch (error) {
     await api.tabs.remove(opened).catch(() => {});
     throw error;
   }
+  // Tabs saved inside a browser tab group get that group (name and color) back; the rest stay ungrouped.
+  // Grouping is cosmetic: a browser that refuses it keeps the switched tabs.
+  if (grouped.length) await restoreGroups(grouped, api, '', false, 'grey').catch(() => {});
   return opened;
 }
 
