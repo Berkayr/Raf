@@ -2662,5 +2662,8 @@
     "content": "$1"
    }
   }
+ },
+ "exportScopePageNotes": {
+  "message": "Le note sulle schede aperte (vista Schede aperte) restano in questo profilo del browser. Non sono incluse nell’esportazione, nei backup né nella cartella della libreria."
  }
 }

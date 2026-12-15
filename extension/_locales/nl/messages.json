@@ -2662,5 +2662,8 @@
     "content": "$1"
    }
   }
+ },
+ "exportScopePageNotes": {
+  "message": "Notities bij open tabbladen (weergave Open tabs) blijven in dit browserprofiel. Ze zitten niet in de export, back-ups of de bibliotheekmap."
  }
 }

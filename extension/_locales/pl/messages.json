@@ -2662,5 +2662,8 @@
     "content": "$1"
    }
   }
+ },
+ "exportScopePageNotes": {
+  "message": "Notatki do otwartych kart (widok Otwarte karty) zostają w tym profilu przeglądarki. Nie trafiają do eksportu, kopii zapasowych ani folderu biblioteki."
  }
 }

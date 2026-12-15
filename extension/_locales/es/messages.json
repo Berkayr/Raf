@@ -2662,5 +2662,8 @@
     "content": "$1"
    }
   }
+ },
+ "exportScopePageNotes": {
+  "message": "Las notas de las pestañas abiertas (vista Pestañas abiertas) se quedan en este perfil del navegador. No se incluyen en la exportación, las copias de seguridad ni la carpeta de la biblioteca."
  }
 }

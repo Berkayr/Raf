@@ -2662,5 +2662,8 @@
     "content": "$1"
    }
   }
+ },
+ "exportScopePageNotes": {
+  "message": "Ghi chú trên các thẻ đang mở (chế độ xem Thẻ đang mở) chỉ nằm trong hồ sơ trình duyệt này. Chúng không có trong bản xuất, bản sao lưu hay thư mục thư viện."
  }
 }

@@ -212,3 +212,10 @@ test('helper export reconstructs Markdown across native response pages', async (
   assert.ok(offsets.length>1);
   assert.deepEqual(result,expected);
 });
+
+test('Settings → Storage says open-tab notes are not exported', () => {
+  const library=readFileSync(new URL('./library.js',import.meta.url),'utf8');
+  assert.match(library,/t\('exportScope'\),'meta'\),text\('p',t\('exportScopePageNotes'\),'meta'\)/);
+  const english=JSON.parse(readFileSync(new URL('./_locales/en/messages.json',import.meta.url),'utf8'));
+  assert.match(english.exportScopePageNotes.message,/not in the export/);
+});
