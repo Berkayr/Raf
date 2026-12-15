@@ -15,6 +15,7 @@ NUMERIC_SETTINGS = {
     'open_confirmation_threshold': (1, 1000), 'open_batch_size': (1, 100),
     'autosave_minutes': (0, 10080), 'autosave_count': (1, 500),
     'autosave_days': (1, 3650), 'open_limit': (1, 1000),
+    'open_tabs_warning_threshold': (0, 2 ** 53 - 1),
 }
 SETTING_CHOICES = {
     'duplicates': ('allow', 'refuse'), 'duplicate_title': ('keep', 'update'),

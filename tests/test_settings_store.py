@@ -53,6 +53,9 @@ class SettingsStoreTests(unittest.TestCase):
         self.assertEqual((settings['include_pinned'], settings['open_tabs_warning_threshold']), (True, 40))
         with self.assertRaises(ValueError):
             save(self.raf, include_pinned='yes')
+        for bad in (-1, 'many', True):
+            with self.assertRaises(ValueError):
+                save(self.raf, open_tabs_warning_threshold=bad)
 
     def device(self, name, **entries):
         path = self.root / 'settings.d' / (name + '.json')
