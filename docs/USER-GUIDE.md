@@ -45,7 +45,7 @@ Tabs pinned before the save starts are skipped, unless you turn on **Settings �
 
 The default shortcuts are **Alt+Shift+J** for **Save this window** and **Alt+Shift+K** for **Open the Raf library**. Browser shortcut settings may let you change them.
 
-In the Raf library, choose **More → Commands** or press **Ctrl+K** (**⌘K** on macOS). Type a command, group name, or folder name. Press **Enter** in the search box to run the first result, or use **Tab** to reach another result. Choosing a group switches to its folder, **All**, or **Archive** and focuses the group heading. It clears the current library search and filters so the group can appear.
+In the Raf library, choose **More → Commands** or press **Ctrl+K** (**⌘K** on macOS). Type a command, group name, or folder name. Press **Down arrow** to move from the search box to the results, use **Up arrow** and **Down arrow** to pick one, then press **Enter**. **Enter** in the search box runs nothing, so a command only runs once you can see it is selected. Choosing a group switches to its folder, **All**, or **Archive** and focuses the group heading. It clears the current library search and filters so the group can appear.
 
 ### Context menu
 
