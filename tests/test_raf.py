@@ -373,6 +373,19 @@ class RafTests(unittest.TestCase):
         self.assertEqual(doc['fields']['merged_from'],[a['id'],b['id']])
         self.assertEqual(len(self.raf.run({'op':'list_trash'})['groups']),2)
 
+    def test_restored_group_keeps_reminders_under_its_new_id(self):
+        run = self.raf.run
+        item = run({'op': 'create', 'name': 'Later', 'fields': {'snooze_until': '2099-01-01T09:00:00Z'},
+                    'tabs': [{'title': 'A', 'url': 'https://a.test/', 'snooze_until': '2099-01-02T09:00:00Z'},
+                             {'title': 'B', 'url': 'https://b.test/'}]})
+        run({'op': 'move_to_trash', 'id': item['id']})
+        trash = run({'op': 'list_trash'})['groups'][0]['file']
+        restored = run({'op': 'restore_trash', 'file': trash})
+        doc = run({'op': 'read', 'id': restored['id']})
+        self.assertEqual(doc['fields']['snooze_until'], '2099-01-01T09:00:00Z')
+        self.assertEqual([tab.get('snooze_until') for tab in doc['tabs']], ['2099-01-02T09:00:00Z', None])
+        self.assertTrue(all(tab['id'] for tab in doc['tabs']))
+
     def test_merge_restored_source_keeps_both_copies_independently_editable(self):
         run = self.raf.run
         first = run({'op': 'create', 'name': 'First',

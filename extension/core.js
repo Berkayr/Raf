@@ -296,6 +296,16 @@ export async function undoGroups(saved, trash, reopen, checkpoint = async()=>{})
     saved.tabs.filter(tab=>!tab.opened).length));
 }
 
+// Reminders still ahead in a group: the group's own (tabId undefined) and each saved tab's.
+export function dueReminders({fields = {}, tabs = []} = {}, now = Date.now()) {
+  const due = [];
+  for (const [tabId, value] of [[undefined, fields.snooze_until], ...tabs.filter(tab => tab.id).map(tab => [tab.id, tab.snooze_until])]) {
+    const when = Date.parse(value);
+    if (Number.isFinite(when) && when > now) due.push({tabId, when});
+  }
+  return due;
+}
+
 export function reminderTime(choice, current = new Date()) {
   const result=new Date(current);
   if(choice==='one_hour')result.setHours(result.getHours()+1);
