@@ -1405,7 +1405,7 @@ function render(incremental = false, changed = new Set(), revealGroupId = null) 
     title.dataset.collapsed=ul.hidden?'1':'';
     title.setAttribute('aria-expanded',String(!ul.hidden));
     card.append(ul);
-    doc(group).then(d=>{
+    const fill=d=>{
       if(isAutoNamed(group)){
         const names=[...new Set(d.tabs.map(tab=>{
           try{const site=new URL(tab.url).hostname.replace(/^www\./,'').split('.')[0];
@@ -1504,14 +1504,20 @@ function render(incremental = false, changed = new Set(), revealGroupId = null) 
         ul.append(more);
       }
       if(state.pendingFocus?.id===group.id){
-        const target=card.querySelectorAll('button,input,a,h2[tabindex]')[state.pendingFocus.index];
-        target?.focus({preventScroll:true});state.pendingFocus=null;
+        const {index}=state.pendingFocus;state.pendingFocus=null;
+        // A cached card is filled before it is attached; focus works only once it is in the page.
+        queueMicrotask(()=>card.querySelectorAll('button,input,a,h2[tabindex]')[index]?.focus({preventScroll:true}));
       }
-    }).catch(error=>{
+    };
+    const failed=error=>{
       // The group was emptied and moved to trash after this card was drawn; the next refresh removes the card.
       if(error.message===`Group not found: ${group.id}`||error.message===group.id)return;
       report(error);
-    });
+    };
+    // Fill a cached card now: drawn empty, it is short when refresh() restores the scroll position,
+    // and the browser's scroll anchoring then pushes the list down once the tabs arrive.
+    if(state.docs.has(group.id)){try{fill(state.docs.get(group.id));}catch(error){failed(error);}}
+    else doc(group).then(fill).catch(failed);
     return card;
   });
   if(pageObserver)pageObserver.disconnect();

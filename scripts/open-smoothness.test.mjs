@@ -109,6 +109,24 @@ test('opening saved tabs keeps the library list steady', {skip, timeout: 90000},
     const all = await evaluate(result);
     assert.deepEqual(all.errors, []);
     assert.ok(all.maxShift < 0.1, `removing the opened group jumped the list: ${all.maxShift}`);
+
+    // A row clicked further down a card whose heading is scrolled out of view: the page must not scroll.
+    const cardId = await until(() => evaluate(`[...document.querySelectorAll('.group')].slice(12)
+      .find(card => card.querySelectorAll('.saved-tab-title[href]').length >= 9)?.id`), 'full card');
+    const before = await evaluate(`(() => { window.scrollTo(0, scrollY + document.getElementById('${cardId}').getBoundingClientRect().top + 150);
+      return scrollY; })()`);
+    await delay(500);
+    const row = await until(() => evaluate(`(() => { const link = [...document.getElementById('${cardId}').querySelectorAll('.saved-tab-title[href]')]
+      .find(item => item.getBoundingClientRect().top > 40); if (!link) return null; const box = link.getBoundingClientRect();
+      return {x: box.x + 8, y: box.y + box.height / 2, before: scrollY}; })()`), 'visible row');
+    const count = await opened();
+    await call('Input.dispatchMouseEvent', {type: 'mousePressed', x: row.x, y: row.y, button: 'left', clickCount: 1});
+    await call('Input.dispatchMouseEvent', {type: 'mouseReleased', x: row.x, y: row.y, button: 'left', clickCount: 1});
+    await until(async () => (await opened()) > count, 'row opened');
+    await delay(1000);
+    const after = await evaluate('scrollY');
+    assert.equal(await evaluate(`document.activeElement.closest('.group')?.id`), cardId, 'focus left the card of the opened row');
+    assert.ok(Math.abs(after - row.before) <= 2, `opening a row scrolled the library from ${row.before} (set ${before}) to ${after}`);
   } finally {
     ws?.close();
     browser.kill();
