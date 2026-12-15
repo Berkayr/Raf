@@ -1,5 +1,5 @@
 import {LEGACY_AUTO_NAME,migrateUiPrefs,visibleFolderIds,hasAiHistory} from './settings-migration.js';
-import {openMode, restoreTabs, restoreGroups, reminderTime, reconcileGroupCards,
+import {openMode, restoreTabs, restoreGroups, reminderTime, dueReminders, reconcileGroupCards,
   computeStatistics, timeBuckets, openingPlan, matchesColorAndTag, sortGroups,
   requireOpenTabs, toggleGroupList, hasTabs, mergeSites, normalizeNumericSettings} from './core.js';
 import {startupWithGroups} from './group-pages.js';
@@ -831,6 +831,14 @@ async function snooze(group, tab=null){
   else await change(group,{snooze_until:iso});
   const result=await chrome.runtime.sendMessage({type:'schedule-reminder',groupId:group.id,tabId:tab?.id,when});
   if(!result?.ok)throw Error(result?.error||t('errSnooze'));
+}
+// A group restored from Trash gets a new id, so alarms set under the old id never reach it.
+async function scheduleRestoredReminders(restored){
+  if(!restored?.id)return;
+  for(const {tabId,when} of dueReminders(await ask({op:'read',id:restored.id}))){
+    const result=await chrome.runtime.sendMessage({type:'schedule-reminder',groupId:restored.id,tabId,when});
+    if(!result?.ok)throw Error(result?.error||t('errSnooze'));
+  }
 }
 async function toggleLive(group){
   let windowId=null;
@@ -1743,13 +1751,13 @@ async function renderTrash(root) {
         heading.textContent=`${list.hidden?'▸':'▾'} ${entry.name} · ${tp('nTabs',entry.tab_count)}`;});
       heading.setAttribute('aria-expanded','false');
       row.append(heading,text('p',`${entry.trashed_at?fullDate(entry.trashed_at):''} · ${entry.file}`,'meta'));
-      row.append(button(t('restore'),async()=>{await ask({op:'restore_trash',file:entry.file});await refresh();}));
+      row.append(button(t('restore'),async()=>{await scheduleRestoredReminders(await ask({op:'restore_trash',file:entry.file}));await refresh();}));
       const list=text('ul','', 'tabs');list.hidden=true;
       for(const tab of doc.tabs){const item=text('li','', 'trash-tab');
         const icon=document.createElement('img');icon.className='favicon';icon.alt='';setFavicon(icon,tab.url);
         item.append(icon,text('span',`${tab.title||tab.url} · ${tab.url}`),
-          button(t('restoreTab'),async()=>{await ask({op:'restore_trash_tab',
-            file:entry.file,tab:tab.id});await refresh();}));list.append(item);}
+          button(t('restoreTab'),async()=>{await scheduleRestoredReminders(await ask({op:'restore_trash_tab',
+            file:entry.file,tab:tab.id}));await refresh();}));list.append(item);}
       row.append(list);entries.append(row);
     }
     if(result.next_page!=null)entries.append(button(t('more'),event=>{

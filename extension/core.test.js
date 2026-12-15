@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {saveWindows, eligible, siteName, openMode, restoreTabs, cleanUrl, ensureLibrary, restoreGroups, undoGroups, reminderTime, youtubePlaybackSeconds, tabGroupMeta, buildLiveTabs, reconcileGroupCards, computeStatistics, timeBuckets, openingPlan, tabsToDiscard} from './core.js';
+import {saveWindows, eligible, siteName, openMode, restoreTabs, cleanUrl, ensureLibrary, restoreGroups, undoGroups, reminderTime, dueReminders, youtubePlaybackSeconds, tabGroupMeta, buildLiveTabs, reconcileGroupCards, computeStatistics, timeBuckets, openingPlan, tabsToDiscard} from './core.js';
 
 test('playback position is read only on the YouTube watch page at injection time',()=>{
   const video = {querySelector:()=>({currentTime:42})};
@@ -159,6 +159,16 @@ test('undo trashes groups before reopening tabs',async()=>{
   await undoGroups({groups:[{id:'g'}],tabs:[{url:'https://a.test'}]},
     async g=>calls.push('trash:'+g.id),async t=>calls.push('open:'+t.url));
   assert.deepEqual(calls,['trash:g','open:https://a.test']);
+});
+
+test('a restored group lists the reminders still ahead for the group and its tabs',()=>{
+  const now=Date.parse('2026-12-15T10:00:00Z');
+  const doc={fields:{snooze_until:'2026-12-16T09:00:00Z'},tabs:[
+    {id:'a',snooze_until:'2026-12-15T09:00:00Z'},{id:'b',snooze_until:'2026-12-20T09:00:00Z'},
+    {id:'c'},{snooze_until:'2026-12-20T09:00:00Z'}]};
+  assert.deepEqual(dueReminders(doc,now),[
+    {tabId:undefined,when:Date.parse('2026-12-16T09:00:00Z')},{tabId:'b',when:Date.parse('2026-12-20T09:00:00Z')}]);
+  assert.deepEqual(dueReminders({fields:{snooze_until:null},tabs:[]},now),[]);
 });
 
 test('reminders calculate one hour, tomorrow and Monday',()=>{
