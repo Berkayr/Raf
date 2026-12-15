@@ -21,6 +21,7 @@ import {filterOpenTabs,agentTabs,updateOpenTabCount,DEFAULT_OPEN_TABS_WARNING_TH
 import {openTabsReview} from './open-tabs-review.js';
 import {MAX_TEXT_LENGTH} from './plan.js';
 import {sortPlan} from './tab-sort.js';
+import {createChangeTracker} from './refresh-changes.js';
 
 await initI18n(chrome);
 applyI18n(document);
@@ -467,6 +468,7 @@ const addressLabel = address => {
 };
 
 let refreshSequence=0;
+const refreshChanges=createChangeTracker();
 async function refresh() {
   if(!(storageState.permitted||storageState.revoked) ||
     (storageState.storageMode==='helper'&&!storageState.helperPermission))return;
@@ -492,10 +494,7 @@ async function refresh() {
     $('alert').textContent = (notice ? notice + ' ' : '') + tp('syncConflicts',conflicts.files.length);
     for(const path of conflicts.files) $('alert').append(button(path,()=>showConflict(path)));
   }
-  const changed = new Set(groups.filter(group => {
-    const old = previous.get(group.id);
-    return !old || old.summary !== group.summary || old.updated !== group.updated;
-  }).map(group => group.id));
+  const changed = refreshChanges.changed(previous, groups);
   for (const id of previous.keys()) if (!groups.some(group => group.id === id)) state.docs.delete(id);
   for (const id of changed) state.docs.delete(id);
   state.groups = groups;
@@ -535,6 +534,7 @@ async function refresh() {
     const openMenus=[...document.querySelectorAll('.group:has(.menu.open)')].map(node=>node.dataset.groupId);
     const scroll=window.scrollY;
     render(stableControls && previous.size > 0, changed);
+    refreshChanges.rendered();
     for(const id of openMenus){
       const wrap=$('groups').querySelector(`[data-group-id="${id}"] .menuwrap`);
       if(wrap)openMenu(wrap.querySelector('.menu'),wrap.querySelector('[aria-haspopup="menu"]'));
