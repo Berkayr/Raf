@@ -141,3 +141,26 @@ test('a window with nothing savable still opens the target and links it', async 
   assert.equal(s.log.some(entry => entry[0] === 'remove'), false);
   assert.ok(s.live.has(3));
 });
+
+test('target tabs saved in a browser tab group are regrouped with their saved name and color', async () => {
+  const s = setup({tabs: baseTabs(), target: {fields: {name: 'TGT', locked: false}, tabs: [
+    {url: 'https://t1.test', title: 't1', tab_group: {name: 'Docs', color: 'blue', collapsed: false}},
+    {url: 'https://t2.test', title: 't2'},
+    {url: 'https://t3.test', title: 't3', tab_group: {name: 'Docs', color: 'blue', collapsed: true}}]}});
+  const groups = [];
+  s.api.tabs.group = async ({tabIds}) => { groups.push({tabIds}); return 7; };
+  s.api.tabGroups = {update: async (id, options) => groups.push({id, ...options})};
+  const result = await switchWindow({windowId: 1, targetId: 'TGT'}, s.deps);
+  assert.equal(result.opened, 3);
+  assert.deepEqual(groups, [{tabIds: [100, 102]}, {id: 7, title: 'Docs', color: 'blue', collapsed: false}]);
+});
+
+test('a refused tab grouping does not undo the switch', async () => {
+  const s = setup({tabs: baseTabs(), target: {fields: {name: 'TGT', locked: false}, tabs: [
+    {url: 'https://t1.test', title: 't1', tab_group: {name: 'Docs', color: 'blue'}}]}});
+  s.api.tabs.group = async () => { throw Error('no groups here'); };
+  s.api.tabGroups = {update: async () => {}};
+  const result = await switchWindow({windowId: 1, targetId: 'TGT'}, s.deps);
+  assert.equal(result.opened, 1);
+  assert.ok(s.live.has(100));
+});
