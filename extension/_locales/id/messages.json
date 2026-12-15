@@ -2716,5 +2716,8 @@
  },
  "openReceiptGone": {
   "message": "Baris tersebut sudah tidak ada di pustaka."
+ },
+ "exportScopePageNotes": {
+  "message": "Catatan pada tab yang terbuka (tampilan Tab terbuka) tetap di profil browser ini. Catatan itu tidak masuk ke ekspor, cadangan, atau folder pustaka."
  }
 }

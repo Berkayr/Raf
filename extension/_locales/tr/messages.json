@@ -2716,5 +2716,8 @@
  },
  "openReceiptGone": {
   "message": "Bu satırlar artık kütüphanede yok."
+ },
+ "exportScopePageNotes": {
+  "message": "Açık sekmelere yazılan notlar (Açık sekmeler görünümü) bu tarayıcı profilinde kalır; dışa aktarmaya, yedeklere ve kütüphane klasörüne girmez."
  }
 }

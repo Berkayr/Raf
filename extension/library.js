@@ -2629,7 +2629,7 @@ function setupStorageSettings(){
   const exportButton=button(t('exportData'),exportData);exportButton.id='exportData';
   dataActions.append(exportButton,button(t('importData'),openImport));
   panels.storage.append(labeledControl('modeSetting',t('storageMode'),mode),text('p',t('storageModeHelp')),
-    dataActions,text('p',t('exportScope'),'meta'),reminder,createMirrorSettings(),browserData);
+    dataActions,text('p',t('exportScope'),'meta'),text('p',t('exportScopePageNotes'),'meta'),reminder,createMirrorSettings(),browserData);
 
   const backups=button(t('backups'),()=>{dialog.close();state.view='backups';render();});
   panels.backups.append(backups,createFolderBackupSettings());

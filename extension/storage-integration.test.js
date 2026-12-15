@@ -261,3 +261,10 @@ test('a startup too large for one message fetches its group summaries page by pa
   const small={settings:{},folders:[],groups:[{id:'x'}],total:1};
   assert.equal(await startupWithGroups(async()=>small),small);
 });
+
+test('Settings → Storage says open-tab notes are not exported', () => {
+  const library=readFileSync(new URL('./library.js',import.meta.url),'utf8');
+  assert.match(library,/t\('exportScope'\),'meta'\),text\('p',t\('exportScopePageNotes'\),'meta'\)/);
+  const english=JSON.parse(readFileSync(new URL('./_locales/en/messages.json',import.meta.url),'utf8'));
+  assert.match(english.exportScopePageNotes.message,/not in the export/);
+});

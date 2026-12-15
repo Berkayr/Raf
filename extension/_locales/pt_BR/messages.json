@@ -2716,5 +2716,8 @@
  },
  "openReceiptGone": {
   "message": "Essas linhas não estão mais na biblioteca."
+ },
+ "exportScopePageNotes": {
+  "message": "As notas das abas abertas (visualização Abas abertas) ficam neste perfil do navegador. Elas não entram na exportação, nos backups nem na pasta da biblioteca."
  }
 }

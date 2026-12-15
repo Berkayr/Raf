@@ -2716,5 +2716,8 @@
  },
  "openReceiptGone": {
   "message": "Diese Zeilen sind nicht mehr in der Bibliothek."
+ },
+ "exportScopePageNotes": {
+  "message": "Notizen zu offenen Tabs (Ansicht „Offene Tabs“) bleiben in diesem Browserprofil. Sie sind nicht im Export, in Backups oder im Bibliotheksordner enthalten."
  }
 }

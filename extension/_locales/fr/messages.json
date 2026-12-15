@@ -2716,5 +2716,8 @@
  },
  "openReceiptGone": {
   "message": "Ces lignes ne sont plus dans la bibliothèque."
+ },
+ "exportScopePageNotes": {
+  "message": "Les notes des onglets ouverts (vue Onglets ouverts) restent dans ce profil de navigateur. Elles ne figurent ni dans l’export, ni dans les sauvegardes, ni dans le dossier de la bibliothèque."
  }
 }
