@@ -1,4 +1,8 @@
+import errno
 import json
+import json
+import os
+import stat
 import tempfile
 import unittest
 import zipfile
@@ -97,6 +101,22 @@ class RevisionThreeTests(unittest.TestCase):
                                          for p in self.raf.root.rglob('*') if p.is_file()})
                 self.assertTrue(broken.exists())
 
+    def test_syncthing_metadata_does_not_use_backup_budget(self):
+        library_file = self.raf.root / 'settings.md'
+        self.raf.write_json(library_file, {})
+        for name in ('.stfolder', '.stversions', 'nested/.stversions'):
+            folder = self.raf.root / name
+            folder.mkdir(parents=True)
+            (folder / 'state').write_bytes(b'metadata exceeds the test budget')
+        with patch('host.raf.BACKUP_FILE_LIMIT', 1), patch('host.raf.BACKUP_BYTES_LIMIT', 2):
+            backup = self.raf.run({'op': 'backup'})
+            with zipfile.ZipFile(self.raf.path(backup['file'])) as archive:
+                self.assertEqual(archive.namelist(), ['settings.md'])
+            library_file.write_text('[]', encoding='utf-8')
+            self.raf.run({'op': 'restore_backup', 'file': backup['file']})
+        self.assertEqual(json.loads(library_file.read_text(encoding='utf-8'))['ai_mode'], 'approval')
+        self.assertTrue((self.raf.root / '.stversions/state').exists())
+
     def test_backup_budgets_reject_entries_before_opening_them(self):
         self.create()
         good = self.raf.run({'op': 'backup', 'reason': 'test'})
@@ -126,6 +146,244 @@ class RevisionThreeTests(unittest.TestCase):
                     self.assertFalse(next(item for item in listed if item['file'] == good['file']).get('broken'))
                     with self.assertRaises(ValueError):
                         self.raf.run({'op': 'restore_backup', 'file': relative})
+
+    def test_backup_budget_matches_list_and_restore(self):
+        for limit, budget, contents in [
+            ('BACKUP_ENTRY_LIMIT', 6, [b'12345', b'']),
+            ('BACKUP_BYTES_LIMIT', 6, [b'123', b'45']),
+            ('BACKUP_FILE_LIMIT', 3, [b'1', b'2']),
+        ]:
+            with self.subTest(limit=limit), tempfile.TemporaryDirectory(dir=self.temp.name) as folder:
+                base = Path(folder)
+                config = base / 'config.json'
+                config.write_text(json.dumps({'data_root': str(base / 'source')}), encoding='utf-8')
+                source = Raf(config)
+                source.root.mkdir()
+                for index, data in enumerate(contents):
+                    (source.root / f'{index}.txt').write_bytes(data)
+                with patch(f'host.raf.{limit}', budget):
+                    good = source.run({'op': 'backup'})
+                    self.assertFalse(source.run({'op': 'list_backups'})['backups'][0].get('broken'))
+                    config.write_text(json.dumps({'data_root': str(base / 'destination')}), encoding='utf-8')
+                    target = Raf(config)
+                    archive = target.path(good['file'])
+                    archive.parent.mkdir(parents=True)
+                    archive.write_bytes(source.path(good['file']).read_bytes())
+                    target.run({'op': 'restore_backup', 'file': good['file']})
+                    self.assertEqual([path.read_bytes() for path in target.backup_files()], contents)
+
+                    if limit == 'BACKUP_FILE_LIMIT':
+                        (source.root / '2.txt').touch()
+                        (source.root / '3.txt').touch()
+                    else:
+                        first = source.root / '0.txt'
+                        first.write_bytes(first.read_bytes() + b'xx')
+                    with patch.object(source, 'prune_backups') as prune:
+                        with self.assertRaisesRegex(ValueError, 'backup size limits'):
+                            source.run({'op': 'backup'})
+                    prune.assert_not_called()
+                    self.assertEqual([item['file'] for item in source.backup_list()], [good['file']])
+
+    def test_over_budget_backup_stops_permanent_group_deletion(self):
+        group = self.create(count=0)
+        path = self.raf.group_path(group['id'])
+        original = path.read_bytes()
+        with patch('host.raf.BACKUP_BYTES_LIMIT', len(original) - 1):
+            with self.assertRaisesRegex(ValueError, 'backup size limits'):
+                self.raf.run({'op': 'delete_empty_groups'})
+        self.assertEqual(path.read_bytes(), original)
+
+    def test_a_broken_daily_backup_cannot_satisfy_the_write_guard(self):
+        group = self.create(count=1)
+        path = self.raf.group_path(group['id'])
+        original = path.read_bytes()
+        for item in self.raf.backup_list():
+            self.raf.path(item['file']).write_bytes(b'incomplete backup')
+        fresh = Raf(self.raf.config_path)
+        with patch('host.raf.BACKUP_ENTRY_LIMIT', len(original) - 1):
+            with self.assertRaisesRegex(ValueError, 'backup size limits'):
+                fresh.run({'op': 'edit', 'id': group['id'], 'expected_revision': group['revision'],
+                           'expected_summary': group['summary'], 'tabs': [], 'allowed_decrease': 1})
+        self.assertEqual(path.read_bytes(), original)
+
+    @unittest.skipUnless(os.name == 'posix', 'Requires POSIX permissions')
+    def test_backup_zip_is_private_before_and_after_publication(self):
+        create_archive = zipfile.ZipFile
+        modes = []
+
+        def record_mode(file, mode='r', **kwargs):
+            if mode == 'w':
+                info = os.fstat(file.fileno()) if hasattr(file, 'fileno') else Path(file).stat()
+                modes.append(stat.S_IMODE(info.st_mode))
+            return create_archive(file, mode, **kwargs)
+
+        previous = os.umask(0o022)
+        try:
+            with patch('host.raf.zipfile.ZipFile', side_effect=record_mode):
+                backup = self.raf.run({'op': 'backup'})
+        finally:
+            os.umask(previous)
+        self.assertEqual(modes, [0o600])
+        self.assertEqual(stat.S_IMODE(self.raf.path(backup['file']).stat().st_mode), 0o600)
+
+    def test_restore_restarts_after_an_interrupted_removal_or_replacement(self):
+        self.raf.root.mkdir()
+        added = self.raf.root / 'added.txt'
+        changed = self.raf.root / 'changed.txt'
+        removed = self.raf.root / 'removed.txt'
+        added.write_bytes(b'new file')
+        changed.write_bytes(b'new version')
+        backup = self.raf.run({'op': 'backup'})
+        added.unlink()
+        changed.write_bytes(b'old version')
+        removed.write_bytes(b'keep on rollback')
+        before = {p.name: p.read_bytes() for p in self.raf.backup_files()}
+        replace, unlink = os.replace, Path.unlink
+
+        for stage in ('removal', 'replacement'):
+            with self.subTest(stage=stage):
+                def interrupt_remove(path, *args, **kwargs):
+                    unlink(path, *args, **kwargs)
+                    if stage == 'removal' and path == removed:
+                        raise SystemExit('interrupted restore')
+
+                def interrupt_replace(source, target, *args, **kwargs):
+                    replace(source, target, *args, **kwargs)
+                    if stage == 'replacement' and target == changed:
+                        raise SystemExit('interrupted restore')
+
+                with patch.object(Path, 'unlink', interrupt_remove), patch('host.raf.os.replace', interrupt_replace):
+                    with self.assertRaisesRegex(SystemExit, 'interrupted restore'):
+                        self.raf.run({'op': 'restore_backup', 'file': backup['file']})
+                self.assertFalse(removed.exists())
+                self.assertEqual(changed.read_bytes(), b'new version' if stage == 'replacement' else b'old version')
+                pending = self.raf.config_path.with_name('restore-pending.zip')
+                mode = stat.S_IMODE(pending.stat().st_mode) if pending.is_file() else None
+                if stage == 'removal':
+                    self.raf = Raf(self.raf.config_path)
+                else:
+                    self.raf.run({'op': 'status'})
+                self.assertFalse(pending.exists())
+                self.assertEqual({p.name: p.read_bytes() for p in self.raf.backup_files()}, before)
+                self.assertFalse(added.exists())
+                self.assertIsNotNone(mode)
+                if os.name == 'posix':
+                    self.assertEqual(mode, 0o600)
+
+        self.raf.run({'op': 'restore_backup', 'file': backup['file']})
+        self.assertEqual({p.name: p.read_bytes() for p in self.raf.backup_files()},
+                         {'added.txt': b'new file', 'changed.txt': b'new version'})
+
+    def test_legacy_restore_marker_is_ignored(self):
+        backup = self.raf.run({'op': 'backup'})
+        archive = self.raf.path(backup['file']).read_bytes()
+        legacy = self.raf.root / 'backups' / '.raf-restore.zip'
+        live = self.raf.root / 'live.txt'
+        live.write_bytes(b'current library')
+
+        for entry_point in ('startup', 'request'):
+            with self.subTest(entry_point=entry_point):
+                legacy.write_bytes(archive)
+                if entry_point == 'startup':
+                    self.raf = Raf(self.raf.config_path)
+                else:
+                    self.raf.run({'op': 'status'})
+                self.assertEqual(live.read_bytes(), b'current library')
+                self.assertEqual(legacy.read_bytes(), archive)
+        self.assertEqual([item['file'] for item in self.raf.backup_list()], [backup['file']])
+        with self.assertRaises(ValueError):
+            self.raf.run({'op': 'restore_backup', 'file': 'backups/.raf-restore.zip'})
+        self.assertEqual(live.read_bytes(), b'current library')
+        self.assertEqual(legacy.read_bytes(), archive)
+
+    def test_restore_marker_for_another_data_root_is_preserved(self):
+        config = self.raf.config_path
+        other_root = self.raf.root.with_name('other')
+        config.write_text(json.dumps({'data_root': str(other_root), 'language': 'en'}), encoding='utf-8')
+        other = Raf(config)
+        other.root.mkdir()
+        live = other.root / 'live.txt'
+        live.write_bytes(b'other library')
+
+        config.write_text(json.dumps({'data_root': str(self.raf.root), 'language': 'en'}), encoding='utf-8')
+        backup = self.raf.run({'op': 'backup'})
+        with patch.object(self.raf, 'apply_backup', side_effect=SystemExit):
+            with self.assertRaises(SystemExit):
+                self.raf.run({'op': 'restore_backup', 'file': backup['file']})
+
+        pending = config.with_name('restore-pending.zip')
+        marker = pending.read_bytes()
+        config.write_text(json.dumps({'data_root': str(other_root), 'language': 'en'}), encoding='utf-8')
+        for recover in (lambda: Raf(config), lambda: other.run({'op': 'status'})):
+            with self.assertRaisesRegex(ValueError, 'different library'):
+                recover()
+            self.assertEqual(pending.read_bytes(), marker)
+            self.assertEqual(live.read_bytes(), b'other library')
+            self.assertEqual(other.backup_list(), [])
+
+    def test_restore_publishes_rollback_backup_across_filesystems(self):
+        self.raf.root.mkdir()
+        live = self.raf.root / 'live.txt'
+        live.write_bytes(b'archived version')
+        backup = self.raf.run({'op': 'backup'})
+        live.write_bytes(b'current version')
+        pending_path = self.raf.config_path.with_name('restore-pending.zip')
+        rollback = {}
+        replace = os.replace
+
+        def across_filesystems(source, target):
+            if source == self.raf.restore_pending:
+                rollback['bytes'] = source.read_bytes()
+                raise OSError(errno.EXDEV, 'Cross-device link')
+            if target.name.endswith('--before-restore.zip'):
+                self.assertEqual(source.parent, target.parent)
+                self.assertEqual(pending_path.read_bytes(), rollback['bytes'])
+            replace(source, target)
+
+        with patch('host.raf.os.replace', side_effect=across_filesystems):
+            self.raf.run({'op': 'restore_backup', 'file': backup['file']})
+        self.assertFalse(pending_path.exists())
+        self.assertEqual(live.read_bytes(), b'archived version')
+        published, = [item for item in self.raf.backup_list() if item['reason'] == 'before-restore']
+        published_path = self.raf.path(published['file'])
+        self.assertEqual(published_path.read_bytes(), rollback['bytes'])
+        if os.name == 'posix':
+            self.assertEqual(stat.S_IMODE(published_path.stat().st_mode), 0o600)
+        with zipfile.ZipFile(published_path) as archive:
+            self.assertEqual(archive.read('live.txt'), b'current version')
+
+    def test_restore_retains_marker_when_cross_filesystem_copy_fails_verification(self):
+        self.raf.root.mkdir()
+        pending = self.raf.restore_pending
+        self.raf.write_backup_archive(pending)
+        original = pending.read_bytes()
+        fsync = os.fsync
+
+        def corrupt_copy(fd):
+            os.lseek(fd, 0, os.SEEK_SET)
+            os.write(fd, b'!')
+            fsync(fd)
+
+        with patch('host.raf.os.replace', side_effect=OSError(errno.EXDEV, 'Cross-device link')), \
+                patch('host.raf.os.fsync', side_effect=corrupt_copy):
+            with self.assertRaisesRegex(OSError, 'checksum mismatch'):
+                self.raf.finish_restore()
+
+        self.assertEqual(pending.read_bytes(), original)
+        self.assertEqual(list((self.raf.root / 'backups').rglob('*.zip')), [])
+        self.assertEqual(list((self.raf.root / 'backups').rglob('.raf-*')), [])
+
+    def test_restore_rejects_configuration_folder_inside_library(self):
+        backup = self.raf.run({'op': 'backup'})
+        config = self.raf.root / 'config' / 'config.json'
+        config.parent.mkdir()
+        config.write_bytes(self.raf.config_path.read_bytes())
+        nested = Raf(config)
+        before = {path: path.read_bytes() for path in nested.backup_files()}
+        with self.assertRaisesRegex(ValueError, 'outside the library'):
+            nested.run({'op': 'restore_backup', 'file': backup['file']})
+        self.assertEqual({path: path.read_bytes() for path in nested.backup_files()}, before)
+        self.assertFalse(config.with_name('restore-pending.zip').exists())
 
     def test_undo_progress_survives_restart_and_failed_atomic_replace(self):
         group = self.create()

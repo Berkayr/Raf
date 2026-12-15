@@ -150,18 +150,24 @@ test('quick cleanup opens a preview across the tab list without changing manual 
   assert.deepEqual(errors,[]);
 });
 
-test('AI context copies only redacted tabs in the selected window and falls back to selected text', async test => {
+test('AI copy previews redacted tabs from the selected window before writing the clipboard', async test => {
   const snapshot = {schema:'sekme-snapshot/1',tabs:[
     {tabId:1,windowId:5,title:'Visible'},
     {tabId:2,windowId:5,title:'Filtered'},
     {tabId:3,windowId:6,title:'Other window'}
   ]};
-  const {get,requests,errors,ui} = setup(test,{'ai-tab-snapshot':snapshot});
+  const clipboard = [];
+  const {get,requests,errors,ui} = setup(test,{'ai-tab-snapshot':snapshot}, {
+    writeText: async value => clipboard.push(value)
+  });
   await ui.copyWindow(5,new Set([1,3,4]),tabs => tabs.map(({title}) => title).join(','));
   assert.equal(requests[0][1].contextOnly,true);
   assert.equal(get('ManualCopy').value,'Visible');
   assert.equal(get('ManualCopy').selected,true);
-  get('CopyClose').click();
+  assert.deepEqual(clipboard, []);
+  get('CopyConfirm').click();
+  await settle();
+  assert.deepEqual(clipboard, ['Visible']);
   assert.equal(get('ManualCopy').value,'');
   get('CopyAi').click();
   await settle();

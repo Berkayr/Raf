@@ -1,6 +1,7 @@
 import io
 import json
 import os
+import stat
 import subprocess
 import struct
 import sys
@@ -53,6 +54,58 @@ class RafTests(unittest.TestCase):
         restored=self.raf.run({'op':'list'})['groups'][0]
         self.raf.run({'op':'move_to_trash','id':restored['id']})
         self.assertEqual(self.raf.run({'op':'empty_trash'})['deleted'],1)
+
+    def test_move_to_trash_ignores_other_groups_changed_by_sync(self):
+        moved = self.create()
+        other = self.raf.run({'op': 'create', 'name': 'Other', 'tabs': [
+            {'title': 'First', 'url': 'https://other.test/first'},
+            {'title': 'Second', 'url': 'https://other.test/second'},
+        ]})
+        other_path = self.raf.group_path(other['id'])
+        other_doc = parse(other_path.read_text(encoding='utf-8'))
+        smaller = render(other_doc['fields'], [])
+        incoming_id = uid()
+        incoming = self.raf.path(f'groups/{incoming_id}--incoming.md')
+        incoming_text = render({'schema': 'raf/v2', 'id': incoming_id, 'name': 'Incoming', 'revision': 1},
+                               [{'id': uid(), 'url': 'https://incoming.test', 'title': 'Incoming'}])
+        run = self.raf._run
+
+        def sync_after_move(request):
+            result = run(request)
+            if request['op'] == 'move_to_trash':
+                incoming.write_text(incoming_text, encoding='utf-8')
+                other_path.write_text(smaller, encoding='utf-8')
+            return result
+
+        with patch.object(self.raf, '_run', side_effect=sync_after_move):
+            result = self.raf.run({'op': 'move_to_trash', 'id': moved['id']})
+        self.assertTrue(self.raf.path(result['file']).is_file())
+        self.assertEqual(incoming.read_text(encoding='utf-8'), incoming_text)
+        self.assertEqual(other_path.read_text(encoding='utf-8'), smaller)
+
+    def test_tab_loss_rolls_back_only_the_edit_files(self):
+        item = self.create()
+        original = self.raf.group_path(item['id'])
+        before = original.read_bytes()
+        incoming_id = uid()
+        incoming = self.raf.path(f'groups/{incoming_id}--incoming.md')
+        incoming_text = render({'schema': 'raf/v2', 'id': incoming_id, 'name': 'Incoming', 'revision': 1},
+                               [{'id': uid(), 'url': 'https://incoming.test', 'title': 'Incoming'}])
+        run = self.raf._run
+
+        def sync_after_edit(request):
+            result = run(request)
+            if request['op'] == 'edit':
+                incoming.write_text(incoming_text, encoding='utf-8')
+            return result
+
+        with patch.object(self.raf, '_run', side_effect=sync_after_edit):
+            with self.assertRaisesRegex(ValueError, 'tab count dropped'):
+                self.raf.run({'op': 'edit', 'id': item['id'], 'expected_revision': 1,
+                              'expected_summary': item['summary'], 'tabs': []})
+        self.assertEqual(original.read_bytes(), before)
+        self.assertEqual(incoming.read_text(encoding='utf-8'), incoming_text)
+        self.assertEqual(list((self.raf.root / 'trash').rglob('*.*')), [])
 
     def test_revision_conflict_and_path_escape(self):
         item=self.create()
@@ -333,6 +386,90 @@ class RafTests(unittest.TestCase):
         self.assertEqual(after['tabs'][0]['open_count'],3)
         legacy='---\nschema: raf/v2\nid: x\n---\n\n- [Old](<https://old.test>) <!-- id='+uid()+' -->\n'
         self.assertEqual(parse(legacy)['tabs'][0]['url'],'https://old.test')
+
+    def test_startup_and_lists_skip_incomplete_records(self):
+        folder = uid()
+        missing_id = f'folders/{uid()}.json'
+        bad_parent = uid()
+        bad_parent_file = f'folders/{bad_parent}.md'
+        records = {
+            f'folders/{folder}.json': {'id': folder, 'name': 'Keep me'},
+            missing_id: {'name': 'Missing id'},
+            bad_parent_file: {'id': bad_parent, 'name': 'Broken parent', 'parent': []},
+            'suggestions/2026-01/valid.json': {'author': 'ai', 'plan': {'ops': []}},
+            'suggestions/2026-01/incomplete.json': {'author': 'ai', 'plan': {}},
+            'organize-log/2026-01/valid.json': {
+                'author': 'ai', 'ops': [], 'before': {}, 'after': {},
+            },
+            'organize-log/2026-01/incomplete.json': {'author': 'ai'},
+            'organize-log/2026-01/wrong-type.json': {'author': 'ai', 'ops': [None]},
+        }
+        for relative, record in records.items():
+            self.raf.write_json(self.raf.root / relative, record)
+        broken_settings = self.raf.root / 'settings.md'
+        broken_settings.write_bytes(b'{"half":')
+
+        with self.assertLogs(level='WARNING') as logs:
+            raf = Raf(self.config)
+            self.assertEqual(raf.run({'op': 'startup'})['folders'], [records[f'folders/{folder}.json']])
+            suggestions = raf.run({'op': 'list_suggestions'})['suggestions']
+            self.assertEqual([item['file'] for item in suggestions], ['suggestions/2026-01/valid.json'])
+            journals = raf.run({'op': 'organize_journals'})['journals']
+            self.assertEqual([item['file'] for item in journals], ['organize-log/2026-01/valid.json'])
+        for relative in ('settings.md', missing_id, bad_parent_file,
+                         'suggestions/2026-01/incomplete.json', 'organize-log/2026-01/incomplete.json',
+                         'organize-log/2026-01/wrong-type.json'):
+            self.assertTrue(any(relative in line for line in logs.output), relative)
+        self.assertEqual(broken_settings.read_bytes(), b'{"half":')
+
+    def test_read_settings_validates_each_value_without_rewriting_files(self):
+        current = self.raf.root / 'settings.md'
+        old = self.raf.root / 'ayarlar.md'
+        self.raf.write_json(old, {'autosave_count': 12, 'autosave_days': 30, 'open_batch_size': 9})
+        future = {'nested': {'baslik': 'Keep this key verbatim'}}
+        self.raf.write_json(current, {
+            'autosave_count': True, 'autosave_days': 0, 'autosave_minutes': 0,
+            'open_limit': 1001, 'open_batch_size': 4, 'show_tab_date': 'false',
+            'confirm_open': False, 'open_target': ['current'], 'rules': [None],
+            'color_meanings': {'red': 3}, 'excluded_domains': [1],
+            'address_display': 'invalid', 'hide_from_ai': [], 'future': future,
+        })
+        os.utime(old, (1, 1))
+        original = {path: path.read_bytes() for path in (old, current)}
+
+        with self.assertLogs('host.settings_store', level='WARNING') as logs:
+            settings = self.raf.run({'op': 'read_settings'})
+        self.assertTrue(any('autosave_count' in line for line in logs.output))
+        for key, expected in {
+            'autosave_count': 12, 'autosave_days': 30, 'autosave_minutes': 0,
+            'open_limit': 100, 'open_batch_size': 4, 'show_tab_date': True,
+            'confirm_open': False, 'open_target': 'current', 'rules': [],
+            'color_meanings': {}, 'excluded_domains': [], 'future': future,
+        }.items():
+            self.assertEqual(settings[key], expected, key)
+        self.assertNotIn('address_display', settings)
+        self.assertNotIn('hide_from_ai', settings)
+        self.assertEqual({path: path.read_bytes() for path in original}, original)
+
+    def test_lock_permission_error_names_lock_file(self):
+        with patch('host.raf.os.open', side_effect=PermissionError('denied')):
+            with self.assertLogs('host.raf', level='ERROR') as logs:
+                with self.assertRaises(PermissionError):
+                    self.raf.run({'op': 'backup'})
+        self.assertTrue(any('Permission denied' in line and '.raf.lock' in line for line in logs.output))
+
+    @unittest.skipUnless(os.name == 'posix', 'Requires POSIX umask')
+    def test_lock_creation_follows_umask(self):
+        for mask, mode in ((0o002, 0o664), (0o077, 0o600)):
+            with self.subTest(mask=oct(mask)):
+                path = self.raf.root / '.raf.lock'
+                path.unlink(missing_ok=True)
+                old_mask = os.umask(mask)
+                try:
+                    with self.raf.lock():
+                        self.assertEqual(stat.S_IMODE(path.stat().st_mode), mode)
+                finally:
+                    os.umask(old_mask)
 
     def test_settings_folders_and_persistent_changes(self):
         settings=self.raf.run({'op':'write_settings','settings':{'autosave_count':7}})

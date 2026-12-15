@@ -526,6 +526,9 @@
    }
   }
  },
+ "errSettingsFreeBlocked": {
+  "message": "Free could not be enabled. AI plans still require approval. Check the library’s settings files and try again."
+ },
  "errRuleFormat": {
   "message": "Rule format: domain | folder id"
  },
@@ -662,6 +665,9 @@
  },
  "importSkippedTsm": {
   "message": "Not imported: tab history, favicons, window size and position, session tags."
+ },
+ "errReleaseImportPermission": {
+  "message": "Raf could not release the browser permission for this import."
  },
  "errImportFileLimit": {
   "message": "Import files are limited to 10 MB per file and 100 MB in total."
@@ -1680,6 +1686,9 @@
  },
  "syncConflict": {
   "message": "Syncthing conflict"
+ },
+ "invalidSettingsNotice": {
+  "message": "Raf found invalid settings and ignored the affected values. Saving replaces a damaged settings.md and keeps a copy in conflicts/settings-replaced/."
  },
  "syncConflicts_one": {
   "message": "$P1$ Syncthing conflict. ",

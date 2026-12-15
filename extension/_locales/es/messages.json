@@ -130,7 +130,7 @@
   "message": "importación de OneTab"
  },
  "backup_manual": {
-  "message": "manual"
+  "message": "Copia manual"
  },
  "backup_merge": {
   "message": "combinación"
@@ -526,6 +526,9 @@
    }
   }
  },
+ "errSettingsFreeBlocked": {
+  "message": "No se pudo activar el modo libre. Los planes de IA aún requieren aprobación. Revisa los archivos de ajustes de la biblioteca y vuelve a intentarlo."
+ },
  "errRuleFormat": {
   "message": "Formato de regla: dominio | id de carpeta"
  },
@@ -662,6 +665,9 @@
  },
  "importSkippedTsm": {
   "message": "No se importa: historial de pestañas, favicons, tamaño y posición de ventanas, etiquetas de sesión."
+ },
+ "errReleaseImportPermission": {
+  "message": "Raf no pudo retirar el permiso del navegador para esta importación."
  },
  "errImportFileLimit": {
   "message": "Los archivos de importación tienen un límite de 10 MB por archivo y 100 MB en total."
@@ -1680,6 +1686,9 @@
  },
  "syncConflict": {
   "message": "Conflicto de Syncthing"
+ },
+ "invalidSettingsNotice": {
+  "message": "Raf encontró ajustes no válidos e ignoró los valores afectados. Al guardar se reemplaza el archivo settings.md dañado y se conserva una copia en conflicts/settings-replaced/."
  },
  "syncConflicts_one": {
   "message": "$P1$ conflicto de Syncthing. ",

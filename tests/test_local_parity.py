@@ -164,6 +164,7 @@ def sequence():
     backup = add('backup', reason='parity')
     add('list_backups')
     add('create', name='After backup', tabs=[{'url': 'https://extra.test'}])
+    add('write_settings', settings={'open_limit': 32})
     add('restore_backup', file=ref(backup, 'file'))
     add('startup')
     add('list_backups')

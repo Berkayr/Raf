@@ -526,6 +526,9 @@
    }
   }
  },
+ "errSettingsFreeBlocked": {
+  "message": "मुक्त मोड चालू नहीं हो सका। AI योजनाओं को अब भी अनुमोदन चाहिए। लाइब्रेरी की सेटिंग फ़ाइलें जाँचें और फिर कोशिश करें।"
+ },
  "errRuleFormat": {
   "message": "नियम का प्रारूप: डोमेन | फ़ोल्डर आईडी"
  },
@@ -662,6 +665,9 @@
  },
  "importSkippedTsm": {
   "message": "आयात नहीं होगा: टैब का इतिहास, फ़ेविकॉन, विंडो का आकार और स्थान, सत्र टैग।"
+ },
+ "errReleaseImportPermission": {
+  "message": "Raf इस आयात के लिए ब्राउज़र की अनुमति नहीं हटा सका।"
  },
  "errImportFileLimit": {
   "message": "आयात की सीमा प्रति फ़ाइल 10 MB और कुल 100 MB है।"
@@ -1590,7 +1596,7 @@
   "message": "पिछली बार खोला गया"
  },
  "sortName": {
-  "message": "A–Z"
+  "message": "नाम के अनुसार"
  },
  "sortNew": {
   "message": "सबसे नए"
@@ -1680,6 +1686,9 @@
  },
  "syncConflict": {
   "message": "Syncthing विरोध"
+ },
+ "invalidSettingsNotice": {
+  "message": "Raf को अमान्य सेटिंग मिलीं और उसने प्रभावित मानों को छोड़ दिया। सहेजने पर क्षतिग्रस्त settings.md बदल जाती है और उसकी एक प्रति conflicts/settings-replaced/ में रहती है।"
  },
  "syncConflicts_one": {
   "message": "$P1$ Syncthing विरोध। ",

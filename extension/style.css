@@ -13,14 +13,14 @@
   --surface-2: #f2f2f5;
   --surface-3: #e9e9ee;
   --text: #18181b;
-  --muted: #6b6b76;
+  --muted: #62626e;
   --border: #e3e3e8;
   --border-strong: #cfcfd7;
   --accent: var(--accent-base);
   --accent-hover: color-mix(in srgb, var(--accent) 88%, black);
   --accent-soft: color-mix(in srgb, var(--accent) 11%, transparent);
   --accent-text: #ffffff;
-  --danger: #d03b3b;
+  --danger: #b52c2c;
   --warn: #c98a00;
   --shadow: 0 1px 2px rgb(0 0 0 / .04), 0 1px 1px rgb(0 0 0 / .03);
   --shadow-pop: 0 10px 30px rgb(0 0 0 / .12), 0 2px 6px rgb(0 0 0 / .08);
@@ -129,7 +129,7 @@ button:disabled { opacity: .5; cursor: default; }
 button.primary {
   background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600;
 }
-button.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+button.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: var(--accent-hover-text, var(--accent-text)); }
 button.mini, select.mini { min-height: 26px; padding: 2px 8px; font-size: 12px; }
 input[type=text], input[type=search], input[type=number], input[type=date], input[type=url], input:not([type]), textarea {
   background: var(--surface);
@@ -537,6 +537,11 @@ dialog label select { margin-inline-start: 6px; }
 .group h2,.tabinfo a {white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
 
 .open-tabs-view > :is(.filters, .advanced, #searchLimit, #selectionBar, #groups) { display: none; }
+#openTabs { background: var(--bg); }
+:is(#openTabs, dialog) :focus-visible, #closePanel:focus-visible {
+  outline: 2px solid var(--text);
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 5px var(--text);
+}
 #openTabsTotal:not(:empty) { margin-bottom: var(--space-3); }
 .open-window .grouphead { align-items: center; }
 .open-tab-link {
@@ -544,7 +549,7 @@ dialog label select { margin-inline-start: 6px; }
   padding: 0; background: transparent; border: 0;
   text-align: start; overflow-wrap: anywhere;
 }
-.open-tab-link:hover { color: var(--accent); }
+.open-tab-link:hover { text-decoration: underline; }
 .open-tab-note { overflow-wrap: anywhere; white-space: pre-wrap; }
 .open-window .tabs li { flex-wrap: nowrap; }
 .open-window .tabinfo { min-width: 0; }
@@ -640,7 +645,9 @@ body:has(#libraryShell[hidden]) { display: flow-root; }
 .settings-tabs button:hover { background: var(--surface-2); color: var(--text); }
 .settings-tabs button[aria-selected="true"] { background: var(--accent-soft); color: var(--text); font-weight: 600; }
 .settings-content { overflow: auto; padding: 4px; min-width: 0; font-size: 14px; line-height: 1.5; }
-.settings-content > section, .settings-content > section > section:first-child { border-top: 0; }
+.settings-content section { margin-inline: 0; padding: 0; }
+.settings-content .settings-section { padding-block-start: var(--space-3); }
+#mirrorStatus:empty { display: none; }
 .settings-content label :is(input, select, textarea) { max-width: 100%; }
 .settings-content code { display: block; overflow-wrap: anywhere; margin-block: var(--space-3); }
 #settingsError:empty, #importError:empty, .dialog-error:empty { display: none; }
@@ -652,5 +659,3 @@ body:has(#libraryShell[hidden]) { display: flow-root; }
   .settings-tabs button { flex: none; }
   .appearance .segmented { flex-wrap: wrap; max-width: 100%; }
 }
-
-.settings-content > section, #helperSettings { padding: 0; }

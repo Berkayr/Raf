@@ -85,7 +85,7 @@ Choose **Review exact duplicates and blank tabs** to preview eligible tabs from 
 
 Set **Settings → General → Never close these sites** to protect a domain and its subdomains during cleanup. Active, pinned and audible tabs and Raf pages are also protected.
 
-To ask an AI for a plan, first set **Settings → AI → Hide from AI** for any domains you want to omit. In **Open tabs**, choose **Copy tab list for AI** and paste the list into the AI service of your choice. In the same Raf view, choose **Paste AI plan**, paste the reply and select **Review AI plan**. Check the proposed closures, groups, ordering and notes, then choose **Apply plan**.
+To ask an AI for a plan, first set **Settings → AI → Hide from AI** for any domains you want to omit. In **Open tabs**, choose **Copy tab list for AI**, check the list Raf shows, choose **Copy** and paste it into the AI service of your choice. In the same Raf view, choose **Paste AI plan**, paste the reply and select **Review AI plan**. Check the proposed closures, groups, ordering and notes, then choose **Apply plan**.
 
 **Settings → AI → Close obvious junk automatically** is off by default. When it is on, previewing a pasted AI plan closes only obvious junk right away: blank or new tabs that were never used, an exact duplicate untouched for 24 hours while a more recently used copy stays open, and a sleeping duplicate idle for 10 minutes. Active, pinned and audible tabs, sites in **Never close these sites**, sign-in and payment pages, Raf pages and the last tab of a window are never closed this way. **Open tabs** then shows **Closed automatically (N)** with **Undo**, which works for 24 hours, also after a browser restart. Turning the setting on asks for the optional `sessions` permission so Undo can bring tabs back with their history; without it, Undo reopens them by address.
 
@@ -175,6 +175,8 @@ The helper writes to a temporary file, flushes it, reads it back for verificatio
 
 Raf creates daily backups and backups before risky operations. Open **Backups** from Settings to click **Back up now**, or use **Restore this backup**. Before restoring, Raf backs up the current state. Backups older than 30 days are thinned to one per month.
 
+The native helper keeps its pending recovery ZIP (`restore-pending.zip`) next to its configuration file. Keep this configuration folder local to each device and outside the synced library. After an interrupted restore, the helper uses this file to recover the library it was created for. If the configured library has changed, Raf reports an error and keeps the recovery file in place. Once recovery or restoration completes, the ZIP appears in **Backups** as a **before-restore** backup.
+
 **Also save to a folder** (Settings → Backups, Browser storage only) writes a separate daily copy of the whole library as `raf-backup-YYYY-MM-DD.json` and keeps the latest 14. Chromium browsers write into the folder you choose; Firefox writes into `Downloads/Raf` after you allow the optional downloads permission. Restore a file with **Import a file**. Raf shows the date of the last folder backup and warns when it is more than 7 days old.
 
 ### Trash
@@ -230,6 +232,14 @@ Check that Python 3.9+ is installed and that the browser package can start nativ
 ### Doctor check
 
 Run the doctor command shown in [INSTALL.md](INSTALL.md). Check that `writable`, `manifest_matches` (Chromium), and `firefox_manifest_matches` (Firefox) report true, that `host_locations` lists expected registrations, and that unreadable groups and conflicts are resolved.
+
+### Invalid settings in the local helper library
+
+If `settings.md` contains invalid settings, Raf shows a warning at the top of the library. It ignores invalid values, keeps valid settings and requires approval for AI plans. Saving in **Settings** replaces a damaged file the helper can read and keeps the original bytes under `conflicts/settings-replaced/` for 31 days. To allow eligible AI plans to run automatically again, select **Settings → AI → Free** and click **Save**. If the helper cannot read the file, check its permissions or replace it with a known-good copy.
+
+If Syncthing creates a `settings.sync-conflict-*.md` copy, click its filename in the library’s **Syncthing conflict** warning to compare it with the current file. This preview is read-only. A copy of a valid settings mirror is informational and you can leave it in place when choosing **Free**. On Linux, saving settings requires a filesystem that supports hard links.
+
+If a library migration is interrupted or rolled back, the staged copy may remain in a hidden `.<library>-v2-*` folder beside the library. It can contain Markdown files synced while the new library was active.
 
 ## 12. FAQ
 

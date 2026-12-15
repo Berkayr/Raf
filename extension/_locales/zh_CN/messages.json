@@ -526,6 +526,9 @@
    }
   }
  },
+ "errSettingsFreeBlocked": {
+  "message": "无法启用自由模式。AI 计划仍需批准。请检查资料库的设置文件后重试。"
+ },
  "errRuleFormat": {
   "message": "规则格式：域名 | 文件夹 ID"
  },
@@ -662,6 +665,9 @@
  },
  "importSkippedTsm": {
   "message": "不会导入：标签页历史记录、网站图标、窗口大小和位置、会话标签。"
+ },
+ "errReleaseImportPermission": {
+  "message": "Raf 无法撤销此次导入所用的浏览器权限。"
  },
  "errImportFileLimit": {
   "message": "导入上限为每个文件 10 MB，总计 100 MB。"
@@ -1590,7 +1596,7 @@
   "message": "上次打开"
  },
  "sortName": {
-  "message": "A–Z"
+  "message": "按名称"
  },
  "sortNew": {
   "message": "最新"
@@ -1680,6 +1686,9 @@
  },
  "syncConflict": {
   "message": "Syncthing 冲突"
+ },
+ "invalidSettingsNotice": {
+  "message": "Raf 发现了无效设置，已忽略受影响的值。保存时会替换损坏的 settings.md，并在 conflicts/settings-replaced/ 中保留副本。"
  },
  "syncConflicts_one": {
   "message": "$P1$ 个 Syncthing 冲突。",
@@ -2034,7 +2043,7 @@
   "message": "存储与同步"
  },
  "settingsAi": {
-  "message": "AI"
+  "message": "人工智能"
  },
  "settingsPrivacy": {
   "message": "隐私"

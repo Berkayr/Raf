@@ -526,6 +526,9 @@
    }
   }
  },
+ "errSettingsFreeBlocked": {
+  "message": "Không thể bật chế độ Tự do. Kế hoạch AI vẫn cần phê duyệt. Hãy kiểm tra các tệp cài đặt của thư viện rồi thử lại."
+ },
  "errRuleFormat": {
   "message": "Định dạng quy tắc: tên miền | id thư mục"
  },
@@ -662,6 +665,9 @@
  },
  "importSkippedTsm": {
   "message": "Không được nhập: lịch sử tab, favicon, kích thước và vị trí cửa sổ, thẻ phiên."
+ },
+ "errReleaseImportPermission": {
+  "message": "Raf không thể thu hồi quyền trình duyệt đã dùng cho lần nhập này."
  },
  "errImportFileLimit": {
   "message": "Mỗi tệp nhập tối đa 10 MB và tổng cộng tối đa 100 MB."
@@ -1680,6 +1686,9 @@
  },
  "syncConflict": {
   "message": "Xung đột Syncthing"
+ },
+ "invalidSettingsNotice": {
+  "message": "Raf phát hiện cài đặt không hợp lệ và đã bỏ qua các giá trị đó. Khi lưu, settings.md bị hỏng sẽ được thay thế và một bản sao được giữ trong conflicts/settings-replaced/."
  },
  "syncConflicts_one": {
   "message": "$P1$ xung đột Syncthing. ",

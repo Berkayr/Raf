@@ -66,8 +66,10 @@ def apply_plan(raf, request):
     if not isinstance(plan, dict) or not isinstance(plan.get('ops'), list):
         raise ValueError(t('plan_needs_ops'))
     writer = re.sub(r'[^a-zA-Z0-9_-]', '-', request.get('author', 'ai'))[:50]
-    originals = {parse(p.read_bytes().decode('utf-8'))['fields']['id']:
-                 (p, p.read_bytes().decode('utf-8')) for p in raf.files()}
+    originals = {}
+    for path in raf.files():
+        content = raf.read_library_bytes(path).decode('utf-8')
+        originals[parse(content)['fields']['id']] = (path, content)
     docs = {gid: parse(content) for gid, (_, content) in originals.items()}
     staged = copy.deepcopy(docs)
     removed = set()
@@ -262,7 +264,7 @@ def apply_plan(raf, request):
         for gid in changes:
             if gid in removed:
                 p = originals[gid][0]
-                p.unlink()
+                raf.remove_file(p)
                 written.append(p)
                 continue
             d = staged[gid]
@@ -286,7 +288,7 @@ def apply_plan(raf, request):
                                  'before': {gid: {'file': originals[gid][0].relative_to(raf.root).as_posix(),
                                                  'text': text} if gid in originals else None
                                           for gid, text in previous.items()},
-                                 'after': {gid: digest(raf.group_path(gid).read_text(encoding='utf-8'))
+                                 'after': {gid: digest(raf.read_library_text(raf.group_path(gid)))
                                            for gid in changes if gid not in removed}})
     except Exception:
         for p in written:
@@ -298,7 +300,7 @@ def apply_plan(raf, request):
                 raf.atomic_bytes(p, old.encode('utf-8'))
         raise
     cutoff = datetime.now(timezone.utc).timestamp() - 90 * 86400
-    for old in raf.path('organize-log').rglob('*.json'):
+    for old in raf.library_files(raf.path('organize-log'), '*.json', recursive=True):
         if old.stat().st_mtime < cutoff:
             old.unlink()
     return {'ops': report, 'changed': len(changes),
@@ -313,23 +315,23 @@ def undo_plan(raf, relative):
             raise ValueError(t('journal_outside_root')) from None
     if not isinstance(relative, str) or not relative.startswith('organize-log/') or not relative.endswith('.json'):
         raise ValueError(t('journal_path_invalid'))
-    entry = json.loads(raf.path(relative).read_text(encoding='utf-8'))
+    entry = json.loads(raf.read_library_text(raf.path(relative)))
     if entry.get('undone'):
         raise ValueError(t('plan_already_undone'))
     for gid, expected in entry['after'].items():
-        if digest(raf.group_path(gid).read_text(encoding='utf-8')) != expected:
+        if digest(raf.read_library_text(raf.group_path(gid))) != expected:
             raise ValueError(t('undo_conflict'))
     current = {}
     for gid in entry['before']:
         try:
             path = raf.group_path(gid)
-            current[path] = path.read_bytes()
+            current[path] = raf.read_library_bytes(path)
         except FileNotFoundError:
             continue
     try:
         for gid, old in entry['before'].items():
             if old is None:
-                raf.group_path(gid).unlink(missing_ok=True)
+                raf.remove_file(raf.group_path(gid), missing_ok=True)
             else:
                 path = raf.path(old['file'])
                 raf.atomic_bytes(path, old['text'].encode('utf-8'))

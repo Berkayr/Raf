@@ -32,8 +32,8 @@
   </div>
   <div id="openTabsCleanupList"></div>
 </div></div></section><div id="insights" data-i18n-aria-label="librarySummary" aria-label="Library summary"></div></main></div>
-<dialog id="openTabsReviewDialog" aria-labelledby="openTabsReviewTitle">
-  <h2 id="openTabsReviewTitle"></h2>
+<dialog id="openTabsReviewDialog" aria-labelledby="openTabsReviewTitle" aria-describedby="openTabsReviewHelp">
+  <h2 id="openTabsReviewTitle" tabindex="-1"></h2>
   <p id="openTabsReviewHelp" class="meta"></p>
   <textarea id="openTabsAiText" rows="10" dir="ltr" data-i18n-aria-label="pasteAiPlan" hidden></textarea>
   <div id="openTabsReviewBody"></div>
@@ -49,6 +49,7 @@
   <textarea id="openTabsManualCopy" rows="10" dir="ltr" aria-labelledby="openTabsCopyTitle" readonly></textarea>
   <div class="dialogActions">
     <button id="openTabsCopyClose" type="button" data-i18n="close">Close</button>
+    <button id="openTabsCopyConfirm" type="button" class="primary" data-i18n="copyExport">Copy</button>
   </div>
 </dialog>
 <dialog id="openDialog" aria-labelledby="openTitle"><h2 id="openTitle" data-i18n="bulkOpen">Open many tabs</h2><p id="openCount"></p><label><span data-i18n="target">Target</span> <select id="openTarget"><option value="current" data-i18n="targetCurrent">This window</option><option value="new" data-i18n="targetNew">New window</option><option value="group" data-i18n="targetGroup">Tab group</option><option value="collapsed" data-i18n="targetCollapsed">Collapsed tab group</option><option value="pinned" data-i18n="targetPinned">Pinned</option></select></label><label><input id="discard" type="checkbox" checked> <span data-i18n="openDiscarded">Open as sleeping tabs (load when clicked)</span></label><label><span data-i18n="batchSize">Batch size</span> <input id="openBatch" type="number" min="1" max="100" value="5"></label><label><span data-i18n="batchDelay">Pause between batches (ms)</span> <input id="openDelay" type="number" min="0" max="60000" value="300"></label><div class="dialog-error" role="alert"></div><div class="dialogActions"><button id="cancelOpen" data-i18n="cancel">Cancel</button><button id="confirmOpen" class="primary" data-i18n="open">Open</button></div></dialog>

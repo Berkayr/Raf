@@ -9,16 +9,17 @@ import {api as chrome,supports,initPanelClose} from './platform.js';
 import {ACCENTS,THEME_PRESETS,applyAppearance,loadAppearance,saveAppearance,imageToDataUrl} from './appearance.js';
 import {savedUrl,consumeErrorQuery} from './saved-url.js';
 import {DEFAULT_ALLOWLIST} from './cleanup.js';
-import {parseSiteList,appendDonation,settingsTabs,showDialog,saveAutoCloseSetting} from './settings-dialog.js';
+import {aiModeChange,parseSiteList,appendDonation,settingsTabs,showDialog,saveAutoCloseSetting} from './settings-dialog.js';
 import {autoCloseSetting} from './auto-close-journal.js';
 import {helperTimeMatches,searchedTabs,searchHelperFolders,searchMatcher} from './search-matching.js';
 import {syncMirror,mirrorHandle,backupHandle} from './folder-mirror.js';
 import {runFolderBackup,configureFolderBackup,disableFolderBackup,backupStale,exportDocument,STATE_KEY as BACKUP_KEY} from './folder-backup.js';
-import {groupExportFormats,markdownLinks,prepareImport} from './import-export.js';
+import {groupExportFormats,prepareImport} from './import-export.js';
 import {libraryShortcut} from './library-shortcuts.js';
 import {commandPalette} from './command-palette.js';
 import {savedTabDrop, transferSavedTab} from './saved-tab-drop.js';
 import {filterOpenTabs,agentTabs,updateOpenTabCount,DEFAULT_OPEN_TABS_WARNING_THRESHOLD} from './open-tabs.js';
+import {readBrowserImport,withBrowserImport} from './browser-import.js';
 import {openTabsReview} from './open-tabs-review.js';
 import {MAX_TEXT_LENGTH} from './plan.js';
 import {sortPlan} from './tab-sort.js';
@@ -489,12 +490,12 @@ async function refresh() {
   const {groups:groups,settings:settings,folders:folders}=initial;
   const conflicts={files:storageState.storageMode==='helper'?initial.conflicts:[]};
   if(sequence!==refreshSequence)return;
-  const notice = takePendingNotice();
-  $('alert').textContent = notice;
-  if (conflicts.files.length) {
-    $('alert').textContent = (notice ? notice + ' ' : '') + tp('syncConflicts',conflicts.files.length);
-    for(const path of conflicts.files) $('alert').append(button(path,()=>showConflict(path)));
-  }
+  $('alert').textContent = [
+    takePendingNotice(),
+    initial.invalid_settings ? t('invalidSettingsNotice') : '',
+    conflicts.files.length ? tp('syncConflicts',conflicts.files.length) : ''
+  ].filter(Boolean).join(' ');
+  for(const path of conflicts.files) $('alert').append(button(path,()=>showConflict(path)));
   const changed = refreshChanges.changed(previous, groups);
   for (const id of previous.keys()) if (!groups.some(group => group.id === id)) state.docs.delete(id);
   for (const id of changed) state.docs.delete(id);
@@ -899,7 +900,7 @@ async function copyGroup(group){
   if(!answer)return;
   const format=answer[0];
   const plain=d.tabs.map(t=>`${t.url} | ${t.title||t.url}`).join('\n');
-  if(format==='markdown')await navigator.clipboard.writeText(`# ${group.name}\n\n${markdownLinks(d.tabs)}`);
+  if(format==='markdown')await navigator.clipboard.writeText(groupExportFormats.markdown.content(d.tabs,group.name));
   else if(format==='plain')await navigator.clipboard.writeText(plain);
   else if(format==='rich')await navigator.clipboard.write([new ClipboardItem({
     'text/html':new Blob([groupHtml(group,d)],{type:'text/html'}),
@@ -2900,7 +2901,9 @@ function openSettings(category){
   $('settingDays').value=s.autosave_days??14;$('settingLimit').value=s.open_limit??100;
   $('settingExcluded').value=(s.excluded_domains||[]).join('\n');
   $('settingRules').value=(s.rules||[]).map(r=>`${r.domain} | ${r.folder}`).join('\n');
-  $('settingAiMode').value=s.ai_mode||'free';
+  const aiMode=$('settingAiMode');
+  aiMode.value=s.ai_mode||'free';
+  aiMode.dataset.originalValue=aiMode.value;
   $('settingColorMeanings').value=Object.entries(s.color_meanings||{})
     .map(([color,meaning])=>`${color}: ${meaning}`).join('\n');
   $('settingCleanupRules').value=(s.cleanup_rules||[]).join('\n');
@@ -2946,7 +2949,9 @@ async function saveSettings(){
     autosave_days:$('settingDays').value,
     open_limit:$('settingLimit').value
   });
-  const settings={...state.settings,clean_tracking:$('settingTracking').checked,
+  const {ai_mode, ...currentSettings}=state.settings;
+  const modeChange=aiModeChange($('settingAiMode'),storageState.storageMode);
+  const settings={...currentSettings,clean_tracking:$('settingTracking').checked,
     include_pinned:$('settingIncludePinned').checked,
     show_legacy_marks:$('settingLegacy').checked,
     open_library_after_save:$('settingOpenAfterSave').checked,
@@ -2967,13 +2972,14 @@ async function saveSettings(){
     autosave_minutes:numeric.autosave_minutes,autosave_count:numeric.autosave_count,
     autosave_days:numeric.autosave_days,open_limit:numeric.open_limit,
     excluded_domains:$('settingExcluded').value.split('\n').map(x=>x.trim()).filter(Boolean),
-    rules:rules,...(storageState.storageMode==='helper'?{ai_mode:$('settingAiMode').value}:{}),
+    rules:rules,...modeChange,
     cleanup_rules:$('settingCleanupRules').value.split('\n').map(x=>x.trim()).filter(Boolean),
     color_meanings:Object.fromEntries($('settingColorMeanings').value.split('\n').filter(Boolean)
       .map(line=>{const [color,...rest]=line.split(':');return [color.trim(),rest.join(':').trim()];}))};
-  state.settings=await ask({op:'write_settings',settings:settings});
+  state.settings=await ask({op:'write_settings',settings, ...(modeChange.ai_mode ? {change_ai_mode:true} : {})});
   if(!settings.show_legacy_marks&&['quick','tasks'].includes(state.view))state.view='all';
   chrome.runtime.sendMessage({type:'settings-changed'}).catch(()=>{});
+  if(modeChange.ai_mode==='free'&&state.settings.ai_mode==='approval')throw Error(t('errSettingsFreeBlocked'));
   $('settingsDialog').close();
   render();
 }
@@ -3060,20 +3066,9 @@ $('confirmImport').addEventListener('click',guarded(async()=>{
   $('importText').value='';$('importFile').value='';$('importText').dispatchEvent(new Event('input'));
   $('importDialog').close();await refresh();
 }));
-async function importBrowser(kind){
-  const permission=kind==='bookmarks'?'bookmarks':'readingList';
-  if(!(await chrome.permissions.request({permissions:[permission]})))return;
-  let tabs=[];
-  if(kind==='bookmarks'){
-    const walk=nodes=>{
-      for(const node of nodes){
-        if(node.url&&/^(https?:|file:)/i.test(node.url))
-          tabs.push({url:node.url,title:node.title||node.url});
-        if(node.children)walk(node.children);
-      }
-    };
-    walk(await chrome.bookmarks.getTree());
-  }else tabs=(await chrome.readingList.query({})).map(item=>({url:item.url,title:item.title||item.url}));
+async function importBrowserLinks(kind){
+  const tabs=await readBrowserImport(chrome,kind);
+  if(!tabs)return;
   if(!tabs.length)throw Error(t('errNothingToImport'));
   const title=kind==='bookmarks'?t('bookmarks'):t('readingList');
   if(!confirm(t('confirmImportLinks',tabs.length,title)))return;
@@ -3090,8 +3085,15 @@ async function importBrowser(kind){
   }
   $('importDialog').close();await refresh();
 }
-$('importBookmarks').addEventListener('click',guarded(()=>importBrowser('bookmarks')));
-$('importReading').addEventListener('click',guarded(()=>importBrowser('readingList')));
+function importBrowser(kind){
+  return guarded(()=>withBrowserImport(chrome,window,async()=>{
+    $('importBookmarks').disabled=$('importReading').disabled=true;
+    try{await importBrowserLinks(kind);}
+    finally{$('importBookmarks').disabled=$('importReading').disabled=false;}
+  }));
+}
+$('importBookmarks').addEventListener('click',importBrowser('bookmarks'));
+$('importReading').addEventListener('click',importBrowser('readingList'));
 $('importReading').hidden=!supports.readingList;
 function paletteCommands(){
   const actions=[[t('search'),()=>activeSearch().focus()],
@@ -3188,10 +3190,13 @@ async function showConflict(path) {
   $('conflictName').textContent=path;
   $('conflictLeft').value=data.left;
   $('conflictRight').value=data.right;
+  for(const action of $('conflictDialog').querySelectorAll('[data-choice]')) {
+    action.hidden=data.read_only===true;
+  }
   showDialog($('conflictDialog'));
 }
 for(const b of document.querySelectorAll('[data-choice]')) b.addEventListener('click',guarded(async()=>{
-  if(!activeConflict)return;
+  if(!activeConflict||activeConflict.read_only)return;
   if(!confirm(t('confirmConflict',b.textContent)))return;
   await ask({op:'resolve_conflict',file:activeConflict.path,choice:b.dataset.choice,
     left_summary:activeConflict.left_summary,right_summary:activeConflict.right_summary});

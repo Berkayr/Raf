@@ -3,7 +3,8 @@ import {eligible} from './core.js';
 import {sha256} from './local-store.js';
 import {savedUrl} from './saved-url.js';
 import {groupTabs, isBlank, planClose, protectedReason, recheck, sameTabAddress} from './cleanup.js';
-import {isHiddenTab, MAX_TEXT_LENGTH, resolveOrderMove, resolvePlan, snapshot, validatePlan, wholeGroupId} from './plan.js';
+import {isHiddenTab, MAX_TEXT_LENGTH, redactOpaqueTitle, redactUrl, resolveOrderMove, resolvePlan, snapshot,
+  validatePlan, wholeGroupId} from './plan.js';
 import {SAFE_NEW_TAB_URL, safeCloseReason} from './auto-close.js';
 import {autoCloseSetting, canReopenAutomaticallyClosed} from './auto-close-journal.js';
 
@@ -24,6 +25,23 @@ const closeReason = (tab, settings, context) => protectedReason(tab, settings, c
 function tabDetails(tab, windowId) {
   const {id, url, pendingUrl, title, index, groupId, openerTabId, lastAccessed, active, audible, pinned} = tab;
   return {id, url, pendingUrl, title, index, groupId, openerTabId, lastAccessed, active, audible, pinned, windowId};
+}
+
+function reviewAddress(url) {
+  if (!url || /^(?:(?:https?|file|chrome|chrome-extension|moz-extension|edge|brave):\/\/|about:\w+$)/i.test(url)) {
+    return url;
+  }
+  return redactUrl(url);
+}
+
+function reviewTab(tab) {
+  const {url, pendingUrl, title} = tab;
+  const label = title === url || title === pendingUrl ? reviewAddress(title) : redactOpaqueTitle(title ?? '', url, pendingUrl);
+  return {...tab, url: reviewAddress(url), pendingUrl: reviewAddress(pendingUrl), title: label};
+}
+
+function reviewAction(action) {
+  return action.tab ? {...action, tab: reviewTab(action.tab)} : action;
 }
 
 function cleanupReview(tabIds, listed, fresh, settings, context, quick) {
@@ -328,8 +346,15 @@ export function createTabActions({api, libraryUrl, listWindows, getGroupTitles, 
         const tabs = await listTabs();
         const listId = crypto.randomUUID();
         await writeState(owner, {...state, listing: {listId, tabs}});
-        return {listId, groups: groupTabs(tabs.map(tab => ({...tab,
-          protectionReason: closeReason(tab, settings, context)})), settings, context)};
+        const {blank, domains, duplicates} = groupTabs(tabs.map(tab => ({...tab,
+          protectionReason: closeReason(tab, settings, context)})), settings, context);
+        return {listId, groups: {
+          blank: blank.map(reviewTab),
+          domains: domains.map(({domain, tabs}) => ({domain, tabs: tabs.map(reviewTab)})),
+          duplicates: duplicates.map(({key, keep, extras}) => ({
+            key: reviewAddress(key), keep: reviewTab(keep), extras: extras.map(reviewTab)
+          }))
+        }};
       }
       case 'cleanup-preview': {
         if (!state.listing || request.listId !== state.listing.listId || !Array.isArray(request.tabIds) ||
@@ -337,7 +362,7 @@ export function createTabActions({api, libraryUrl, listWindows, getGroupTitles, 
         const review = cleanupReview(request.tabIds, state.listing.tabs, await listTabs(), settings, context, request.quick === true);
         const previewId = crypto.randomUUID();
         await writeState(owner, {...state, review: {close: review.close, rejectedCount: review.rejected.length, previewId}});
-        return {...review, previewId};
+        return {close: review.close.map(({keeper, ...action}) => reviewAction(action)), rejected: review.rejected.map(reviewAction), previewId};
       }
       case 'ai-tab-snapshot': {
         const tabs = await listTabs();
@@ -369,7 +394,11 @@ export function createTabActions({api, libraryUrl, listWindows, getGroupTitles, 
         }));
         const order = review.order.map(({tabs}) => ({tabs: tabs.map(({tabId, tab}) => ({tabId, tab}))}));
         await writeState(owner, {...state, review: {close, keep, group, order, note, rejectedCount: review.rejected.length, previewId, ai: true}});
-        return {...review, previewId, ...(closed.size ? {automaticallyClosed: closed.size, journal: await autoClose.status()} : {})};
+        const reviewGroup = action => ({...action, tabs: action.tabs.map(reviewAction)});
+        return {...review, previewId, close: review.close.map(reviewAction), keep: review.keep.map(reviewAction),
+          note: review.note.map(reviewAction), rejected: review.rejected.map(reviewAction),
+          group: review.group.map(reviewGroup), order: review.order.map(reviewGroup),
+          ...(closed.size ? {automaticallyClosed: closed.size, journal: await autoClose.status()} : {})};
       }
       case 'apply-tab-preview': {
         if (!state.review || request.previewId !== state.review.previewId) throw Error(t('errInvalidRequest'));

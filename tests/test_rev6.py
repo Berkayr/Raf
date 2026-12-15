@@ -1,6 +1,7 @@
 import json
 import tempfile
 import unittest
+from copy import deepcopy
 from pathlib import Path
 
 from host.raf import Raf
@@ -50,6 +51,34 @@ class RevisionSixTests(unittest.TestCase):
         self.assertTrue(groups[0]['summary'])
         docs = fresh.run({'op': 'read_many', 'ids': [groups[0]['id']]})['documents']
         self.assertEqual(docs[groups[0]['id']]['summary'], groups[0]['summary'])
+
+    def test_invalid_index_is_rebuilt_from_markdown(self):
+        group = self.create('From Markdown', [{'title': 'Fixture', 'url': 'https://example.test/'}])
+        path = self.raf.root / 'backups/index.json'
+        original = json.loads(path.read_text(encoding='utf-8'))
+        name = Path(group['file']).name
+        for invalid in ([], {name: ['invalid']}):
+            with self.subTest(invalid=invalid):
+                path.write_text(json.dumps(invalid), encoding='utf-8')
+                self.assert_rebuilt_index(path, original, group)
+        for field, value in [('mtime', None), ('size', '1'), ('summary', []), ('document', {}),
+                             ('newest_tab', {}), ('tab_count', '1'), ('tabs', [{}]), ('fields', [])]:
+            with self.subTest(field=field):
+                invalid = deepcopy(original)
+                entry = invalid[name]
+                container = entry['summary'] if field in entry['summary'] and field != 'summary' else entry
+                if field in ('tabs', 'fields'):
+                    container = entry['document']
+                container[field] = value
+                path.write_text(json.dumps(invalid), encoding='utf-8')
+                self.assert_rebuilt_index(path, original, group)
+
+    def assert_rebuilt_index(self, path, original, group):
+        fresh = Raf(self.base / 'config.json')
+        groups = fresh.run({'op': 'startup'})['groups']
+        self.assertEqual([(item['id'], item['name'], item['tab_count']) for item in groups],
+                         [(group['id'], 'From Markdown', 1)])
+        self.assertEqual(json.loads(path.read_text(encoding='utf-8')), original)
 
     def test_site_filter_exact_and_subdomains(self):
         self.create('Sites', [

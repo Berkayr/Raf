@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {eligible, tabGroupMeta, restoreGroups} from './core.js';
+import {createTabActions} from './tab-actions.js';
 
 const event = () => ({listeners: [], addListener(fn) { this.listeners.push(fn); }});
 
@@ -68,6 +69,48 @@ test('Firefox internal and extension pages are excluded', () => {
 test('missing tab group APIs leave metadata empty and skip grouping', async () => {
   assert.deepEqual(await tabGroupMeta({tabs: {}}, {groupId: 4}), {tab_group: null});
   await restoreGroups([{tab: {}, result: {id: 1}}], {tabs: {}}, 'Ad');
+});
+
+test('Firefox 128 can clean up tabs and apply an AI plan with unsupported groups skipped', async () => {
+  const libraryUrl = 'moz-extension://raf/library.html';
+  const sender = {url: libraryUrl};
+  const window = {id: 1, type: 'normal'};
+  const tabs = new Map([1, 2, 3, 4].map(id => [id, {
+    id, windowId: 1, index: id, url: 'https://example.test/' + id
+  }]));
+  const saved = [];
+  const api = {
+    storage: {}, windows: {get: async () => window},
+    tabs: {get: async id => {
+      if (!tabs.has(id)) throw Error('Tab closed');
+      return tabs.get(id);
+    }, remove: async id => { tabs.delete(id); }}
+  };
+  const actions = createTabActions({
+    api, libraryUrl, listWindows: async () => [{...window, tabs: [...tabs.values()]}],
+    getGroupTitles: async () => new Map(), getSettings: async () => ({}),
+    save: async (windows, close) => {
+      const tabIds = windows.flatMap(window => window.tabs.map(tab => tab.id));
+      saved.push(...tabIds);
+      await close(tabIds);
+      return {groups: [{id: 'saved'}]};
+    }
+  });
+  const run = (type, fields) => actions.run({type, ...fields}, sender);
+  const {listId} = await run('cleanup-list');
+  const {previewId} = await run('cleanup-preview', {listId, tabIds: [1]});
+  assert.equal((await run('apply-tab-preview', {previewId})).closed, 1);
+  const snapshot = await run('ai-tab-snapshot');
+  const refs = snapshot.tabs.map(({tabId, url}) => ({tabId, url}));
+  const preview = await run('ai-plan-preview', {text: JSON.stringify({
+    schema: 'sekme-plan/1', source: 'test',
+    actions: [{type: 'group', title: 'Reading', color: 'blue', tabs: refs.slice(1)}, {type: 'close', ...refs[0]}]
+  })});
+  assert.deepEqual(preview.group, []);
+  assert.deepEqual(preview.rejected.map(({reason}) => reason), ['unsupported']);
+  assert.equal((await run('apply-tab-preview', {previewId: preview.previewId})).closed, 1);
+  assert.deepEqual(saved, [1, 2]);
+  assert.deepEqual([...tabs.keys()], [3, 4]);
 });
 
 test('undo worker checkpoints partial progress, serializes clicks and clears the completed record', async () => {

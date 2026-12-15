@@ -88,6 +88,7 @@ export function openTabsReview({message,report,refresh}) {
   const cleanupPanel = $('openTabsCleanupPanel');
   const cleanupList = $('openTabsCleanupList');
   const cleanupReview = $('openTabsCleanupReview');
+  const cleanupReload = $('openTabsCleanupReload');
   const quickReview = $('openTabsQuickReview');
   const resultLine = $('openTabsResult');
   const autoCloseStrip = $('openTabsAutoClose');
@@ -226,7 +227,7 @@ export function openTabsReview({message,report,refresh}) {
     resetListing();
   }
 
-  function showPreview(preview, ai) {
+  function showPreview(preview, ai, invoker) {
     aiPreview = ai;
     previewId = preview.previewId;
     $('openTabsReviewTitle').textContent = t(ai ? 'aiPlanReview' : 'cleanupReviewTitle');
@@ -246,7 +247,7 @@ export function openTabsReview({message,report,refresh}) {
     }
     drawPreview(body,preview,ai);
     cancel.disabled = false;
-    showDialog(dialog);
+    showDialog(dialog, invoker);
     cancel.focus();
   }
 
@@ -283,36 +284,45 @@ export function openTabsReview({message,report,refresh}) {
     }
   }
 
-  async function copy(value) {
+  function previewCopy(value) {
     if (!available) return;
+    const manual = $('openTabsManualCopy');
+    manual.value = value;
+    showDialog($('openTabsCopyDialog'));
+    manual.focus();
+    manual.select();
+  }
+
+  $('openTabsCopyConfirm').addEventListener('click',async () => {
+    const manual = $('openTabsManualCopy');
     try {
-      await navigator.clipboard.writeText(value);
-      if (available) resultLine.textContent = t('aiTabListCopied');
+      await navigator.clipboard.writeText(manual.value);
+      if (available) {
+        $('openTabsCopyDialog').close();
+        resultLine.textContent = t('aiTabListCopied');
+      }
     } catch {
-      if (!available) return;
-      const manual = $('openTabsManualCopy');
-      manual.value = value;
-      showDialog($('openTabsCopyDialog'));
       manual.focus();
       manual.select();
     }
-  }
+  });
 
   toggle.addEventListener('change',setMode);
   search.addEventListener('input',drawCleanup);
-  $('openTabsCleanupReload').addEventListener('click',loadCleanup);
+  cleanupReload.addEventListener('click',loadCleanup);
   const reviewCleanup = (tabIds, quick = false) => run(async () => {
     if (!listing || !tabIds.length) return;
     const current = revision;
     const preview = await ask('cleanup-preview',{listId:listing.listId,tabIds,quick});
-    if (available && toggle.checked && current === revision) showPreview(preview,false);
+    if (available && toggle.checked && current === revision)
+      showPreview(preview,false,quick ? quickReview : cleanupReview);
   });
   cleanupReview.addEventListener('click',() => reviewCleanup([...selected]));
   quickReview.addEventListener('click',() => reviewCleanup(quickIds,true));
   $('openTabsCopyAi').addEventListener('click',() => run(async () => {
     const tabList = await ask('ai-tab-snapshot');
     const prompt = t('aiTabListPrompt',TAB_GROUP_COLORS.join(', ')) + ' ' + t('aiTabListNotePrompt');
-    await copy(prompt + '\n\n' + JSON.stringify(tabList,null,2));
+    previewCopy(prompt + '\n\n' + JSON.stringify(tabList,null,2));
   }));
   $('openTabsPasteAi').addEventListener('click',openPaste);
   inspect.addEventListener('click',() => run(async () => {
@@ -350,14 +360,28 @@ export function openTabsReview({message,report,refresh}) {
   apply.addEventListener('click',() => run(async () => {
     if (!previewId || apply.disabled) return;
     apply.disabled = true;
-    const outcome = await ask('apply-tab-preview',{previewId});
+    const title = $('openTabsReviewTitle');
+    title.focus();
+    let outcome;
+    try {
+      outcome = await ask('apply-tab-preview',{previewId});
+    } catch (error) {
+      cancel.disabled = false;
+      cancel.focus();
+      throw error;
+    }
     dialog.close();
     if (!available) return;
     const {closed,skipped,grouped,ordered,kept,noted} = outcome;
     resultLine.textContent = aiPreview ? t('aiPlanResult',closed,grouped,ordered,kept,skipped)
       : t('cleanupResult',closed,skipped);
     if (noted) resultLine.textContent += ' · ' + t('aiPlanNotesSaved',noted);
-    if (toggle.checked) await loadCleanup();
+    if (toggle.checked) {
+      if (!aiPreview && (document.activeElement === cleanupReview || document.activeElement === quickReview ||
+        document.activeElement === document.body || dialog.contains(document.activeElement)))
+        cleanupReload.focus();
+      await loadCleanup();
+    }
     await refresh();
   }));
 
@@ -378,7 +402,7 @@ export function openTabsReview({message,report,refresh}) {
     async copyWindow(windowId, ids, format) {
       await run(async () => {
         const {tabs} = await ask('ai-tab-snapshot',{contextOnly:true});
-        await copy(format(tabs.filter(tab => tab.windowId === windowId && ids.has(tab.tabId))));
+        previewCopy(format(tabs.filter(tab => tab.windowId === windowId && ids.has(tab.tabId))));
       });
     }
   };

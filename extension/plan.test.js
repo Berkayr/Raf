@@ -6,7 +6,7 @@ import {
   PLAN_SCHEMA, extractPlanJson, redactUrl, resolveOrderMove, resolvePlan, snapshot, validatePlan, wholeGroupId,
 } from './plan.js';
 
-const url = 'https://example.test/path';
+const url = 'https://example.test/';
 const makePlan = (actions) => ({ schema: PLAN_SCHEMA, source: 'test', actions });
 const action = (type, tabId, expectedUrl = url) => ({ type, tabId, url: expectedUrl });
 const group = (...tabIds) => ({
@@ -17,31 +17,19 @@ const group = (...tabIds) => ({
 });
 
 describe('redactUrl', () => {
-  it('redacts every sensitive name and substring, including mixed case and duplicates', () => {
-    const names = ['token', 'code', 'key', 'sig', 'signature', 'session', 'sid', 'auth',
-      'password', 'pass', 'secret', 'state', 'jwt'];
-    const query = names.map((name) => `prefix_${name.toUpperCase()}_suffix=private`).join('&');
-    const input = `https://user:password@example.test/path?${query}&%74oken=first&token=second&view=full#private`;
+  it('removes credentials and keeps only a recognized display query value', () => {
+    const input = 'https://reader:example@example.test/path?language=en&view=full#section';
     const redacted = new URL(redactUrl(input));
     assert.equal(redacted.username, '');
     assert.equal(redacted.password, '');
     assert.equal(redacted.hash, '');
-    for (const name of names) {
-      assert.equal(redacted.searchParams.get(`prefix_${name.toUpperCase()}_suffix`), '…');
-    }
-    assert.deepEqual(redacted.searchParams.getAll('token'), ['…', '…']);
-    assert.equal(redacted.searchParams.get('view'), 'full');
+    assert.deepEqual([...redacted.searchParams], [['view', 'full']]);
+    assert.equal(redactUrl(`${url}?view=reader`), url);
   });
 
-  it('retains SPA routes and redacts their query independently of the outer query', () => {
-    for (const route of ['#/x', '#!/x']) {
-      assert.equal(
-        redactUrl(`${url}?token=outer&view=full${route}?%74oken=inner&view=compact&auth=second`),
-        `${url}?token=…&view=full${route}?token=…&view=compact&auth=…`,
-      );
-      assert.equal(redactUrl(`${url}${route}?secret=inner`), `${url}${route}?secret=…`);
-      assert.equal(redactUrl(`${url}${route}?view=a%20b`), `${url}${route}?view=a%20b`);
-    }
+  it('drops fragment routes and minimizes local and non-web addresses', () => {
+    assert.equal(redactUrl(`${url}?view=compact#!/notes/3?view=full`), `${url}?view=compact`);
+    assert.equal(redactUrl('file:///example/fixture.txt'), 'file:');
     assert.equal(redactUrl('invalid URL'), '');
   });
 });
@@ -59,7 +47,7 @@ it('snapshot omits incognito tabs and opener IDs outside the exported set', () =
   assert.deepEqual(result.tabs.map((tab) => [tab.tabId, tab.openerTabId]), [
     [1, null], [2, null], [3, 1],
   ]);
-  assert.equal(result.tabs[0].url, `${url}?key=…`);
+  assert.equal(result.tabs[0].url, url);
   assert.doesNotMatch(JSON.stringify(result), /Private|private/);
 });
 
@@ -175,7 +163,7 @@ describe('resolvePlan', () => {
       { id: 6, url, incognito: true }, { id: 7, url }, { id: 8, url, audible: true },
     ];
     const plan = makePlan([
-      action('close', 1, `${url}?key=…`), action('close', 2), action('close', 3),
+      action('close', 1, url), action('close', 2), action('close', 3),
       action('close', 4), action('close', 5), action('close', 6), action('close', 7),
       group(5, 8),
     ]);
@@ -254,10 +242,10 @@ it('excludes hidden web-origin blob tabs and references from the AI snapshot', (
   assert.doesNotMatch(JSON.stringify(result), /private\.test|Private document/);
 });
 
-it('redacts titles and opaque URL paths at the specified thresholds', () => {
+it('redacts URL paths and filters identifiers from titles at the specified thresholds', () => {
   const token = 'aB_09x'.repeat(4);
   const raw = `https://example.test/files/%61${token.slice(1)}/${token.slice(1)}?token=old#!/view/${token}?sid=old`;
-  const redacted = `https://example.test/files/…/${token.slice(1)}?token=…#!/view/…?sid=…`;
+  const redacted = 'https://example.test/…';
   assert.equal(redactUrl(raw), redacted);
   assert.equal(redactUrl(redacted), redacted);
   const title = `józef+work@example.test 12345 678901 ${token} ${token.slice(1)}`;
@@ -355,7 +343,7 @@ it('withholds hidden group references and tabs that link to hidden pages', () =>
 
 it('redacts credentials and sensitive queries inside web-origin blob URLs', () => {
   assert.equal(redactUrl('blob:https://user:pass@example.test/123?token=secret#private'),
-    'blob:https://example.test/123?token=…');
+    'blob:https://example.test/…');
 });
 
 it('extracts a single fenced or prose-wrapped JSON plan and rejects oversize pasted text', () => {
@@ -393,4 +381,9 @@ it('exports a matchable address for blank tabs whose browser address is empty', 
   assert.equal(exported.url, 'about:blank');
   const plan = validatePlan(makePlan([action('close', 1, exported.url)])).plan;
   assert.equal(resolvePlan(plan, tabs).close[0].tabId, 1);
+});
+
+it('redacts short page identifiers and unrecognized query fields from a snapshot', () => {
+  const [tab] = snapshot([{id: 1, url: 'https://example.test/notes/42?reference=sample&view=full'}]).tabs;
+  assert.equal(tab.url, 'https://example.test/…?view=full');
 });

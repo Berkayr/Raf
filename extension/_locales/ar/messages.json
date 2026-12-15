@@ -501,6 +501,9 @@
    }
   }
  },
+ "errSettingsFreeBlocked": {
+  "message": "تعذّر تفعيل الوضع الحر. لا تزال خطط الذكاء الاصطناعي تتطلب الموافقة. تحقّق من ملفات إعدادات المكتبة وحاول مجددًا."
+ },
  "errRuleFormat": {
   "message": "صيغة القاعدة: النطاق | معرّف المجلد"
  },
@@ -637,6 +640,9 @@
  },
  "importSkippedTsm": {
   "message": "لن يُستورد: سجل التبويبات وأيقونات المواقع وحجم النافذة وموضعها ووسوم الجلسات."
+ },
+ "errReleaseImportPermission": {
+  "message": "تعذّر على Raf إلغاء إذن المتصفح لهذا الاستيراد."
  },
  "errImportFileLimit": {
   "message": "الحد الأقصى للاستيراد هو 10 ميغابايت لكل ملف و100 ميغابايت إجمالًا."
@@ -1582,6 +1588,9 @@
  },
  "syncConflict": {
   "message": "تعارض Syncthing"
+ },
+ "invalidSettingsNotice": {
+  "message": "عثر Raf على إعدادات غير صالحة وتجاهل القيم المتأثرة. يؤدي الحفظ إلى استبدال ملف settings.md التالف والاحتفاظ بنسخة في conflicts/settings-replaced/."
  },
  "syncConflicts_one": {
   "message": "تعارض واحد في Syncthing. "

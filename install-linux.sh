@@ -57,11 +57,10 @@ if [[ -z "$manifest_dir" ]]; then
   else manifest_dir="${browser_dir:-$default_dir}/$hosts_folder"; fi
 fi
 install_dir="${HOME}/.local/share/raf"
-mkdir -p -- "$install_dir" "$manifest_dir"
-RAF_PROJECT="$project" RAF_DATA="$data_dir" RAF_PYTHON="$(command -v "$python_bin")" \
+RAF_PROJECT="$project" RAF_DATA="$data_dir" \
 RAF_KIND="$kind" RAF_MANIFEST="$manifest_dir/raf_host.json" RAF_INSTALL="$install_dir" \
 "$python_bin" - <<'PY'
-import json, os, shlex, sys
+import json, os, shlex, stat, sys, tempfile
 from pathlib import Path
 
 HOST = 'raf_host'
@@ -70,12 +69,56 @@ CWS_ID = 'ebaomeoikfoobbmoehibkippljgjieni'       # Chrome Web Store install.
 EDGE_ID = 'hhbnalmljdcanahnhdmacgkjngkebkpa'      # Microsoft Edge Add-ons install.
 FIREFOX_ID = 'raf@raf.local'                       # browser_specific_settings.gecko.id
 env = os.environ
-project, install = Path(env['RAF_PROJECT']), Path(env['RAF_INSTALL'])
-manifest_path = Path(env['RAF_MANIFEST'])
+project = Path(env['RAF_PROJECT'])
+install = Path(os.path.abspath(env['RAF_INSTALL']))
+manifest_path = Path(os.path.abspath(env['RAF_MANIFEST']))
+
+def private_directory(path):
+    for directory in (*reversed(path.parents), path):
+        try:
+            info = directory.lstat()
+        except FileNotFoundError:
+            directory.mkdir(mode=0o700)
+            info = directory.lstat()
+        readonly = os.statvfs(directory).f_flag & os.ST_RDONLY if stat.S_ISDIR(info.st_mode) else False
+        trusted = info.st_uid in (0, os.geteuid()) or readonly
+        shared = info.st_mode & 0o022
+        sticky_ancestor = directory != path and info.st_uid == 0 and info.st_mode & stat.S_ISVTX
+        if (not stat.S_ISDIR(info.st_mode) or not trusted or (shared and not sticky_ancestor)
+                or (directory == path and info.st_uid != os.geteuid())):
+            raise SystemExit(f'Unsafe Raf install directory: {directory}')
+
+def atomic_write(path, content, mode=0o600):
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as stream:
+            temporary = Path(stream.name)
+            stream.write(content)
+            os.fchmod(stream.fileno(), mode)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, path)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+
+def atomic_json(path, value):
+    atomic_write(path, json.dumps(value, ensure_ascii=False, indent=2).encode('utf-8'))
+
+private_directory(install)
+private_directory(manifest_path.parent)
+helper = install / 'host'
+private_directory(helper)
+private_directory(helper / 'locales')
+for source in sorted((project / 'host').glob('*.py')) + sorted((project / 'host' / 'locales').glob('*.json')):
+    atomic_write(install / source.relative_to(project), source.read_bytes())
 sys.path.insert(0, str(project))
 from host import legacy
 config_path = install / 'config.json'
 old_config = install / next(k for k,v in legacy.PATHS.items() if v == 'config.json')
+for existing in (config_path, old_config):
+    if existing.is_symlink():
+        raise SystemExit(f'Unsafe Raf configuration: {existing}')
 try:
     config = legacy.normalize(json.loads((config_path if config_path.exists() else old_config).read_text(encoding='utf-8')))
 except (OSError, ValueError):
@@ -85,18 +128,17 @@ if env['RAF_DATA'] or 'data_root' not in config:
 config['extension_id'] = CHROMIUM_ID
 config['firefox_id'] = FIREFOX_ID
 config['manifest_path' if env['RAF_KIND'] == 'chromium' else 'firefox_manifest_path'] = str(manifest_path)
-config_path.write_text(json.dumps(config, ensure_ascii=False, indent=2), encoding='utf-8')
+atomic_json(config_path, config)
 launcher = install / 'raf-host.sh'
-launcher.write_text('#!/usr/bin/env bash\nexec ' + shlex.quote(env['RAF_PYTHON']) + ' '
-                    + shlex.quote(str(project / 'host' / 'raf.py')) + ' --config '
-                    + shlex.quote(str(config_path)) + ' "$@"\n', encoding='utf-8')
-launcher.chmod(0o755)
+command = ['exec', shlex.quote(os.path.abspath(sys.executable)), '-Es', shlex.quote(str(helper / 'raf.py')),
+           '--config', shlex.quote(str(config_path)), '"$@"']
+atomic_write(launcher, ('#!/bin/bash\n' + ' '.join(command) + '\n').encode('utf-8'), mode=0o755)
 manifest = {'name': HOST, 'description': 'Raf Markdown native host', 'path': str(launcher), 'type': 'stdio'}
 if env['RAF_KIND'] == 'chromium':
     manifest['allowed_origins'] = [f'chrome-extension://{i}/' for i in (CHROMIUM_ID, CWS_ID, EDGE_ID)]
 else:
     manifest['allowed_extensions'] = [FIREFOX_ID]
-manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding='utf-8')
+atomic_json(manifest_path, manifest)
 for old_manifest in manifest_path.parent.glob(legacy.LEGACY_HOST + '*.json'):
     old_manifest.unlink()
 print('Data folder:', config['data_root'])

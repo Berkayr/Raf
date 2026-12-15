@@ -526,6 +526,9 @@
    }
   }
  },
+ "errSettingsFreeBlocked": {
+  "message": "「自由」を有効にできませんでした。AI のプランには引き続き承認が必要です。ライブラリの設定ファイルを確認してから、もう一度お試しください。"
+ },
  "errRuleFormat": {
   "message": "ルールの形式: ドメイン | フォルダ ID"
  },
@@ -662,6 +665,9 @@
  },
  "importSkippedTsm": {
   "message": "インポートされない項目：タブの履歴、ファビコン、ウィンドウのサイズと位置、セッションのタグ。"
+ },
+ "errReleaseImportPermission": {
+  "message": "Raf はこのインポートのために取得したブラウザの権限を解放できませんでした。"
  },
  "errImportFileLimit": {
   "message": "インポートできるファイルは 1 件あたり 10 MB、合計 100 MB までです。"
@@ -1680,6 +1686,9 @@
  },
  "syncConflict": {
   "message": "Syncthing の競合"
+ },
+ "invalidSettingsNotice": {
+  "message": "Raf は無効な設定を見つけ、該当する値を無視しました。保存すると破損した settings.md が置き換えられ、そのコピーが conflicts/settings-replaced/ に保存されます。"
  },
  "syncConflicts_one": {
   "message": "Syncthing の競合が $P1$ 件あります。",

@@ -526,6 +526,9 @@
    }
   }
  },
+ "errSettingsFreeBlocked": {
+  "message": "Vrij kon niet worden ingeschakeld. AI-plannen hebben nog steeds goedkeuring nodig. Controleer de instellingenbestanden van de bibliotheek en probeer het opnieuw."
+ },
  "errRuleFormat": {
   "message": "Regelformaat: domein | map-id"
  },
@@ -662,6 +665,9 @@
  },
  "importSkippedTsm": {
   "message": "Niet geïmporteerd: tabgeschiedenis, favicons, venstergrootte en -positie, sessietags."
+ },
+ "errReleaseImportPermission": {
+  "message": "Raf kon de browsermachtiging voor deze import niet vrijgeven."
  },
  "errImportFileLimit": {
   "message": "Importbestanden mogen maximaal 10 MB per bestand en 100 MB in totaal zijn."
@@ -1680,6 +1686,9 @@
  },
  "syncConflict": {
   "message": "Syncthing-conflict"
+ },
+ "invalidSettingsNotice": {
+  "message": "Raf heeft ongeldige instellingen gevonden en de betrokken waarden genegeerd. Bij opslaan wordt een beschadigde settings.md vervangen en blijft een kopie in conflicts/settings-replaced/."
  },
  "syncConflicts_one": {
   "message": "$P1$ Syncthing-conflict. ",

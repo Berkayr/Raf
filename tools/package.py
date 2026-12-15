@@ -27,7 +27,8 @@ def manifest(target):
         data.pop('side_panel', None)
         data['background'].pop('service_worker', None)
         for key in ('permissions', 'optional_permissions'):
-            data[key] = [name for name in data[key] if name not in ('sidePanel', 'favicon', 'readingList')]
+            # Firefox 128 predates the tabGroups permission.
+            data[key] = [name for name in data[key] if name not in ('sidePanel', 'favicon', 'readingList', 'tabGroups')]
     return data
 
 

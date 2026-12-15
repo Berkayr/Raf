@@ -41,6 +41,41 @@ test('all keys resolve and missing translations fall back to English',()=>{
   assert.equal(t('noSuchKey'),'noSuchKey');
 });
 
+test('each locale ships the same keys and preserves message substitutions', () => {
+  const english = read('en');
+  const keys = Object.keys(english).sort();
+  // These Arabic plural forms express the fixed count in words.
+  const implicitArabicCounts = new Set([
+    'confirmDeleteEmpty_one', 'confirmOpenTabs_one', 'confirmTrashGroups_one', 'confirmTrashTabs_one',
+    'deletedEmpty_one', 'lastOpenedTooltip_one', 'nGroups_one', 'nGroups_two', 'nGroups_zero',
+    'nInvalid_one', 'nOpens_one', 'nOps_one', 'nSites_one', 'nSites_two', 'nTabs_one', 'nTabs_two',
+    'nTabs_zero', 'nTimes_one', 'opsApplied_one', 'showMoreTabs_one', 'syncConflicts_one',
+    'tabsSavedTitle_one', 'willOpenTabs_one', 'cleanupReview_one'
+  ]);
+  const substitutions = (entry, label) => {
+    const used = [];
+    const names = new Set();
+    for (const [token, name] of entry.message.matchAll(/\$\$|\$([\w@]+)\$|\$[1-9]/g)) {
+      if (token === '$$') continue;
+      const position = name ? entry.placeholders?.[name.toLowerCase()]?.content : token;
+      assert.match(position ?? '', /^\$[1-9]$/, label + ': ' + token);
+      if (name) names.add(name.toLowerCase());
+      used.push(position);
+    }
+    assert.deepEqual(Object.keys(entry.placeholders ?? {}).sort(), [...names].sort(), label);
+    return used.sort();
+  };
+  for (const code of LOCALES) {
+    const catalog = read(code);
+    assert.deepEqual(Object.keys(catalog).sort(), keys, code);
+    for (const key of keys) {
+      const expected = substitutions(english[key], 'en:' + key);
+      if (code === 'ar' && implicitArabicCounts.has(key)) expected.splice(expected.indexOf('$1'), 1);
+      assert.deepEqual(substitutions(catalog[key], code + ':' + key), expected, code + ':' + key);
+    }
+  }
+});
+
 test('plural categories and right-to-left direction',()=>{
   setMessages('en',read('en'));
   assert.equal(tp('nTabs',1),'1 tab');

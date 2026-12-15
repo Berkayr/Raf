@@ -1,6 +1,35 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {appendDonation, DONATE_URL, parseSiteList, saveAutoCloseSetting} from './settings-dialog.js';
+import {aiModeChange, appendDonation, DONATE_URL, parseSiteList, saveAutoCloseSetting, trapDialogFocus} from './settings-dialog.js';
+
+test('modal Tab wraps across visible, enabled controls and stays put during pending work', t => {
+  const control = (disabled = false, visible = true) => ({
+    tabIndex: 0, matches: () => disabled, getClientRects: () => visible ? [{}] : [],
+    focus() { document.activeElement = this; }
+  });
+  const first = control(), last = control();
+  const previousDocument = globalThis.document, previousStyle = globalThis.getComputedStyle;
+  globalThis.document = {};
+  globalThis.getComputedStyle = () => ({visibility: 'visible'});
+  t.after(() => {
+    globalThis.document = previousDocument;
+    globalThis.getComputedStyle = previousStyle;
+  });
+  const tab = (shiftKey, controls) => {
+    let prevented = false;
+    trapDialogFocus({key: 'Tab', shiftKey, currentTarget: {querySelectorAll: () => controls},
+      preventDefault() { prevented = true; }});
+    return prevented;
+  };
+  const controls = [control(true), first, last, control(false, false)];
+  last.focus();
+  assert.equal(tab(false, controls), true);
+  assert.equal(document.activeElement, first);
+  assert.equal(tab(false, controls), false);
+  assert.equal(tab(true, controls), true);
+  assert.equal(document.activeElement, last);
+  assert.equal(tab(false, [control(true)]), true);
+});
 
 test('General only shows a donation row with a configured URL', () => {
   const element = tag => ({
@@ -63,4 +92,12 @@ test('a permission removal failure leaves automatic closure disabled', async t =
   await saveAutoCloseSetting(api, false);
   assert.deepEqual(saved, {autoCloseJunk:false});
   assert.equal(warn.mock.callCount(), 1);
+});
+
+test('saving unrelated settings does not resend a stale AI mode', () => {
+  const control = (originalValue, value) => ({dataset: {originalValue}, value});
+  assert.deepEqual(aiModeChange(control('free', 'free'), 'helper'), {});
+  assert.deepEqual(aiModeChange(control('approval', 'free'), 'helper'), {ai_mode: 'free'});
+  assert.deepEqual(aiModeChange(control('free', 'approval'), 'helper'), {ai_mode: 'approval'});
+  assert.deepEqual(aiModeChange(control('approval', 'free'), 'browser'), {});
 });

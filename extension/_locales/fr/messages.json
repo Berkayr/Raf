@@ -526,6 +526,9 @@
    }
   }
  },
+ "errSettingsFreeBlocked": {
+  "message": "Impossible d’activer le mode libre. Les plans de l’IA nécessitent toujours une approbation. Vérifiez les fichiers de paramètres de la bibliothèque et réessayez."
+ },
  "errRuleFormat": {
   "message": "Format de règle : domaine | id du dossier"
  },
@@ -663,6 +666,9 @@
  "importSkippedTsm": {
   "message": "Non importés : historique des onglets, favicons, taille et position des fenêtres, étiquettes de session."
  },
+ "errReleaseImportPermission": {
+  "message": "Raf n’a pas pu retirer l’autorisation du navigateur pour cet import."
+ },
  "errImportFileLimit": {
   "message": "Les fichiers d’importation sont limités à 10 Mo par fichier et à 100 Mo au total."
  },
@@ -679,7 +685,7 @@
   "message": "ADRESSE | TITRE"
  },
  "importSection": {
-  "message": "Import"
+  "message": "Importation"
  },
  "importTitle": {
   "message": "Importer des données"
@@ -728,7 +734,7 @@
   "message": "Achats"
  },
  "kind_social": {
-  "message": "Social"
+  "message": "Réseaux sociaux"
  },
  "kind_tool": {
   "message": "Outil"
@@ -1681,6 +1687,9 @@
  "syncConflict": {
   "message": "Conflit Syncthing"
  },
+ "invalidSettingsNotice": {
+  "message": "Raf a détecté des paramètres invalides et a ignoré les valeurs concernées. L’enregistrement remplace le fichier settings.md endommagé et en conserve une copie dans conflicts/settings-replaced/."
+ },
  "syncConflicts_one": {
   "message": "$P1$ conflit Syncthing. ",
   "placeholders": {
@@ -2395,7 +2404,7 @@
   "message": "Groupes d’onglets des agents"
  },
  "agentBadge": {
-  "message": "Agent"
+  "message": "Agent IA"
  },
  "agentTabs": {
   "message": "Onglets d’agent"
@@ -2527,7 +2536,7 @@
   "message": "Garder ouvert"
  },
  "aiPlanNote": {
-  "message": "Note"
+  "message": "Annotations"
  },
  "aiPlanResult": {
   "message": "$1 fermés · $2 regroupés · $3 réordonnés · $4 conservés · $5 ignorés"
@@ -2566,7 +2575,7 @@
   "message": "Thèmes prédéfinis"
  },
  "presetRose": {
-  "message": "Rose"
+  "message": "Rose poudré"
  },
  "presetMidnight": {
   "message": "Minuit"

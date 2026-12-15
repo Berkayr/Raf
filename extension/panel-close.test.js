@@ -1,6 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {initPanelClose} from './platform.js';
+import {hasSidePanel, initPanelClose} from './platform.js';
+
+test('side panel menu availability requires an open API', () => {
+  assert.equal(hasSidePanel({sidebarAction: {open() {}}}), true);
+  assert.equal(hasSidePanel({sidePanel: {open() {}}}), true);
+  assert.equal(hasSidePanel({sidePanel: {}}), false);
+});
 
 function surface(animations = []) {
   const classes = new Set();

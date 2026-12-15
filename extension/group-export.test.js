@@ -33,7 +33,7 @@ test('AI context cleans titles and tracking data and handles unnamed groups', ()
   const title = 'A'.repeat(120) + '\n\u0001Z';
   const tabs = [{title, url:'https://fixture.test/p?x=1&utm_source=mail&fbclid=abc&gclid=z#part'}];
   assert.equal(groupExportFormats.ai.content(tabs, 'Research'),
-    '# Research (1 tabs)\n- ' + 'A'.repeat(120) + '… — https://fixture.test/p?x=1');
+    '# Research (1 tabs)\n- ' + '… Z — https://fixture.test/…');
   assert.equal(groupExportFormats.ai.content([{title:'Name',url:'https://x.test/#frag'}]),
     '(1 tabs)\n- Name — https://x.test/');
 });
@@ -52,8 +52,37 @@ test('AI context for a saved group omits hidden domains, references and mixed-gr
 
 test('AI context uses the cleaned address when a tab has no distinct title', () => {
   const url = 'https://fixture.test/p?utm_medium=email&topic=books#section';
-  const address = 'https://fixture.test/p?topic=books';
+  const address = 'https://fixture.test/…';
   const line = '- ' + address + ' — ' + address;
   assert.equal(groupExportFormats.ai.content([{url}, {url, title: url}, {url, title: '  '}]),
     ['(3 tabs)', line, line, line].join('\n'));
+});
+
+test('saved AI context redacts synthetic account labels and page metadata', () => {
+  const result = groupExportFormats.ai.content([
+    {title: 'Reader reader@example.test', url: 'https://example.test/42?reference=sample'}
+  ], 'Team team@example.test');
+  assert.doesNotMatch(result, /@example|reference|\/42/);
+  assert.match(result, /https:\/\/example\.test\//);
+});
+
+test('saved AI context omits opaque content from addresses and titles', () => {
+  const dataUrl = 'data:text/plain;base64,Zml4dHVyZQ==';
+  const result = groupExportFormats.ai.content([
+    {title: 'Preview ' + dataUrl, url: dataUrl},
+    {url: 'data:,fixture%20text'},
+    {title: 'Preview local:internal-name', url: 'local:internal-name'},
+    {title: 'Data: Notes', url: 'https://example.test/'}
+  ]);
+  assert.match(result, /Preview data:text\/plain,… — data:text\/plain,…/);
+  assert.match(result, /data:text\/plain,… — data:text\/plain,…/);
+  assert.match(result, /Preview local: — local:/);
+  assert.match(result, /Data: Notes — https:\/\/example\.test\//);
+  assert.doesNotMatch(result, /base64|Zml4|fixture|internal-name/);
+});
+
+test('Markdown export escapes a single-line heading and requires a supported link scheme', () => {
+  assert.equal(groupExportFormats.markdown.content([
+    {title: 'Example', url: 'urn:example:fixture'}
+  ], '<em>Group</em>\nSecond line'), '# \\<em\\>Group\\</em\\> Second line\n\n- Example');
 });

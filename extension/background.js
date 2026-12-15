@@ -1,6 +1,6 @@
 import {HOST, STATUS_NOTIFICATION_ID, helperErrorMessage, reminderNotificationId, handleNotificationButton, handleNotificationClick, saveWindows, eligible, cleanUrl, ensureLibrary, undoGroups, youtubePlaybackSeconds, tabGroupMeta, buildLiveTabs, prepareSavedGroups, tabsToDiscard} from './core.js';
 import {initI18n, t, tp, bcp47, LOCALES} from './i18n.js';
-import {api as chrome, supports, openSidePanel} from './platform.js';
+import {api as chrome, supports, hasSidePanel, openSidePanel} from './platform.js';
 import {createLocalStore, localOperations, localWrites} from './local-store.js';
 import {idbAdapter} from './local-store-idb.js';
 import {exportHelper, importHelper, readHelperGroup, readHelperGroups, readHelperRecord} from './helper-transfer.js';
@@ -639,8 +639,11 @@ const MENU_IDS=['window','tab','other','left','right','selected','group','link',
 async function createMenus(){
   await i18nReady;
   await chrome.contextMenus.removeAll();
-  for (const id of MENU_IDS) chrome.contextMenus.create({id, title: t('menu_'+id),
-    contexts:['library','panel'].includes(id)?['action']:id === 'link' ? ['link'] : ['page']});
+  for (const id of MENU_IDS) {
+    if(id==='panel'&&!hasSidePanel(chrome))continue;
+    chrome.contextMenus.create({id, title: t('menu_'+id),
+      contexts:['library','panel'].includes(id)?['action']:id === 'link' ? ['link'] : ['page']});
+  }
   if(supports.tabDiscard)chrome.contextMenus.create({id:'sleep-other',title:t('menu_sleepOther'),contexts:['action']});
 }
 async function startTracking(reschedule = true) {

@@ -88,5 +88,17 @@ nothing unless v1 data has arrived again. Failures retain the original active tr
 
 Sync the data folder, not `%LOCALAPPDATA%\Raf` or `~/.local/share/raf`. If two devices change the
 same group, Syncthing keeps a `*.sync-conflict-*` copy; Raf shows a notice and lets you keep either
-side, keep both or merge the two by tab id. `.raf.lock` and `.raf-*` temporary files can be ignored
-in Syncthing.
+side, keep both or merge the two by tab id.
+
+Add these lines to `.stignore` at the root of the synced Raf data folder on each device:
+
+```text
+/backups
+/.raf.lock
+.raf-*
+*.tmp
+```
+
+Backups stay local, so each device keeps its own recovery history without transferring ZIP archives
+or backup indexes. Ignoring lock and temporary files keeps local coordination and in-progress writes
+out of sync. Raf excludes Syncthing's `.stversions` and `.stfolder` from new backup archives.
