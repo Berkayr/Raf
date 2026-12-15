@@ -2662,5 +2662,26 @@
     "content": "$1"
    }
   }
+ },
+ "autoCloseJunk": {
+  "message": "Close obvious junk automatically"
+ },
+ "autoCloseHelp": {
+  "message": "Applies when you preview a pasted AI plan. Undo is available in Open tabs."
+ },
+ "autoCloseCount": {
+  "message": "Closed automatically ($1)"
+ },
+ "autoCloseUnverified": {
+  "message": "Closures could not all be verified ($1). Undo opens them in a new window."
+ },
+ "autoCloseDismiss": {
+  "message": "Dismiss"
+ },
+ "autoCloseUndoAlreadyOpen": {
+  "message": "Already open: $1"
+ },
+ "autoCloseUndoFailed": {
+  "message": "Could not reopen $1 of the automatically closed tabs. Try Undo again."
  }
 }

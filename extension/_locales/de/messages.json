@@ -2662,5 +2662,26 @@
     "content": "$1"
    }
   }
+ },
+ "autoCloseJunk": {
+  "message": "Offensichtlichen Müll automatisch schließen"
+ },
+ "autoCloseHelp": {
+  "message": "Gilt, wenn du einen eingefügten KI-Plan in der Vorschau ansiehst. Rückgängig machen geht in Offene Tabs."
+ },
+ "autoCloseCount": {
+  "message": "Automatisch geschlossen ($1)"
+ },
+ "autoCloseUnverified": {
+  "message": "Nicht alle Schließungen konnten bestätigt werden ($1). Rückgängig öffnet sie in einem neuen Fenster."
+ },
+ "autoCloseDismiss": {
+  "message": "Ausblenden"
+ },
+ "autoCloseUndoAlreadyOpen": {
+  "message": "Bereits offen: $1"
+ },
+ "autoCloseUndoFailed": {
+  "message": "$1 der automatisch geschlossenen Tabs konnten nicht wieder geöffnet werden. Versuche es erneut mit Rückgängig."
  }
 }

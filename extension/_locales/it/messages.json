@@ -2662,5 +2662,26 @@
     "content": "$1"
    }
   }
+ },
+ "autoCloseJunk": {
+  "message": "Chiudi automaticamente le schede chiaramente inutili"
+ },
+ "autoCloseHelp": {
+  "message": "Vale quando visualizzi l’anteprima di un piano IA incollato. Puoi annullare in Schede aperte."
+ },
+ "autoCloseCount": {
+  "message": "Chiuse automaticamente ($1)"
+ },
+ "autoCloseUnverified": {
+  "message": "Non è stato possibile confermare tutte le chiusure ($1). Annulla le riapre in una nuova finestra."
+ },
+ "autoCloseDismiss": {
+  "message": "Ignora"
+ },
+ "autoCloseUndoAlreadyOpen": {
+  "message": "Già aperta: $1"
+ },
+ "autoCloseUndoFailed": {
+  "message": "Impossibile riaprire $1 delle schede chiuse automaticamente. Riprova ad annullare."
  }
 }

@@ -2662,5 +2662,26 @@
     "content": "$1"
    }
   }
+ },
+ "autoCloseJunk": {
+  "message": "Gereksiz olduğu belli sekmeleri otomatik kapat"
+ },
+ "autoCloseHelp": {
+  "message": "Yapıştırdığınız yapay zekâ planını önizlerken geçerlidir. Açık sekmeler görünümünde geri alabilirsiniz."
+ },
+ "autoCloseCount": {
+  "message": "Otomatik kapatıldı ($1)"
+ },
+ "autoCloseUnverified": {
+  "message": "Kapanışların tümü doğrulanamadı ($1). Geri al, sekmeleri yeni bir pencerede açar."
+ },
+ "autoCloseDismiss": {
+  "message": "Kapat"
+ },
+ "autoCloseUndoAlreadyOpen": {
+  "message": "Zaten açık sekme: $1"
+ },
+ "autoCloseUndoFailed": {
+  "message": "Otomatik kapatılan $1 sekme yeniden açılamadı. Geri al işlemini yeniden deneyin."
  }
 }

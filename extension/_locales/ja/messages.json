@@ -2662,5 +2662,26 @@
     "content": "$1"
    }
   }
+ },
+ "autoCloseJunk": {
+  "message": "明らかに不要なタブを自動で閉じる"
+ },
+ "autoCloseHelp": {
+  "message": "貼り付けた AI プランをプレビューするときに適用されます。元に戻すには「開いているタブ」を使います。"
+ },
+ "autoCloseCount": {
+  "message": "自動で閉じたタブ（$1）"
+ },
+ "autoCloseUnverified": {
+  "message": "一部の終了を確認できませんでした（$1）。元に戻すと新しいウィンドウで開きます。"
+ },
+ "autoCloseDismiss": {
+  "message": "閉じる"
+ },
+ "autoCloseUndoAlreadyOpen": {
+  "message": "既に開いています: $1"
+ },
+ "autoCloseUndoFailed": {
+  "message": "自動で閉じたタブのうち $1 件を再度開けませんでした。もう一度元に戻してください。"
  }
 }

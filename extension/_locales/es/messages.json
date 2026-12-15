@@ -2662,5 +2662,26 @@
     "content": "$1"
    }
   }
+ },
+ "autoCloseJunk": {
+  "message": "Cerrar automáticamente las pestañas claramente innecesarias"
+ },
+ "autoCloseHelp": {
+  "message": "Se aplica al revisar un plan de IA pegado. Puedes deshacerlo en Pestañas abiertas."
+ },
+ "autoCloseCount": {
+  "message": "Cerradas automáticamente ($1)"
+ },
+ "autoCloseUnverified": {
+  "message": "No se pudieron verificar todos los cierres ($1). Deshacer abre las pestañas en una ventana nueva."
+ },
+ "autoCloseDismiss": {
+  "message": "Descartar"
+ },
+ "autoCloseUndoAlreadyOpen": {
+  "message": "Pestañas ya abiertas: $1"
+ },
+ "autoCloseUndoFailed": {
+  "message": "No se pudieron reabrir $1 de las pestañas cerradas automáticamente. Vuelve a pulsar Deshacer."
  }
 }

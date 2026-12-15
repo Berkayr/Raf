@@ -90,6 +90,10 @@ export function openTabsReview({message,report,refresh}) {
   const cleanupReview = $('openTabsCleanupReview');
   const quickReview = $('openTabsQuickReview');
   const resultLine = $('openTabsResult');
+  const autoCloseStrip = $('openTabsAutoClose');
+  const autoCloseStatus = $('openTabsAutoCloseStatus');
+  const undoAutoClose = $('openTabsUndoAutoClose');
+  const dismissAutoClose = $('openTabsDismissAutoClose');
   const dialog = $('openTabsReviewDialog');
   const paste = $('openTabsAiText');
   const inspect = $('openTabsInspectPlan');
@@ -105,6 +109,16 @@ export function openTabsReview({message,report,refresh}) {
   let busy = false;
   let available = false;
   let revision = 0;
+  let autoCloseBatch;
+
+  function showAutoClose(batch) {
+    autoCloseBatch = available ? batch : null;
+    autoCloseStrip.hidden = !autoCloseBatch;
+    const status = !autoCloseBatch ? '' : autoCloseBatch.unverified
+      ? t('autoCloseUnverified',autoCloseBatch.count) : t('autoCloseCount',autoCloseBatch.count);
+    if (autoCloseStatus.textContent !== status) autoCloseStatus.textContent = status;
+    undoAutoClose.disabled = dismissAutoClose.disabled = busy || !autoCloseBatch;
+  }
 
   function updateChoices() {
     const checkboxes = cleanupList.querySelectorAll('input');
@@ -226,6 +240,10 @@ export function openTabsReview({message,report,refresh}) {
     const help = $('openTabsReviewHelp');
     help.textContent = !actionable ? t(ai ? 'aiPlanEmpty' : 'cleanupNothingSelected')
       : preview.close.length ? t('cleanupPreviewHelp') : '';
+    if (preview.automaticallyClosed) {
+      help.textContent = [t('autoCloseCount',preview.automaticallyClosed), actionable ? help.textContent : '']
+        .filter(Boolean).join(' · ');
+    }
     drawPreview(body,preview,ai);
     cancel.disabled = false;
     showDialog(dialog);
@@ -252,6 +270,7 @@ export function openTabsReview({message,report,refresh}) {
     busy = true;
     dialogError.textContent = '';
     cleanupReview.disabled = quickReview.disabled = inspect.disabled = cancel.disabled = true;
+    undoAutoClose.disabled = dismissAutoClose.disabled = true;
     try {
       await work();
     } catch (error) {
@@ -259,6 +278,7 @@ export function openTabsReview({message,report,refresh}) {
     } finally {
       busy = false;
       inspect.disabled = cancel.disabled = false;
+      undoAutoClose.disabled = dismissAutoClose.disabled = !autoCloseBatch;
       updateChoices();
     }
   }
@@ -297,11 +317,30 @@ export function openTabsReview({message,report,refresh}) {
   $('openTabsPasteAi').addEventListener('click',openPaste);
   inspect.addEventListener('click',() => run(async () => {
     const preview = await ask('ai-plan-preview',{text:paste.value});
+    if (preview.automaticallyClosed) showAutoClose(preview.journal);
     if (!available || !dialog.open) return;
     if (preview.invalid || preview.snapshotRequired) {
       dialogError.textContent = t(preview.invalid ? 'aiPlanInvalid' : 'aiPlanSnapshotRequired');
       paste.focus();
     } else showPreview(preview,true);
+    if (preview.automaticallyClosed) await refresh();
+  }));
+  undoAutoClose.addEventListener('click',() => run(async () => {
+    if (!autoCloseBatch) return;
+    const {alreadyOpen,failed,journal} = await ask('undo-auto-close',{id:autoCloseBatch.id});
+    showAutoClose(journal);
+    resultLine.textContent = [
+      alreadyOpen ? t('autoCloseUndoAlreadyOpen',alreadyOpen) : '',
+      failed ? t('autoCloseUndoFailed',failed) : ''
+    ].filter(Boolean).join(' · ');
+    if (!journal) $('openTabsPasteAi').focus();
+    if (toggle.checked) await loadCleanup();
+    await refresh();
+  }));
+  dismissAutoClose.addEventListener('click',() => run(async () => {
+    if (!autoCloseBatch) return;
+    showAutoClose(await ask('dismiss-auto-close',{id:autoCloseBatch.id}));
+    if (available) $('openTabsPasteAi').focus();
   }));
   cancel.addEventListener('click',() => dialog.close());
   dialog.addEventListener('cancel',event => { if (busy) event.preventDefault(); });
@@ -323,6 +362,7 @@ export function openTabsReview({message,report,refresh}) {
   }));
 
   return {
+    showAutoClose,
     setAvailable(value) {
       if (available === value) return;
       available = value;
@@ -330,6 +370,7 @@ export function openTabsReview({message,report,refresh}) {
       if (!value) toggle.checked = false;
       setMode();
       if (value) return;
+      showAutoClose(null);
       resultLine.textContent = '';
       dialog.close();
       $('openTabsCopyDialog').close();

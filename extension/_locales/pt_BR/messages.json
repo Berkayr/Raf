@@ -2662,5 +2662,26 @@
     "content": "$1"
    }
   }
+ },
+ "autoCloseJunk": {
+  "message": "Fechar automaticamente o que é claramente lixo"
+ },
+ "autoCloseHelp": {
+  "message": "Vale ao visualizar um plano de IA colado. Dá para desfazer em Abas abertas."
+ },
+ "autoCloseCount": {
+  "message": "Fechadas automaticamente ($1)"
+ },
+ "autoCloseUnverified": {
+  "message": "Nem todos os fechamentos puderam ser confirmados ($1). Desfazer abre as abas em uma nova janela."
+ },
+ "autoCloseDismiss": {
+  "message": "Dispensar"
+ },
+ "autoCloseUndoAlreadyOpen": {
+  "message": "Já aberta: $1"
+ },
+ "autoCloseUndoFailed": {
+  "message": "Não foi possível reabrir $1 das abas fechadas automaticamente. Tente desfazer novamente."
  }
 }

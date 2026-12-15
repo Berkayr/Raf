@@ -110,6 +110,7 @@ All notable changes are documented here. The format follows
 - Redesigned library page: simpler header, sidebar icons, lighter group cards.
 
 ### Fixed
+- Library buttons, sidebar labels, and **Open tabs** titles update their colours immediately when the theme changes. Selected labels in the sidebar and **Settings** have stronger contrast.
 - **Group details**, **Group note**, and saved-tab editors retry after unrelated changes. When an edited field changes elsewhere, the dialog keeps the draft and displays a conflict message.
 - **Merge** preserves separately editable tabs and their notes when a group restored from **Trash** is merged with a group containing its copies.
 - Rescheduling **Snooze** to a later time preserves the new reminder when the previous alarm is already queued.

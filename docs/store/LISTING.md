@@ -107,6 +107,12 @@ All features in Raf (folders, tags, notes, search, Sites view, local snooze remi
 4. **`scripting`**
    Requested only together with `https://www.youtube.com/*` when the user clicks the YouTube playback-position permission button in **Settings > Privacy**. Used solely to execute a bundled function (`document.querySelector('video')?.currentTime || 0`) on `https://www.youtube.com/watch` tabs when saving or live-syncing so the user's playback timestamp in seconds is saved locally.
 
+5. **`downloads`**
+   Requested only when the user turns on **Settings > Backups > Also save to a folder** in a browser that cannot write to a chosen folder (such as Firefox). Used solely to write a daily `raf-backup-DATE.json` into `Downloads/Raf` and to delete the oldest of those files. Raf does not read or list any other download.
+
+6. **`sessions`**
+   Requested only when the user turns on **Settings > AI > Close obvious junk automatically** (off by default). Used solely so **Undo** can restore an automatically closed tab from the browser's recently closed list with its back/forward history, and to recognise a sleeping duplicate tab. Turning the setting off releases the permission.
+
 There are no required host permissions.
 
 ### Optional Host Permissions (`optional_host_permissions` in `extension/manifest.json`)
