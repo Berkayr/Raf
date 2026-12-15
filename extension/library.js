@@ -4,7 +4,7 @@ import {openMode, restoreTabs, restoreGroups, reminderTime, dueReminders, reconc
   requireOpenTabs, toggleGroupList, hasTabs, mergeSites, normalizeNumericSettings} from './core.js';
 import {startupWithGroups} from './group-pages.js';
 import {createLibraryTab,opensInBackground,openTargetWindow,keepFocus,focusFirstOpened} from './tab-opening.js';
-import {initI18n,applyI18n,t,tp,has,bcp47,direction,LOCALES,NATIVE_NAMES,storedLanguage} from './i18n.js';
+import {initI18n,applyI18n,t,tp,has,backupReasonLabel,bcp47,direction,LOCALES,NATIVE_NAMES,storedLanguage} from './i18n.js';
 import {api as chrome,supports,initPanelClose} from './platform.js';
 import {ACCENTS,THEME_PRESETS,applyAppearance,loadAppearance,saveAppearance,imageToDataUrl} from './appearance.js';
 import {savedUrl,consumeErrorQuery} from './saved-url.js';
@@ -2046,8 +2046,7 @@ async function renderBackups(root){
   }
   for(const item of data.backups){
     const row=text('article','', 'group');
-    const reason='backup_'+String(item.reason).replace(/-/g,'_');
-    row.append(text('h3',`${item.date?fullDate(item.date):t('none')} · ${has(reason)?t(reason):item.reason}`));
+    row.append(text('h3',`${item.date?fullDate(item.date):t('none')} · ${backupReasonLabel(item.reason)}`));
     if(item.broken)row.append(text('p',t('backupBroken',item.error)));
     row.append(text('p',`${tp('nGroups',item.group_count)} · ${tp('nTabs',item.tab_count)} · ${(item.size/1024).toFixed(1)} KB`));
     const restore=button(t('restoreBackup'),async()=>{

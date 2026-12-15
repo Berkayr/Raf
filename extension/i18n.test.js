@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {LOCALES, formatMessage, normalizeLocale, setMessages, t, tp, has, direction, bcp47,
-  applyI18n, initI18n} from './i18n.js';
+  applyI18n, initI18n, backupReasonLabel} from './i18n.js';
 
 const read = code => JSON.parse(readFileSync(new URL(`./_locales/${code}/messages.json`, import.meta.url), 'utf8'));
 
@@ -87,4 +87,16 @@ test('initialization prefers user language and survives API errors',async()=>{
     // Broken browser APIs fall back to a supported locale without rejecting.
     assert.ok(LOCALES.includes(await initI18n({runtime:{getURL:()=>{throw Error('x');}}})));
   }finally{globalThis.fetch=fetchOld;}
+});
+
+test('backup history translates stored operation names and preserves custom reasons', () => {
+  const french = read('fr');
+  setMessages('fr', french, read('en'));
+  for (const [reason, key] of [
+    ['bookmarks-imports', 'backup_bookmarks_imported'],
+    ['readingList-imports', 'backup_readingList_imported'],
+    ['bulk-trash-move', 'backup_bulk_move_to_trash'],
+    ['before-restore', 'backup_before_restore']
+  ]) assert.equal(backupReasonLabel(reason), french[key].message);
+  assert.equal(backupReasonLabel('custom'), 'custom');
 });
