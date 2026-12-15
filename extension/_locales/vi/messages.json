@@ -2662,5 +2662,26 @@
     "content": "$1"
    }
   }
+ },
+ "autoCloseJunk": {
+  "message": "Tự động đóng các thẻ rõ ràng là rác"
+ },
+ "autoCloseHelp": {
+  "message": "Áp dụng khi bạn xem trước kế hoạch AI đã dán. Có thể hoàn tác trong Thẻ đang mở."
+ },
+ "autoCloseCount": {
+  "message": "Đã tự động đóng ($1)"
+ },
+ "autoCloseUnverified": {
+  "message": "Không thể xác nhận tất cả lần đóng ($1). Hoàn tác sẽ mở lại chúng trong cửa sổ mới."
+ },
+ "autoCloseDismiss": {
+  "message": "Bỏ qua"
+ },
+ "autoCloseUndoAlreadyOpen": {
+  "message": "Đã mở sẵn: $1"
+ },
+ "autoCloseUndoFailed": {
+  "message": "Không thể mở lại $1 thẻ đã tự động đóng. Hãy thử hoàn tác lần nữa."
  }
 }

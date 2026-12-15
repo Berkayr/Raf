@@ -8,7 +8,8 @@ import {api as chrome,supports,initPanelClose} from './platform.js';
 import {ACCENTS,THEME_PRESETS,applyAppearance,loadAppearance,saveAppearance,imageToDataUrl} from './appearance.js';
 import {savedUrl,consumeErrorQuery} from './saved-url.js';
 import {DEFAULT_ALLOWLIST} from './cleanup.js';
-import {parseSiteList,appendDonation,settingsTabs,showDialog} from './settings-dialog.js';
+import {parseSiteList,appendDonation,settingsTabs,showDialog,saveAutoCloseSetting} from './settings-dialog.js';
+import {autoCloseSetting} from './auto-close-journal.js';
 import {helperTimeMatches,searchedTabs,searchHelperFolders,searchMatcher} from './search-matching.js';
 import {syncMirror,mirrorHandle,backupHandle} from './folder-mirror.js';
 import {runFolderBackup,configureFolderBackup,disableFolderBackup,backupStale,exportDocument,STATE_KEY as BACKUP_KEY} from './folder-backup.js';
@@ -1155,7 +1156,8 @@ async function loadOpenTabs(){
   if(!openTabsActive()||!storageState.permitted||loadingOpenTabs)return;
   loadingOpenTabs=true;
   try{
-    const windows=await message('list-open-tabs');
+    const [windows,journal]=await Promise.all([message('list-open-tabs'),message('auto-close-status').catch(() => null)]);
+    tabReview.showAutoClose(journal);
     if(openTabsActive()&&storageState.permitted&&JSON.stringify(windows)!==JSON.stringify(openWindows)){
       openWindows=windows;
       drawOpenTabs();
@@ -2540,6 +2542,17 @@ function setupStorageSettings(){
   moveSettings(panels.opening,['settingConfirmOpen','settingOpenThreshold','settingOpenTarget',
     'settingBackground','settingDiscard','settingBatch','settingLimit']);
   moveSettings(panels.ai,['settingAiMode']);
+  const autoClose=text('input');autoClose.type='checkbox';autoClose.id='settingAutoCloseJunk';
+  autoClose.setAttribute('aria-describedby','autoCloseHelp');
+  const autoCloseHelp=text('p',t('autoCloseHelp'),'meta');autoCloseHelp.id='autoCloseHelp';
+  panels.ai.append(labeledControl('autoCloseJunkRow',t('autoCloseJunk'),autoClose),autoCloseHelp);
+  autoClose.addEventListener('change',async()=>{
+    autoClose.disabled=true;
+    const enabled=autoClose.checked;
+    try { await saveAutoCloseSetting(chrome,enabled); }
+    catch(error) { autoClose.checked=!enabled;report(error); }
+    finally { autoClose.disabled=false; }
+  });
   for(const [panel,key] of [[panels.general,'neverCloseSites'],[panels.ai,'hideFromAi']]){
     const field=text('input');field.type='text';field.id=key;field.spellcheck=false;
     panel.append(labeledControl(key+'Row',t(key),field));
@@ -2851,6 +2864,11 @@ $('undo').addEventListener('click',guarded(async()=>{
 }));
 function openSettings(category){
   const s=state.settings;
+  const autoClose=$('settingAutoCloseJunk');
+  autoClose.disabled=true;
+  chrome.storage.local.get(autoCloseSetting).then(data=>{
+    autoClose.checked=data[autoCloseSetting]===true;
+  }).catch(report).finally(()=>{autoClose.disabled=false;});
   $('settingTracking').checked=!!s.clean_tracking;
   $('settingIncludePinned').checked=s.include_pinned===true;
   $('agentTabGroups').value=s.agent_tab_groups??'Claude, Codex, Gemini, Agent';

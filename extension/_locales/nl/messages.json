@@ -2662,5 +2662,26 @@
     "content": "$1"
    }
   }
+ },
+ "autoCloseJunk": {
+  "message": "Duidelijke rommel automatisch sluiten"
+ },
+ "autoCloseHelp": {
+  "message": "Geldt wanneer je een geplakt AI-plan bekijkt. Ongedaan maken kan in Open tabs."
+ },
+ "autoCloseCount": {
+  "message": "Automatisch gesloten ($1)"
+ },
+ "autoCloseUnverified": {
+  "message": "Niet alle sluitingen konden worden bevestigd ($1). Ongedaan maken opent ze in een nieuw venster."
+ },
+ "autoCloseDismiss": {
+  "message": "Sluiten"
+ },
+ "autoCloseUndoAlreadyOpen": {
+  "message": "Al open: $1"
+ },
+ "autoCloseUndoFailed": {
+  "message": "$1 van de automatisch gesloten tabbladen konden niet opnieuw worden geopend. Probeer opnieuw ongedaan te maken."
  }
 }

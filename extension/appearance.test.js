@@ -1,6 +1,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {normalizeAppearance, applyAppearance, loadAppearance, THEME_PRESETS, DEFAULT_APPEARANCE} from './appearance.js';
+
+const css = readFileSync(new URL('./style.css', import.meta.url), 'utf8');
+
+test('buttons and selects pick up the new theme colors immediately', () => {
+  const [, controls] = css.match(/^button, select \{([^}]+)\}/m);
+  assert.match(controls, /background: var\(--surface\)/);
+  assert.doesNotMatch(controls, /\btransition(?:-[\w-]+)?\s*:/);
+});
+
+test('selected navigation labels use readable theme text on their accent tint', () => {
+  const [, sidebar] = css.match(/^aside button\.active \{([^}]+)\}/m);
+  const [, settings] = css.match(/^\.settings-tabs button\[aria-selected="true"\] \{([^}]+)\}/m);
+  assert.match(sidebar, /color: var\(--text\)/);
+  assert.match(settings, /color: var\(--text\)/);
+});
 
 test('appearance defaults, legacy theme and invalid values',()=>{
   assert.deepEqual(normalizeAppearance(undefined),{...DEFAULT_APPEARANCE});

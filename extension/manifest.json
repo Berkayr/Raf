@@ -31,7 +31,8 @@
     "bookmarks",
     "readingList",
     "scripting",
-    "downloads"
+    "downloads",
+    "sessions"
   ],
   "optional_host_permissions": [
     "https://www.youtube.com/*"

@@ -219,3 +219,49 @@ test('a note-only plan can be confirmed and reports the saved note', async test 
   assert.ok(get('Result').textContent.includes(t('aiPlanNotesSaved',1)));
   assert.deepEqual(errors,[]);
 });
+
+test('automatic closures appear in the preview and Undo survives dismissing the dialog', async test => {
+  const batch = {id:'batch-1',count:2};
+  const {get,requests,errors} = setup(test,{
+    'ai-plan-preview': {
+      previewId:'preview-ai',automaticallyClosed:2,journal:batch,
+      close:[{tab}],group:[],order:[],keep:[],note:[],rejected:[]
+    },
+    'undo-auto-close': {restored:1,alreadyOpen:1,failed:0,journal:null}
+  });
+  get('PasteAi').click();
+  get('AiText').value = 'a plan';
+  get('InspectPlan').click();
+  await settle();
+  assert.match(get('ReviewBody').text,/Article/);
+  assert.ok(get('ReviewHelp').textContent.includes(t('autoCloseCount',2)));
+  get('ReviewCancel').click();
+  assert.equal(get('AutoClose').hidden,false);
+  assert.equal(get('AutoCloseStatus').textContent,t('autoCloseCount',2));
+  get('UndoAutoClose').click();
+  await settle();
+  assert.deepEqual(requests.map(([type]) => type),['ai-plan-preview','undo-auto-close']);
+  assert.equal(requests[1][1].id,batch.id);
+  assert.equal(get('AutoClose').hidden,true);
+  assert.equal(get('Result').textContent,t('autoCloseUndoAlreadyOpen',1));
+  assert.equal(document.activeElement,get('PasteAi'));
+  assert.deepEqual(errors,[]);
+});
+
+test('the Undo strip is visible before a status announcement and Dismiss restores focus', async test => {
+  const batch = {id:'batch-1',count:1};
+  const {get,requests,errors,ui} = setup(test, {'dismiss-auto-close':null});
+  assert.match(html, /id="openTabsUndoAutoClose"[^>]+aria-describedby="openTabsAutoCloseStatus"/);
+  const announcements = [];
+  Object.defineProperty(get('AutoCloseStatus'), 'textContent', {
+    set: status => announcements.push({status, hidden:get('AutoClose').hidden})
+  });
+  ui.showAutoClose(batch);
+  assert.deepEqual(announcements, [{status:t('autoCloseCount',1),hidden:false}]);
+  get('DismissAutoClose').click();
+  await settle();
+  assert.deepEqual(requests.map(([type,{id}]) => [type,id]), [['dismiss-auto-close',batch.id]]);
+  assert.equal(get('AutoClose').hidden,true);
+  assert.equal(document.activeElement,get('PasteAi'));
+  assert.deepEqual(errors,[]);
+});

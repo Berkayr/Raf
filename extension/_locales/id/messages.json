@@ -2662,5 +2662,26 @@
     "content": "$1"
    }
   }
+ },
+ "autoCloseJunk": {
+  "message": "Tutup otomatis tab yang jelas tidak berguna"
+ },
+ "autoCloseHelp": {
+  "message": "Berlaku saat Anda meninjau rencana AI yang ditempel. Urungkan tersedia di Tab terbuka."
+ },
+ "autoCloseCount": {
+  "message": "Ditutup otomatis ($1)"
+ },
+ "autoCloseUnverified": {
+  "message": "Tidak semua penutupan dapat dipastikan ($1). Urungkan membukanya di jendela baru."
+ },
+ "autoCloseDismiss": {
+  "message": "Tutup pesan"
+ },
+ "autoCloseUndoAlreadyOpen": {
+  "message": "Sudah terbuka: $1"
+ },
+ "autoCloseUndoFailed": {
+  "message": "Tidak dapat membuka lagi $1 tab yang ditutup otomatis. Coba urungkan lagi."
  }
 }

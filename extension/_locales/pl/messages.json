@@ -2662,5 +2662,26 @@
     "content": "$1"
    }
   }
+ },
+ "autoCloseJunk": {
+  "message": "Automatycznie zamykaj oczywiste śmieci"
+ },
+ "autoCloseHelp": {
+  "message": "Działa, gdy przeglądasz wklejony plan AI. Cofnięcie jest dostępne w widoku Otwarte karty."
+ },
+ "autoCloseCount": {
+  "message": "Zamknięte automatycznie ($1)"
+ },
+ "autoCloseUnverified": {
+  "message": "Nie udało się potwierdzić wszystkich zamknięć ($1). Cofnięcie otworzy je w nowym oknie."
+ },
+ "autoCloseDismiss": {
+  "message": "Odrzuć"
+ },
+ "autoCloseUndoAlreadyOpen": {
+  "message": "Już otwarte: $1"
+ },
+ "autoCloseUndoFailed": {
+  "message": "Nie udało się ponownie otworzyć $1 automatycznie zamkniętych kart. Spróbuj cofnąć jeszcze raz."
  }
 }
