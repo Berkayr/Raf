@@ -314,6 +314,21 @@ class RevisionThreeTests(unittest.TestCase):
         self.assertEqual(result['ops'][0]['status'], 'applied')
         self.assertEqual(sorted(t['url'] for t in self.document(group)['tabs']), before)
 
+    def test_list_by_offset_does_not_skip_groups_trimmed_to_fit_the_limit(self):
+        for i in range(5):
+            self.create(f'Offset {i}', 1)
+        single = len(json.dumps([self.raf.run({'op': 'list', 'size': 1})['groups'][0]]).encode())
+        with patch('host.raf.LIMIT', single * 2 + 50):
+            seen, offset = [], 0
+            while offset is not None:
+                result = self.raf.run({'op': 'list', 'offset': offset, 'size': 3})
+                self.assertLessEqual(len(result['groups']), 2)
+                seen += [g['id'] for g in result['groups']]
+                offset = result['next_offset']
+        self.assertEqual(sorted(seen), sorted(g['id'] for g in self.raf.run({'op': 'list', 'size': 100})['groups']))
+        with patch('host.raf.LIMIT', 10), self.assertRaises(ValueError):
+            self.raf.run({'op': 'list', 'offset': 0})
+
     def test_sort_split_merge_and_locked_source(self):
         first = self.create('A', 3)
         second = self.create('B', 1)

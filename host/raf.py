@@ -1540,11 +1540,17 @@ class Raf:
             page = max(0, int(a.get('page', 0)))
             size = min(100, max(1, int(a.get('size', 30))))
             fs = self.files()
-            items = [self.summary(p) for p in fs[page * size:(page + 1) * size]]
+            # `offset` lets a caller resume exactly after the last group it received; a page that
+            # had to drop groups to stay under the size limit would otherwise skip them.
+            start = max(0, int(a['offset'])) if 'offset' in a else page * size
+            items = [self.summary(p) for p in fs[start:start + size]]
             while len(json.dumps(items, ensure_ascii=False).encode()) > LIMIT and items:
                 items.pop()
+            if not items and start < len(fs):
+                raise ValueError(t('group_too_large'))
+            end = start + len(items)
             return {'groups': items, 'next_page': page + 1 if (page * size + len(items)) < len(fs) else None,
-                    'total': len(fs)}
+                    'next_offset': end if end < len(fs) else None, 'total': len(fs)}
         if op == 'read':
             p = self.group_path(a['id'])
             if a.get('view') in ('document', 'markdown', 'full'):

@@ -3,7 +3,7 @@ import {initI18n, t, tp, bcp47, LOCALES} from './i18n.js';
 import {api as chrome, supports, openSidePanel} from './platform.js';
 import {createLocalStore, localOperations, localWrites} from './local-store.js';
 import {idbAdapter} from './local-store-idb.js';
-import {exportHelper, importHelper, readHelperGroup, readHelperGroups, readHelperRecord} from './helper-transfer.js';
+import {exportHelper, importHelper, listedGroups, readHelperGroup, readHelperGroups, readHelperRecord} from './helper-transfer.js';
 import {storagePolicy, trustedSender, validLocale} from './storage-policy.js';
 import {savedUrl} from './saved-url.js';
 import {migrateOpeningSettings,migrateOpenTabsWarningThreshold} from './settings-migration.js';
@@ -298,14 +298,10 @@ async function restoreReminders() {
     await chrome.alarms.create(name,{when});
     active.add(name);
   }
-  for(let page=0;page!=null;){
-    const {groups,next_page}=await call({op:'list',page,size:30});
-    for(const {id} of groups){
-      const {fields,tabs}=await call({op:'read',id});
-      await restore(reminderName(id),fields.snooze_until);
-      for(const tab of tabs)if(tab.id)await restore(reminderName(id,tab.id),tab.snooze_until);
-    }
-    page=next_page;
+  for await(const {id} of listedGroups(call,30)){
+    const {fields,tabs}=await call({op:'read',id});
+    await restore(reminderName(id),fields.snooze_until);
+    for(const tab of tabs)if(tab.id)await restore(reminderName(id,tab.id),tab.snooze_until);
   }
 }
 

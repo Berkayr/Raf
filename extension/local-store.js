@@ -1201,14 +1201,20 @@ function limit(result, operation, key) {
   return result;
 }
 
-function groupList(operation, {page = 0, size = 30}) {
+function groupList(operation, {page = 0, size = 30, offset}) {
   page = Math.max(0, Math.trunc(Number(page)));
   size = Math.min(100, Math.max(1, Math.trunc(Number(size))));
-  if (!Number.isFinite(page) || !Number.isFinite(size)) operation.error('page_invalid');
+  const start = offset === undefined ? page * size : Math.max(0, Math.trunc(Number(offset)));
+  if (!Number.isFinite(page) || !Number.isFinite(size) || !Number.isFinite(start)) operation.error('page_invalid');
   const files = operation.groups();
-  const groups = files.slice(page * size, (page + 1) * size).map(summarize);
+  // `offset` resumes right after the last group returned; a page trimmed to fit the size limit
+  // would otherwise make the next page skip the trimmed groups.
+  const groups = files.slice(start, start + size).map(summarize);
   while (groups.length && bytes(json(groups)) > RESPONSE_LIMIT) groups.pop();
-  return {groups, next_page: page * size + groups.length < files.length ? page + 1 : null, total: files.length};
+  if (!groups.length && start < files.length) operation.error('group_too_large');
+  const end = start + groups.length;
+  return {groups, next_page: page * size + groups.length < files.length ? page + 1 : null,
+    next_offset: end < files.length ? end : null, total: files.length};
 }
 
 function search(operation, request) {

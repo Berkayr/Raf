@@ -6,7 +6,7 @@ import {savedUrl, errorQuery,consumeErrorQuery} from './saved-url.js';
 import {createLibraryTab} from './tab-opening.js';
 import {buildLiveTabs, eligible, saveWindows} from './core.js';
 import {LOCALES} from './i18n.js';
-import {exportHelper, importHelper, readHelperGroups} from './helper-transfer.js';
+import {exportHelper, importHelper, listedGroups, readHelperGroups} from './helper-transfer.js';
 import {createLocalStore} from './local-store.js';
 import {migrateOpenTabsWarningThreshold} from './settings-migration.js';
 
@@ -211,4 +211,36 @@ test('helper export reconstructs Markdown across native response pages', async (
   });
   assert.ok(offsets.length>1);
   assert.deepEqual(result,expected);
+});
+
+test('listing every group resumes after the last one returned, even from a trimmed page', async () => {
+  const ids=['a','b','c','d','e','f','g'];
+  const calls=[];
+  // A page of 3 that the size limit trims to 2: the old `page` cursor skipped the third group.
+  const run=async request=>{
+    calls.push(request);
+    const start=request.offset ?? request.page*request.size;
+    const groups=ids.slice(start,start+Math.min(2,request.size)).map(id=>({id}));
+    const end=start+groups.length;
+    return {groups,next_page:request.page*request.size+groups.length<ids.length?request.page+1:null,
+      next_offset:end<ids.length?end:null};
+  };
+  const seen=[];
+  for await(const {id} of listedGroups(run,3))seen.push(id);
+  assert.deepEqual(seen,ids);
+  const old=async ({offset,...request})=>{const {next_offset,...rest}=await run(request);return rest;};
+  const fallback=[];
+  for await(const {id} of listedGroups(old,3))fallback.push(id);
+  assert.deepEqual(fallback,['a','b','d','e','g'],'helpers without offset keep the old paging');
+});
+
+test('the browser store reports next_offset so a resumed listing sees every group', async () => {
+  const store=memoryStore();
+  for(let i=0;i<5;i++)await store.run({op:'create',name:'G'+i,tabs:[{title:'t',url:'https://example.test/'+i}]});
+  const first=await store.run({op:'list',offset:0,size:2});
+  assert.equal(first.groups.length,2);
+  assert.equal(first.next_offset,2);
+  const seen=[];
+  for await(const {name} of listedGroups(request=>store.run(request),2))seen.push(name);
+  assert.deepEqual(seen.sort(),['G0','G1','G2','G3','G4']);
 });

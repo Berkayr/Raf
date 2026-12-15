@@ -25,6 +25,23 @@ export async function readHelperGroups(run, ids) {
   return {documents};
 }
 
+// Every group summary, page by page. Resumes by `offset` so a page trimmed to fit the
+// message limit does not skip groups; helpers that predate `offset` fall back to `page`.
+export async function* listedGroups(run, size = 100) {
+  let page = 0, offset = 0;
+  while (true) {
+    const result = await run({op: 'list', page, offset, size});
+    yield* result.groups;
+    if (result.next_offset !== undefined) {
+      if (result.next_offset === null) return;
+      offset = result.next_offset;
+    } else {
+      if (result.next_page == null) return;
+      page = result.next_page;
+    }
+  }
+}
+
 export async function exportHelper(run) {
   const [{folders}, settings] = await Promise.all([
     run({op: 'list_folders'}), run({op: 'read_settings'})
@@ -32,15 +49,10 @@ export async function exportHelper(run) {
   const files = Object.fromEntries(folders.map(folder =>
     ['folders/' + folder.id + '.json', JSON.stringify(folder)]));
   files['settings.json'] = JSON.stringify(settings);
-  let page = 0;
-  while (page != null) {
-    const result = await run({op: 'list', page, size: 100});
-    for (const group of result.groups) {
-      const doc = await readHelperGroup(run, group.id, 'markdown');
-      files[group.file] = await portableGroup(doc,
-        () => readHelperGroup(run, group.id, 'full', doc.summary));
-    }
-    page = result.next_page;
+  for await (const group of listedGroups(run)) {
+    const doc = await readHelperGroup(run, group.id, 'markdown');
+    files[group.file] = await portableGroup(doc,
+      () => readHelperGroup(run, group.id, 'full', doc.summary));
   }
   return {files};
 }
