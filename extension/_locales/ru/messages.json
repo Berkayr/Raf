@@ -2692,5 +2692,29 @@
  },
  "autoCloseUndoFailed": {
   "message": "Не удалось снова открыть $1 автоматически закрытых вкладок. Попробуйте отменить ещё раз."
+ },
+ "openReceiptNew": {
+  "message": "новых: $1"
+ },
+ "openReceiptExisting": {
+  "message": "уже открыто: $1"
+ },
+ "openReceiptSkipped": {
+  "message": "пропущено: $1"
+ },
+ "openReceiptUnconfirmed": {
+  "message": "не подтверждено: $1"
+ },
+ "openReceiptUntried": {
+  "message": "не опробовано: $1"
+ },
+ "openReceiptWriteFailed": {
+  "message": "Вкладки открыты, но Raf не смог обновить библиотеку."
+ },
+ "showInRaf": {
+  "message": "Показать в Raf"
+ },
+ "openReceiptGone": {
+  "message": "Этих строк больше нет в библиотеке."
  }
 }

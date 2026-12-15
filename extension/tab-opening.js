@@ -62,7 +62,10 @@ export async function createLibraryTab(chrome, tab, mode, windowId, options={}, 
     return {created:await chrome.tabs.create({url,active:foreground,pinned:target==='pinned'||tab.pinned===true,
       ...(windowId?{windowId}:{})})};
   });
-  if(existing)return existing;
+  if(existing){
+    options.onExisting?.();
+    return existing;
+  }
   if(discard&&!single&&!foreground&&options.matchExisting!==false){
     const discarded=await discardWhenCommitted(chrome,created.id);
     if(Number.isInteger(discarded?.id)&&discarded.id>=0)return discarded;

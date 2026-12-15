@@ -2692,5 +2692,29 @@
  },
  "autoCloseUndoFailed": {
   "message": "No se pudieron reabrir $1 de las pestañas cerradas automáticamente. Vuelve a pulsar Deshacer."
+ },
+ "openReceiptNew": {
+  "message": "$1 nuevas"
+ },
+ "openReceiptExisting": {
+  "message": "$1 ya abiertas"
+ },
+ "openReceiptSkipped": {
+  "message": "$1 omitidas"
+ },
+ "openReceiptUnconfirmed": {
+  "message": "$1 sin confirmar"
+ },
+ "openReceiptUntried": {
+  "message": "$1 sin intentar"
+ },
+ "openReceiptWriteFailed": {
+  "message": "Las pestañas se abrieron; Raf no pudo actualizar la biblioteca."
+ },
+ "showInRaf": {
+  "message": "Mostrar en Raf"
+ },
+ "openReceiptGone": {
+  "message": "Esas filas ya no están en la biblioteca."
  }
 }

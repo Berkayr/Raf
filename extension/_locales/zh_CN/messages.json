@@ -2692,5 +2692,29 @@
  },
  "autoCloseUndoFailed": {
   "message": "有 $1 个自动关闭的标签页无法重新打开。请重试撤销。"
+ },
+ "openReceiptNew": {
+  "message": "新开 $1 个"
+ },
+ "openReceiptExisting": {
+  "message": "$1 个已打开"
+ },
+ "openReceiptSkipped": {
+  "message": "已跳过 $1 个"
+ },
+ "openReceiptUnconfirmed": {
+  "message": "$1 个无法确认"
+ },
+ "openReceiptUntried": {
+  "message": "$1 个未尝试"
+ },
+ "openReceiptWriteFailed": {
+  "message": "标签页已打开，但 Raf 无法更新资料库。"
+ },
+ "showInRaf": {
+  "message": "在 Raf 中显示"
+ },
+ "openReceiptGone": {
+  "message": "这些条目已不在资料库中。"
  }
 }

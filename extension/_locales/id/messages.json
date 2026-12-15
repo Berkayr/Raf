@@ -2692,5 +2692,29 @@
  },
  "autoCloseUndoFailed": {
   "message": "Tidak dapat membuka lagi $1 tab yang ditutup otomatis. Coba urungkan lagi."
+ },
+ "openReceiptNew": {
+  "message": "$1 baru"
+ },
+ "openReceiptExisting": {
+  "message": "$1 sudah terbuka"
+ },
+ "openReceiptSkipped": {
+  "message": "$1 dilewati"
+ },
+ "openReceiptUnconfirmed": {
+  "message": "$1 tidak dapat dipastikan"
+ },
+ "openReceiptUntried": {
+  "message": "$1 belum dicoba"
+ },
+ "openReceiptWriteFailed": {
+  "message": "Tab sudah terbuka; Raf tidak dapat memperbarui pustaka."
+ },
+ "showInRaf": {
+  "message": "Tampilkan di Raf"
+ },
+ "openReceiptGone": {
+  "message": "Baris tersebut sudah tidak ada di pustaka."
  }
 }

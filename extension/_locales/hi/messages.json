@@ -2692,5 +2692,29 @@
  },
  "autoCloseUndoFailed": {
   "message": "अपने आप बंद हुए $1 टैब फिर से नहीं खोले जा सके। दोबारा पूर्ववत करें।"
+ },
+ "openReceiptNew": {
+  "message": "$1 नए"
+ },
+ "openReceiptExisting": {
+  "message": "$1 पहले से खुले"
+ },
+ "openReceiptSkipped": {
+  "message": "$1 छोड़े गए"
+ },
+ "openReceiptUnconfirmed": {
+  "message": "$1 की पुष्टि नहीं हो सकी"
+ },
+ "openReceiptUntried": {
+  "message": "$1 आज़माए नहीं गए"
+ },
+ "openReceiptWriteFailed": {
+  "message": "टैब खुल गए; Raf लाइब्रेरी अपडेट नहीं कर सका।"
+ },
+ "showInRaf": {
+  "message": "Raf में दिखाएँ"
+ },
+ "openReceiptGone": {
+  "message": "ये पंक्तियाँ अब लाइब्रेरी में नहीं हैं।"
  }
 }

@@ -2692,5 +2692,29 @@
  },
  "autoCloseUndoFailed": {
   "message": "自動で閉じたタブのうち $1 件を再度開けませんでした。もう一度元に戻してください。"
+ },
+ "openReceiptNew": {
+  "message": "新規 $1 件"
+ },
+ "openReceiptExisting": {
+  "message": "既に開いている $1 件"
+ },
+ "openReceiptSkipped": {
+  "message": "スキップ $1 件"
+ },
+ "openReceiptUnconfirmed": {
+  "message": "確認できない $1 件"
+ },
+ "openReceiptUntried": {
+  "message": "未試行 $1 件"
+ },
+ "openReceiptWriteFailed": {
+  "message": "タブは開きましたが、Raf はライブラリを更新できませんでした。"
+ },
+ "showInRaf": {
+  "message": "Raf で表示"
+ },
+ "openReceiptGone": {
+  "message": "これらの行はもうライブラリにありません。"
  }
 }

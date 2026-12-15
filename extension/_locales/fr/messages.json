@@ -2692,5 +2692,29 @@
  },
  "autoCloseUndoFailed": {
   "message": "Impossible de rouvrir $1 des onglets fermés automatiquement. Réessayez avec Annuler."
+ },
+ "openReceiptNew": {
+  "message": "$1 nouveaux"
+ },
+ "openReceiptExisting": {
+  "message": "$1 déjà ouverts"
+ },
+ "openReceiptSkipped": {
+  "message": "$1 ignorés"
+ },
+ "openReceiptUnconfirmed": {
+  "message": "$1 non confirmés"
+ },
+ "openReceiptUntried": {
+  "message": "$1 non tentés"
+ },
+ "openReceiptWriteFailed": {
+  "message": "Les onglets sont ouverts ; Raf n’a pas pu mettre à jour la bibliothèque."
+ },
+ "showInRaf": {
+  "message": "Afficher dans Raf"
+ },
+ "openReceiptGone": {
+  "message": "Ces lignes ne sont plus dans la bibliothèque."
  }
 }

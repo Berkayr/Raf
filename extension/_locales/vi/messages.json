@@ -2692,5 +2692,29 @@
  },
  "autoCloseUndoFailed": {
   "message": "Không thể mở lại $1 thẻ đã tự động đóng. Hãy thử hoàn tác lần nữa."
+ },
+ "openReceiptNew": {
+  "message": "$1 mới"
+ },
+ "openReceiptExisting": {
+  "message": "$1 đã mở sẵn"
+ },
+ "openReceiptSkipped": {
+  "message": "$1 bị bỏ qua"
+ },
+ "openReceiptUnconfirmed": {
+  "message": "$1 không xác nhận được"
+ },
+ "openReceiptUntried": {
+  "message": "$1 chưa thử"
+ },
+ "openReceiptWriteFailed": {
+  "message": "Các thẻ đã mở; Raf không thể cập nhật thư viện."
+ },
+ "showInRaf": {
+  "message": "Hiện trong Raf"
+ },
+ "openReceiptGone": {
+  "message": "Những dòng này không còn trong thư viện."
  }
 }

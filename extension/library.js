@@ -24,6 +24,7 @@ import {openTabsReview} from './open-tabs-review.js';
 import {MAX_TEXT_LENGTH} from './plan.js';
 import {sortPlan} from './tab-sort.js';
 import {createChangeTracker} from './refresh-changes.js';
+import {createReceipt,receiptText,runGroups,stillSaved} from './open-receipt.js';
 
 await initI18n(chrome);
 applyI18n(document);
@@ -699,7 +700,7 @@ async function open(group, selected, event = {}, card = null) {
 // Open multiple groups or tabs with one confirmation and one target window.
 // Tabs open sequentially, in the background by default, keeping focus on Raf.
 async function openItems(items, event = {}, single = false, card = null) {
-  const prepared=[];
+  const prepared=[], skipped=[];
   let blockedAddress='';
   for(const item of items){
     const current=await doc(item.group);
@@ -707,6 +708,7 @@ async function openItems(items, event = {}, single = false, card = null) {
     // Opening an empty group must not move it to trash.
     requireOpenTabs(tabs,!!item.tabs);
     const safe=tabs.filter(tab=>savedUrl(tab.url,true));
+    for(const tab of tabs)if(!safe.includes(tab))skipped.push({group:item.group,tab});
     if(!blockedAddress){
       const bad=tabs.find(tab=>!savedUrl(tab.url,true));
       if(bad)blockedAddress=String(bad.blocked_url||bad.url||'').slice(0,200);
@@ -740,37 +742,66 @@ async function openItems(items, event = {}, single = false, card = null) {
     if(position && position%options.batch===0 && options.delay)await new Promise(resolve=>setTimeout(resolve,options.delay));
     return fn();
   });chain=step.catch(()=>{});return step;};
+  const receipt=createReceipt();
+  for(const {group,tab} of skipped)receipt.add(group.id,tab,'skipped');
   try {
-    for(const {group,current,tabs} of prepared){
-      const mode = openMode(event, current.fields.locked);
-      const created = new Array(tabs.length);
-      const opened = await restoreTabs(tabs, async (tab,index) => {
-        const result = await createTab(tab, mode, windowId,{...options,target,single,serial});
-        created[index]={tab,result};
-        return result;
-      }, async()=>{}, {...mode, keep:true}, current.fields.locked, {
-        concurrency:single?1:3,
-        onProgress:()=>{
-          count++;
-          if(showProgress)$('alert').textContent=tp('openingProgress',count,total);
+    all.push(...await runGroups(prepared,{single,
+      openGroup:async({group,current,tabs},attempts)=>{
+        const mode = openMode(event, current.fields.locked);
+        const created = new Array(tabs.length);
+        const opened = await restoreTabs(tabs, async (tab,index) => {
+          const attempt=attempts[index]={};
+          const result = await createTab(tab, mode, windowId,{...options,target,single,serial,
+            onExisting:()=>{attempt.reused=true;}});
+          attempt.result=result;
+          created[index]={tab,result};
+          return result;
+        }, async()=>{}, {...mode, keep:true}, current.fields.locked, {
+          concurrency:single?1:3,
+          onProgress:()=>{
+            count++;
+            if(showProgress)$('alert').textContent=tp('openingProgress',count,total);
+          }
+        });
+        if (target === 'group' || target === 'collapsed') {
+          await restoreGroups(created,chrome,group.name,target==='collapsed',group.color||'grey');
         }
-      });
-      if (target === 'group' || target === 'collapsed') {
-        await restoreGroups(created,chrome,group.name,target==='collapsed',group.color||'grey');
-      }
-      await recordOpened(group,current,opened,mode);
-      all.push(...opened);
-    }
+        return opened;
+      },
+      record:({group,current},opened)=>recordOpened(group,current,opened,openMode(event, current.fields.locked)),
+    },receipt));
   } catch(error) {
     restoreCard();
     throw error;
   } finally {
     if(showProgress)$('alert').textContent='';
   }
+  const result=receipt.result();
+  if(result.exception)restoreCard();
   if(windowId&&background)await keepFocus(chrome,self);
   if(!single)await focusFirstOpened(chrome,all,background);
   await refresh();
+  if(result.exception)showOpenReceipt(result);
   return all;
+}
+
+// Shown only when something did not open as asked; "Show in Raf" selects the rows that are still saved.
+function showOpenReceipt(result){
+  $('alert').textContent=receiptText(result);
+  if(!result.left.size)return;
+  $('alert').append(' ',button(t('showInRaf'),async()=>{
+    const docs=new Map();
+    for(const groupId of result.left.keys()){
+      const group=state.groups.find(current=>current.id===groupId);
+      if(group)docs.set(groupId,await doc(group).catch(()=>null));
+    }
+    const found=stillSaved(result.left,docs);
+    if(!found.size){$('alert').textContent=t('openReceiptGone');return;}
+    state.selected.clear();state.selectedTabs.clear();
+    for(const [groupId,ids] of found)state.selectedTabs.set(groupId,ids);
+    revealSavedGroup(state.groups.find(group=>group.id===found.keys().next().value));
+    updateSelectionBar();
+  }));
 }
 
 async function recordOpened(group,current,opened,mode){

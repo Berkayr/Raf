@@ -2692,5 +2692,29 @@
  },
  "autoCloseUndoFailed": {
   "message": "$1 der automatisch geschlossenen Tabs konnten nicht wieder geöffnet werden. Versuche es erneut mit Rückgängig."
+ },
+ "openReceiptNew": {
+  "message": "$1 neu"
+ },
+ "openReceiptExisting": {
+  "message": "$1 bereits offen"
+ },
+ "openReceiptSkipped": {
+  "message": "$1 übersprungen"
+ },
+ "openReceiptUnconfirmed": {
+  "message": "$1 nicht bestätigt"
+ },
+ "openReceiptUntried": {
+  "message": "$1 nicht versucht"
+ },
+ "openReceiptWriteFailed": {
+  "message": "Tabs wurden geöffnet; Raf konnte die Bibliothek nicht aktualisieren."
+ },
+ "showInRaf": {
+  "message": "In Raf zeigen"
+ },
+ "openReceiptGone": {
+  "message": "Diese Zeilen sind nicht mehr in der Bibliothek."
  }
 }

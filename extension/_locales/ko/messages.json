@@ -2692,5 +2692,29 @@
  },
  "autoCloseUndoFailed": {
   "message": "자동으로 닫힌 탭 중 $1개를 다시 열지 못했습니다. 실행 취소를 다시 시도하세요."
+ },
+ "openReceiptNew": {
+  "message": "새로 연 탭 $1개"
+ },
+ "openReceiptExisting": {
+  "message": "이미 열린 탭 $1개"
+ },
+ "openReceiptSkipped": {
+  "message": "건너뜀 $1개"
+ },
+ "openReceiptUnconfirmed": {
+  "message": "확인 불가 $1개"
+ },
+ "openReceiptUntried": {
+  "message": "시도하지 않음 $1개"
+ },
+ "openReceiptWriteFailed": {
+  "message": "탭은 열렸지만 Raf가 라이브러리를 업데이트하지 못했습니다."
+ },
+ "showInRaf": {
+  "message": "Raf에서 보기"
+ },
+ "openReceiptGone": {
+  "message": "이 항목들은 더 이상 라이브러리에 없습니다."
  }
 }

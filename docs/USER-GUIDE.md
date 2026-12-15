@@ -127,6 +127,8 @@ Click a tab title to open one tab, **Open all** to open a group's tabs, or selec
 
 When opening multiple tabs above the **Confirmation threshold** (default 8), Raf asks for confirmation and offers **Open many tabs** options: **This window**, **New window**, **Tab group**, **Collapsed tab group**, or **Pinned**. You can choose **Open as sleeping tabs (load when clicked)**, set **Batch size** (default 5), and set **Pause between batches (ms)** (default 300). The maximum tabs opened at once is configurable in Settings (default 100).
 
+If a bulk open does not go fully as asked, Raf shows a short receipt instead of a plain error, for example `2 new · 1 already open · 1 skipped`. **Skipped** rows have an address Raf cannot reopen, **could not be confirmed** means the browser did not return a tab, and **not tried** rows belong to groups Raf did not reach after the problem. Tabs that already opened stay open and are not opened again. **Show in Raf** selects the rows that are still in the library, matched by row, not by address. If the tabs opened but the library could not be saved, the receipt says so and Raf does not retry or move the group to Trash.
+
 You can attach a group to a browser window with **Link live to a window**. Changes to that window's tabs are reflected in the linked group. Choose **Stop live link** to unlink it. A link ends when its browser window closes.
 
 ### Switch this window to a group

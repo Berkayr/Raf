@@ -2579,5 +2579,29 @@
  },
  "autoCloseUndoFailed": {
   "message": "تعذّرت إعادة فتح $1 من علامات التبويب المُغلقة تلقائيًا. جرّب التراجع مرة أخرى."
+ },
+ "openReceiptNew": {
+  "message": "جديدة: $1"
+ },
+ "openReceiptExisting": {
+  "message": "مفتوحة مسبقًا: $1"
+ },
+ "openReceiptSkipped": {
+  "message": "تم تخطي $1"
+ },
+ "openReceiptUnconfirmed": {
+  "message": "تعذّر التأكد: $1"
+ },
+ "openReceiptUntried": {
+  "message": "لم تُجرَّب: $1"
+ },
+ "openReceiptWriteFailed": {
+  "message": "فُتحت علامات التبويب، لكن تعذّر على Raf تحديث المكتبة."
+ },
+ "showInRaf": {
+  "message": "إظهار في Raf"
+ },
+ "openReceiptGone": {
+  "message": "لم تعد هذه الصفوف في المكتبة."
  }
 }

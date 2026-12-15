@@ -99,3 +99,13 @@ test('restoring keeps the saved pinned state; unpinned and legacy tabs open norm
   await createLibraryTab(mock.chrome,{url:'https://a.test',pinned:false},{},null,{single:true,discard:false,target:'pinned'},{});
   assert.equal(mock.calls[0][1].pinned,true);
 });
+
+test('bulk opening reports a reused tab so the receipt does not count it as new',async()=>{
+  const mock=chromeMock([{id:3,windowId:2,url:'https://a.test'}]);
+  const reused=[];
+  for(const url of ['https://a.test','https://b.test']){
+    await createLibraryTab(mock.chrome,{url},{},null,{single:false,discard:false,onExisting:()=>reused.push(url)},{});
+  }
+  assert.deepEqual(reused,['https://a.test']);
+  assert.deepEqual(mock.calls.filter(([action])=>action==='create').map(([,input])=>input.url),['https://b.test']);
+});
