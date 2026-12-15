@@ -354,6 +354,21 @@ class RevisionThreeTests(unittest.TestCase):
         with patch('host.raf.LIMIT', 10), self.assertRaises(ValueError):
             self.raf.run({'op': 'startup'})
 
+    def test_edit_reports_a_conflict_when_the_file_changes_after_the_revision_check(self):
+        from host import raf as raf_module
+        group = self.create('Synced', 2)
+        doc = self.document(group)
+        path = self.raf.group_path(group['id'])
+        outside = path.read_text(encoding='utf-8').replace('Tab 1', 'Edited by sync')
+        real = raf_module.update_header
+        def sync_writes_meanwhile(*args, **kwargs):
+            path.write_text(outside, encoding='utf-8')
+            return real(*args, **kwargs)
+        with patch('host.raf.update_header', sync_writes_meanwhile), self.assertRaises(ValueError):
+            self.raf.run({'op': 'edit', 'id': group['id'], 'expected_revision': doc['fields']['revision'],
+                          'expected_summary': doc['summary'], 'fields': {'name': 'Renamed'}})
+        self.assertEqual(path.read_text(encoding='utf-8'), outside)
+
     def test_sort_split_merge_and_locked_source(self):
         first = self.create('A', 3)
         second = self.create('B', 1)

@@ -402,7 +402,7 @@ class Raf:
             raise ValueError(t('symlink_escape'))
         return p
 
-    def atomic(self, p, data):
+    def atomic(self, p, data, expected=None):
         parsed = parse(data)
         # Every emitted tab link must be readable to prevent data loss on rewrite.
         body = data[data.find('\n---\n', 4) + 5:]
@@ -420,7 +420,14 @@ class Raf:
                 os.fsync(f.fileno())
             if p.exists():
                 backup = p.with_name(p.name + '.bak')
-                backup.write_bytes(p.read_bytes())
+                current = p.read_bytes()
+                # Sync tools and editors do not take Raf's lock. If the file changed after the
+                # caller checked it, report a conflict instead of replacing the newer content.
+                if expected is not None and current != expected.encode('utf-8'):
+                    raise ValueError(t('revision_conflict'))
+                backup.write_bytes(current)
+            elif expected is not None:
+                raise ValueError(t('revision_conflict'))
             os.replace(temp, p)
             self._file_list_cache = None
             try:
@@ -1628,7 +1635,7 @@ class Raf:
                     trash = self.path('trash/' + datetime.now().strftime('%Y-%m') + '/' + p.stem + '--previous-' + uid() + '.md')
                     self.atomic(trash, old)
                     self.write_json(trash.with_suffix('.trash.json'), {'trashed_at': now()})
-            self.atomic(p, data)
+            self.atomic(p, data, expected=old)
             return self.summary(p)
         if op == 'move_to_trash':
             p = self.group_path(a['id'])
