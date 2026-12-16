@@ -4,6 +4,45 @@ All notable changes are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/). New entries are written by release-please.
 
+## [0.5.0](https://github.com/Berkayr/Raf/compare/raf-v0.4.0...raf-v0.5.0) (2026-12-16)
+
+
+### Features
+
+* **i18n:** translate the settings store messages into the newer languages ([7b4df69](https://github.com/Berkayr/Raf/commit/7b4df69560d6b6b99e59b2c0bf8caf3c9d3e5aff))
+* **open:** show a receipt when a bulk open does not fully succeed ([3d85e3f](https://github.com/Berkayr/Raf/commit/3d85e3f096130b2fbed68ddf862b4f67401d8cfb))
+* **workspace:** put switched tabs back into their saved tab groups ([262ddf8](https://github.com/Berkayr/Raf/commit/262ddf84b43fd20320ba82c3d44f6003a6868ae0))
+
+
+### Bug Fixes
+
+* **auto-close:** never treat a tab reopened by Undo as an untouched blank ([38cb1c3](https://github.com/Berkayr/Raf/commit/38cb1c30722f427f60d7857a8a21914e19c26932))
+* **auto-close:** turn off fully on withdrawn consent and document sessions ([dff0269](https://github.com/Berkayr/Raf/commit/dff0269c61bba9113c26238ce6a04ab2093829e5))
+* **cleanup:** pass settings to duplicate grouping and keep keepers out of the page ([c281f1f](https://github.com/Berkayr/Raf/commit/c281f1f49bca3d260ecd97b5565601bf99f70e32))
+* **helper:** keep CRLF files editable and late writes safe after a timeout ([0672c41](https://github.com/Berkayr/Raf/commit/0672c41b216bf3ee85c4e93d4bde825aa64325d9))
+* **helper:** time out requests a stuck helper never answers ([b775b30](https://github.com/Berkayr/Raf/commit/b775b3007045b255fb523f0d894bc65068f8f3f4))
+* **host:** keep both tabs when sorting a group with a shared tab id ([3456ea4](https://github.com/Berkayr/Raf/commit/3456ea4cc77a5e016f7689bfd25af126278e2b59))
+* **host:** refuse a manual backup that restore would reject ([4ed8e2e](https://github.com/Berkayr/Raf/commit/4ed8e2ec43062916285794d5ff04ff2edca20ad7))
+* **host:** report a conflict when a group file changes during an edit ([de43fe7](https://github.com/Berkayr/Raf/commit/de43fe712352e32448766f21f66dbce0a8029a30))
+* **library:** drop an import that the merged module no longer exports ([5cc8801](https://github.com/Berkayr/Raf/commit/5cc880125fbeda6a9b7801a6eb782b6c9b6b43c5))
+* **library:** drop stale Statistics redraws so nodes and listeners do not pile up ([e16fba5](https://github.com/Berkayr/Raf/commit/e16fba5551b4332ea11d11d7eb89d83667ae421a))
+* **library:** redraw groups a superseded refresh saw change ([6352df2](https://github.com/Berkayr/Raf/commit/6352df22499ac9cb113a46fcbb5138a0fbd3e14a))
+* **library:** stop the list scrolling when a saved tab opens ([97df84e](https://github.com/Berkayr/Raf/commit/97df84efefa4310b4531ff5ba36f51e92aef632c))
+* **notifications:** name groups in reminders the way the library shows them ([51f7bf6](https://github.com/Berkayr/Raf/commit/51f7bf64c0a2aa8e8fb4a0af1e257697c060fad2))
+* **palette:** run a command only after it is picked with the arrow keys ([0f94157](https://github.com/Berkayr/Raf/commit/0f94157b925f07f0e6e21b429320508c7a6d66cf))
+* **reminders:** schedule reminders again for a group restored from trash ([6f5b7e2](https://github.com/Berkayr/Raf/commit/6f5b7e274bd5408872140dae49c0852bb5969432))
+* **settings:** keep include_pinned in the helper settings store ([b22a984](https://github.com/Berkayr/Raf/commit/b22a9848e01c3919167441fc5351787419b4f660))
+* **settings:** read settings files on Windows with newer Python versions ([24bccd8](https://github.com/Berkayr/Raf/commit/24bccd8d92730a60aad7cc150e4572001ebccb03))
+* **settings:** say that open-tab notes are not exported ([acebdda](https://github.com/Berkayr/Raf/commit/acebdda7c285a33e467f7e7dda6c714f9c282ae7))
+* **settings:** validate the open tabs warning threshold in the helper ([bfe04aa](https://github.com/Berkayr/Raf/commit/bfe04aa2d9b8dad02b083db194641e17b737fab0))
+* **storage:** load large libraries by paging startup groups ([e5254a1](https://github.com/Berkayr/Raf/commit/e5254a1cac256a2532cece5c9c23cb4840dd4d65))
+* **storage:** resume group listing by offset so trimmed pages skip nothing ([e854365](https://github.com/Berkayr/Raf/commit/e854365168998563be67fca6692fbc8bda632521))
+
+
+### Reverts
+
+* keep Enter in the command box opening the first result ([751e1d2](https://github.com/Berkayr/Raf/commit/751e1d248938416de2aa1d4aa0a388c1b4b12cdd))
+
 ## [0.4.0](https://github.com/Berkayr/Raf/compare/raf-v0.3.0...raf-v0.4.0) (2026-12-11)
 
 
