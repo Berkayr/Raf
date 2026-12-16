@@ -118,6 +118,7 @@ try {
   async function snapshotTabs() {
     await page.evaluate(() => { delete globalThis.testCopiedText; });
     await page.locator('#openTabsCopyAi').click();
+    await page.locator('#openTabsCopyConfirm').click();
     await page.waitForFunction(() => globalThis.testCopiedText);
     return page.evaluate(() => {
       const text = globalThis.testCopiedText;
