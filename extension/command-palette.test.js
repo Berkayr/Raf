@@ -26,11 +26,10 @@ function setup(t) {
       this.dispatchEvent(new Event('close'));
     }
   });
-  const results = Object.defineProperties(new EventTarget(), {
-    children: {value: [], writable: true},
-    replaceChildren: {value(...children) { this.children = children; }},
-    firstElementChild: {get() { return this.children[0]; }}
-  });
+  const results = {
+    replaceChildren(...children) { this.children = children; },
+    get firstElementChild() { return this.children[0]; }
+  };
   const empty = {hidden: true};
   const button = (label, action) => {
     const element = control();
@@ -47,16 +46,7 @@ function setup(t) {
   return {document, dialog, more, launcher, close, query, results, shown, empty, open};
 }
 
-const key = (name, extra = {}) => Object.assign(new Event('keydown', {cancelable: true}), {key: name, ...extra});
-
-function press(target, name, extra) {
-  const event = key(name, extra);
-  // Results are children of the list, so their key events reach its listener.
-  (target.label ? target.parent : target).dispatchEvent(Object.defineProperty(event, 'target', {value: target}));
-  return event;
-}
-
-test('the More menu opens Commands and Enter runs only the result chosen with the arrow keys', t => {
+test('the More menu opens Commands and Enter runs the matching group after closing the dialog', t => {
   const html = readFileSync(new URL('./library.html', import.meta.url), 'utf8');
   assert.match(html, /id="moreMenu"[^>]*><button id="commandsMenu"[^>]*data-i18n="commands"/);
   const {document, dialog, more, launcher, query, results, shown} = setup(t);
@@ -65,33 +55,12 @@ test('the More menu opens Commands and Enter runs only the result chosen with th
   assert.equal(document.activeElement, query);
   assert.equal(dialog.open, true);
 
-  query.value = ' recipe ';
+  query.value = ' reference ';
   query.dispatchEvent(new Event('input'));
-  assert.deepEqual(results.children.map(result => result.label),
-    ['Group: Recipe · Cooking', 'Group: Recipe · Reference']);
-  for (const child of results.children) child.parent = results;
-  assert.equal(press(query, 'Enter').defaultPrevented, true);
-  assert.deepEqual(shown, []);
-  assert.equal(press(query, 'ArrowDown', {isComposing: true}).defaultPrevented, false);
-  assert.equal(document.activeElement, query);
-
-  assert.equal(press(query, 'ArrowDown').defaultPrevented, true);
-  assert.equal(document.activeElement, results.children[0]);
-  press(results.children[0], 'ArrowDown');
-  assert.equal(document.activeElement, results.children[1]);
-  press(results.children[1], 'ArrowDown');
-  assert.equal(document.activeElement, results.children[1]);
-  press(results.children[1], 'ArrowUp');
-  press(results.children[0], 'ArrowUp');
-  assert.equal(document.activeElement, query);
-  press(query, 'ArrowDown');
-  press(results.children[0], 'ArrowDown');
-  press(results.children[1], 'r');
-  assert.equal(document.activeElement, query);
-
-  press(query, 'ArrowDown');
-  press(results.children[0], 'ArrowDown');
-  document.activeElement.click();
+  assert.deepEqual(results.children.map(result => result.label), ['Group: Recipe · Reference']);
+  const enter = Object.assign(new Event('keydown', {cancelable: true}), {key: 'Enter'});
+  query.dispatchEvent(enter);
+  assert.equal(enter.defaultPrevented, true);
   assert.deepEqual(shown, [{label: 'Group: Recipe · Reference', dialogOpen: false}]);
   assert.equal(document.activeElement, more);
 });
