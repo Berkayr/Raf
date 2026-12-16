@@ -19,6 +19,13 @@ function browser({preexisting = false, granted = true, failure} = {}) {
   return {api, calls};
 }
 
+// Promise.withResolvers needs Node 22; the test matrix also runs Node 20.
+function deferred() {
+  let reject;
+  const promise = new Promise((_, fail) => { reject = fail; });
+  return {promise, reject};
+}
+
 test('releases a one-time browser permission as soon as the import source has been read', async () => {
   const {api, calls} = browser();
   assert.deepEqual(await readBrowserImport(api, 'bookmarks'), [{url: 'https://example.test/', title: 'Fixture'}]);
@@ -61,7 +68,7 @@ test('uses the reading list permission for a reading list import', async () => {
 test('allows one browser import at a time across library views and releases the guard on error', async () => {
   const views = [{}, {}];
   const api = {extension: {getViews: () => views}};
-  const pending = Promise.withResolvers();
+  const pending = deferred();
   const first = withBrowserImport(api, views[0], () => pending.promise);
   const second = await withBrowserImport(api, views[1], () => assert.fail('concurrent import'));
   assert.equal(second, undefined);

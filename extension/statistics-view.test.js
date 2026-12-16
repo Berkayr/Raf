@@ -51,8 +51,15 @@ function setup({statistics, doc}) {
 const data = {sites: [['example.test', 1]], openedSites: [], mostOpened: [], folders: [['Examples', 1]],
   savedDates: [], openedDates: []};
 
+// Promise.withResolvers needs Node 22; the test matrix also runs Node 20.
+function deferred() {
+  let resolve;
+  const promise = new Promise(done => { resolve = done; });
+  return {promise, resolve};
+}
+
 test('overlapping Statistics redraws keep the attached node and listener counts stable', async () => {
-  const pending = Promise.withResolvers();
+  const pending = deferred();
   let statistics = Promise.resolve(data);
   const {root, redraw} = setup({statistics: () => statistics, doc: async () => ({tabs: []})});
   await redraw();
@@ -67,8 +74,8 @@ test('overlapping Statistics redraws keep the attached node and listener counts 
 });
 
 test('a pending Statistics cleanup read cannot add nodes to another view', async () => {
-  const pending = Promise.withResolvers();
-  const reading = Promise.withResolvers();
+  const pending = deferred();
+  const reading = deferred();
   const {root, redraw} = setup({statistics: async () => data, doc: () => {
     reading.resolve();
     return pending.promise;

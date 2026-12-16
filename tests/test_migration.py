@@ -18,7 +18,8 @@ class MigrationTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
-        self.base = Path(self.temp.name)
+        # Raf resolves its root; Windows temp folders can use short 8.3 names.
+        self.base = Path(self.temp.name).resolve()
         self.root = self.base / 'data'
         self.root.mkdir()
         self.config = self.base / 'config.json'

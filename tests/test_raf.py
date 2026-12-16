@@ -419,7 +419,7 @@ class RafTests(unittest.TestCase):
         for relative in ('settings.md', missing_id, bad_parent_file,
                          'suggestions/2026-01/incomplete.json', 'organize-log/2026-01/incomplete.json',
                          'organize-log/2026-01/wrong-type.json'):
-            self.assertTrue(any(relative in line for line in logs.output), relative)
+            self.assertTrue(any(relative in line.replace('\\', '/') for line in logs.output), relative)
         self.assertEqual(broken_settings.read_bytes(), b'{"half":')
 
     def test_read_settings_validates_each_value_without_rewriting_files(self):
