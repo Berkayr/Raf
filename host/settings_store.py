@@ -117,7 +117,9 @@ def is_deleted(value):
 
 
 def file_version(info):
-    return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns
+    # On Windows, fstat and lstat can report different st_ctime values for the same file.
+    changed = None if os.name == 'nt' else info.st_ctime_ns
+    return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, changed
 
 
 def read_record(root, path):
