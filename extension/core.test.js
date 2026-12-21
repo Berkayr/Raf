@@ -202,6 +202,9 @@ test('sites merge www and bare hosts and sort by count',async()=>{
   assert.deepEqual(mergeSites([['www.youtube.com',6],['github.com',2],['YouTube.com',1],['a.test',2]]),
     [['youtube.com',7],['a.test',2],['github.com',2]]);
   assert.deepEqual(mergeSites(undefined),[]);
+  const {siteTotals}=await import('./core.js');
+  assert.deepEqual(siteTotals([['www.example.test',1],['example.test',1],['docs.example.test',1],['notexample.test',1]]),
+    [['example.test',3],['docs.example.test',1],['notexample.test',1]]);
 });
 
 test('sleep candidates exclude active, pinned, audible, discarded and other-window tabs',()=>{

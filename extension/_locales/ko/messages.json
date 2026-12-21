@@ -174,8 +174,16 @@
  "cancel": {
   "message": "취소"
  },
+ "chartLastOpened": {
+  "message": "마지막으로 연 날짜: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
  "chartLegend": {
-  "message": "저장됨 · 열림 · 날짜 없이 가져옴: $P1$",
+  "message": "저장됨 · 마지막으로 연 날짜 · 날짜 없이 가져옴: $P1$",
   "placeholders": {
    "p1": {
     "content": "$1"
@@ -971,22 +979,6 @@
  },
  "nInvalid_other": {
   "message": "잘못된 주소 $P1$개",
-  "placeholders": {
-   "p1": {
-    "content": "$1"
-   }
-  }
- },
- "nOpens_one": {
-  "message": "$P1$회 열림",
-  "placeholders": {
-   "p1": {
-    "content": "$1"
-   }
-  }
- },
- "nOpens_other": {
-  "message": "$P1$회 열림",
   "placeholders": {
    "p1": {
     "content": "$1"

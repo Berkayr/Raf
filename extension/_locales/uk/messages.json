@@ -174,8 +174,16 @@
  "cancel": {
   "message": "Скасувати"
  },
+ "chartLastOpened": {
+  "message": "Останнє відкриття: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
  "chartLegend": {
-  "message": "Збережено · Відкрито · Імпортовано без дати: $P1$",
+  "message": "Збережено · Останнє відкриття · Імпортовано без дати: $P1$",
   "placeholders": {
    "p1": {
     "content": "$1"
@@ -971,22 +979,6 @@
  },
  "nInvalid_other": {
   "message": "Недійсні адреси: $P1$",
-  "placeholders": {
-   "p1": {
-    "content": "$1"
-   }
-  }
- },
- "nOpens_one": {
-  "message": "$P1$ відкриття",
-  "placeholders": {
-   "p1": {
-    "content": "$1"
-   }
-  }
- },
- "nOpens_other": {
-  "message": "Відкриттів: $P1$",
   "placeholders": {
    "p1": {
     "content": "$1"

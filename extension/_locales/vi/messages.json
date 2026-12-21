@@ -174,8 +174,16 @@
  "cancel": {
   "message": "Hủy"
  },
+ "chartLastOpened": {
+  "message": "Mở lần cuối: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
  "chartLegend": {
-  "message": "Đã lưu · Đã mở · Đã nhập không có ngày: $P1$",
+  "message": "Đã lưu · Mở lần cuối · Đã nhập không có ngày: $P1$",
   "placeholders": {
    "p1": {
     "content": "$1"
@@ -971,22 +979,6 @@
  },
  "nInvalid_other": {
   "message": "$P1$ địa chỉ không hợp lệ",
-  "placeholders": {
-   "p1": {
-    "content": "$1"
-   }
-  }
- },
- "nOpens_one": {
-  "message": "$P1$ lượt mở",
-  "placeholders": {
-   "p1": {
-    "content": "$1"
-   }
-  }
- },
- "nOpens_other": {
-  "message": "$P1$ lượt mở",
   "placeholders": {
    "p1": {
     "content": "$1"

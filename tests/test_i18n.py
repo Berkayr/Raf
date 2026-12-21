@@ -88,7 +88,7 @@ class ExtensionCatalogTests(unittest.TestCase):
         dynamic |= {'reason_' + r for r in ('blank_page', 'duplicates', 'dead_link', 'stale', 'other')}
         dynamic |= {'menu_' + m for m in ('window', 'tab', 'other', 'left', 'right', 'selected', 'group',
                                           'link', 'exclude', 'library', 'panel')}
-        dynamic |= {'nOpens_other', 'oneTabOrder', 'sourceOrder'}
+        dynamic |= {'oneTabOrder', 'sourceOrder'}
         self.assertEqual(sorted((used | dynamic) - set(english)), [])
 
     @unittest.skip('Backup history needs translated labels for three stored operation names')

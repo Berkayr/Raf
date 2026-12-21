@@ -48,7 +48,7 @@ test('each locale ships the same keys and preserves message substitutions', () =
   const implicitArabicCounts = new Set([
     'confirmDeleteEmpty_one', 'confirmOpenTabs_one', 'confirmTrashGroups_one', 'confirmTrashTabs_one',
     'deletedEmpty_one', 'lastOpenedTooltip_one', 'nGroups_one', 'nGroups_two', 'nGroups_zero',
-    'nInvalid_one', 'nOpens_one', 'nOps_one', 'nSites_one', 'nSites_two', 'nTabs_one', 'nTabs_two',
+    'nInvalid_one', 'nOps_one', 'nSites_one', 'nSites_two', 'nTabs_one', 'nTabs_two',
     'nTabs_zero', 'nTimes_one', 'opsApplied_one', 'showMoreTabs_one', 'syncConflicts_one',
     'tabsSavedTitle_one', 'willOpenTabs_one', 'cleanupReview_one'
   ]);

@@ -174,8 +174,16 @@
  "cancel": {
   "message": "キャンセル"
  },
+ "chartLastOpened": {
+  "message": "最後に開いた日: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
  "chartLegend": {
-  "message": "保存 · 開いた · 日付なしでインポート: $P1$",
+  "message": "保存 · 最後に開いた日 · 日付なしでインポート: $P1$",
   "placeholders": {
    "p1": {
     "content": "$1"
@@ -971,22 +979,6 @@
  },
  "nInvalid_other": {
   "message": "無効なアドレス $P1$ 件",
-  "placeholders": {
-   "p1": {
-    "content": "$1"
-   }
-  }
- },
- "nOpens_one": {
-  "message": "$P1$ 回オープン",
-  "placeholders": {
-   "p1": {
-    "content": "$1"
-   }
-  }
- },
- "nOpens_other": {
-  "message": "$P1$ 回オープン",
   "placeholders": {
    "p1": {
     "content": "$1"

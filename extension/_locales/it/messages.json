@@ -174,8 +174,16 @@
  "cancel": {
   "message": "Annulla"
  },
+ "chartLastOpened": {
+  "message": "Ultima apertura: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
  "chartLegend": {
-  "message": "Salvate · Aperte · Importate senza data: $P1$",
+  "message": "Salvate · Ultima apertura · Importate senza data: $P1$",
   "placeholders": {
    "p1": {
     "content": "$1"
@@ -971,22 +979,6 @@
  },
  "nInvalid_other": {
   "message": "$P1$ indirizzi non validi",
-  "placeholders": {
-   "p1": {
-    "content": "$1"
-   }
-  }
- },
- "nOpens_one": {
-  "message": "$P1$ apertura",
-  "placeholders": {
-   "p1": {
-    "content": "$1"
-   }
-  }
- },
- "nOpens_other": {
-  "message": "$P1$ aperture",
   "placeholders": {
    "p1": {
     "content": "$1"

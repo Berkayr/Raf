@@ -174,8 +174,16 @@
  "cancel": {
   "message": "إلغاء"
  },
+ "chartLastOpened": {
+  "message": "آخر فتح: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
  "chartLegend": {
-  "message": "المحفوظة · المفتوحة · المستوردة بلا تاريخ: $P1$",
+  "message": "المحفوظة · آخر فتح · المستوردة بلا تاريخ: $P1$",
   "placeholders": {
    "p1": {
     "content": "$1"
@@ -923,17 +931,6 @@
  },
  "nInvalid_other": {
   "message": "روابط غير صالحة: $P1$",
-  "placeholders": {
-   "p1": {
-    "content": "$1"
-   }
-  }
- },
- "nOpens_one": {
-  "message": "فتح واحد"
- },
- "nOpens_other": {
-  "message": "عدد مرات الفتح: $P1$",
   "placeholders": {
    "p1": {
     "content": "$1"

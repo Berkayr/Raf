@@ -1,7 +1,7 @@
 import {LEGACY_AUTO_NAME,migrateUiPrefs,visibleFolderIds,hasAiHistory} from './settings-migration.js';
 import {openMode, restoreTabs, restoreGroups, reminderTime, dueReminders, reconcileGroupCards,
   computeStatistics, timeBuckets, openingPlan, matchesColorAndTag, sortGroups,
-  requireOpenTabs, toggleGroupList, hasTabs, mergeSites, normalizeNumericSettings, isAutoNamed, automaticGroupLabel} from './core.js';
+  requireOpenTabs, toggleGroupList, hasTabs, siteTotals, normalizeNumericSettings, isAutoNamed, automaticGroupLabel} from './core.js';
 import {startupWithGroups} from './group-pages.js';
 import {createLibraryTab,opensInBackground,openTargetWindow,keepFocus,focusFirstOpened} from './tab-opening.js';
 import {initI18n,applyI18n,t,tp,has,backupReasonLabel,bcp47,direction,LOCALES,NATIVE_NAMES,storedLanguage} from './i18n.js';
@@ -523,6 +523,7 @@ async function refresh() {
   }
   const {groups:groups,settings:settings,folders:folders}=initial;
   const conflicts={files:storageState.storageMode==='helper'?initial.conflicts:[]};
+  const liveSession=(await chrome.storage.session?.get('rafLiveSession'))?.rafLiveSession;
   if(sequence!==refreshSequence)return;
   $('alert').textContent = [
     takePendingNotice(),
@@ -534,6 +535,7 @@ async function refresh() {
   for (const id of previous.keys()) if (!groups.some(group => group.id === id)) state.docs.delete(id);
   for (const id of changed) state.docs.delete(id);
   state.groups = groups;
+  state.liveSession = liveSession;
   if(uiPrefs.showAiTools===undefined){
     state.aiToolsInferred ||= hasAiHistory(groups);
     if(storageState.storageMode==='helper'&&!state.aiHistoryChecked){
@@ -907,9 +909,12 @@ async function scheduleRestoredReminders(restored){
     if(!result?.ok)throw Error(result?.error||t('errSnooze'));
   }
 }
+// A link ends with the browser session; the group file still names the old window.
+const isLive=group=>group.live_window!=null&&
+  (!chrome.storage.session||group.live_session===state.liveSession);
 async function toggleLive(group){
   let windowId=null;
-  if(group.live_window==null){
+  if(!isLive(group)){
     if(!storageState.permitted)return showOnboarding();
     const normal=(await chrome.windows.getAll()).filter(w=>!w.incognito);
     const windows=await Promise.all(normal.map(async w=>({...w,tabs:(await chrome.tabs.query({windowId:w.id}))
@@ -1463,7 +1468,7 @@ function render(incremental = false, changed = new Set(), revealGroupId = null) 
             group.task==='done'?null:'pending'})]]:[]),
         [group.archived?t('unarchive'):t('archiveAction'),()=>change(group,{archived:!group.archived})],
         [t('snooze')+'…',()=>snooze(group)],
-        [group.live_window==null?t('liveBind'):t('liveUnbind'),()=>toggleLive(group)],
+        [isLive(group)?t('liveUnbind'):t('liveBind'),()=>toggleLive(group)],
         [t('switchWindow'),()=>switchWindowTo(group),{disabled:privateWindow()||!hasTabs(group)}],
         [t('copyLinks'),()=>copyGroup(group)],
         [t('copyAs'),()=>exportGroup(group,'copy')],
@@ -1898,7 +1903,7 @@ function chart(rows, fields=['saved'], compact=false){
     bar.append(svgNode('title'));
     const [,month,day]=row.label.split('-');
     bar.firstChild.textContent=`${day?`${day}.${month}`:row.label.slice(5)}: `+
-      tp(field==='opened'?'nOpens':'nTabs',value);
+      (field==='opened'?t('chartLastOpened',tp('nTabs',value)):tp('nTabs',value));
     svg.append(bar);
   }));
   for(const i of [...new Set([0,Math.floor(rows.length/4),Math.floor(rows.length/2),
@@ -2036,7 +2041,7 @@ function countChart(entries,range='30d'){
 }
 // Every saved site with its tab count; choosing one lists all of its tabs across groups.
 async function renderSites(root){
-  const rows=mergeSites((await statistics()).sites);
+  const rows=siteTotals((await statistics()).sites);
   if(state.view!=='sites'||state.siteFilter)return;
   const query=state.query.toLowerCase();
   const shown=query?rows.filter(([site])=>site.includes(query)):rows;
@@ -2312,6 +2317,8 @@ async function persistBrowserData(){
   $('persistenceStatus').textContent=t(persisted?'persistenceGranted':'persistenceUnavailable');
 }
 
+// The consent listener must not open the library before the first save reports its result.
+let firstSaving=false;
 function showOnboarding(){
   const root=$('onboarding');
   const title=text('h1',t('consentTitle'));title.id='consentTitle';title.tabIndex=-1;
@@ -2321,9 +2328,15 @@ function showOnboarding(){
   const agree=button(t(firstSave?'saveOpenTabs':'agreeAndStart'),async()=>{
     agree.disabled=true;
     try{
-      if(firstSave)await saveFromLibrary('first-save');
-      else await message('set-consent',{snapshots:false});
-    }finally{agree.disabled=false;}
+      if(!firstSave)return await message('set-consent',{snapshots:false});
+      firstSaving=true;
+      try{await saveFromLibrary('first-save');}
+      catch(error){
+        // Consent is stored before saving, so show the library with the error on it.
+        if((await message('storage-state')).permitted)await initializeLibrary().catch(()=>{});
+        throw error;
+      }
+    }finally{firstSaving=false;agree.disabled=false;}
   });
   agree.className='primary';
   const details=storageState.storageMode==='browser'?'consentBrowserLocation':'consentHelperLocation';
@@ -2518,7 +2531,8 @@ async function syncFolderBackup(){
   const dir=enabled&&state.kind==='folder'?await backupHandle.get().catch(()=>null):null;
   const granted=Boolean(dir&&await dir.queryPermission({mode:'readwrite'})==='granted');
   const kind=enabled?state.kind:folderBackupKind();
-  $('folderBackupHelp').textContent=t(kind==='folder'?'folderBackupHelp':'folderBackupHelpDownloads',t('importData'));
+  $('folderBackupHelp').textContent=t(kind==='folder'?'folderBackupHelp':'folderBackupHelpDownloads',t('importData'))+
+    ' '+t('exportScopePageNotes');
   $('folderBackupChoose').hidden=enabled||kind!=='folder';
   $('folderBackupAllow').hidden=enabled||kind!=='downloads';
   $('folderBackupReconnect').hidden=!(enabled&&kind==='folder'&&dir&&!granted);
@@ -3089,15 +3103,19 @@ $('dismissExportReminder').addEventListener('click',()=>{
   $('moreButton').focus();
 });
 $('cancelImport').addEventListener('click',()=>$('importDialog').close());
+let importChange=0;
 $('importFile').addEventListener('change',guarded(async event=>{
   const file=event.target.files[0];
   if(!file)return;
   if(file.size>150*1024*1024)throw Error(t('errImportTooLarge'));
-  $('importText').value=await file.text();
+  const change=++importChange,content=await file.text();
+  if(change!==importChange)return; // Newer input replaced this file while it was being read.
+  $('importText').value=content;
   $('importText').dispatchEvent(new Event('input'));
 }));
 let importPreview=null;
 $('importText').addEventListener('input',()=>{
+  importChange++;
   importPreview=null;
   $('confirmImport').disabled=true;
   $('preview').textContent='';
@@ -3237,7 +3255,7 @@ chrome.storage.onChanged?.addListener((changes,area)=>{
       storageState=next;
       syncStorageSettings();
       if(openTabsActive())syncOpenTabsView();
-      if(next.permitted && !$('onboarding').hidden)return initializeLibrary();
+      if(next.permitted && !firstSaving && !$('onboarding').hidden)return initializeLibrary();
     }).catch(report);
   }
 });

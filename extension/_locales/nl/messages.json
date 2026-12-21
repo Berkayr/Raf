@@ -174,8 +174,16 @@
  "cancel": {
   "message": "Annuleren"
  },
+ "chartLastOpened": {
+  "message": "Laatst geopend: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
  "chartLegend": {
-  "message": "Opgeslagen · Geopend · Geïmporteerd zonder datum: $P1$",
+  "message": "Opgeslagen · Laatst geopend · Geïmporteerd zonder datum: $P1$",
   "placeholders": {
    "p1": {
     "content": "$1"
@@ -971,22 +979,6 @@
  },
  "nInvalid_other": {
   "message": "$P1$ ongeldige adressen",
-  "placeholders": {
-   "p1": {
-    "content": "$1"
-   }
-  }
- },
- "nOpens_one": {
-  "message": "$P1$ keer geopend",
-  "placeholders": {
-   "p1": {
-    "content": "$1"
-   }
-  }
- },
- "nOpens_other": {
-  "message": "$P1$ keer geopend",
   "placeholders": {
    "p1": {
     "content": "$1"

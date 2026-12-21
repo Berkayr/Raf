@@ -174,8 +174,16 @@
  "cancel": {
   "message": "Отмена"
  },
+ "chartLastOpened": {
+  "message": "Последнее открытие: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
  "chartLegend": {
-  "message": "Сохранено · Открыто · Импортировано без даты: $P1$",
+  "message": "Сохранено · Последнее открытие · Импортировано без даты: $P1$",
   "placeholders": {
    "p1": {
     "content": "$1"
@@ -971,22 +979,6 @@
  },
  "nInvalid_other": {
   "message": "Недопустимых адресов: $P1$",
-  "placeholders": {
-   "p1": {
-    "content": "$1"
-   }
-  }
- },
- "nOpens_one": {
-  "message": "Открытий: $P1$",
-  "placeholders": {
-   "p1": {
-    "content": "$1"
-   }
-  }
- },
- "nOpens_other": {
-  "message": "Открытий: $P1$",
   "placeholders": {
    "p1": {
     "content": "$1"

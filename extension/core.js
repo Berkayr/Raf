@@ -482,3 +482,15 @@ export function mergeSites(rows) {
   }
   return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 }
+
+// Opening a site also lists its subdomains, so its count includes them.
+export function siteTotals(rows) {
+  const counts = new Map(mergeSites(rows));
+  const totals = new Map(counts);
+  for (const [site, count] of counts)
+    for (let dot = site.indexOf('.'); dot >= 0; dot = site.indexOf('.', dot + 1)) {
+      const parent = site.slice(dot + 1);
+      if (counts.has(parent)) totals.set(parent, totals.get(parent) + count);
+    }
+  return [...totals].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+}
