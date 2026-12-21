@@ -18,6 +18,7 @@ import {backupHandle} from './folder-mirror.js';
 import {switchWindow} from './workspace-switch.js';
 import {createPristineBlankTracker} from './auto-close.js';
 import {createAutoCloseJournal} from './auto-close-journal.js';
+import {createLiveRelink} from './live-relink.js';
 
 // Handlers displaying text wait for the locale catalog.
 let i18nReady = initI18n(chrome);
@@ -75,6 +76,9 @@ function exclusive(run) {
 }
 const nativePermission = {permissions: ['nativeMessaging']};
 const hasHelperPermission = () => chrome.permissions.contains(nativePermission);
+const liveRelink = createLiveRelink({storage: chrome.storage, exclusive, bindings: liveBindings, link: setLive,
+  mode: async () => (await policy.read()).storageMode, read: id => call({op: 'read', id}),
+  listWindows: () => normalWindows('normal')});
 const skipSave = () => ({groups: [], skipped: 0});
 const liveKey = mode => mode === 'browser' ? 'rafBrowserLiveBindings' : 'rafLiveBindings';
 function announceChanged(details){chrome.runtime.sendMessage({type:'changed',...details}).catch(()=>{});}
@@ -142,7 +146,7 @@ function scheduleLive(windowId){
     },1000));
   }
 }
-async function setLive(groupId,windowId){
+async function setLive(groupId,windowId,{windowClosed=false}={}){
   if(windowId!=null && (!(await policy.read()).permitted || !await normalWindow(windowId)))
     throw Error(t('errWindowNotFound'));
   const current=await call({op:'read',id:groupId});
@@ -153,6 +157,8 @@ async function setLive(groupId,windowId){
   else {liveBindings.set(groupId,windowId);scheduleLive(windowId);}
   const key=liveKey((await policy.read()).storageMode);
   await chrome.storage.session?.set({[key]:Object.fromEntries(liveBindings)});
+  if(windowId!=null)await liveRelink.remember(groupId);
+  else if(!windowClosed)await liveRelink.forget(groupId);
 }
 const windowTimers = new Map();
 async function normalWindow(windowId) {
@@ -220,11 +226,13 @@ chrome.tabs.onCreated.addListener(tab=>{
   if(tab.incognito)return;
   trackPristine('created',tab);
   trackWindow(tab.windowId);
+  liveRelink.changed();
 });
 chrome.tabs.onUpdated.addListener((id,changes,tab)=>{
   if(tab.incognito)return;
   trackPristine('updated',id,changes,tab);
   if('url' in changes || 'title' in changes || 'pinned' in changes)trackWindow(tab.windowId);
+  if('url' in changes)liveRelink.changed();
 });
 chrome.tabs.onMoved.addListener((id,info)=>trackWindow(info.windowId));
 chrome.tabs.onAttached.addListener((id,info)=>trackWindow(info.newWindowId));
@@ -247,7 +255,9 @@ chrome.windows.onRemoved.addListener(id=>{
       }
     }finally{
       if(settings.permitted){
-        for(const [groupId,boundWindow] of liveBindings)if(boundWindow===id)await setLive(groupId,null);
+        const linked=[...liveBindings].filter(([,boundWindow])=>boundWindow===id).map(([groupId])=>groupId);
+        for(const groupId of linked)await setLive(groupId,null,{windowClosed:true});
+        liveRelink.closed(linked);
       }
     }
   }).catch(()=>chrome.action.setBadgeText({text:'!'}));
@@ -649,7 +659,10 @@ async function createMenus(){
 async function startTracking(reschedule = true) {
   const settings=await policy.read();
   cacheSnapshots=settings.snapshots;
-  if(settings.permitted)await loadLiveBindings(settings.storageMode).catch(()=>{});
+  if(settings.permitted){
+    await loadLiveBindings(settings.storageMode).catch(()=>{});
+    await liveRelink.begin().catch(error=>console.warn('Raf live link:',error));
+  }
   if(reschedule)await scheduleAutosave().catch(()=>{});
   if(settings.snapshots){
     await loadWindowCache().catch(error=>console.warn('Raf window cache:',error));
@@ -661,6 +674,7 @@ async function startTracking(reschedule = true) {
 }
 async function resetTracking() {
   cacheSnapshots=false;
+  liveRelink.stop();
   for(const timer of [...liveTimers.values(),...windowTimers.values()])clearTimeout(timer);
   liveTimers.clear();windowTimers.clear();windowCache.clear();liveBindings.clear();
   windowCacheLoaded=false;
@@ -732,6 +746,7 @@ async function setConsent(snapshots, before) {
   if(!consent){
     await tabActions.clear({forgetNotes:true});
     await autoClose.turnOff();
+    await liveRelink.clear();
   }
   await resetTracking();
   await startTracking();
@@ -875,6 +890,7 @@ async function control(request, sender) {
         await tabActions.clear({forgetNotes:true});
         await autoClose.turnOff();
         await chrome.storage.session?.remove(liveKey('browser'));
+        await liveRelink.clear();
         await resetTracking();
         await scheduleAutosave();
         return result;
