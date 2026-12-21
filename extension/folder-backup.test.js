@@ -146,6 +146,29 @@ for (const fails of [false, true]) {
   });
 }
 
+test('a slow earlier backup cannot replace a newer copy', async () => {
+  const storage = memory(), dir = directory();
+  await configureFolderBackup({storage, kind: 'folder'});
+  const started = deferred(), proceed = deferred();
+  let library = {'a.md': 'old'};
+  const run = (options = {}) => runFolderBackup({storage, getDir: () => dir, exportFiles: async () => library, ...options});
+  const slow = run({exportFiles: async () => {
+    const copy = library;
+    started.resolve();
+    await proceed.promise;
+    return copy;
+  }});
+  await started.promise;
+  library = {'a.md': 'new'};
+  const forced = run({force: true}), daily = run();
+  await new Promise(resolve => setImmediate(resolve));
+  proceed.resolve();
+  assert.ok((await slow).written);
+  assert.ok((await forced).written);
+  assert.deepEqual(await daily, {skipped: 'done'});
+  assert.equal([...dir.store.values()][0], exportDocument(library));
+});
+
 test('a late outcome cannot overwrite a new folder configuration or its success', async () => {
   const storage = memory(), oldDir = directory(), newDir = directory();
   let selected;

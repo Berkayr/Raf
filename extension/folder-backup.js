@@ -135,8 +135,14 @@ function recordOutcome(storage, started, fields) {
   });
 }
 
+// One writer per configuration: a slow earlier run must not replace a newer copy.
+export async function runFolderBackup(options) {
+  const state = await withBackupState(() => readState(options.storage));
+  return navigator.locks.request(`raf:folderBackupRun:${state?.generation ?? ''}`, () => writeDueBackup(options));
+}
+
 // Runs one backup if due (or forced) without holding the state lock during file I/O.
-export async function runFolderBackup({storage, getDir, getDownloads, exportFiles, now = new Date(), force = false}) {
+async function writeDueBackup({storage, getDir, getDownloads, exportFiles, now = new Date(), force = false}) {
   let state;
   try {
     const target = await withBackupState(async () => {
