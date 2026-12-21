@@ -18,7 +18,7 @@ Speichere alle offenen Tabs mit einem Klick und finde jeden davon in Sekunden wi
 - Prüfe offene Tabs nach Fenster oder Domain und bereinige exakte Duplikate und leere Tabs in einem Schritt.
 - Ordne mit Ordnern, Tags, Farben, Sternen, Notizen und Erinnerungen. Stöbere nach Zeitverlauf oder in der Ansicht Websites. Tippe `raf` in die Adressleiste, um zu einer gespeicherten Gruppe zu springen.
 - Speichere auf Wunsch auch angeheftete Tabs und sortiere die Tabs einer Gruppe nach Titel, Adresse oder Datum.
-- Exportiere und importiere deine Bibliothek als JSON, speichere Gruppen als HTML-Seite oder importiere aus OneTab, Tab Session Manager, Lesezeichen und der Leseliste.
+- Exportiere und importiere deine Bibliothek als JSON, speichere Gruppen als HTML-Seite oder importiere aus OneTab, Tab Session Manager, Lesezeichen und der Leseliste (Chrome, Edge).
 - Optional kopierst du eine Tab-Liste in die Zwischenablage, um sie mit KI-Hilfe zu ordnen, prüfst den Text und fügst einen zurückgelieferten Plan in Raf ein, um die Änderungen zu bestätigen. Raf selbst sendet nirgendwohin etwas.
 - Helles, dunkles oder System-Design, Akzentfarben und 18 Oberflächensprachen.
 

@@ -18,7 +18,7 @@ Guarda todas las pestañas abiertas con un clic y encuentra cualquiera de ellas 
 - Revisa las pestañas abiertas por ventana o dominio y limpia en un paso las pestañas idénticas y las vacías.
 - Organiza con carpetas, etiquetas, colores, estrellas, notas y recordatorios. Explora por cronología o en la vista Sitios. Escribe `raf` en la barra de direcciones para saltar a un grupo guardado.
 - Guarda también las pestañas fijadas si quieres, y ordena las pestañas de un grupo por título, dirección o fecha.
-- Exporta e importa tu biblioteca en JSON, guarda grupos como página HTML o importa desde OneTab, Tab Session Manager, marcadores y la Lista de lectura.
+- Exporta e importa tu biblioteca en JSON, guarda grupos como página HTML o importa desde OneTab, Tab Session Manager, marcadores y la Lista de lectura (Chrome, Edge).
 - Si quieres, copia la lista de pestañas al portapapeles para organizarla con ayuda de IA, revisa el texto y pega el plan recibido en Raf para aprobar los cambios. Raf no envía nada a ningún sitio.
 - Tema claro, oscuro o del sistema, colores de acento y 18 idiomas de interfaz.
 
