@@ -2700,6 +2700,12 @@
  "openReceiptUntried": {
   "message": "$1 आज़माए नहीं गए"
  },
+ "openMissing": {
+  "message": "चुने गए टैब जो अब लाइब्रेरी में नहीं हैं: $1"
+ },
+ "openReceiptKept": {
+  "message": "टैब खुल गए, लेकिन समूह को ट्रैश में नहीं ले जाया जा सका और वह अब भी लाइब्रेरी में है।"
+ },
  "openReceiptWriteFailed": {
   "message": "टैब खुल गए; Raf लाइब्रेरी अपडेट नहीं कर सका।"
  },

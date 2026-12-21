@@ -2700,6 +2700,12 @@
  "openReceiptUntried": {
   "message": "$1 denenmedi"
  },
+ "openMissing": {
+  "message": "Seçilen sekmelerden artık kütüphanede olmayan: $1"
+ },
+ "openReceiptKept": {
+  "message": "Sekmeler açıldı ama grup çöp kutusuna taşınamadı, hâlâ kütüphanede."
+ },
  "openReceiptWriteFailed": {
   "message": "Sekmeler açıldı; Raf kütüphaneyi güncelleyemedi."
  },

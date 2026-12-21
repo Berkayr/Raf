@@ -12,14 +12,14 @@ const KEYS = {created:'openReceiptNew', existing:'openReceiptExisting', skipped:
 
 export function createReceipt() {
   const rows = [];
-  let writeFailed = false;
+  let writeFailed = false, kept;
   return {
     add(groupId, tab, state) {
       if (!STATES.includes(state)) throw Error('unknown receipt state');
       rows.push({groupId, tabId: tab?.id || '', state});
     },
-    writeFailed() { writeFailed = true; },
-    result() { return summarize(rows, writeFailed); },
+    writeFailed(error) { writeFailed = true; kept = error?.keptGroup; },
+    result() { return {...summarize(rows, writeFailed), kept}; },
   };
 }
 
@@ -41,7 +41,7 @@ export function summarize(rows, writeFailed = false) {
 export function receiptText(receipt) {
   const parts = STATES.filter(state => receipt.counts[state]).map(state => t(KEYS[state], receipt.counts[state]));
   const line = parts.join(' · ');
-  return receipt.writeFailed ? [t('openReceiptWriteFailed'), line].filter(Boolean).join(' ') : line;
+  return receipt.writeFailed ? [t(receipt.kept ? 'openReceiptKept' : 'openReceiptWriteFailed'), line].filter(Boolean).join(' ') : line;
 }
 
 // Record what the browser did with each row of a group: a started call without a tab is unconfirmed,
@@ -83,11 +83,26 @@ export async function runGroups(prepared, {openGroup, record, single = false}, r
       await record(item, opened);
     } catch (error) {
       if (single) throw error;
-      receipt.writeFailed();
+      receipt.writeFailed(error);
       stopped = true;
     }
   }
   return all;
+}
+
+// Second write of a full open: the group already has its new history and now goes to the trash. The reply can be lost
+// after the move, so only the same version of the group in the trash counts as moved. A group that is still in the
+// library is reported as error.keptGroup, so that the move alone can be repeated without opening the tabs again.
+export async function trashOpened(id, summary, ask) {
+  try {
+    await ask({op: 'move_to_trash', id, expected_summary: summary});
+  } catch (error) {
+    const trash = await ask({op: 'list_trash'}).catch(() => null);
+    if (trash?.groups.some(entry => entry.id === id && entry.summary === summary)) return;
+    const saved = await ask({op: 'read_many', ids: [id]}).catch(() => null);
+    if (saved?.documents?.[id]) error.keptGroup = {id, summary};
+    throw error;
+  }
 }
 
 // Keep only rows that are still in the current library, matched by group and tab id (never by address).

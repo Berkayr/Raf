@@ -2700,6 +2700,12 @@
  "openReceiptUntried": {
   "message": "$1 not tried"
  },
+ "openMissing": {
+  "message": "Selected tabs no longer in the library: $1"
+ },
+ "openReceiptKept": {
+  "message": "Tabs opened, but the group could not be moved to the trash and is still in the library."
+ },
  "openReceiptWriteFailed": {
   "message": "Tabs opened; Raf could not update the library."
  },

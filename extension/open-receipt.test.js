@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {setMessages} from './i18n.js';
-import {createReceipt, receiptText, runGroups, stillSaved, summarize} from './open-receipt.js';
+import {createReceipt, receiptText, runGroups, stillSaved, summarize, trashOpened} from './open-receipt.js';
 
 const english = JSON.parse(readFileSync(new URL('./_locales/en/messages.json', import.meta.url), 'utf8'));
 setMessages('en', english, english);
@@ -112,4 +112,26 @@ test('single opens still throw the original error', async () => {
     async openGroup(item, attempts) { attempts[0] = {result:{id:1}}; return item.tabs; },
     async record() { throw Error('conflict'); }, single:true,
   }, createReceipt()), /conflict/);
+});
+
+test('a group left on the shelf is named as such; a lost reply after the move is not an error', async () => {
+  const calls = [];
+  const library = ({trash = [], documents = {}}) => async request => {
+    calls.push(request.op);
+    if (request.op === 'move_to_trash') throw Error('refused');
+    return request.op === 'list_trash' ? {groups: trash} : {documents};
+  };
+  await trashOpened('g1', 'v2', library({trash: [{id: 'g1', summary: 'v2'}]}));
+  assert.deepEqual(calls, ['move_to_trash', 'list_trash']);
+  // An older copy of the group in the trash is no proof.
+  const kept = await trashOpened('g1', 'v2', library({trash: [{id: 'g1', summary: 'v1'}], documents: {g1: {}}})).catch(error => error);
+  assert.deepEqual(kept.keptGroup, {id: 'g1', summary: 'v2'});
+  const unknown = await trashOpened('g1', 'v2', library({})).catch(error => error);
+  assert.equal(unknown.keptGroup, undefined);
+
+  const receipt = createReceipt();
+  receipt.add('g1', {id:'a'}, 'created');
+  receipt.writeFailed(kept);
+  assert.match(receiptText(receipt.result()), /^Tabs opened, but the group could not be moved to the trash .* 1 new$/);
+  assert.deepEqual(receipt.result().kept, {id: 'g1', summary: 'v2'});
 });

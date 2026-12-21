@@ -2700,6 +2700,12 @@
  "openReceiptUntried": {
   "message": "$1 non tentés"
  },
+ "openMissing": {
+  "message": "Onglets sélectionnés qui ne sont plus dans la bibliothèque : $1"
+ },
+ "openReceiptKept": {
+  "message": "Onglets ouverts, mais le groupe n’a pas pu être mis à la corbeille et se trouve toujours dans la bibliothèque."
+ },
  "openReceiptWriteFailed": {
   "message": "Les onglets sont ouverts ; Raf n’a pas pu mettre à jour la bibliothèque."
  },

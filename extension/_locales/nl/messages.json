@@ -2700,6 +2700,12 @@
  "openReceiptUntried": {
   "message": "$1 niet geprobeerd"
  },
+ "openMissing": {
+  "message": "Geselecteerde tabbladen die niet meer in de bibliotheek staan: $1"
+ },
+ "openReceiptKept": {
+  "message": "Tabbladen geopend, maar de groep kon niet naar de prullenbak worden verplaatst en staat nog in de bibliotheek."
+ },
  "openReceiptWriteFailed": {
   "message": "Tabbladen zijn geopend; Raf kon de bibliotheek niet bijwerken."
  },

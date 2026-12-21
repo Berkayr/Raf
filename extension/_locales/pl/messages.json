@@ -2700,6 +2700,12 @@
  "openReceiptUntried": {
   "message": "niepróbowane: $1"
  },
+ "openMissing": {
+  "message": "Zaznaczone karty, których nie ma już w bibliotece: $1"
+ },
+ "openReceiptKept": {
+  "message": "Karty otwarto, ale nie udało się przenieść grupy do kosza i nadal jest w bibliotece."
+ },
  "openReceiptWriteFailed": {
   "message": "Karty zostały otwarte; Raf nie mógł zaktualizować biblioteki."
  },

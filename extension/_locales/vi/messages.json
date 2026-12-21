@@ -2700,6 +2700,12 @@
  "openReceiptUntried": {
   "message": "$1 chưa thử"
  },
+ "openMissing": {
+  "message": "Số thẻ đã chọn không còn trong thư viện: $1"
+ },
+ "openReceiptKept": {
+  "message": "Đã mở các thẻ, nhưng không thể chuyển nhóm vào thùng rác và nhóm vẫn còn trong thư viện."
+ },
  "openReceiptWriteFailed": {
   "message": "Các thẻ đã mở; Raf không thể cập nhật thư viện."
  },
