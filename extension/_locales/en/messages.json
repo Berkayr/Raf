@@ -433,6 +433,14 @@
  "details": {
   "message": "Details"
  },
+ "addedToGroup": {
+  "message": "Added to “$P1$”.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
  "domainExcluded": {
   "message": "$P1$ is now excluded from Raf.",
   "placeholders": {
@@ -499,6 +507,9 @@
  },
  "errLockedDelete": {
   "message": "Tabs cannot be removed from a locked group."
+ },
+ "errAddToLive": {
+  "message": "This group is linked to an open window, so the tab was not added. Stop its live link first."
  },
  "errLockedMove": {
   "message": "Tabs cannot be moved out of a locked group."
@@ -846,6 +857,9 @@
  },
  "matchCase": {
   "message": "Match case"
+ },
+ "menu_addTo": {
+  "message": "Add to a saved group"
  },
  "menu_exclude": {
   "message": "Exclude this site from Raf"

@@ -433,6 +433,14 @@
  "details": {
   "message": "Details"
  },
+ "addedToGroup": {
+  "message": "Zu „$P1$“ hinzugefügt.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
  "domainExcluded": {
   "message": "$P1$ ist jetzt von Raf ausgeschlossen.",
   "placeholders": {
@@ -499,6 +507,9 @@
  },
  "errLockedDelete": {
   "message": "Aus einer gesperrten Gruppe können keine Tabs entfernt werden."
+ },
+ "errAddToLive": {
+  "message": "Diese Gruppe ist mit einem offenen Fenster verknüpft, daher wurde der Tab nicht hinzugefügt. Beenden Sie zuerst die Live-Verknüpfung."
  },
  "errLockedMove": {
   "message": "Aus einer gesperrten Gruppe können keine Tabs verschoben werden."
@@ -846,6 +857,9 @@
  },
  "matchCase": {
   "message": "Groß-/Kleinschreibung"
+ },
+ "menu_addTo": {
+  "message": "Zu einer gespeicherten Gruppe hinzufügen"
  },
  "menu_exclude": {
   "message": "Diese Website von Raf ausschließen"

@@ -51,6 +51,8 @@ In the Raf library, choose **More → Commands** or press **Ctrl+K** (**⌘K** o
 
 Right-click a page, link, or the Raf toolbar action to see the available Raf actions. Depending on where you clicked, these include **Save this window**, **Save this tab**, **Save all but this tab**, **Save tabs to the left**, **Save tabs to the right**, **Save selected tabs**, **Save this tab group**, **Add link to Raf**, **Exclude this site from Raf**, **Open Raf library**, and **Open in side panel**. Browsers that support it also offer **Put other tabs to sleep** on the toolbar menu; it discards inactive tabs in the current window and reports the number put to sleep.
 
+**Add to a saved group** puts the current tab, or all highlighted tabs, at the end of a group you already have and then closes them. On a link it adds the link and leaves the page open. The submenu offers up to ten groups: starred ones first, then the most recently changed. Archived groups and groups linked live to a window are left out. Raf does not open the library afterwards. **Undo last save** reopens the tabs and removes the added rows; a row you have edited since stays in the group. The menu appears once Raf has access to your tabs and holds at least one saved group. It is rebuilt about a second after the library changes in Raf; a file edited outside Raf shows up there after the next change.
+
 ### Library and address bar
 
 In the library, click **Save open tabs** to save tabs. To search from the address bar, type `raf`, then Space or Tab, and enter a name or search term. Choose a suggestion to open the matching group in the library. A 26-character group ID can also be entered to jump directly to it.

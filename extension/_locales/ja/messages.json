@@ -433,6 +433,14 @@
  "details": {
   "message": "詳細"
  },
+ "addedToGroup": {
+  "message": "「$P1$」に追加しました。",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
  "domainExcluded": {
   "message": "$P1$ を Raf の対象から除外しました。",
   "placeholders": {
@@ -499,6 +507,9 @@
  },
  "errLockedDelete": {
   "message": "ロックされたグループからはタブを削除できません。"
+ },
+ "errAddToLive": {
+  "message": "このグループは開いているウィンドウにリンクされているため、タブは追加されませんでした。先にライブリンクを解除してください。"
  },
  "errLockedMove": {
   "message": "ロックされたグループからタブを移動できません。"
@@ -846,6 +857,9 @@
  },
  "matchCase": {
   "message": "大文字と小文字を区別"
+ },
+ "menu_addTo": {
+  "message": "保存済みグループに追加"
  },
  "menu_exclude": {
   "message": "このサイトを Raf の対象から除外"

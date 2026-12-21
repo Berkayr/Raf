@@ -433,6 +433,14 @@
  "details": {
   "message": "Détails"
  },
+ "addedToGroup": {
+  "message": "Ajouté à « $P1$ ».",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
  "domainExcluded": {
   "message": "$P1$ est désormais exclu de Raf.",
   "placeholders": {
@@ -499,6 +507,9 @@
  },
  "errLockedDelete": {
   "message": "Impossible de retirer des onglets d’un groupe verrouillé."
+ },
+ "errAddToLive": {
+  "message": "Ce groupe est lié à une fenêtre ouverte : l’onglet n’a pas été ajouté. Arrêtez d’abord le lien en direct."
  },
  "errLockedMove": {
   "message": "Impossible de déplacer des onglets d’un groupe verrouillé."
@@ -846,6 +857,9 @@
  },
  "matchCase": {
   "message": "Respecter la casse"
+ },
+ "menu_addTo": {
+  "message": "Ajouter à un groupe enregistré"
  },
  "menu_exclude": {
   "message": "Exclure ce site de Raf"
