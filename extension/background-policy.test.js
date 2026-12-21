@@ -311,6 +311,25 @@ test('a removed tab reminder leaves the group reminder intact', async t => {
   assert.equal(doc.fields.snooze_until,null);
 });
 
+test('a delivered reminder stays when its date cannot be cleared', async t => {
+  const due='2026-12-01T09:00:00+00:00';
+  const doc={fields:{name:'Group',revision:1,snooze_until:due},tabs:[{id:'tab',title:'Tab',snooze_until:due}],summary:'current'};
+  const mock=backgroundApi(request=>{
+    if(request.op==='read')return doc;
+    if(request.op==='edit')throw Error('changed elsewhere');
+  });
+  mock.grant();
+  mock.data.storageMode='helper';
+  globalThis.chrome=mock.api;
+  Object.assign((await import('./platform.js')).api,mock.api);
+  t.after(()=>{delete globalThis.chrome;});
+  await import('./background.js?undeleted-reminder');
+  for(const name of ['reminder:g:all','reminder:g:tab'])
+    await mock.events.alarm.listener({name,scheduledTime:Date.parse(due)});
+  assert.equal(mock.notifications.length,2);
+  assert.ok(mock.notifications.every(message=>!message.includes('changed elsewhere')));
+});
+
 test('group reminders use the same site labels as automatically named library cards', async t => {
   const due='2026-12-01T10:00:00.000Z';
   const doc={fields:{name:'Tabs 1',name_source:'automatic',revision:1,snooze_until:due},

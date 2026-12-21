@@ -908,8 +908,10 @@ chrome.alarms.onAlarm.addListener(async alarm => {
       const label=tab?tab.title:automaticGroupLabel(doc.fields,doc.tabs)||doc.fields.name;
       await notify(t('reminderDue',label),false,notificationId);
       const tabs=tab?doc.tabs.map(t=>t.id===tabId?{...t,snooze_until:null}:t):undefined;
+      // The reminder is already on screen; an error under the same id would replace it.
       await call({op:'edit',id:groupId,expected_revision:doc.fields.revision,
-        expected_summary:doc.summary,fields:tab?{}:{snooze_until:null},...(tabs?{tabs:tabs}:{})});
+        expected_summary:doc.summary,fields:tab?{}:{snooze_until:null},...(tabs?{tabs:tabs}:{})})
+        .catch(()=>console.warn('Raf: could not clear a delivered reminder'));
     });}catch(e){await notify(t('errReminder',e.message),false,notificationId);}
     return;
   }
