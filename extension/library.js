@@ -24,7 +24,7 @@ import {openTabsReview} from './open-tabs-review.js';
 import {MAX_TEXT_LENGTH} from './plan.js';
 import {sortPlan} from './tab-sort.js';
 import {createChangeTracker} from './refresh-changes.js';
-import {createReceipt,receiptText,runGroups,stillSaved} from './open-receipt.js';
+import {createReceipt,receiptText,runGroups,stillSaved,trashOpened} from './open-receipt.js';
 
 await initI18n(chrome);
 applyI18n(document);
@@ -708,11 +708,13 @@ async function createTab(tab, mode, windowId, options={}) {
   return createLibraryTab(chrome,tab,mode,windowId,{...options,matchExisting:storageState.permitted},state.settings);
 }
 
-function confirmBulkOpen(count, defaults){
+function confirmBulkOpen(count, defaults, missing){
   return new Promise(resolve=>{
     const dialog=$('openDialog');
     clearDialogError(dialog);
     $('openCount').textContent=tp('willOpenTabs',count);
+    $('openMissing').hidden=!missing;
+    $('openMissing').textContent=missing?t('openMissing',missing):'';
     $('openTarget').value=defaults.target;
     $('discard').checked=defaults.discard;
     $('openBatch').value=defaults.batch;
@@ -737,12 +739,19 @@ async function open(group, selected, event = {}, card = null) {
 // Tabs open sequentially, in the background by default, keeping focus on Raf.
 async function openItems(items, event = {}, single = false, card = null) {
   const prepared=[], skipped=[];
-  let blockedAddress='';
+  let blockedAddress='', missing=0;
   for(const item of items){
-    const current=await doc(item.group);
+    // A bulk selection can be older than the library, so it is checked against a fresh read.
+    const current=single?await doc(item.group):await readSavedGroup(item.group);
     const tabs=item.tabs?current.tabs.filter(t=>item.tabs.some(s=>matchesSelection(t,s))):current.tabs;
+    if(item.tabs){
+      const gone=item.tabs.filter(s=>!current.tabs.some(tab=>matchesSelection(tab,s)));
+      missing+=gone.length;
+      for(const {id} of gone)state.selectedTabs.get(item.group.id)?.delete(id);
+      if(!tabs.length)continue;
+    }
     // Opening an empty group must not move it to trash.
-    requireOpenTabs(tabs,!!item.tabs);
+    requireOpenTabs(tabs);
     const safe=tabs.filter(tab=>savedUrl(tab.url,true));
     for(const tab of tabs)if(!safe.includes(tab))skipped.push({group:item.group,tab});
     if(!blockedAddress){
@@ -751,12 +760,17 @@ async function openItems(items, event = {}, single = false, card = null) {
     }
     if(safe.length)prepared.push({group:item.group,current,tabs:safe});
   }
+  if(missing&&!prepared.length&&!skipped.length){
+    await refresh();
+    updateSelectionBar();
+    throw Error(t('errTabMissing'));
+  }
   if(!prepared.length)throw Error(t('errUnopenable',blockedAddress));
   const total=prepared.reduce((n,item)=>n+item.tabs.length,0);
   const plan=openingPlan(total,single,state.settings);
   let options=plan;
-  if(plan.confirm){
-    options=await confirmBulkOpen(total,options);
+  if(plan.confirm||missing){
+    options=await confirmBulkOpen(total,options,missing);
     if(!options)return [];
   }
   const eventMode=openMode(event);
@@ -824,6 +838,11 @@ async function openItems(items, event = {}, single = false, card = null) {
 // Shown only when something did not open as asked; "Show in Raf" selects the rows that are still saved.
 function showOpenReceipt(result){
   $('alert').textContent=receiptText(result);
+  if(result.kept)$('alert').append(' ',button(t('moveToTrash'),async()=>{
+    await trashOpened(result.kept.id,result.kept.summary,ask);
+    $('alert').textContent='';
+    await refresh();
+  }));
   if(!result.left.size)return;
   $('alert').append(' ',button(t('showInRaf'),async()=>{
     const docs=new Map();
@@ -852,7 +871,7 @@ async function recordOpened(group,current,opened,mode){
   const changed = await ask({op:'edit',id:group.id,expected_revision:current.fields.revision,
     expected_summary:current.summary,fields:fields,tabs:remaining.length ? remaining : updated,
     allowed_decrease:Math.max(0,current.tabs.length-remaining.length)});
-  if (!remaining.length) await ask({op:'move_to_trash',id:group.id,expected_summary:changed.summary});
+  if (!remaining.length) await trashOpened(group.id,changed.summary,ask);
 }
 
 function selectedTabCount(){

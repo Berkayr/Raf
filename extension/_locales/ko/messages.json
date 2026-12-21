@@ -2708,6 +2708,12 @@
  "openReceiptUntried": {
   "message": "시도하지 않음 $1개"
  },
+ "openMissing": {
+  "message": "선택한 탭 중 라이브러리에 더 이상 없는 탭: $1"
+ },
+ "openReceiptKept": {
+  "message": "탭은 열렸지만 그룹을 휴지통으로 옮기지 못해 라이브러리에 그대로 있습니다."
+ },
  "openReceiptWriteFailed": {
   "message": "탭은 열렸지만 Raf가 라이브러리를 업데이트하지 못했습니다."
  },

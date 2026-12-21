@@ -2708,6 +2708,12 @@
  "openReceiptUntried": {
   "message": "未試行 $1 件"
  },
+ "openMissing": {
+  "message": "選択したタブのうちライブラリにないもの: $1"
+ },
+ "openReceiptKept": {
+  "message": "タブは開きましたが、グループをゴミ箱に移動できず、ライブラリに残っています。"
+ },
  "openReceiptWriteFailed": {
   "message": "タブは開きましたが、Raf はライブラリを更新できませんでした。"
  },

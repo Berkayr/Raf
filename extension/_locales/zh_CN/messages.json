@@ -2708,6 +2708,12 @@
  "openReceiptUntried": {
   "message": "$1 个未尝试"
  },
+ "openMissing": {
+  "message": "所选标签页中已不在库中的数量：$1"
+ },
+ "openReceiptKept": {
+  "message": "标签页已打开，但分组无法移到回收站，仍在库中。"
+ },
  "openReceiptWriteFailed": {
   "message": "标签页已打开，但 Raf 无法更新资料库。"
  },

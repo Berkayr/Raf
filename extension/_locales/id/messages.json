@@ -2708,6 +2708,12 @@
  "openReceiptUntried": {
   "message": "$1 belum dicoba"
  },
+ "openMissing": {
+  "message": "Tab terpilih yang sudah tidak ada di pustaka: $1"
+ },
+ "openReceiptKept": {
+  "message": "Tab dibuka, tetapi grup tidak dapat dipindahkan ke sampah dan masih ada di pustaka."
+ },
  "openReceiptWriteFailed": {
   "message": "Tab sudah terbuka; Raf tidak dapat memperbarui pustaka."
  },

@@ -2708,6 +2708,12 @@
  "openReceiptUntried": {
   "message": "$1 non tentate"
  },
+ "openMissing": {
+  "message": "Schede selezionate non più presenti nella libreria: $1"
+ },
+ "openReceiptKept": {
+  "message": "Schede aperte, ma non è stato possibile spostare il gruppo nel cestino: è ancora nella libreria."
+ },
  "openReceiptWriteFailed": {
   "message": "Le schede sono state aperte; Raf non è riuscito ad aggiornare la libreria."
  },

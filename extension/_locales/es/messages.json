@@ -2708,6 +2708,12 @@
  "openReceiptUntried": {
   "message": "$1 sin intentar"
  },
+ "openMissing": {
+  "message": "Pestañas seleccionadas que ya no están en la biblioteca: $1"
+ },
+ "openReceiptKept": {
+  "message": "Las pestañas se abrieron, pero el grupo no se pudo mover a la papelera y sigue en la biblioteca."
+ },
  "openReceiptWriteFailed": {
   "message": "Las pestañas se abrieron; Raf no pudo actualizar la biblioteca."
  },
