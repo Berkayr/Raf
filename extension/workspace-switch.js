@@ -56,8 +56,13 @@ export async function switchWindow({windowId, targetId}, deps) {
   let openedIds = [];
   const openTarget = async () => { openedIds = await openAsleep(api, toOpen, windowId); };
   const closeOld = async list => {
-    const closable = await closableTabs(list, id => api.tabs.get(id));
-    if (closable.length) await api.tabs.remove(closable.map(tab => tab.id));
+    const closable = await closableTabs(list, async id => {
+      const current = await api.tabs.get(id);
+      return current?.windowId === windowId ? current : null;
+    });
+    const ids = closable.map(tab => tab.id);
+    if (ids.length) await api.tabs.remove(ids);
+    return ids;
   };
   // Locked groups are read-only: their window is saved to a new group instead of being written back.
   const writable = source && !source.doc.fields.locked;
@@ -72,7 +77,7 @@ export async function switchWindow({windowId, targetId}, deps) {
     await deps.saveNewGroup([{id: windowId, tabs: movable}], async ids => {
       await openTarget();
       opened = true;
-      await closeOld(movable.filter(tab => ids.includes(tab.id)));
+      return closeOld(movable.filter(tab => ids.includes(tab.id)));
     });
     // Nothing savable in the window: there was nothing to close, but the target must still open.
     if (!opened) await openTarget();

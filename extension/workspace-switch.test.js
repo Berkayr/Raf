@@ -27,7 +27,7 @@ function setup({tabs, source = null, target, incognito = false, windowId = 1} = 
     syncLive: async (id, win) => log.push(['sync', id, win]),
     saveNewGroup: async (windows, close) => {
       log.push(['save-new', windows[0].tabs.map(tab => tab.id)]);
-      await close(windows[0].tabs.map(tab => tab.id));
+      log.push(['closed', await close(windows[0].tabs.map(tab => tab.id))]);
     },
     recordLiveUndo: async urls => log.push(['undo-record', urls]),
     unlink: async id => log.push(['unlink', id]),
@@ -37,7 +37,7 @@ function setup({tabs, source = null, target, incognito = false, windowId = 1} = 
   return {api, deps, log, live};
 }
 
-const page = (id, url, extra = {}) => ({id, url, pinned: false, ...extra});
+const page = (id, url, extra = {}) => ({id, url, windowId: 1, pinned: false, ...extra});
 const group = (id, urls, fields = {}) => ({fields: {name: id, locked: false, ...fields}, tabs: urls.map(url => ({url, title: url}))});
 const baseTabs = () => [page(1, 'https://a.test'), page(2, 'https://b.test'), page(3, 'https://pin.test', {pinned: true}),
   page(4, 'chrome://settings')];
@@ -81,6 +81,24 @@ test('unlinked window: saves its tabs to a new group first, then opens and close
   assert.ok(names.indexOf('create') < names.indexOf('remove'));
   assert.deepEqual(s.log.at(-2), ['link', 'TGT', 1]);
 });
+
+for (const linked of [true, false]) {
+  test(`${linked ? 'linked' : 'unlinked'} switch leaves an old tab moved to another window open`, async () => {
+    const source = linked ? {id: 'SRC', doc: group('SRC', [])} : null;
+    const s = setup({tabs: baseTabs(), source, target: group('TGT', ['https://t1.test'])});
+    const create = s.api.tabs.create;
+    s.api.tabs.create = async input => {
+      s.live.get(2).windowId = 2;
+      return create(input);
+    };
+    const result = await switchWindow({windowId: 1, targetId: 'TGT'}, s.deps);
+    assert.deepEqual(s.log.find(entry => entry[0] === 'remove'), ['remove', [1]]);
+    assert.equal(s.live.get(2).windowId, 2);
+    assert.equal(result.opened, 1);
+    assert.deepEqual(s.log.at(-2), ['link', 'TGT', 1]);
+    if (!linked) assert.deepEqual(s.log.find(entry => entry[0] === 'closed'), ['closed', [1]]);
+  });
+}
 
 test('pinned tabs and browser pages are neither saved nor closed, even with pinned saving on', async () => {
   const tabs = baseTabs();
