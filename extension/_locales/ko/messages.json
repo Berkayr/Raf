@@ -2166,6 +2166,9 @@
  "errHelperForbidden": {
   "message": "도우미가 이 확장 프로그램을 허용하지 않습니다. 이 브라우저에 다시 등록하세요."
  },
+ "errHelperOutdated": {
+  "message": "설치된 도우미가 오래되어 사용할 수 없습니다. 설치 프로그램을 다시 실행하세요."
+ },
  "errHelperOnly": {
   "message": "이 작업에는 로컬 도우미가 필요합니다."
  },
@@ -2658,6 +2661,20 @@
  },
  "folderBackupFailed": {
   "message": "폴더 백업 실패: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "agentBridge": {
+  "message": "로컬 AI 에이전트가 열린 탭의 변경을 제안하도록 허용"
+ },
+ "agentBridgeHelp": {
+  "message": "이 컴퓨터의 프로그램이 도우미를 통해 가려진 열린 탭 목록을 읽고 계획을 보낼 수 있습니다. 승인하기 전에는 아무것도 바뀌지 않습니다."
+ },
+ "agentPlanArrived": {
+  "message": "$P1$이(가) 열린 탭의 변경을 제안합니다.",
   "placeholders": {
    "p1": {
     "content": "$1"

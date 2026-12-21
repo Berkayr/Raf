@@ -33,6 +33,10 @@ if (Test-Path -LiteralPath $helperDir) {
         Remove-Item -LiteralPath $helperDir -Recurse -Force
     }
 }
+# The tab list and plans shared with local agents.
+Get-ChildItem -LiteralPath (Join-Path $installDir 'agent') -Filter '*.json' -ErrorAction SilentlyContinue | ForEach-Object {
+    if ($PSCmdlet.ShouldProcess($_.FullName, 'Remove shared tab list')) { Remove-Item -LiteralPath $_.FullName -Force }
+}
 Write-Host 'Raf host registrations removed. Tab data is kept.'
 
 Get-ChildItem -LiteralPath $installDir -Filter "$legacyHost*.json" -ErrorAction SilentlyContinue | ForEach-Object {

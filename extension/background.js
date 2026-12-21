@@ -1,6 +1,6 @@
 import {HOST, STATUS_NOTIFICATION_ID, helperErrorMessage, reminderNotificationId, handleNotificationButton, handleNotificationClick, saveWindows, eligible, cleanUrl, ensureLibrary, undoGroups, youtubePlaybackSeconds, tabGroupMeta, buildLiveTabs, prepareSavedGroups, tabsToDiscard, automaticGroupLabel} from './core.js';
 import {initI18n, t, tp, bcp47, LOCALES} from './i18n.js';
-import {api as chrome, supports, hasSidePanel, openSidePanel} from './platform.js';
+import {api as chrome, isFirefox, supports, hasSidePanel, openSidePanel} from './platform.js';
 import {createLocalStore, localOperations, localWrites} from './local-store.js';
 import {idbAdapter} from './local-store-idb.js';
 import {exportHelper, importHelper, readHelperGroup, readHelperGroups, readHelperRecord} from './helper-transfer.js';
@@ -18,6 +18,7 @@ import {backupHandle} from './folder-mirror.js';
 import {switchWindow} from './workspace-switch.js';
 import {createPristineBlankTracker} from './auto-close.js';
 import {createAutoCloseJournal} from './auto-close-journal.js';
+import {AGENT_ALARM,createAgentBridge} from './agent-bridge.js';
 
 // Handlers displaying text wait for the locale catalog.
 let i18nReady = initI18n(chrome);
@@ -64,6 +65,21 @@ chrome.tabs.onActivated?.addListener(({tabId}) => trackPristine('removed', tabId
 const tabActions = createTabActions({api:chrome,libraryUrl,listWindows:()=>normalWindows('normal'),
   getGroupTitles:openGroupTitles,getSettings:()=>call({op:'read_settings'}),save:saveTabWindows,
   autoClose,isLiveWindow,isPristineBlank:async id=>(await pristineReady).isPristine(id)});
+async function sendToAgentStore(request){
+  try{return await call({...request,_locale:'en'});}
+  catch(error){throw error.message==='Unknown operation' ? Error(t('errHelperOutdated')) : error;}
+}
+const agentBridge = createAgentBridge({api:chrome,readTabs:()=>tabActions.agentTabs(),send:sendToAgentStore,
+  allowed:async()=>{
+    const {permitted,storageMode}=await policy.read();
+    return permitted&&storageMode==='helper'&&hasHelperPermission();
+  },
+  label:browserName(),
+  onPlan:async plan=>{
+    // An open library shows the plan itself.
+    chrome.runtime.sendMessage({type:'agent-plan'}).catch(()=>{});
+    await notify(t('agentPlanArrived',plan.source)).catch(()=>{});
+  }});
 const mutating = new Set([...localWrites, 'resolve_conflict', 'undo_organize', 'accept_suggestion', 'reject_suggestion']);
 // Leave space for the locale and frame correlation fields added by sendNative.
 const NATIVE_IMPORT_LIMIT = 16_000_000 - 100;
@@ -549,6 +565,12 @@ async function call(request) {
   return result;
 }
 
+function browserName(){
+  if(isFirefox)return 'Firefox';
+  if(navigator.brave)return 'Brave';
+  const brands=(navigator.userAgentData?.brands??[]).map(({brand})=>brand);
+  return ['Microsoft Edge','Google Chrome','Vivaldi'].find(name=>brands.includes(name))??'Chromium';
+}
 async function notify(message, undo = false, id = STATUS_NOTIFICATION_ID) {
   await i18nReady;
   await chrome.notifications.create(id, {type: 'basic', iconUrl: 'icons/icon-128.png', title: 'Raf', message,
@@ -688,6 +710,7 @@ chrome.runtime.onStartup.addListener(()=>{
 chrome.alarms.clear('refresh').catch(()=>{});
 devReloadCheck(chrome).then(state=>state==='absent'?chrome.alarms.clear('dev-reload'):chrome.alarms.create('dev-reload',{periodInMinutes:1})).catch(()=>{});
 exclusive(()=>startTracking(false)).catch(()=>{});
+exclusive(()=>agentBridge.schedule()).catch(()=>{});
 // Reconcile on the first worker start even if the browser did not dispatch onStartup.
 if(chrome.storage.session && chrome.alarms.getAll)restoreSessionReminders();
 chrome.contextMenus.onClicked.addListener((info, tab) => {
@@ -732,6 +755,7 @@ async function setConsent(snapshots, before) {
   if(!consent){
     await tabActions.clear({forgetNotes:true});
     await autoClose.turnOff();
+    await agentBridge.stop();
   }
   await resetTracking();
   await startTracking();
@@ -749,6 +773,7 @@ async function control(request, sender) {
     case 'set-storage-mode': {
       if(!['browser','helper'].includes(request.mode))throw Error(t('errInvalidRequest'));
       if((await policy.read()).storageMode===request.mode)return;
+      await agentBridge.stop();
       await chrome.storage.local.set({storageMode:request.mode});
       lastSave=undefined;
       await tabActions.clear();
@@ -793,7 +818,25 @@ async function control(request, sender) {
         return request.type==='undo-auto-close' ? autoClose.undo(request.id) : autoClose.dismiss(request.id);
       }
       if(request.type==='edit-open-tab-note')return tabActions.editNote(request);
-      return tabActions.run(request,sender);
+      const result=await tabActions.run(request,sender);
+      if(request.type==='apply-tab-preview'&&request.agentPlan){
+        const {closed,grouped,ordered,kept,skipped,noted=0}=result;
+        await agentBridge.decide(request.agentPlan,'applied',{closed,grouped,ordered,kept,noted,skipped});
+      }
+      return result;
+    }
+    case 'agent-plan-status':
+      return agentBridge.current();
+    case 'set-agent-bridge':
+    case 'agent-plan-preview':
+    case 'agent-plan-reject': {
+      if(sender.url.split(/[?#]/,1)[0]!==libraryUrl)throw Error(t('errInvalidRequest'));
+      if(request.type==='set-agent-bridge')return request.enabled===true ? agentBridge.start() : agentBridge.stop();
+      if(typeof request.id!=='string')throw Error(t('errInvalidRequest'));
+      if(request.type==='agent-plan-reject')return agentBridge.decide(request.id,'rejected');
+      if(!(await policy.read()).permitted)throw Error(t('reviewConsent'));
+      const plan=await agentBridge.review(request.id);
+      return plan ? tabActions.run({type:'ai-plan-preview',scope:request.scope,text:plan.text},sender,plan.copied) : null;
     }
     case 'focus-open-tab':
     case 'close-open-tab': {
@@ -896,6 +939,10 @@ chrome.runtime.onMessage.addListener((request, sender, reply) => {
 });
 chrome.alarms.onAlarm.addListener(async alarm => {
   if(alarm.name==='dev-reload'){await devReloadCheck(chrome).catch(()=>{});return}
+  if(alarm.name===AGENT_ALARM){
+    await exclusive(()=>agentBridge.sync()).catch(error=>console.warn('Raf agent bridge:',error.message));
+    return;
+  }
   if(alarm.name.startsWith('reminder:')){
     const [,groupId,tabId]=alarm.name.split(':');
     const notificationId=reminderNotificationId(alarm.name);

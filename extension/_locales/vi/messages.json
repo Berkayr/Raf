@@ -2166,6 +2166,9 @@
  "errHelperForbidden": {
   "message": "Trình hỗ trợ không chấp nhận tiện ích này. Hãy đăng ký lại cho trình duyệt này."
  },
+ "errHelperOutdated": {
+  "message": "Trình hỗ trợ đã cài quá cũ cho tính năng này. Hãy chạy lại trình cài đặt của nó."
+ },
  "errHelperOnly": {
   "message": "Hành động này cần trình hỗ trợ cục bộ."
  },
@@ -2658,6 +2661,20 @@
  },
  "folderBackupFailed": {
   "message": "Sao lưu thư mục không thành công: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "agentBridge": {
+  "message": "Cho phép tác nhân AI cục bộ đề xuất thay đổi thẻ đang mở"
+ },
+ "agentBridgeHelp": {
+  "message": "Chương trình trên máy tính này có thể đọc danh sách thẻ đang mở đã được che bớt qua trình hỗ trợ và gửi kế hoạch. Không có gì thay đổi cho đến khi bạn chấp thuận."
+ },
+ "agentPlanArrived": {
+  "message": "$P1$ đề xuất thay đổi các thẻ đang mở của bạn.",
   "placeholders": {
    "p1": {
     "content": "$1"

@@ -2166,6 +2166,9 @@
  "errHelperForbidden": {
   "message": "Yardımcı bu eklentiyi kabul etmiyor. Bu tarayıcı için yeniden kaydet."
  },
+ "errHelperOutdated": {
+  "message": "Kurulu yardımcı bunun için eski. Kurulum betiğini yeniden çalıştırın."
+ },
  "errHelperOnly": {
   "message": "Bu işlem için yerel yardımcı gerekir."
  },
@@ -2658,6 +2661,20 @@
  },
  "folderBackupFailed": {
   "message": "Klasör yedeği başarısız oldu: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "agentBridge": {
+  "message": "Yerel yapay zekâ ajanları açık sekmeler için değişiklik önerebilsin"
+ },
+ "agentBridgeHelp": {
+  "message": "Bu bilgisayardaki programlar açık sekmelerinizin maskelenmiş listesini yardımcı üzerinden okuyup plan gönderebilir. Siz onaylayana kadar hiçbir şey değişmez."
+ },
+ "agentPlanArrived": {
+  "message": "$P1$ açık sekmeleriniz için değişiklik öneriyor.",
   "placeholders": {
    "p1": {
     "content": "$1"

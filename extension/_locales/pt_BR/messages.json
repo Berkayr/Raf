@@ -2166,6 +2166,9 @@
  "errHelperForbidden": {
   "message": "O auxiliar não aceita esta extensão. Registre-o de novo para este navegador."
  },
+ "errHelperOutdated": {
+  "message": "O auxiliar instalado é antigo demais para isso. Execute o instalador novamente."
+ },
  "errHelperOnly": {
   "message": "Esta ação exige o auxiliar local."
  },
@@ -2658,6 +2661,20 @@
  },
  "folderBackupFailed": {
   "message": "Falha no backup em pasta: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "agentBridge": {
+  "message": "Permitir que agentes de IA locais sugiram mudanças nas abas abertas"
+ },
+ "agentBridgeHelp": {
+  "message": "Programas neste computador podem ler uma lista mascarada das suas abas abertas pelo auxiliar e enviar um plano. Nada muda até você aprovar."
+ },
+ "agentPlanArrived": {
+  "message": "$P1$ sugere mudanças nas suas abas abertas.",
   "placeholders": {
    "p1": {
     "content": "$1"

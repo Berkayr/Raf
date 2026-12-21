@@ -107,6 +107,7 @@ export function openTabsReview({message,report,refresh}) {
   let quickIds = [];
   let previewId;
   let aiPreview;
+  let agentPlan;
   let busy = false;
   let available = false;
   let revision = 0;
@@ -254,6 +255,7 @@ export function openTabsReview({message,report,refresh}) {
   function openPaste() {
     if (busy || !available) return;
     previewId = undefined;
+    agentPlan = undefined;
     $('openTabsReviewTitle').textContent = t('pasteAiPlan');
     $('openTabsReviewHelp').textContent = '';
     dialogError.textContent = '';
@@ -314,6 +316,7 @@ export function openTabsReview({message,report,refresh}) {
     if (!listing || !tabIds.length) return;
     const current = revision;
     const preview = await ask('cleanup-preview',{listId:listing.listId,tabIds,quick});
+    agentPlan = undefined;
     if (available && toggle.checked && current === revision)
       showPreview(preview,false,quick ? quickReview : cleanupReview);
   });
@@ -364,7 +367,7 @@ export function openTabsReview({message,report,refresh}) {
     title.focus();
     let outcome;
     try {
-      outcome = await ask('apply-tab-preview',{previewId});
+      outcome = await ask('apply-tab-preview',{previewId,agentPlan});
     } catch (error) {
       cancel.disabled = false;
       cancel.focus();
@@ -387,6 +390,18 @@ export function openTabsReview({message,report,refresh}) {
 
   return {
     showAutoClose,
+    // Resolves to false when the plan is no longer waiting.
+    async reviewAgentPlan(id, invoker) {
+      let found = true;
+      await run(async () => {
+        const preview = await ask('agent-plan-preview',{id});
+        found = Boolean(preview);
+        if (!found || !available) return;
+        agentPlan = id;
+        showPreview(preview,true,invoker);
+      });
+      return found;
+    },
     setAvailable(value) {
       if (available === value) return;
       available = value;

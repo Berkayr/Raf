@@ -2166,6 +2166,9 @@
  "errHelperForbidden": {
   "message": "L’assistant n’accepte pas cette extension. Enregistrez-le à nouveau pour ce navigateur."
  },
+ "errHelperOutdated": {
+  "message": "L’assistant installé est trop ancien pour cela. Relancez son programme d’installation."
+ },
  "errHelperOnly": {
   "message": "Cette action nécessite l’assistant local."
  },
@@ -2658,6 +2661,20 @@
  },
  "folderBackupFailed": {
   "message": "Échec de la sauvegarde dans le dossier : $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "agentBridge": {
+  "message": "Autoriser les agents IA locaux à suggérer des changements aux onglets ouverts"
+ },
+ "agentBridgeHelp": {
+  "message": "Les programmes de cet ordinateur peuvent lire une liste masquée de vos onglets ouverts via l’assistant et envoyer un plan. Rien ne change sans votre accord."
+ },
+ "agentPlanArrived": {
+  "message": "$P1$ suggère des changements à vos onglets ouverts.",
   "placeholders": {
    "p1": {
     "content": "$1"

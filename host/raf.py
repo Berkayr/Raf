@@ -23,8 +23,9 @@ from urllib.parse import quote, unquote, urlsplit
 from collections import Counter
 
 try:
-    from . import messages, legacy, migration, request_validation, settings_store
+    from . import agent, messages, legacy, migration, request_validation, settings_store
 except ImportError:
+    import agent
     import messages
     import legacy
     import migration
@@ -1538,6 +1539,8 @@ class Raf:
 
     def _dispatch(self, a):
         op = a.get('op')
+        if op in ('agent_sync', 'agent_stop'):
+            return agent.handle(self.config_path.with_name('agent'), a)
         imported_documents = self.prepare_external_import(a['files']) if op == 'import_external' else None
         if op == 'migrate_order':
             return self.migrate_order(a)
@@ -2271,7 +2274,12 @@ def main():
     parser.add_argument('--author', default='ai')
     parser.add_argument('--reason', default='manual')
     parser.add_argument('--language', help='message language: ' + ', '.join(messages.LOCALES))
+    parser.add_argument('--snapshot')
     args, _ = parser.parse_known_args(command_line(sys.argv[1:]))
+    if args.command and args.command.startswith('agent-'):
+        # Agents only exchange tab lists and plans, so the saved library is never opened for them.
+        sys.exit(agent.main(Path(args.config).resolve().with_name('agent'), args.command, args.target,
+                            args.snapshot, args.plan))
     raf = Raf(args.config, auto_migrate=args.command != 'migrate')
     raf.language = messages.normalize(args.language) or raf.language
     if args.doctor:

@@ -2166,6 +2166,9 @@
  "errHelperForbidden": {
   "message": "Helper tidak menerima ekstensi ini. Daftarkan lagi untuk browser ini."
  },
+ "errHelperOutdated": {
+  "message": "Helper yang terpasang terlalu lama untuk ini. Jalankan lagi penginstalnya."
+ },
  "errHelperOnly": {
   "message": "Tindakan ini memerlukan helper lokal."
  },
@@ -2658,6 +2661,20 @@
  },
  "folderBackupFailed": {
   "message": "Pencadangan folder gagal: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "agentBridge": {
+  "message": "Izinkan agen AI lokal menyarankan perubahan pada tab terbuka"
+ },
+ "agentBridgeHelp": {
+  "message": "Program di komputer ini dapat membaca daftar tab terbuka yang disamarkan melalui helper dan mengirim rencana. Tidak ada yang berubah sebelum Anda menyetujuinya."
+ },
+ "agentPlanArrived": {
+  "message": "$P1$ menyarankan perubahan pada tab terbuka Anda.",
   "placeholders": {
    "p1": {
     "content": "$1"

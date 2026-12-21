@@ -2166,6 +2166,9 @@
  "errHelperForbidden": {
   "message": "Het hulpprogramma accepteert deze extensie niet. Registreer het opnieuw voor deze browser."
  },
+ "errHelperOutdated": {
+  "message": "Het geïnstalleerde hulpprogramma is hiervoor te oud. Voer de installatie opnieuw uit."
+ },
  "errHelperOnly": {
   "message": "Voor deze actie is het lokale hulpprogramma nodig."
  },
@@ -2658,6 +2661,20 @@
  },
  "folderBackupFailed": {
   "message": "Mapback-up mislukt: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "agentBridge": {
+  "message": "Lokale AI-agents wijzigingen voor open tabbladen laten voorstellen"
+ },
+ "agentBridgeHelp": {
+  "message": "Programma’s op deze computer kunnen via het hulpprogramma een gemaskeerde lijst van je open tabbladen lezen en een plan sturen. Er verandert niets totdat je het goedkeurt."
+ },
+ "agentPlanArrived": {
+  "message": "$P1$ stelt wijzigingen voor je open tabbladen voor.",
   "placeholders": {
    "p1": {
     "content": "$1"

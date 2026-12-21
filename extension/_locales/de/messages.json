@@ -2166,6 +2166,9 @@
  "errHelperForbidden": {
   "message": "Der Helfer akzeptiert diese Erweiterung nicht. Registriere ihn erneut für diesen Browser."
  },
+ "errHelperOutdated": {
+  "message": "Der installierte Helfer ist dafür zu alt. Führen Sie die Installation erneut aus."
+ },
  "errHelperOnly": {
   "message": "Diese Aktion benötigt den lokalen Helfer."
  },
@@ -2658,6 +2661,20 @@
  },
  "folderBackupFailed": {
   "message": "Ordner-Sicherung fehlgeschlagen: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "agentBridge": {
+  "message": "Lokalen KI-Agenten erlauben, Änderungen an offenen Tabs vorzuschlagen"
+ },
+ "agentBridgeHelp": {
+  "message": "Programme auf diesem Computer können über den Helfer eine maskierte Liste Ihrer offenen Tabs lesen und einen Plan senden. Ohne Ihre Zustimmung ändert sich nichts."
+ },
+ "agentPlanArrived": {
+  "message": "$P1$ schlägt Änderungen an Ihren offenen Tabs vor.",
   "placeholders": {
    "p1": {
     "content": "$1"

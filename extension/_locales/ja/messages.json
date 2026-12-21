@@ -2166,6 +2166,9 @@
  "errHelperForbidden": {
   "message": "ヘルパーがこの拡張機能を受け付けません。このブラウザ用に登録し直してください。"
  },
+ "errHelperOutdated": {
+  "message": "インストール済みのヘルパーが古いため利用できません。インストーラーを再実行してください。"
+ },
  "errHelperOnly": {
   "message": "この操作にはローカルヘルパーが必要です。"
  },
@@ -2658,6 +2661,20 @@
  },
  "folderBackupFailed": {
   "message": "フォルダへのバックアップに失敗しました：$P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "agentBridge": {
+  "message": "ローカルの AI エージェントに開いているタブの変更提案を許可する"
+ },
+ "agentBridgeHelp": {
+  "message": "このコンピューター上のプログラムは、ヘルパーを通じてマスクされたタブ一覧を読み取り、プランを送信できます。承認するまで何も変更されません。"
+ },
+ "agentPlanArrived": {
+  "message": "$P1$ が開いているタブの変更を提案しています。",
   "placeholders": {
    "p1": {
     "content": "$1"

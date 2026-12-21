@@ -2166,6 +2166,9 @@
  "errHelperForbidden": {
   "message": "辅助程序不接受此扩展。请为此浏览器重新注册。"
  },
+ "errHelperOutdated": {
+  "message": "已安装的助手版本过旧，无法使用此功能。请重新运行其安装程序。"
+ },
  "errHelperOnly": {
   "message": "此操作需要本地辅助程序。"
  },
@@ -2658,6 +2661,20 @@
  },
  "folderBackupFailed": {
   "message": "文件夹备份失败：$P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "agentBridge": {
+  "message": "允许本地 AI 代理建议更改打开的标签页"
+ },
+ "agentBridgeHelp": {
+  "message": "此计算机上的程序可以通过助手读取经过遮盖的打开标签页列表并发送计划。在您批准之前，不会有任何更改。"
+ },
+ "agentPlanArrived": {
+  "message": "$P1$ 建议更改您打开的标签页。",
   "placeholders": {
    "p1": {
     "content": "$1"

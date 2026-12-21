@@ -117,6 +117,17 @@ def path_argument(request, prefix, suffix, error):
             '\\' not in value and all(part not in ('', '.', '..') for part in value.split('/')), error)
 
 
+def agent_sync(request):
+    fields(request, {'snapshot': (dict, type(None)), 'have': (str, type(None)), 'results': (list,)})
+    require(integer(request.get('seq')) and isinstance(request.get('label'), str) and len(request['label']) <= 100)
+    for result in request.get('results', []):
+        fields(result, {'errors': (list,), 'counts': (dict,)})
+        require(isinstance(result.get('id'), str) and result.get('status') in
+                ('waiting', 'applied', 'rejected', 'invalid'))
+        require(all(isinstance(error, str) for error in result.get('errors', [])))
+        require(all(integer(count) for count in result.get('counts', {}).values()))
+
+
 def validate(request):
     require(isinstance(request, dict))
     op = request.get('op')
@@ -234,5 +245,9 @@ def validate(request):
         fields(request, {**dict.fromkeys(('query', 'startup', 'end', 'folder'), (str, type(None))),
                          **dict.fromkeys(('case_sensitive', 'whole_word', 'starred', 'with_notes',
                                           'task', 'archived', 'named'), (bool,))})
+    elif op in ('agent_sync', 'agent_stop'):
+        require(isinstance(request.get('run'), str) and bool(re.fullmatch('[0-9a-f]{32}', request['run'])))
+        if op == 'agent_sync':
+            agent_sync(request)
     elif op != 'delete_folder':
         raise ValueError(t('unknown_operation'))
