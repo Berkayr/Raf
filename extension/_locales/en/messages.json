@@ -2206,6 +2206,9 @@
  "errHelperForbidden": {
   "message": "The helper does not accept this extension. Register it again for this browser."
  },
+ "errHelperOutdated": {
+  "message": "The installed helper is too old for this. Run its installer again."
+ },
  "errHelperOnly": {
   "message": "This action needs the local helper."
  },
@@ -2698,6 +2701,20 @@
  },
  "folderBackupFailed": {
   "message": "Folder backup failed: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "agentBridge": {
+  "message": "Let local AI agents suggest changes to open tabs"
+ },
+ "agentBridgeHelp": {
+  "message": "Programs on this computer can read a masked list of your open tabs through the helper and send a plan. Nothing changes until you approve the plan."
+ },
+ "agentPlanArrived": {
+  "message": "$P1$ suggests changes to your open tabs.",
   "placeholders": {
    "p1": {
     "content": "$1"

@@ -613,15 +613,15 @@ body:has(#libraryShell[hidden]) { display: flow-root; }
 #onboarding .primary { padding: 10px 20px; font-size: 15px; }
 .onboarding-logo { display: block; width: 56px; height: 56px; }
 #onboarding button { margin: 0 8px 8px 0; }
-#helperNotice, #privacyNotice, #libraryExportReminder, #sortNotice, #backupNotice, .settings-inline-actions, .library-empty {
+#helperNotice, #privacyNotice, #libraryExportReminder, #sortNotice, #backupNotice, #agentPlanNotice, .settings-inline-actions, .library-empty {
   display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap;
 }
-#helperNotice, #privacyNotice, #libraryExportReminder, #sortNotice, #backupNotice {
+#helperNotice, #privacyNotice, #libraryExportReminder, #sortNotice, #backupNotice, #agentPlanNotice {
   padding: var(--space-3) var(--space-5);
   background: var(--surface-2);
   border-bottom: 1px solid var(--border);
 }
-#helperNotice[hidden], #privacyNotice[hidden], #libraryExportReminder[hidden], #sortNotice[hidden], #backupNotice[hidden],
+#helperNotice[hidden], #privacyNotice[hidden], #libraryExportReminder[hidden], #sortNotice[hidden], #backupNotice[hidden], #agentPlanNotice[hidden],
 #settingsDialog [hidden], [data-ai-tool][hidden] { display: none; }
 .library-empty { padding: var(--space-5) 0; }
 .library-empty p { flex-basis: 100%; margin: 0; }

@@ -2206,6 +2206,9 @@
  "errHelperForbidden": {
   "message": "El programa auxiliar no acepta esta extensión. Regístralo de nuevo para este navegador."
  },
+ "errHelperOutdated": {
+  "message": "El asistente instalado es demasiado antiguo para esto. Vuelve a ejecutar su instalador."
+ },
  "errHelperOnly": {
   "message": "Esta acción necesita el programa auxiliar local."
  },
@@ -2698,6 +2701,20 @@
  },
  "folderBackupFailed": {
   "message": "Falló la copia en carpeta: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "agentBridge": {
+  "message": "Permitir que agentes de IA locales sugieran cambios en las pestañas abiertas"
+ },
+ "agentBridgeHelp": {
+  "message": "Los programas de este equipo pueden leer una lista enmascarada de tus pestañas abiertas mediante el asistente y enviar un plan. Nada cambia hasta que lo apruebes."
+ },
+ "agentPlanArrived": {
+  "message": "$P1$ sugiere cambios en tus pestañas abiertas.",
   "placeholders": {
    "p1": {
     "content": "$1"

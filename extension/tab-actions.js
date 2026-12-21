@@ -335,7 +335,16 @@ export function createTabActions({api, libraryUrl, listWindows, getGroupTitles, 
     return result;
   }
 
-  async function run(request, sender) {
+  // The masked list a local agent reads, with the tabs it was made from.
+  async function agentTabs() {
+    const {settings, context} = await contextFor({});
+    const tabs = await listTabs();
+    const data = snapshot(tabs, await getGroupTitles([{tabs}]), settings, context);
+    const shared = new Set(data.tabs.map(tab => tab.tabId));
+    return {snapshot: data, tabs: tabs.filter(tab => shared.has(tab.id))};
+  }
+
+  async function run(request, sender, agentCopy) {
     if (request.scope !== undefined && (typeof request.scope !== 'string' || !/^[\w-]{1,100}$/.test(request.scope)))
       throw Error(t('errInvalidRequest'));
     const owner = JSON.stringify([sender.documentId ?? sender.tab?.id ?? sender.url, sender.frameId, request.scope]);
@@ -377,12 +386,14 @@ export function createTabActions({api, libraryUrl, listWindows, getGroupTitles, 
         if (typeof request.text !== 'string') return {invalid: true};
         const parsed = validatePlan(request.text);
         if (!parsed.ok) return {invalid: true};
-        if (!state.copied) return {snapshotRequired: true};
-        const closed = await autoClosePlan(parsed.plan, state.copied, settings, context);
+        const copied = agentCopy ?? state.copied;
+        if (!copied) return {snapshotRequired: true};
+        // Nobody chose an agent's plan yet, so its tabs never close before approval.
+        const closed = agentCopy ? new Set() : await autoClosePlan(parsed.plan, copied, settings, context);
         // Keep action indices stable for the group review.
         const remaining = closed.size ? {...parsed.plan, actions: parsed.plan.actions.map(action =>
           action.type === 'close' && closed.has(action.tabId) ? null : action)} : parsed.plan;
-        const review = aiReview(remaining, state.copied, await listTabs(), settings, context, api);
+        const review = aiReview(remaining, copied, await listTabs(), settings, context, api);
         const previewId = crypto.randomUUID();
         // Only explicit note actions need their text after approval.
         const close = review.close.map(({tab}) => ({tab}));
@@ -407,5 +418,5 @@ export function createTabActions({api, libraryUrl, listWindows, getGroupTitles, 
       }
     }
   }
-  return {run, clear, notesFor, editNote};
+  return {run, clear, notesFor, editNote, agentTabs};
 }

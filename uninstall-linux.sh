@@ -38,4 +38,9 @@ for file in raf-host.sh config.json signatures.json last-save.json ayar.json imz
   rm -f -- "$HOME/.local/share/raf/$file"
 done
 rm -rf -- "$HOME/.local/share/raf/host"
+# The tab list and plans shared with local agents.
+if [[ -d "$HOME/.local/share/raf/agent" ]]; then
+  rm -f -- "$HOME/.local/share/raf/agent/"{tabs,plan}-*.json
+  rmdir -- "$HOME/.local/share/raf/agent" 2>/dev/null || true
+fi
 echo "Host registrations removed; your tab data is kept."

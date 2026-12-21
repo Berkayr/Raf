@@ -247,7 +247,11 @@ class LinuxInstallerTests(unittest.TestCase):
         (data / 'groups').mkdir(exist_ok=True)
         keep = data / 'groups' / 'not-deleted.md'
         keep.write_text('x', encoding='utf-8')
+        shared = self.home / '.local/share/raf/agent'
+        shared.mkdir()
+        (shared / f"tabs-{'a' * 32}.json").write_text('{}', encoding='utf-8')
         subprocess.run(['bash', str(PROJECT / 'uninstall-linux.sh')], env=self.env, capture_output=True, check=True)
+        self.assertFalse(shared.exists())
         self.assertFalse((self.home / '.mozilla/native-messaging-hosts' / f'{HOST}.json').exists())
         self.assertFalse((self.home / '.config/BraveSoftware/Brave-Browser/NativeMessagingHosts' / f'{HOST}.json').exists())
         self.assertFalse((self.home / '.local/share/raf/raf-host.sh').exists())

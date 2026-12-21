@@ -2206,6 +2206,9 @@
  "errHelperForbidden": {
   "message": "Program pomocniczy nie akceptuje tego rozszerzenia. Zarejestruj go ponownie dla tej przeglądarki."
  },
+ "errHelperOutdated": {
+  "message": "Zainstalowany program pomocniczy jest na to za stary. Uruchom ponownie jego instalator."
+ },
  "errHelperOnly": {
   "message": "Ta akcja wymaga lokalnego programu pomocniczego."
  },
@@ -2698,6 +2701,20 @@
  },
  "folderBackupFailed": {
   "message": "Kopia w folderze nie powiodła się: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "agentBridge": {
+  "message": "Pozwól lokalnym agentom AI proponować zmiany w otwartych kartach"
+ },
+ "agentBridgeHelp": {
+  "message": "Programy na tym komputerze mogą odczytać zamaskowaną listę otwartych kart przez program pomocniczy i przesłać plan. Nic się nie zmieni bez Twojej zgody."
+ },
+ "agentPlanArrived": {
+  "message": "$P1$ proponuje zmiany w otwartych kartach.",
   "placeholders": {
    "p1": {
     "content": "$1"

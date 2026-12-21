@@ -2206,6 +2206,9 @@
  "errHelperForbidden": {
   "message": "L'helper non accetta questa estensione. Registrala di nuovo per questo browser."
  },
+ "errHelperOutdated": {
+  "message": "L’helper installato è troppo vecchio per questa funzione. Esegui di nuovo il programma di installazione."
+ },
  "errHelperOnly": {
   "message": "Questa azione richiede l'helper locale."
  },
@@ -2698,6 +2701,20 @@
  },
  "folderBackupFailed": {
   "message": "Backup nella cartella non riuscito: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "agentBridge": {
+  "message": "Consenti agli agenti IA locali di suggerire modifiche alle schede aperte"
+ },
+ "agentBridgeHelp": {
+  "message": "I programmi su questo computer possono leggere un elenco mascherato delle schede aperte tramite l’helper e inviare un piano. Nulla cambia finché non lo approvi."
+ },
+ "agentPlanArrived": {
+  "message": "$P1$ suggerisce modifiche alle schede aperte.",
   "placeholders": {
    "p1": {
     "content": "$1"

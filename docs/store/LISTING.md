@@ -96,7 +96,7 @@ All features in Raf (folders, tags, notes, search, Sites view, local snooze remi
 ### Optional Permissions (`optional_permissions` in `extension/manifest.json`)
 
 1. **`nativeMessaging`**
-   Requested only when the user selects Local helper storage mode and clicks to connect the helper. Used to communicate locally with `raf_host` (a user-installed Python script on the same computer) so saved groups can be stored as plain Markdown files in a local folder chosen by the user.
+   Requested only when the user selects Local helper storage mode and clicks to connect the helper. Used to communicate locally with `raf_host` (a user-installed Python script on the same computer) so saved groups can be stored as plain Markdown files in a local folder chosen by the user. If the user also turns on **Settings > AI > Let local AI agents suggest changes to open tabs** (off by default), the helper receives a filtered, masked list of open tabs that programs on the same computer can read, and returns their plans for the user to approve.
 
 2. **`bookmarks`**
    Requested only when the user clicks "Bookmarks" inside the Import dialog. Used to read the browser bookmark tree (`bookmarks.getTree()`) and import `http:`, `https:`, and `file:` bookmarks into local Raf groups.
@@ -147,7 +147,7 @@ Raf transmits no data off the user's device. Because Chrome Web Store requires d
 
 ---
 
-The open-tab clipboard list also includes tab states and last-access times supplied by the browser. Tab titles and addresses can incidentally contain personal information. Raf has no AI endpoint. Users can paste their clipboard into a service they choose.
+The open-tab clipboard list also includes tab states and last-access times supplied by the browser. Tab titles and addresses can incidentally contain personal information. Raf has no AI endpoint. Users can paste their clipboard into a service they choose, or let programs on their computer read the same masked list through the optional helper (off by default). Such a program may pass it to its own provider.
 
 ## 7. Developer Data Usage Certifications
 

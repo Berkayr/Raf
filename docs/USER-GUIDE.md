@@ -231,6 +231,30 @@ Raf does not connect to an AI service. Its Markdown data can be read and edited 
 - **AI mode** **Free** applies eligible plans directly. **Needs approval** stores plans as suggestions until you review and click **Accept** or **Reject**.
 - Applied plans are recorded in **AI edits**. Use **Undo** on an edit to revert it.
 
+### Let a local agent suggest changes to open tabs
+
+In **Local helper** mode, an agent on your computer can read your open tab list and suggest closing, grouping, ordering or annotating tabs, so you don't have to copy and paste. Set **Settings → AI → Hide from AI** first for any domains you want to omit, then turn on **Settings → AI → Let local AI agents suggest changes to open tabs**. It is off by default.
+
+Agents that support MCP start the helper themselves. For Claude Code on Linux:
+
+```bash
+claude mcp add raf -- ~/.local/share/raf/raf-host.sh agent-mcp
+```
+
+Other agents can use the same program from the command line:
+
+```bash
+~/.local/share/raf/raf-host.sh agent-tabs
+~/.local/share/raf/raf-host.sh agent-propose --snapshot SNAPSHOT_ID --plan plan.json
+~/.local/share/raf/raf-host.sh agent-status PLAN_ID
+```
+
+On Windows, use `%LOCALAPPDATA%\Raf\raf-host.bat` instead.
+
+Raf collects plans every 30 seconds. When one arrives, choose **Review AI plan** at the top of the library, check the changes and choose **Apply plan**, or choose **Reject**. Every plan from a local agent waits for you, even when **Close obvious junk automatically** is on. Raf skips a tab that moved to another page after the agent read the list. The agent can then ask whether you applied or rejected its plan.
+
+If Raf says the helper is out of date, run the installer again.
+
 ## 11. Troubleshooting
 
 ### Native helper not found or disconnected

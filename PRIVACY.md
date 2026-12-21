@@ -49,7 +49,7 @@ Raf does not record or monitor incognito or private browsing windows:
 
 Raf requests optional permissions at runtime only when the user chooses the corresponding action:
 
-- **`nativeMessaging`:** Requested only when the user clicks to connect or reconnect the optional local Python helper. Used solely to exchange local library commands with `raf_host` on the user's computer.
+- **`nativeMessaging`:** Requested only when the user clicks to connect or reconnect the optional local Python helper. Used solely to exchange local library commands with `raf_host` on the user's computer and, if the user turns on **Settings > AI > Let local AI agents suggest changes to open tabs**, the masked open tab list and tab plans described in section 10.
 - **`bookmarks`:** Requested only when the user clicks to import browser bookmarks in the Import dialog. Used to read `http:`, `https:`, and `file:` bookmark titles and URLs into the local Raf library.
 - **`readingList`:** Requested only when the user clicks to import the browser Reading List in the Import dialog (on browsers that support the Reading List API). Used to copy Reading List titles and URLs into the local Raf library.
 - **`scripting` and `https://www.youtube.com/*`:** Requested only when the user clicks the YouTube permission button under **Settings > Privacy**.
@@ -96,9 +96,15 @@ Users can export their data at any time:
 
 Both actions write to your system clipboard. Review the text before sharing. An external AI service receives it only if you paste it there yourself. Its privacy policy then applies. Pasting a reply into Raf opens a local review flow. You choose which plan to apply.
 
+### Sharing open tabs with local AI agents
+
+**Settings → AI → Let local AI agents suggest changes to open tabs** is off by default and available only in **Local helper** mode. While it is on, Raf gives the helper the same filtered, masked list as **Copy tab list for AI** and refreshes it about every 30 seconds. The helper keeps the list in the `agent` folder beside its configuration, outside the library folder. On Linux and macOS, only your user account can read that folder. Any program running under your account can read the list and send a plan. Raf changes no tabs until you approve a plan.
+
+Raf sends the list to no AI service. An agent you connect may send what it reads to its own provider, whose privacy policy then applies. The helper stops offering the list two minutes after the browser closes. The file is deleted the next time a browser shares its tabs, or immediately when you turn the setting off. Turning the setting off, withdrawing consent or switching to **Browser storage** also deletes the plans still waiting for you. Other plans are deleted after 24 hours, when a browser next shares its tabs.
+
 ## 11. Withdrawing Consent and Revoking Permissions
 
-- Users can withdraw consent at any time via **Settings > Privacy > Withdraw consent**. Withdrawing consent clears notes for open pages and immediately stops window tracking, live-window synchronization, and automatic snapshot alarms. Existing saved groups remain accessible in the library so the user can still view, export, or delete them, while new tab-saving actions pause until consent is granted again. The Markdown folder copy stops and Raf forgets the folder; files already written stay there. **Close obvious junk automatically** is turned off, its 24-hour Undo record is deleted and the optional `sessions` permission is released.
+- Users can withdraw consent at any time via **Settings > Privacy > Withdraw consent**. Withdrawing consent clears notes for open pages and immediately stops window tracking, live-window synchronization, and automatic snapshot alarms. Existing saved groups remain accessible in the library so the user can still view, export, or delete them, while new tab-saving actions pause until consent is granted again. The Markdown folder copy stops and Raf forgets the folder; files already written stay there. **Close obvious junk automatically** is turned off, its 24-hour Undo record is deleted and the optional `sessions` permission is released. **Let local AI agents suggest changes to open tabs** is turned off and the shared list is deleted.
 - Users can toggle **Automatic window snapshots** off independently under **Settings > Privacy** without withdrawing consent for manual tab saving.
 - Optional permissions (`nativeMessaging`, `bookmarks`, `readingList`, `scripting`, `downloads`, `sessions`, and `https://www.youtube.com/*`) can be revoked at any time in the browser's extension management settings.
 
@@ -107,7 +113,7 @@ Both actions write to your system clipboard. Review the text before sharing. An 
 Files written by the Markdown folder copy stay in the chosen folder after **Delete all data** or uninstalling; the user can delete them manually.
 
 - **Browser storage mode:** Uninstalling the Raf extension from the browser causes the browser to remove the extension's local IndexedDB database and `chrome.storage` data. Users who want to keep their saved tabs should export their library to JSON or HTML before uninstalling.
-- **Local helper mode:** Uninstalling the browser extension or running the helper unregistration script (`uninstall-linux.sh` or `uninstall-windows.ps1`) removes the browser registration files but leaves the user's Markdown tab data folder intact on disk until the user deletes that folder manually.
+- **Local helper mode:** Uninstalling the browser extension or running the helper unregistration script (`uninstall-linux.sh` or `uninstall-windows.ps1`) removes the browser registration files and, for the script, the tab list and plans shared with local agents, but leaves the user's Markdown tab data folder intact on disk until the user deletes that folder manually.
 
 ## 13. Google APIs Limited Use Disclosure
 

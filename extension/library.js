@@ -11,6 +11,7 @@ import {savedUrl,consumeErrorQuery} from './saved-url.js';
 import {DEFAULT_ALLOWLIST} from './cleanup.js';
 import {aiModeChange,parseSiteList,appendDonation,settingsTabs,showDialog,saveAutoCloseSetting} from './settings-dialog.js';
 import {autoCloseSetting} from './auto-close-journal.js';
+import {agentBridgeSetting} from './agent-bridge.js';
 import {helperTimeMatches,searchedTabs,searchHelperFolders,searchMatcher} from './search-matching.js';
 import {syncMirror,mirrorHandle,backupHandle} from './folder-mirror.js';
 import {runFolderBackup,configureFolderBackup,disableFolderBackup,backupStale,exportDocument,STATE_KEY as BACKUP_KEY} from './folder-backup.js';
@@ -1176,7 +1177,8 @@ let openWindows;
 let loadingOpenTabs=false;
 const openTabsActive=()=>state.view==='open-tabs'&&!$('libraryShell').hidden;
 const activeSearch=()=>$(state.view==='open-tabs'?'openTabsSearch':'search');
-const tabReview=openTabsReview({message,report,refresh:loadOpenTabs});
+const tabReview=openTabsReview({message,report,
+  refresh:()=>Promise.all([loadOpenTabs(),...(agentPlan?[syncAgentPlan()]:[])])});
 
 function drawOpenTabs(){
   drawOpenTabCount();
@@ -1282,6 +1284,23 @@ async function loadOpenTabs(){
     }
   }finally{loadingOpenTabs=false;}
 }
+
+// A plan from a local agent waits in this notice until the user applies or rejects it.
+let agentPlan=null;
+async function syncAgentPlan(){
+  agentPlan=await message('agent-plan-status');
+  $('agentPlanNotice').hidden=!agentPlan;
+  $('agentPlanText').textContent=agentPlan?t('agentPlanArrived',agentPlan.source):'';
+}
+$('agentPlanReview').addEventListener('click',guarded(async()=>{
+  const {id}=agentPlan;
+  if(state.view!=='open-tabs'){state.view='open-tabs';render();}
+  if(!await tabReview.reviewAgentPlan(id,$('agentPlanReview')))await syncAgentPlan();
+}));
+$('agentPlanReject').addEventListener('click',guarded(async()=>{
+  await message('agent-plan-reject',{id:agentPlan.id});
+  await syncAgentPlan();
+}));
 
 function syncOpenTabsView(){
   const active=state.view==='open-tabs';
@@ -2688,6 +2707,17 @@ function setupStorageSettings(){
     catch(error) { autoClose.checked=!enabled;report(error); }
     finally { autoClose.disabled=false; }
   });
+  const agentBridge=text('input');agentBridge.type='checkbox';agentBridge.id='settingAgentBridge';
+  agentBridge.setAttribute('aria-describedby','agentBridgeHelp');
+  const agentBridgeHelp=text('p',t('agentBridgeHelp'),'meta');agentBridgeHelp.id='agentBridgeHelp';
+  panels.ai.append(labeledControl('agentBridgeRow',t('agentBridge'),agentBridge),agentBridgeHelp);
+  agentBridge.addEventListener('change',async()=>{
+    agentBridge.disabled=true;
+    const enabled=agentBridge.checked;
+    try { await message('set-agent-bridge',{enabled}); }
+    catch(error) { agentBridge.checked=!enabled;report(error); }
+    finally { agentBridge.disabled=false; }
+  });
   for(const [panel,key] of [[panels.general,'neverCloseSites'],[panels.ai,'hideFromAi']]){
     const field=text('input');field.type='text';field.id=key;field.spellcheck=false;
     panel.append(labeledControl(key+'Row',t(key),field));
@@ -2797,6 +2827,8 @@ function syncStorageSettings(){
   $('saveSettings').disabled=!browser&&!storageState.helperPermission;
   const helperAiToggle=$('aiToolsToggle');
   if(helperAiToggle)helperAiToggle.closest('label').hidden=browser;
+  $('agentBridgeRow').hidden=$('agentBridgeHelp').hidden=browser;
+  syncAgentPlan().catch(report);
   syncMirrorSettings().catch(report);
   syncFolderBackup().catch(report);
   if(browser&&['ai_locked','journals','suggestions'].includes(state.view))state.view='all';
@@ -3001,8 +3033,9 @@ function openSettings(category){
   const s=state.settings;
   const autoClose=$('settingAutoCloseJunk');
   autoClose.disabled=true;
-  chrome.storage.local.get(autoCloseSetting).then(data=>{
+  chrome.storage.local.get([autoCloseSetting,agentBridgeSetting]).then(data=>{
     autoClose.checked=data[autoCloseSetting]===true;
+    $('settingAgentBridge').checked=data[agentBridgeSetting]===true;
   }).catch(report).finally(()=>{autoClose.disabled=false;});
   $('settingTracking').checked=!!s.clean_tracking;
   $('settingIncludePinned').checked=s.include_pinned===true;
@@ -3306,6 +3339,7 @@ setInterval(()=>{if(document.visibilityState==='visible'&&!refreshFailed)refresh
 setInterval(()=>{if(document.visibilityState==='visible')loadOpenTabs().catch(report);}, 2000);
 setInterval(()=>{if(document.visibilityState==='visible'&&mirrorAllowed())runMirror(false).catch(report);}, 60000);
 chrome.runtime.onMessage.addListener(msg=>{
+  if(msg.type==='agent-plan')syncAgentPlan().catch(report);
   if(msg.type==='changed'){
     refreshFailed=false;refresh().catch(report);
     if(msg.op!=='apply_folder_changes')scheduleMirror();
