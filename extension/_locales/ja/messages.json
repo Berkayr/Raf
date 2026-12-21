@@ -1592,7 +1592,7 @@
   "message": "スヌーズ"
  },
  "snoozeCustom": {
-  "message": "ISO 形式の日付を指定"
+  "message": "日付を指定"
  },
  "snoozeCustomDate": {
   "message": "日付を指定 (必要な場合)"
@@ -1602,6 +1602,24 @@
  },
  "snoozeMonday": {
   "message": "月曜 9:00"
+ },
+ "snoozeRemove": {
+  "message": "リマインダーを削除"
+ },
+ "snoozeRepeat": {
+  "message": "繰り返し"
+ },
+ "repeatNever": {
+  "message": "繰り返さない"
+ },
+ "repeatDaily": {
+  "message": "毎日"
+ },
+ "repeatWeekly": {
+  "message": "毎週"
+ },
+ "repeatMonthly": {
+  "message": "毎月"
  },
  "snoozeTomorrow": {
   "message": "明日 9:00"

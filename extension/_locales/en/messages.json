@@ -1592,7 +1592,7 @@
   "message": "Snooze"
  },
  "snoozeCustom": {
-  "message": "Custom ISO date"
+  "message": "Custom date"
  },
  "snoozeCustomDate": {
   "message": "Custom date (if needed)"
@@ -1602,6 +1602,24 @@
  },
  "snoozeMonday": {
   "message": "Monday 09:00"
+ },
+ "snoozeRemove": {
+  "message": "Remove reminder"
+ },
+ "snoozeRepeat": {
+  "message": "Repeat"
+ },
+ "repeatNever": {
+  "message": "Does not repeat"
+ },
+ "repeatDaily": {
+  "message": "Every day"
+ },
+ "repeatWeekly": {
+  "message": "Every week"
+ },
+ "repeatMonthly": {
+  "message": "Every month"
  },
  "snoozeTomorrow": {
   "message": "Tomorrow 09:00"

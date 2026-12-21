@@ -62,6 +62,7 @@ Main fields (group header / tab):
 | `tags`, `color`, `priority`, `note` | tags, color, importance 1–5, note |
 | `name_source` | where the name came from: `user` (user), `automatic` (automatic), `ai` |
 | `ai_locked` | AI plans may not change this group |
+| `snooze_until`, `snooze_repeat` (group and tab) | next reminder; `daily`, `weekly`, `monthly`, or `monthly-29` to `monthly-31` when the day is missing from shorter months. Empty when it does not repeat |
 | `added` (tab) | when the tab was saved (empty for imports without a date) |
 | `pinned` (tab) | `true` when the tab was pinned at save time (only recorded with **Include pinned tabs when saving**); reopened pinned. Older files without it read as not pinned |
 | `imported`, `source_order` (tab) | import time and original position in the imported list |

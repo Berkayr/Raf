@@ -1592,7 +1592,7 @@
   "message": "Posticipa"
  },
  "snoozeCustom": {
-  "message": "Data ISO personalizzata"
+  "message": "Data personalizzata"
  },
  "snoozeCustomDate": {
   "message": "Data personalizzata (se serve)"
@@ -1602,6 +1602,24 @@
  },
  "snoozeMonday": {
   "message": "Lunedì alle 09:00"
+ },
+ "snoozeRemove": {
+  "message": "Rimuovi promemoria"
+ },
+ "snoozeRepeat": {
+  "message": "Ripeti"
+ },
+ "repeatNever": {
+  "message": "Non si ripete"
+ },
+ "repeatDaily": {
+  "message": "Ogni giorno"
+ },
+ "repeatWeekly": {
+  "message": "Ogni settimana"
+ },
+ "repeatMonthly": {
+  "message": "Ogni mese"
  },
  "snoozeTomorrow": {
   "message": "Domani alle 09:00"

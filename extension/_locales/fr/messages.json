@@ -1592,7 +1592,7 @@
   "message": "Reporter"
  },
  "snoozeCustom": {
-  "message": "Date ISO personnalisée"
+  "message": "Date personnalisée"
  },
  "snoozeCustomDate": {
   "message": "Date personnalisée (si nécessaire)"
@@ -1602,6 +1602,24 @@
  },
  "snoozeMonday": {
   "message": "Lundi 09:00"
+ },
+ "snoozeRemove": {
+  "message": "Supprimer le rappel"
+ },
+ "snoozeRepeat": {
+  "message": "Répéter"
+ },
+ "repeatNever": {
+  "message": "Ne se répète pas"
+ },
+ "repeatDaily": {
+  "message": "Chaque jour"
+ },
+ "repeatWeekly": {
+  "message": "Chaque semaine"
+ },
+ "repeatMonthly": {
+  "message": "Chaque mois"
  },
  "snoozeTomorrow": {
   "message": "Demain 09:00"

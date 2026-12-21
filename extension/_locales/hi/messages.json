@@ -1592,7 +1592,7 @@
   "message": "स्नूज़ करें"
  },
  "snoozeCustom": {
-  "message": "कस्टम ISO तारीख"
+  "message": "कस्टम तारीख"
  },
  "snoozeCustomDate": {
   "message": "कस्टम तारीख (यदि ज़रूरी हो)"
@@ -1602,6 +1602,24 @@
  },
  "snoozeMonday": {
   "message": "सोमवार 09:00"
+ },
+ "snoozeRemove": {
+  "message": "रिमाइंडर हटाएँ"
+ },
+ "snoozeRepeat": {
+  "message": "दोहराएँ"
+ },
+ "repeatNever": {
+  "message": "दोहराया नहीं जाएगा"
+ },
+ "repeatDaily": {
+  "message": "हर दिन"
+ },
+ "repeatWeekly": {
+  "message": "हर सप्ताह"
+ },
+ "repeatMonthly": {
+  "message": "हर महीने"
  },
  "snoozeTomorrow": {
   "message": "कल 09:00"
