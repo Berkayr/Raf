@@ -127,6 +127,7 @@ test('undo worker checkpoints partial progress, serializes clicks and clears the
       operations.push(request.op);
       switch(request.op){
         case 'read_last_save':result=structuredClone(record);break;
+        case 'list':result={groups:[],next_page:null};break;
         case 'read':
           assert.equal(record.groups[0].trash_file,undefined,'trashed groups must not be reread');
           result={tabs:[1,2,3,4].map(n=>({url:`https://${n}.test`}))};break;
