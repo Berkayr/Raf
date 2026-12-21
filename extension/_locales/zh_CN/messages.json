@@ -433,6 +433,14 @@
  "details": {
   "message": "详细信息"
  },
+ "addedToGroup": {
+  "message": "已添加到“$P1$”。",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
  "domainExcluded": {
   "message": "已将 $P1$ 排除在 Raf 之外。",
   "placeholders": {
@@ -499,6 +507,9 @@
  },
  "errLockedDelete": {
   "message": "无法从已锁定的分组中移除标签页。"
+ },
+ "errAddToLive": {
+  "message": "此分组已关联到打开的窗口，因此未添加标签页。请先停止其实时关联。"
  },
  "errLockedMove": {
   "message": "无法从已锁定的分组中移出标签页。"
@@ -854,6 +865,9 @@
  },
  "matchCase": {
   "message": "区分大小写"
+ },
+ "menu_addTo": {
+  "message": "添加到已保存的分组"
  },
  "menu_exclude": {
   "message": "将此网站排除在 Raf 之外"

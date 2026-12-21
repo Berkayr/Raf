@@ -433,6 +433,14 @@
  "details": {
   "message": "Chi tiết"
  },
+ "addedToGroup": {
+  "message": "Đã thêm vào “$P1$”.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
  "domainExcluded": {
   "message": "$P1$ đã bị loại khỏi Raf.",
   "placeholders": {
@@ -499,6 +507,9 @@
  },
  "errLockedDelete": {
   "message": "Không thể xóa thẻ khỏi nhóm đã khóa."
+ },
+ "errAddToLive": {
+  "message": "Nhóm này đang liên kết với một cửa sổ đang mở nên thẻ chưa được thêm. Hãy dừng liên kết trực tiếp trước."
  },
  "errLockedMove": {
   "message": "Không thể di chuyển thẻ ra khỏi nhóm đã khóa."
@@ -854,6 +865,9 @@
  },
  "matchCase": {
   "message": "Phân biệt hoa thường"
+ },
+ "menu_addTo": {
+  "message": "Thêm vào nhóm đã lưu"
  },
  "menu_exclude": {
   "message": "Loại trang web này khỏi Raf"

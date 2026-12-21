@@ -433,6 +433,14 @@
  "details": {
   "message": "Ayrıntılar"
  },
+ "addedToGroup": {
+  "message": "“$P1$” grubuna eklendi.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
  "domainExcluded": {
   "message": "$P1$ Raf’tan hariç tutuldu.",
   "placeholders": {
@@ -499,6 +507,9 @@
  },
  "errLockedDelete": {
   "message": "Kilitli gruptan sekme silinemez."
+ },
+ "errAddToLive": {
+  "message": "Bu grup açık bir pencereye bağlı olduğu için sekme eklenmedi. Önce canlı bağlantıyı kesin."
  },
  "errLockedMove": {
   "message": "Kilitli gruptan sekme taşınamaz."
@@ -854,6 +865,9 @@
  },
  "matchCase": {
   "message": "Büyük/küçük harf"
+ },
+ "menu_addTo": {
+  "message": "Kayıtlı bir gruba ekle"
  },
  "menu_exclude": {
   "message": "Bu siteyi Raf’tan hariç tut"

@@ -433,6 +433,14 @@
  "details": {
   "message": "विवरण"
  },
+ "addedToGroup": {
+  "message": "“$P1$” में जोड़ा गया।",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
  "domainExcluded": {
   "message": "$P1$ अब Raf से बाहर रखा गया है।",
   "placeholders": {
@@ -499,6 +507,9 @@
  },
  "errLockedDelete": {
   "message": "लॉक किए गए समूह से टैब नहीं हटाए जा सकते।"
+ },
+ "errAddToLive": {
+  "message": "यह समूह एक खुली विंडो से जुड़ा है, इसलिए टैब नहीं जोड़ा गया। पहले उसका लाइव लिंक रोकें।"
  },
  "errLockedMove": {
   "message": "लॉक किए गए समूह से टैब नहीं हटाए जा सकते।"
@@ -854,6 +865,9 @@
  },
  "matchCase": {
   "message": "अक्षर का आकार मिलाएँ"
+ },
+ "menu_addTo": {
+  "message": "सहेजे गए समूह में जोड़ें"
  },
  "menu_exclude": {
   "message": "इस साइट को Raf से बाहर रखें"

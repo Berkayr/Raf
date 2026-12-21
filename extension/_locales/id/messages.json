@@ -433,6 +433,14 @@
  "details": {
   "message": "Detail"
  },
+ "addedToGroup": {
+  "message": "Ditambahkan ke “$P1$”.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
  "domainExcluded": {
   "message": "$P1$ sekarang dikecualikan dari Raf.",
   "placeholders": {
@@ -499,6 +507,9 @@
  },
  "errLockedDelete": {
   "message": "Tab tidak dapat dihapus dari grup yang terkunci."
+ },
+ "errAddToLive": {
+  "message": "Grup ini tertaut ke jendela yang terbuka, jadi tab tidak ditambahkan. Hentikan dulu tautan langsungnya."
  },
  "errLockedMove": {
   "message": "Tab tidak dapat dipindahkan dari grup yang terkunci."
@@ -854,6 +865,9 @@
  },
  "matchCase": {
   "message": "Peka huruf besar/kecil"
+ },
+ "menu_addTo": {
+  "message": "Tambahkan ke grup tersimpan"
  },
  "menu_exclude": {
   "message": "Kecualikan situs ini dari Raf"

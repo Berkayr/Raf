@@ -433,6 +433,14 @@
  "details": {
   "message": "Details"
  },
+ "addedToGroup": {
+  "message": "Toegevoegd aan ‘$P1$’.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
  "domainExcluded": {
   "message": "$P1$ is nu uitgesloten van Raf.",
   "placeholders": {
@@ -499,6 +507,9 @@
  },
  "errLockedDelete": {
   "message": "Uit een vergrendelde groep kunnen geen tabs worden verwijderd."
+ },
+ "errAddToLive": {
+  "message": "Deze groep is gekoppeld aan een open venster, dus het tabblad is niet toegevoegd. Stop eerst de live koppeling."
  },
  "errLockedMove": {
   "message": "Uit een vergrendelde groep kunnen geen tabs worden verplaatst."
@@ -854,6 +865,9 @@
  },
  "matchCase": {
   "message": "Hoofdlettergevoelig"
+ },
+ "menu_addTo": {
+  "message": "Toevoegen aan een opgeslagen groep"
  },
  "menu_exclude": {
   "message": "Deze site uitsluiten van Raf"

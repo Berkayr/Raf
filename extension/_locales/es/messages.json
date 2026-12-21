@@ -433,6 +433,14 @@
  "details": {
   "message": "Detalles"
  },
+ "addedToGroup": {
+  "message": "Añadido a «$P1$».",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
  "domainExcluded": {
   "message": "$P1$ queda excluido de Raf.",
   "placeholders": {
@@ -499,6 +507,9 @@
  },
  "errLockedDelete": {
   "message": "No se pueden quitar pestañas de un grupo bloqueado."
+ },
+ "errAddToLive": {
+  "message": "Este grupo está vinculado a una ventana abierta, así que no se añadió la pestaña. Detén primero su vínculo en vivo."
  },
  "errLockedMove": {
   "message": "No se pueden mover pestañas de un grupo bloqueado."
@@ -854,6 +865,9 @@
  },
  "matchCase": {
   "message": "Distinguir mayúsculas"
+ },
+ "menu_addTo": {
+  "message": "Añadir a un grupo guardado"
  },
  "menu_exclude": {
   "message": "Excluir este sitio de Raf"

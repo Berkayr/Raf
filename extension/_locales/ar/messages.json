@@ -408,6 +408,14 @@
  "details": {
   "message": "التفاصيل"
  },
+ "addedToGroup": {
+  "message": "تمت الإضافة إلى «$P1$».",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
  "domainExcluded": {
   "message": "أصبح $P1$ مستبعدًا من Raf.",
   "placeholders": {
@@ -474,6 +482,9 @@
  },
  "errLockedDelete": {
   "message": "لا يمكن إزالة علامات التبويب من مجموعة مقفلة."
+ },
+ "errAddToLive": {
+  "message": "هذه المجموعة مرتبطة بنافذة مفتوحة، لذلك لم تُضف علامة التبويب. أوقف الربط المباشر أولًا."
  },
  "errLockedMove": {
   "message": "لا يمكن نقل علامات التبويب من مجموعة مقفلة."
@@ -826,6 +837,9 @@
  },
  "matchCase": {
   "message": "مطابقة حالة الأحرف"
+ },
+ "menu_addTo": {
+  "message": "إضافة إلى مجموعة محفوظة"
  },
  "menu_exclude": {
   "message": "استبعاد هذا الموقع من Raf"

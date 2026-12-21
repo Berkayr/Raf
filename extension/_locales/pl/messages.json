@@ -433,6 +433,14 @@
  "details": {
   "message": "Szczegóły"
  },
+ "addedToGroup": {
+  "message": "Dodano do „$P1$”.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
  "domainExcluded": {
   "message": "$P1$ jest teraz wykluczona z Raf.",
   "placeholders": {
@@ -499,6 +507,9 @@
  },
  "errLockedDelete": {
   "message": "Nie można usuwać kart z zablokowanej grupy."
+ },
+ "errAddToLive": {
+  "message": "Ta grupa jest połączona z otwartym oknem, więc karta nie została dodana. Najpierw zakończ połączenie na żywo."
  },
  "errLockedMove": {
   "message": "Nie można przenosić kart z zablokowanej grupy."
@@ -854,6 +865,9 @@
  },
  "matchCase": {
   "message": "Uwzględnij wielkość liter"
+ },
+ "menu_addTo": {
+  "message": "Dodaj do zapisanej grupy"
  },
  "menu_exclude": {
   "message": "Wyklucz tę witrynę z Raf"

@@ -19,12 +19,13 @@ import {switchWindow} from './workspace-switch.js';
 import {createPristineBlankTracker} from './auto-close.js';
 import {createAutoCloseJournal} from './auto-close-journal.js';
 import {createLiveRelink} from './live-relink.js';
+import {addTargets, appendTabs, removeAppended} from './add-to-group.js';
 
 // Handlers displaying text wait for the locale catalog.
 let i18nReady = initI18n(chrome);
 
 let lastSave;
-const SWITCH_UNDO='rafSwitchUndo';
+const SWITCH_UNDO='rafSwitchUndo', ADD_UNDO='rafAddUndo';
 let undoPending;
 const windowCache = new Map();
 const windowCacheKey = 'rafWindowCache';
@@ -159,6 +160,7 @@ async function setLive(groupId,windowId,{windowClosed=false}={}){
   await chrome.storage.session?.set({[key]:Object.fromEntries(liveBindings)});
   if(windowId!=null)await liveRelink.remember(groupId);
   else if(!windowClosed)await liveRelink.forget(groupId);
+  scheduleAddMenu();
 }
 const windowTimers = new Map();
 async function normalWindow(windowId) {
@@ -309,7 +311,7 @@ async function saveOptions() {
     excludedDomains: settings.excluded_domains || [],
     includePinned: settings.include_pinned === true,
     prepare: async groups => {
-      await chrome.storage.session?.remove(SWITCH_UNDO).catch(()=>{});
+      await chrome.storage.session?.remove([SWITCH_UNDO,ADD_UNDO]).catch(()=>{});
       await prepareSavedGroups(groups,settings,call,showLibrary);
       lastSave = {groups, tabs:[]};
     },
@@ -385,6 +387,13 @@ async function undoSwitchLink() {
       await chrome.tabs.remove(id).catch(()=>{});
   }
 }
+// Adding to a saved group creates no group to trash; its rows are taken back one by one.
+async function undoAddedRows() {
+  const added=(await chrome.storage.session?.get(ADD_UNDO))?.[ADD_UNDO];
+  if(!added)return;
+  await removeAppended(added,call).catch(error=>console.warn('Raf add undo:',error));
+  await chrome.storage.session.remove(ADD_UNDO);
+}
 async function saveForSwitch(windows, close) {
   await i18nReady;
   const options=await saveOptions();
@@ -415,7 +424,7 @@ function switchThisWindow(request) {
       return true;
     },
     syncLive,saveNewGroup:saveForSwitch,
-    recordLiveUndo:async urls=>{lastSave={groups:[],tabs:urls.map(url=>({url}))};await writeUndoRecord(lastSave);},
+    recordLiveUndo:async urls=>{await chrome.storage.session?.remove(ADD_UNDO);lastSave={groups:[],tabs:urls.map(url=>({url}))};await writeUndoRecord(lastSave);},
     unlink:groupId=>setLive(groupId,null),
     link:setLive,
     remember:value=>chrome.storage.session?.set({[SWITCH_UNDO]:value})});
@@ -433,6 +442,7 @@ async function resumeUndoSave() {
   }
   lastSave=saved;
   await undoSwitchLink();
+  if(!saved.groups.length)await undoAddedRows();
   await undoGroups(saved, group => call({op:'move_to_trash',id:group.id,expected_summary:group.summary}),
     tab => {
       const url=savedUrl(tab.url,true);
@@ -559,6 +569,8 @@ async function call(request) {
     true;
   if (mutating.has(request.op) && !request.dry_run && changed) {
     announceChanged(request.op === 'apply_folder_changes' ? {op: request.op} : {});
+    // Live groups are not offered, and their constant syncs would reload the list for nothing.
+    if (!MENU_UNAFFECTED.has(request.op) && !liveBindings.has(request.id)) scheduleAddMenu();
   }
   if(request.op==='startup'&&result?.settings)return {...result,settings:migrateOpeningSettings(result.settings)};
   if(request.op==='read_settings')return migrateOpeningSettings(result);
@@ -577,14 +589,18 @@ async function saveTabWindows(windows, close, name) {
     {...await saveOptions(), name: name || t('autoNameTabs',new Date().toLocaleString(bcp47())), autoNamed: !name});
 }
 
-async function saveTabs(windows) {
+function closeSavedTabs(windows) {
   const windowIds=new Map(windows.flatMap(({id,tabs})=>tabs.map(tab=>[tab.id,id])));
-  const result = await saveTabWindows(windows, async ids => {
+  return async ids => {
     const windowId=windowIds.get(ids[0]);
     const all=await normalTabs(windowId);
     if(all?.length===ids.length)closingForSave.add(windowId);
     await chrome.tabs.remove(ids);
-  });
+  };
+}
+
+async function saveTabs(windows) {
+  const result = await saveTabWindows(windows, closeSavedTabs(windows));
   if(result.groups.length){
     await showSaveSuccess(result.groups.reduce((n,g)=>n+g.tab_count,0));
   }else await notify(t('noTabsSaved')).catch(()=>{});
@@ -605,6 +621,42 @@ async function saveAll(tab) {
   await notify(count?t('savedSummary',tp('nTabs',count),tp('nTabs',result.skipped)):t('noTabsSaved'),!!count)
     .catch(()=>{});
   return result;
+}
+
+// Same tab rules, closing and undo as a save, but the rows land in a group that already exists.
+async function addToGroup(id, info, tab) {
+  if(!await maySave(tab))return;
+  const target=await call({op:'read',id});
+  if(target.fields.live_window!=null)throw Error(t('errAddToLive'));
+  const {name}=target.fields;
+  if(info.linkUrl){
+    if(!savedUrl(info.linkUrl,true))throw Error(t('errUnopenable',info.linkUrl.slice(0,200)));
+    const settings=await call({op:'read_settings'});
+    await appendTabs(target,[{title:info.linkUrl,...cleanUrl(info.linkUrl,settings.clean_tracking)}],call);
+    await showSaveSuccess(1);
+    return notify(t('addedToGroup',name));
+  }
+  const all=await normalTabs(tab.windowId);
+  const current=all?.find(item=>item.id===tab.id);
+  if(!current)return;
+  const windows=[{id:tab.windowId,tabs:current.highlighted ? all.filter(item=>item.highlighted) : [current]}];
+  const options=await saveOptions();
+  let added;
+  const {groups}=await saveWindows(windows, async ({tabs}) => {
+    added=await appendTabs(target,tabs,call);
+    return {...added,tab_count:added.rows.length};
+  }, closeSavedTabs(windows), {...options,
+    prepare: async () => {
+      await chrome.storage.session?.remove(SWITCH_UNDO);
+      await chrome.storage.session?.set({[ADD_UNDO]:added});
+      lastSave={groups:[],tabs:[]};
+      await writeUndoRecord(lastSave);
+    },
+    checkpoint: (_, tabs) => options.checkpoint([],tabs),
+    rollback: () => removeAppended(added,call)});
+  if(!groups.length)return notify(t('noTabsSaved'));
+  await showSaveSuccess(groups[0].tab_count);
+  await notify(t('addedToGroup',name),true).catch(()=>{});
 }
 
 async function saveSelection(mode, info, tab) {
@@ -652,13 +704,37 @@ chrome.notifications.onClicked?.addListener(id => {
   ).catch(()=>{});
 });
 const MENU_IDS=['window','tab','other','left','right','selected','group','link','exclude','library','panel'];
-async function createMenus(){
+const ADD_MENU='add-to', MENU_UNAFFECTED=new Set(['save_snapshot','write_last_save','delete_last_save','write_settings','backup']);
+let addMenu, addMenuTimer, menuWork=Promise.resolve();
+// removeAll and the creates after it must not interleave with another rebuild.
+function createMenus(){
+  return menuWork=menuWork.catch(()=>{}).then(buildMenus);
+}
+function scheduleAddMenu(){
+  clearTimeout(addMenuTimer);
+  addMenuTimer=setTimeout(()=>refreshAddMenu().catch(error=>console.warn('Raf menu:',error)),1000);
+  addMenuTimer.unref?.();
+}
+async function refreshAddMenu(){
+  const groups=[];
+  if((await policy.read()).permitted)for await(const group of listedGroups(call))groups.push(group);
+  const targets=addTargets(groups);
+  if(JSON.stringify(targets)===JSON.stringify(addMenu))return;
+  addMenu=targets;
+  await createMenus();
+}
+async function buildMenus(){
   await i18nReady;
   await chrome.contextMenus.removeAll();
   for (const id of MENU_IDS) {
     if(id==='panel'&&!hasSidePanel(chrome))continue;
     chrome.contextMenus.create({id, title: t('menu_'+id),
       contexts:['library','panel'].includes(id)?['action']:id === 'link' ? ['link'] : ['page']});
+  }
+  if(addMenu?.length){
+    const contexts=['page','link'];
+    chrome.contextMenus.create({id:ADD_MENU,title:t('menu_addTo'),contexts});
+    for(const {id,title} of addMenu)chrome.contextMenus.create({id:`${ADD_MENU}:${id}`,parentId:ADD_MENU,title,contexts});
   }
   if(supports.tabDiscard)chrome.contextMenus.create({id:'sleep-other',title:t('menu_sleepOther'),contexts:['action']});
 }
@@ -694,6 +770,7 @@ chrome.runtime.onInstalled.addListener(details => {
     await ready;
     if(details.reason==='install')await showLibrary(true);
     await createMenus();
+    scheduleAddMenu();
     await chrome.alarms.clear('refresh');
     await chrome.alarms.create('daily-cleanup',{periodInMinutes:1440});
     await startTracking();
@@ -703,6 +780,7 @@ chrome.runtime.onStartup.addListener(()=>{
   chrome.alarms.create('daily-cleanup',{periodInMinutes:1440}).catch(()=>{});
   exclusive(scheduleAutosave).catch(()=>{});
   exclusive(backupToFolder).catch(()=>{});
+  scheduleAddMenu();
   return restoreSessionReminders();
 });
 chrome.alarms.clear('refresh').catch(()=>{});
@@ -730,6 +808,8 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
       await openSidePanel(windowId);})().catch(showSaveError);return;
   }
   exclusive(async()=>{
+    if(String(info.menuItemId).startsWith(ADD_MENU+':'))
+      return addToGroup(info.menuItemId.slice(ADD_MENU.length+1),info,tab);
     if(info.menuItemId!=='exclude')return saveSelection(info.menuItemId,info,tab);
     if(!await maySave(tab))return;
     let domain;
@@ -756,6 +836,7 @@ async function setConsent(snapshots, before) {
   }
   await resetTracking();
   await startTracking();
+  scheduleAddMenu();
 }
 
 async function control(request, sender) {
@@ -866,6 +947,7 @@ async function control(request, sender) {
     case 'settings-changed':
       i18nReady=initI18n(chrome);
       await Promise.all([scheduleAutosave(),createMenus()]);
+      scheduleAddMenu();
       return;
     case 'schedule-reminder':
       return chrome.alarms.create(reminderName(request.groupId,request.tabId || undefined),{when:request.when});

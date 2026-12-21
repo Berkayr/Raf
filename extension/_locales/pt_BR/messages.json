@@ -433,6 +433,14 @@
  "details": {
   "message": "Detalhes"
  },
+ "addedToGroup": {
+  "message": "Adicionado a “$P1$”.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
  "domainExcluded": {
   "message": "$P1$ agora está excluído do Raf.",
   "placeholders": {
@@ -499,6 +507,9 @@
  },
  "errLockedDelete": {
   "message": "Não é possível remover abas de um grupo bloqueado."
+ },
+ "errAddToLive": {
+  "message": "Este grupo está vinculado a uma janela aberta, por isso a aba não foi adicionada. Interrompa primeiro o vínculo ao vivo."
  },
  "errLockedMove": {
   "message": "Não é possível mover abas para fora de um grupo bloqueado."
@@ -854,6 +865,9 @@
  },
  "matchCase": {
   "message": "Diferenciar maiúsculas"
+ },
+ "menu_addTo": {
+  "message": "Adicionar a um grupo salvo"
  },
  "menu_exclude": {
   "message": "Excluir este site do Raf"

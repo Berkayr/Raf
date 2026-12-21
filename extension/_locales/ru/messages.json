@@ -433,6 +433,14 @@
  "details": {
   "message": "Подробности"
  },
+ "addedToGroup": {
+  "message": "Добавлено в «$P1$».",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
  "domainExcluded": {
   "message": "$P1$ теперь исключён из Raf.",
   "placeholders": {
@@ -499,6 +507,9 @@
  },
  "errLockedDelete": {
   "message": "Нельзя убрать вкладки из заблокированной группы."
+ },
+ "errAddToLive": {
+  "message": "Эта группа связана с открытым окном, поэтому вкладка не добавлена. Сначала разорвите эту связь."
  },
  "errLockedMove": {
   "message": "Нельзя переносить вкладки из заблокированной группы."
@@ -854,6 +865,9 @@
  },
  "matchCase": {
   "message": "Учитывать регистр"
+ },
+ "menu_addTo": {
+  "message": "Добавить в сохранённую группу"
  },
  "menu_exclude": {
   "message": "Исключить этот сайт из Raf"

@@ -433,6 +433,14 @@
  "details": {
   "message": "Докладніше"
  },
+ "addedToGroup": {
+  "message": "Додано до «$P1$».",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
  "domainExcluded": {
   "message": "Домен $P1$ тепер виключено з Raf.",
   "placeholders": {
@@ -499,6 +507,9 @@
  },
  "errLockedDelete": {
   "message": "Не можна видаляти вкладки із заблокованої групи."
+ },
+ "errAddToLive": {
+  "message": "Цю групу пов’язано з відкритим вікном, тому вкладку не додано. Спершу розірвіть цей зв’язок."
  },
  "errLockedMove": {
   "message": "Не можна переміщувати вкладки із заблокованої групи."
@@ -854,6 +865,9 @@
  },
  "matchCase": {
   "message": "З урахуванням регістру"
+ },
+ "menu_addTo": {
+  "message": "Додати до збереженої групи"
  },
  "menu_exclude": {
   "message": "Виключити цей сайт з Raf"

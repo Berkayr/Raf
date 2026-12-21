@@ -433,6 +433,14 @@
  "details": {
   "message": "Dettagli"
  },
+ "addedToGroup": {
+  "message": "Aggiunto a “$P1$”.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
  "domainExcluded": {
   "message": "$P1$ ora è escluso da Raf.",
   "placeholders": {
@@ -499,6 +507,9 @@
  },
  "errLockedDelete": {
   "message": "Non è possibile rimuovere schede da un gruppo bloccato."
+ },
+ "errAddToLive": {
+  "message": "Questo gruppo è collegato a una finestra aperta, quindi la scheda non è stata aggiunta. Interrompi prima il collegamento in tempo reale."
  },
  "errLockedMove": {
   "message": "Non è possibile spostare schede fuori da un gruppo bloccato."
@@ -854,6 +865,9 @@
  },
  "matchCase": {
   "message": "Maiuscole/minuscole"
+ },
+ "menu_addTo": {
+  "message": "Aggiungi a un gruppo salvato"
  },
  "menu_exclude": {
   "message": "Escludi questo sito da Raf"
