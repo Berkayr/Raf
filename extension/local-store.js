@@ -757,7 +757,10 @@ class Operation {
     if (single && !picked) this.error('tab_not_found');
     const remaining = single ? old.tabs.filter(tab => tab !== picked) : [];
     const {heading, extra} = trashBody(old);
-    const created = await this.create({name: old.fields.name, fields: withoutFixed(old.fields),
+    const fields = withoutFixed(old.fields);
+    // The reminder belongs to the group and stays with the rest of it; copied, it would ring twice.
+    if (remaining.length) delete fields.snooze_until;
+    const created = await this.create({name: old.fields.name, fields,
       extra_body: remaining.length ? '' : extra,
       tabs: single ? [picked] : old.tabs, skip_duplicates: true}, remaining.length ? undefined : heading);
     const key = 'trash:' + request.file;

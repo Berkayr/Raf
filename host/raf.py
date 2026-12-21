@@ -2047,6 +2047,9 @@ class Raf:
                 raise ValueError(t('tab_not_found'))
             fields = {k:v for k,v in doc['fields'].items() if k not in ('id','schema','revision')}
             remaining = [t for t in doc['tabs'] if t is not picked]
+            if remaining:
+                # The reminder belongs to the group and stays with the rest of it; copied, it would ring twice.
+                fields.pop('snooze_until', None)
             heading, extra = trash_body(doc)
             created = self.create({'name': fields.get('name', t('name_recovered_tab')),
                 'extra_body': '' if remaining else extra,
