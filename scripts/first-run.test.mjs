@@ -80,6 +80,9 @@ test('a fresh Chromium profile saves its first tab with one confirmation', {skip
       const shot = await call('Page.captureScreenshot', {format:'png'});
       await writeFile(process.env.RAF_FIRST_RUN_SCREENSHOT, Buffer.from(shot.data, 'base64'));
     }
+    // Saving skips a tab whose address is still pending, so wait until the fixture has loaded.
+    await until(() => evaluate(`chrome.tabs.query({}).then(tabs =>
+      tabs.some(tab => tab.url === ${JSON.stringify(url)} && tab.status === 'complete'))`), 'fixture loaded before the click');
     const before = await evaluate(`(async () => {
       const cta = document.querySelector('#onboarding .primary');
       const status = (await chrome.runtime.sendMessage({type:'storage-state'})).result;
