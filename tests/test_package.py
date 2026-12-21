@@ -1,7 +1,12 @@
+import hashlib
 import json
+import os
+import shutil
 import tempfile
 import unittest
 import zipfile
+from pathlib import Path
+from unittest import mock
 
 from tools import package
 
@@ -20,6 +25,20 @@ class PackageTests(unittest.TestCase):
                 self.assertIn('library.html', names)
                 self.assertIn('_locales/en/messages.json', names)
                 self.assertEqual(len(names), len(set(names)))
+
+    def test_the_same_sources_give_the_same_bytes_and_a_matching_checksum_list(self):
+        with tempfile.TemporaryDirectory() as folder:
+            first = [package.build(target, Path(folder, 'a')) for target in ('chrome', 'firefox')]
+            source = Path(folder, 'extension')
+            shutil.copytree(package.SOURCE, source)
+            for path in source.rglob('*.js'):
+                os.utime(path, (1_000_000_000, 1_000_000_000))
+                path.chmod(0o600)
+            with mock.patch.object(package, 'SOURCE', source):
+                second = [package.build(target, Path(folder, 'b')) for target in ('chrome', 'firefox')]
+            self.assertEqual([path.read_bytes() for path in first], [path.read_bytes() for path in second])
+            expected = ''.join(f'{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}\n' for path in first)
+            self.assertEqual(package.checksums(second).read_text(encoding='utf-8'), expected)
 
     def test_locale_listing_limits(self):
         for path in package.SOURCE.glob('_locales/*/messages.json'):

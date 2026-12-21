@@ -18,7 +18,7 @@ Açık tüm sekmeleri tek tıkla kaydet, hangisi olursa olsun saniyeler içinde 
 - Açık sekmeleri pencereye veya alan adına göre gözden geçir; birebir aynı sekmeleri ve boş sekmeleri tek adımda temizle.
 - Klasörler, etiketler, renkler, yıldızlar, notlar ve hatırlatıcılarla düzenle. Zaman çizelgesine ya da Siteler görünümüne göre gez. Kayıtlı bir gruba atlamak için adres çubuğuna `raf` yaz.
 - İstersen sabitlenmiş sekmeleri de kaydet, bir gruptaki sekmeleri başlığa, adrese ya da tarihe göre sırala.
-- Kütüphaneni JSON olarak dışa ve içe aktar, grupları HTML sayfası olarak kaydet; OneTab, Tab Session Manager, yer imleri ve Okuma Listesi'nden de içe aktarabilirsin.
+- Kütüphaneni JSON olarak dışa ve içe aktar, grupları HTML sayfası olarak kaydet; OneTab, Tab Session Manager, yer imleri ve Okuma Listesi'nden (Chrome, Edge) de içe aktarabilirsin.
 - İstersen yapay zekâyla düzenlemek için sekme listesini panoya kopyala, metni gözden geçir, dönen planı Raf'a yapıştırıp değişiklikleri onayla. Raf'ın kendisi hiçbir yere bir şey göndermez.
 - Açık, koyu ya da sistem teması, vurgu renkleri ve 18 arayüz dili.
 

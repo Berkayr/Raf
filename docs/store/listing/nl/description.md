@@ -18,7 +18,7 @@ Sla alle open tabbladen met één klik op en vind elk ervan in enkele seconden t
 - Bekijk open tabs per venster of domein en ruim exacte dubbele en lege tabs in één stap op.
 - Ordenen met mappen, labels, kleuren, sterren, notities en herinneringen. Blader op tijdlijn of in de weergave Sites. Typ `raf` in de adresbalk om naar een opgeslagen groep te springen.
 - Sla desgewenst ook vastgezette tabs op en sorteer de tabs in een groep op titel, adres of datum.
-- Exporteer en importeer je bibliotheek als JSON, bewaar groepen als HTML-pagina of importeer uit OneTab, Tab Session Manager, bladwijzers en de Leeslijst.
+- Exporteer en importeer je bibliotheek als JSON, bewaar groepen als HTML-pagina of importeer uit OneTab, Tab Session Manager, bladwijzers en de Leeslijst (Chrome, Edge).
 - Kopieer desgewenst een lijst met tabs naar het klembord om hem met hulp van AI te ordenen, controleer de tekst en plak een teruggekregen plan in Raf om de wijzigingen goed te keuren. Raf zelf verstuurt nergens iets naartoe.
 - Licht, donker of systeemthema, accentkleuren en 18 interfacetalen.
 

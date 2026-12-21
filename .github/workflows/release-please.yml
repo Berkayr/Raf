@@ -45,7 +45,7 @@ jobs:
   # Uploads the released version to each store whose credentials are configured.
   # A store without credentials is skipped, so the release itself never depends on it.
   stores:
-    needs: release-please
+    needs: [release-please, assets]
     if: ${{ !cancelled() && (needs.release-please.outputs.release_created == 'true' || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-latest
     permissions:
@@ -82,6 +82,20 @@ jobs:
         run: |
           python tools/package.py
           echo "VERSION=$(cat version.txt)" >> "$GITHUB_ENV"
+      # The stores must get the same files as the GitHub release. Releases before 0.5.0 have no checksum list.
+      - name: Compare with the release files
+        if: contains(env.STORES, 'chrome') || contains(env.STORES, 'firefox') || contains(env.STORES, 'edge')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NEW_RELEASE: ${{ github.event_name == 'push' }}
+        run: |
+          if gh release download "$TAG" -p SHA256SUMS -O dist/release.sha256 -R "$GITHUB_REPOSITORY"; then
+            cd dist && sha256sum --check --strict release.sha256
+          elif [ "$NEW_RELEASE" = true ]; then
+            exit 1
+          else
+            echo "::warning::$TAG has no SHA256SUMS; the packages were not compared"
+          fi
 
       # Each store runs even if an earlier one failed; the last step fails the job if any did.
       - name: Chrome Web Store
