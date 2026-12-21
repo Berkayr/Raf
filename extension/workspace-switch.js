@@ -35,7 +35,7 @@ async function openAsleep(api, tabs, windowId) {
 }
 
 // deps: api, call, permitted(), normalWindow(id), normalTabs(id), liveSource(windowId) -> {id, doc} | null,
-// syncLive(groupId, windowId), saveNewGroup(windows, close), recordLiveUndo(urls), unlink(groupId),
+// showLinked(groupId) -> true when another window already shows the group, syncLive(groupId, windowId), saveNewGroup(windows, close), recordLiveUndo(urls), unlink(groupId),
 // link(groupId, windowId), remember({targetId, windowId, openedIds})
 export async function switchWindow({windowId, targetId}, deps) {
   const {api, call} = deps;
@@ -50,6 +50,8 @@ export async function switchWindow({windowId, targetId}, deps) {
   if (!toOpen.length) throw Error(t('errGroupEmpty'));
   const source = await deps.liveSource(windowId);
   if (source?.id === targetId) throw Error(t('errSwitchSame'));
+  // The group is open elsewhere: a second copy would leave the other window without its link.
+  if (await deps.showLinked(targetId)) return {name: target.fields.name, opened: 0, shown: true};
   const tabs = await deps.normalTabs(windowId);
   if (!tabs) throw Error(t('errWindowNotFound'));
   const movable = switchableTabs(tabs);

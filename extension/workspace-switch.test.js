@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {switchWindow, switchableTabs} from './workspace-switch.js';
 
-function setup({tabs, source = null, target, incognito = false, windowId = 1} = {}) {
+function setup({tabs, source = null, target, incognito = false, windowId = 1, shown = false} = {}) {
   const log = [];
   const live = new Map(tabs.map(tab => [tab.id, {...tab}]));
   let nextId = 100;
@@ -24,6 +24,7 @@ function setup({tabs, source = null, target, incognito = false, windowId = 1} = 
     normalWindow: async id => id === windowId && !incognito ? {id} : null,
     normalTabs: async () => [...live.values()].filter(tab => !tab.created),
     liveSource: async () => source,
+    showLinked: async () => shown,
     syncLive: async (id, win) => log.push(['sync', id, win]),
     saveNewGroup: async (windows, close) => {
       log.push(['save-new', windows[0].tabs.map(tab => tab.id)]);
@@ -125,6 +126,15 @@ test('locked source group is not written; the window goes to a new group and the
   assert.equal(names.includes('sync'), false);
   assert.equal(names[0], 'save-new');
   assert.deepEqual(s.log.filter(entry => ['unlink', 'link'].includes(entry[0])), [['unlink', 'SRC'], ['link', 'TGT', 1]]);
+});
+
+test('a group that is live in another window is shown there and nothing changes here', async () => {
+  const s = setup({tabs: baseTabs(), source: {id: 'SRC', doc: group('SRC', [], {live_window: 1})},
+    target: group('TGT', ['https://t1.test']), shown: true});
+  const before = [...s.live.values()];
+  assert.deepEqual(await switchWindow({windowId: 1, targetId: 'TGT'}, s.deps), {name: 'TGT', opened: 0, shown: true});
+  assert.deepEqual(s.log, []);
+  assert.deepEqual([...s.live.values()], before);
 });
 
 test('a locked target group opens normally (read only)', async () => {

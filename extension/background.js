@@ -408,6 +408,12 @@ function switchThisWindow(request) {
       }
       return null;
     },
+    showLinked:async groupId=>{
+      const linked=liveBindings.get(groupId);
+      if(linked===undefined||!await normalWindow(linked))return false;
+      await chrome.windows.update(linked,{focused:true});
+      return true;
+    },
     syncLive,saveNewGroup:saveForSwitch,
     recordLiveUndo:async urls=>{lastSave={groups:[],tabs:urls.map(url=>({url}))};await writeUndoRecord(lastSave);},
     unlink:groupId=>setLive(groupId,null),

@@ -826,6 +826,14 @@
    }
   }
  },
+ "switchShown": {
+  "message": "“$P1$” sudah terbuka di jendela lain. Raf menampilkan jendela itu di depan.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
  "errSwitchSame": {
   "message": "Jendela ini sudah tertaut ke grup tersebut."
  },

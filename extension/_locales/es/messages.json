@@ -826,6 +826,14 @@
    }
   }
  },
+ "switchShown": {
+  "message": "«$P1$» ya está abierto en otra ventana. Raf ha traído esa ventana al frente.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
  "errSwitchSame": {
   "message": "Esta ventana ya está vinculada a ese grupo."
  },

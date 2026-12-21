@@ -826,6 +826,14 @@
    }
   }
  },
+ "switchShown": {
+  "message": "“$P1$” já está aberto em outra janela. O Raf trouxe essa janela para a frente.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
  "errSwitchSame": {
   "message": "Esta janela já está vinculada a esse grupo."
  },

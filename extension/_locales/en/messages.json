@@ -826,6 +826,14 @@
    }
   }
  },
+ "switchShown": {
+  "message": "“$P1$” is already open in another window. Raf brought that window to the front.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
  "errSwitchSame": {
   "message": "This window is already linked to that group."
  },

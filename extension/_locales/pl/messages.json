@@ -826,6 +826,14 @@
    }
   }
  },
+ "switchShown": {
+  "message": "„$P1$” jest już otwarta w innym oknie. Raf przeniósł to okno na wierzch.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
  "errSwitchSame": {
   "message": "To okno jest już powiązane z tą grupą."
  },

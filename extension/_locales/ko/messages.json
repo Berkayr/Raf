@@ -826,6 +826,14 @@
    }
   }
  },
+ "switchShown": {
+  "message": "“$P1$”은(는) 이미 다른 창에서 열려 있습니다. Raf가 해당 창을 앞으로 가져왔습니다.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
  "errSwitchSame": {
   "message": "이 창은 이미 해당 그룹에 연결되어 있습니다."
  },

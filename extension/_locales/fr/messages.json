@@ -826,6 +826,14 @@
    }
   }
  },
+ "switchShown": {
+  "message": "« $P1$ » est déjà ouvert dans une autre fenêtre. Raf a mis cette fenêtre au premier plan.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
  "errSwitchSame": {
   "message": "Cette fenêtre est déjà liée à ce groupe."
  },

@@ -938,7 +938,7 @@ async function switchWindowTo(group){
   const current=await chrome.windows.getCurrent();
   const result=await chrome.runtime.sendMessage({type:'switch-window',groupId:group.id,windowId:current.id});
   if(!result?.ok)throw Error(result?.error||t('errLive'));
-  $('alert').textContent=t('switchDone',group.name);
+  $('alert').textContent=t(result.result?.shown?'switchShown':'switchDone',group.name);
   await refresh();
 }
 

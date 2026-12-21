@@ -826,6 +826,14 @@
    }
   }
  },
+ "switchShown": {
+  "message": "「$P1$」はすでに別のウィンドウで開いています。Raf がそのウィンドウを前面に表示しました。",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
  "errSwitchSame": {
   "message": "このウィンドウはすでにそのグループにリンクされています。"
  },
