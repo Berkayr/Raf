@@ -18,7 +18,7 @@ Lưu mọi thẻ đang mở chỉ bằng một cú nhấp và tìm lại bất k
 - Xem các thẻ đang mở theo cửa sổ hoặc tên miền và dọn các thẻ trùng hệt nhau và thẻ trống chỉ trong một bước.
 - Sắp xếp bằng thư mục, nhãn, màu, dấu sao, ghi chú và lời nhắc. Duyệt theo dòng thời gian hoặc trong chế độ xem Trang web. Gõ `raf` vào thanh địa chỉ để chuyển đến một nhóm đã lưu.
 - Lưu cả các thẻ đã ghim nếu bạn muốn, và sắp xếp các thẻ trong một nhóm theo tiêu đề, địa chỉ hoặc ngày.
-- Xuất và nhập dưới dạng JSON hoặc HTML, hoặc nhập từ OneTab, Tab Session Manager, dấu trang và Danh sách đọc.
+- Xuất và nhập thư viện dưới dạng JSON, lưu nhóm thành trang HTML, hoặc nhập từ OneTab, Tab Session Manager, dấu trang và Danh sách đọc.
 - Nếu muốn, hãy sao chép danh sách thẻ vào bảng nhớ tạm để sắp xếp với sự hỗ trợ của AI, xem lại văn bản, rồi dán kế hoạch nhận được vào Raf để duyệt các thay đổi. Bản thân Raf không gửi gì đi đâu cả.
 - Giao diện sáng, tối hoặc theo hệ thống, màu nhấn và 18 ngôn ngữ giao diện.
 

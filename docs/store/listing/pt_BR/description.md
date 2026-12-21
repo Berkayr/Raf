@@ -18,7 +18,7 @@ Salve todas as abas abertas com um clique e encontre qualquer uma delas em segun
 - Revise as abas abertas por janela ou domínio e limpe duplicatas exatas e abas em branco em uma só etapa.
 - Organize com pastas, tags, cores, estrelas, notas e lembretes. Navegue pela linha do tempo ou na visualização Sites. Digite `raf` na barra de endereço para ir a um grupo salvo.
 - Salve também as abas fixadas, se quiser, e ordene as abas de um grupo por título, endereço ou data.
-- Exporte e importe em JSON ou HTML, ou importe do OneTab, do Tab Session Manager, dos favoritos e da Lista de leitura.
+- Exporte e importe sua biblioteca em JSON, salve grupos como página HTML ou importe do OneTab, do Tab Session Manager, dos favoritos e da Lista de leitura.
 - Se quiser, copie a lista de abas para a área de transferência para organizar com ajuda de IA, revise o texto e cole o plano recebido no Raf para aprovar as mudanças. O Raf em si não envia nada para lugar nenhum.
 - Tema claro, escuro ou do sistema, cores de destaque e 18 idiomas de interface.
 

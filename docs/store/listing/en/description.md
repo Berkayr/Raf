@@ -18,7 +18,7 @@ Save every open tab in one click and find any of them again in seconds. Raf clea
 - Review open tabs by window or domain and clean up exact duplicates and blank tabs in one step.
 - Organize with folders, tags, colors, stars, notes and reminders. Browse by timeline or in the Sites view. Type `raf` in the address bar to jump to a saved group.
 - Save pinned tabs too if you like, and sort the tabs in a group by title, address or date.
-- Export and import as JSON or HTML, or import from OneTab, Tab Session Manager, bookmarks and the Reading List.
+- Export and import your library as JSON, save groups as an HTML page, or import from OneTab, Tab Session Manager, bookmarks and the Reading List.
 - Optionally copy a tab list to your clipboard for AI-assisted organization, review the text, then paste a returned plan into Raf to approve the changes. Raf itself sends nothing anywhere.
 - Light, dark or system theme, accent colors, and 18 interface languages.
 

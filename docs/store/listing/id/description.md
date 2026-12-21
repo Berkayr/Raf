@@ -18,7 +18,7 @@ Simpan setiap tab yang terbuka dengan sekali klik dan temukan kembali tab mana p
 - Tinjau tab terbuka per jendela atau domain dan bersihkan tab yang persis sama serta tab kosong dalam satu langkah.
 - Atur dengan folder, tag, warna, bintang, catatan, dan pengingat. Telusuri berdasarkan linimasa atau di tampilan Situs. Ketik `raf` di bilah alamat untuk melompat ke grup tersimpan.
 - Simpan juga tab yang disematkan jika Anda mau, dan urutkan tab dalam grup menurut judul, alamat, atau tanggal.
-- Ekspor dan impor dalam format JSON atau HTML, atau impor dari OneTab, Tab Session Manager, bookmark, dan Daftar Bacaan.
+- Ekspor dan impor pustaka Anda sebagai JSON, simpan grup sebagai halaman HTML, atau impor dari OneTab, Tab Session Manager, bookmark, dan Daftar Bacaan.
 - Secara opsional, salin daftar tab ke papan klip untuk diatur dengan bantuan AI, periksa teksnya, lalu tempel rencana yang dikembalikan ke Raf untuk menyetujui perubahan. Raf sendiri tidak mengirim apa pun ke mana pun.
 - Tema terang, gelap, atau mengikuti sistem, warna aksen, dan 18 bahasa antarmuka.
 

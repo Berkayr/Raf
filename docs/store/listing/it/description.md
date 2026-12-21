@@ -18,7 +18,7 @@ Salva tutte le schede aperte con un clic e ritrova qualsiasi scheda in pochi sec
 - Controlla le schede aperte per finestra o dominio e ripulisci in un solo passaggio i duplicati esatti e le schede vuote.
 - Organizza con cartelle, tag, colori, stelle, note e promemoria. Sfoglia per cronologia o nella vista Siti. Digita `raf` nella barra degli indirizzi per passare a un gruppo salvato.
 - Salva anche le schede fissate, se vuoi, e ordina le schede di un gruppo per titolo, indirizzo o data.
-- Esporta e importa in JSON o HTML, oppure importa da OneTab, Tab Session Manager, segnalibri ed Elenco di lettura.
+- Esporta e importa la tua libreria in JSON, salva i gruppi come pagina HTML oppure importa da OneTab, Tab Session Manager, segnalibri ed Elenco di lettura.
 - Se vuoi, copia l'elenco delle schede negli appunti per organizzarlo con l'aiuto di un'IA, controlla il testo e incolla in Raf il piano ricevuto per approvare le modifiche. Raf non invia nulla da nessuna parte.
 - Tema chiaro, scuro o di sistema, colori di accento e 18 lingue dell'interfaccia.
 

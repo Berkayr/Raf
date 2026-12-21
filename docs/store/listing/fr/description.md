@@ -18,7 +18,7 @@ Enregistrez tous les onglets ouverts en un clic et retrouvez n'importe lequel en
 - Examinez les onglets ouverts par fenêtre ou par domaine et nettoyez en une étape les doublons exacts et les onglets vides.
 - Organisez avec des dossiers, des étiquettes, des couleurs, des étoiles, des notes et des rappels. Parcourez par chronologie ou dans la vue Sites. Tapez `raf` dans la barre d'adresse pour aller à un groupe enregistré.
 - Enregistrez aussi les onglets épinglés si vous le souhaitez, et triez les onglets d'un groupe par titre, adresse ou date.
-- Exportez et importez en JSON ou en HTML, ou importez depuis OneTab, Tab Session Manager, les favoris et la Liste de lecture.
+- Exportez et importez votre bibliothèque en JSON, enregistrez des groupes en page HTML ou importez depuis OneTab, Tab Session Manager, les favoris et la Liste de lecture.
 - Si vous le souhaitez, copiez la liste d'onglets dans le presse-papiers pour l'organiser avec une IA, relisez le texte, puis collez le plan obtenu dans Raf pour approuver les changements. Raf lui-même n'envoie rien nulle part.
 - Thème clair, sombre ou système, couleurs d'accentuation et 18 langues d'interface.
 
