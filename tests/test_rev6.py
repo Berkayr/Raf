@@ -156,6 +156,25 @@ class RevisionSixTests(unittest.TestCase):
                 self.assertIn(extra, doc['body'])
                 self.assertEqual(self.raf.run({'op': 'list_trash'})['total'], 0)
 
+    def test_reminder_of_a_trashed_group_moves_on_with_its_last_tab_only(self):
+        group, own = '2099-01-01T10:00:00+01:00', '2099-02-02T10:00:00+01:00'
+        for mode in ('remaining group', 'last tab'):
+            with self.subTest(mode=mode):
+                saved = self.raf.run({'op': 'create', 'name': 'Trip', 'fields': {'snooze_until': group},
+                                      'tabs': [{'url': 'https://a.test/', 'snooze_until': own},
+                                               {'url': 'https://b.test/'}]})
+                path = self.raf.run({'op': 'move_to_trash', 'id': saved['id'],
+                                     'expected_summary': saved['summary']})['file']
+                first, last = self.raf.run({'op': 'read_trash', 'file': path})['tabs']
+                one = self.raf.run({'op': 'restore_trash_tab', 'file': path, 'tab': first['id']})
+                doc = self.raf.run({'op': 'read', 'id': one['id']})
+                self.assertNotIn('snooze_until', doc['fields'])
+                self.assertEqual(doc['tabs'][0]['snooze_until'], own)
+                request = {'op': 'restore_trash_tab', 'file': path, 'tab': last['id']} if mode == 'last tab' else {
+                    'op': 'restore_trash', 'file': path}
+                rest = self.raf.run({'op': 'read', 'id': self.raf.run(request)['id']})
+                self.assertEqual(rest['fields']['snooze_until'], group)
+
     def test_restoring_one_trash_tab_keeps_other_records_with_the_same_id(self):
         tab_id = '01ARZ3NDEKTSV4RRFFQ69G5FAV'
         group = self.create('Legacy copies', [

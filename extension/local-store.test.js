@@ -449,6 +449,23 @@ test('trash restore keeps one edited title and preserves extra Markdown', async 
   }
 });
 
+test('the reminder of a trashed group moves on with its last tab only', async () => {
+  const group = '2099-01-01T10:00:00+01:00', own = '2099-02-02T10:00:00+01:00';
+  for (const mode of ['remaining group', 'last tab']) {
+    const {run} = fixture();
+    const saved = await run('create', {name: 'Trip', tabs: [{...alpha, snooze_until: own}, beta],
+      fields: {snooze_until: group}});
+    const {file} = await run('move_to_trash', expected(saved));
+    const {tabs: [first, last]} = await run('read_trash', {file});
+    const one = await run('read', await run('restore_trash_tab', {file, tab: first.id}));
+    assert.equal(one.fields.snooze_until, undefined, 'the rest of the group still has it');
+    assert.equal(one.tabs[0].snooze_until, own);
+    const rest = await run('read', mode === 'last tab' ? await run('restore_trash_tab', {file, tab: last.id}) :
+      await run('restore_trash', {file}));
+    assert.equal(rest.fields.snooze_until, group);
+  }
+});
+
 test('merging a restored source group keeps both saved copies independently editable', async () => {
   const {run} = fixture();
   const first = await run('create', {name: 'First', tabs: [{...alpha, note: 'Original'}]});
