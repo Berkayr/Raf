@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Build store packages: python3 tools/package.py [chrome|firefox] -> dist/raf-<target>-<version>.zip"""
+"""Build store packages: python3 tools/package.py [chrome|firefox] -> dist/raf-<target>-<version>.zip
+
+The same sources always give the same bytes; dist/SHA256SUMS lists what was built.
+"""
+import hashlib
 import json
 import sys
 import zipfile
@@ -32,22 +36,39 @@ def manifest(target):
     return data
 
 
+def add(archive, name, data):
+    # File times and modes differ between checkouts and would change the archive bytes.
+    info = zipfile.ZipInfo(name)
+    info.create_system = 3
+    info.external_attr = 0o644 << 16
+    info.compress_type = zipfile.ZIP_DEFLATED
+    archive.writestr(info, data)
+
+
 def build(target, folder=None):
     data = manifest(target)
     folder = Path(folder or ROOT / 'dist')
     folder.mkdir(parents=True, exist_ok=True)
     output = folder / f"raf-{target}-{data['version']}.zip"
-    with zipfile.ZipFile(output, 'w', zipfile.ZIP_DEFLATED) as archive:
-        archive.writestr('manifest.json', json.dumps(data, indent=2) + '\n')
+    with zipfile.ZipFile(output, 'w') as archive:
+        add(archive, 'manifest.json', json.dumps(data, indent=2) + '\n')
         for path in sorted(SOURCE.rglob('*')):
             if (path.is_file() and path.suffix in KEEP and path.name not in SKIP
                     and not path.name.endswith('.test.js')):
-                archive.write(path, path.relative_to(SOURCE).as_posix())
+                add(archive, path.relative_to(SOURCE).as_posix(), path.read_bytes())
     return output
 
 
+def checksums(outputs):
+    lines = [f'{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}\n' for path in outputs]
+    listing = outputs[0].parent / 'SHA256SUMS'
+    listing.write_text(''.join(lines), encoding='utf-8', newline='\n')
+    return listing
+
+
 if __name__ == '__main__':
-    for name in sys.argv[1:] or ('chrome', 'firefox'):
-        if name not in ('chrome', 'firefox'):
-            raise SystemExit(__doc__)
-        print(build(name))
+    names = sys.argv[1:] or ('chrome', 'firefox')
+    if any(name not in ('chrome', 'firefox') for name in names):
+        raise SystemExit(__doc__)
+    built = [build(name) for name in names]
+    print(*built, checksums(built), sep='\n')
