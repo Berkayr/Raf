@@ -141,6 +141,9 @@ input[type=text], input[type=search], input[type=number], input[type=date], inpu
 input:focus, textarea:focus, select:focus { border-color: var(--accent); outline: 2px solid transparent; outline-offset: 2px; box-shadow: 0 0 0 3px var(--accent-soft); }
 input:focus-visible, textarea:focus-visible, select:focus-visible { outline-color: var(--accent); }
 input[type=checkbox], input[type=radio] { accent-color: var(--accent); width: 15px; height: 15px; margin: 0; }
+/* The box stays small, the area that takes the click does not: a near miss would open or drag the row. */
+input[type=checkbox] { position: relative; }
+input[type=checkbox]::after { content: ""; position: absolute; inset: -5px; }
 textarea { display: block; width: 100%; margin: var(--space-2) 0; resize: vertical; }
 .muted, #count { color: var(--muted); }
 #alert { color: var(--danger); margin-bottom: var(--space-3); }
