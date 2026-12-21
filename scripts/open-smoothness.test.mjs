@@ -110,6 +110,27 @@ test('opening saved tabs keeps the library list steady', {skip, timeout: 90000},
     assert.deepEqual(all.errors, []);
     assert.ok(all.maxShift < 0.1, `removing the opened group jumped the list: ${all.maxShift}`);
 
+    // Open all further down the page: the next heading stays in place, and scrolling meanwhile is not undone.
+    for (const userScroll of [0, 120]) {
+      const spot = await evaluate(`(() => { const cards = [...document.querySelectorAll('.group')];
+        const index = cards.findIndex((card, i) => i >= 8 && card.querySelectorAll('.saved-tab-title[href]').length >= 9);
+        const card = cards[index], next = cards[index + 1];
+        window.scrollTo(0, scrollY + next.getBoundingClientRect().top - innerHeight + 200);
+        return {card: card.id, next: next.id}; })()`);
+      await delay(500);
+      const start = await evaluate(`document.getElementById('${spot.next}').getBoundingClientRect().top`);
+      const openedBefore = await opened();
+      await evaluate(`document.getElementById('${spot.card}').querySelector('.group-open').click()`);
+      await delay(300);
+      await evaluate(`document.querySelector('#openDialog[open] #confirmOpen')?.click()`);
+      if (userScroll) await evaluate(`window.scrollBy(0, ${userScroll})`);
+      await until(async () => (await opened()) >= openedBefore + 9, 'group opened further down');
+      await until(() => evaluate(`!document.getElementById('${spot.card}')`), 'card removed');
+      await delay(1000);
+      const end = await evaluate(`document.getElementById('${spot.next}').getBoundingClientRect().top`);
+      assert.ok(Math.abs(end - (start - userScroll)) <= 2, `the next heading moved from ${start} to ${end} (user scrolled ${userScroll})`);
+    }
+
     // A row clicked further down a card whose heading is scrolled out of view: the page must not scroll.
     const cardId = await until(() => evaluate(`[...document.querySelectorAll('.group')].slice(12)
       .find(card => card.querySelectorAll('.saved-tab-title[href]').length >= 9)?.id`), 'full card');

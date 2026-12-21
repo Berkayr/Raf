@@ -444,6 +444,41 @@ function foldAway(node){
     {duration:180,easing:'ease-in',fill:'forwards'});
   return ()=>{animation?.cancel();node.style.pointerEvents='';};
 }
+let followHeld=null;
+// A removed card pulls the list up by its height. Until it is gone, keep scrolling so that the next visible
+// heading stays where it is on screen; near the top there is no room for that and the list slides up instead.
+function foldCard(card){
+  const cards=[...document.querySelectorAll('#groups [data-group-id]')];
+  const gone=card.id,next=cards[cards.indexOf(card)+1]?.id;
+  const topOf=id=>$(id)?.getBoundingClientRect().top;
+  let top=topOf(next)??Infinity,at=window.scrollY;
+  const hold=top<innerHeight&&at>=top-topOf(gone);
+  const restore=foldAway(card);
+  if(!hold)return restore;
+  const root=document.documentElement;
+  // The browser's own scroll anchoring would correct the same movement a second time.
+  root.style.overflowAnchor='none';
+  const follow=()=>{
+    const now=topOf(next),y=window.scrollY;
+    if(now===undefined)return;
+    // Any other scroll is the user's, except when the shorter page cut the position off at its end.
+    if(y>at||(y<at&&y<root.scrollHeight-innerHeight-1))top-=y-at;
+    if(now!==top)window.scrollBy(0,now-top);
+    at=window.scrollY;
+  };
+  const release=()=>{if(followHeld===follow){followHeld=null;root.style.overflowAnchor='';}};
+  let goneAt=0;
+  const frame=time=>{
+    if(followHeld!==follow)return;
+    follow();
+    // The progress line above the list disappears just after the card.
+    if(!$(gone))goneAt||=time;
+    if(goneAt&&time-goneAt>300)release();else requestAnimationFrame(frame);
+  };
+  followHeld=follow;
+  requestAnimationFrame(frame);
+  return ()=>{restore();follow();release();};
+}
 const removesOnOpen=(group,event)=>{const mode=openMode(event,group.locked);return !mode.keep&&!mode.archive;};
 async function openSavedRow(link,group,tab,event){
   const restore=removesOnOpen(group,event)?foldAway(link.closest('li')):()=>{};
@@ -541,6 +576,7 @@ async function refresh() {
       if(wrap)openMenu(wrap.querySelector('.menu'),wrap.querySelector('[aria-haspopup="menu"]'));
     }
     if(window.scrollY!==scroll)window.scrollTo(0,scroll);
+    followHeld?.();
   }
   renderDashboard().catch(report);
 }
@@ -724,7 +760,7 @@ async function openItems(items, event = {}, single = false, card = null) {
   const eventMode=openMode(event);
   // Opening a whole group empties it and moves it to trash: fold its card away once the user has confirmed.
   const restoreCard=card&&removesOnOpen(prepared[0].group,event)&&prepared[0].tabs.length===prepared[0].current.tabs.length?
-    foldAway(card):()=>{};
+    foldCard(card):()=>{};
   const background=opensInBackground(state.settings,eventMode);
   const self=storageState.permitted ? await Promise.resolve(chrome.tabs.getCurrent?.()).catch(()=>null) : null;
   let windowId;
