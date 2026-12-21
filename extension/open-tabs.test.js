@@ -131,3 +131,10 @@ test('blank agent tabs close directly and addressed tabs are saved in one batch 
   assert.deepEqual(saved,[[{id:1,tabs:[3,4]},{id:2,tabs:[5]}]]);
   assert.deepEqual(closed,[1,2]);
 });
+
+test('blank agent tabs stay open when saving the addressed tabs fails', async () => {
+  const closed=[];
+  await assert.rejects(saveOrCloseAgentTabs([{id:1,url:'about:blank',windowId:1},{id:2,url:'https://fixture.test',windowId:1}],
+    async()=>{throw Error('disk failure');},async tab=>closed.push(tab.id)),/disk failure/);
+  assert.deepEqual(closed,[]);
+});

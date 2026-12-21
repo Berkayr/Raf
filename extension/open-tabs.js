@@ -71,10 +71,12 @@ export function agentTabs(windows, names = []) {
 }
 
 export async function saveOrCloseAgentTabs(tabs, save, close) {
-  const byWindow = new Map();
+  const byWindow = new Map(), blank = [];
   for (const tab of tabs) {
-    if (!tab.url || tab.url === 'about:blank') await close(tab);
+    if (!tab.url || tab.url === 'about:blank') blank.push(tab);
     else byWindow.set(tab.windowId, [...(byWindow.get(tab.windowId) || []), tab]);
   }
+  // Blank tabs have no Undo, so they stay open when saving the others fails.
   if (byWindow.size) await save([...byWindow].map(([id, tabs]) => ({id, tabs})));
+  for (const tab of blank) await close(tab);
 }
