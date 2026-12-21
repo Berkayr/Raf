@@ -1,4 +1,4 @@
-import {HOST, STATUS_NOTIFICATION_ID, helperErrorMessage, reminderNotificationId, handleNotificationButton, handleNotificationClick, saveWindows, eligible, cleanUrl, ensureLibrary, undoGroups, youtubePlaybackSeconds, tabGroupMeta, buildLiveTabs, prepareSavedGroups, tabsToDiscard, automaticGroupLabel} from './core.js';
+import {HOST, STATUS_NOTIFICATION_ID, helperErrorMessage, reminderNotificationId, handleNotificationButton, handleNotificationClick, saveWindows, eligible, cleanUrl, ensureLibrary, undoGroups, youtubePlaybackSeconds, tabGroupMeta, buildLiveTabs, prepareSavedGroups, tabsToDiscard, automaticGroupLabel, reminders, nextReminder} from './core.js';
 import {initI18n, t, tp, bcp47, LOCALES} from './i18n.js';
 import {api as chrome, supports, hasSidePanel, openSidePanel} from './platform.js';
 import {createLocalStore, localOperations, localWrites} from './local-store.js';
@@ -326,18 +326,18 @@ async function scheduleAutosave() {
 
 const reminderName=(groupId,tabId='all')=>`reminder:${groupId}:${tabId}`;
 
+// Firefox forgets alarms when it closes, so one that came due meanwhile is delivered at startup.
+// An older one-time reminder is a leftover the user has long passed.
+const MISSED_REMINDER_AGE=7*24*60*60*1000;
 async function restoreReminders() {
   const active=new Set((await chrome.alarms.getAll()).map(alarm=>alarm.name));
-  async function restore(name, value) {
-    const when=Date.parse(value);
-    if(!Number.isFinite(when)||when<=Date.now()||active.has(name))return;
-    await chrome.alarms.create(name,{when});
-    active.add(name);
-  }
   for await(const {id} of listedGroups(call,30)){
-    const {fields,tabs}=await call({op:'read',id});
-    await restore(reminderName(id),fields.snooze_until);
-    for(const tab of tabs)if(tab.id)await restore(reminderName(id,tab.id),tab.snooze_until);
+    for(const {tabId,when,repeat} of reminders(await call({op:'read',id}))){
+      const name=reminderName(id,tabId), now=Date.now();
+      if(active.has(name)||(now-when>MISSED_REMINDER_AGE&&!nextReminder(when,repeat,now)))continue;
+      await chrome.alarms.create(name,{when:Math.max(when,now)});
+      active.add(name);
+    }
   }
 }
 
@@ -903,14 +903,18 @@ chrome.alarms.onAlarm.addListener(async alarm => {
       const doc=await call({op:'read',id:groupId});
       const tab=tabId==='all'?null:doc.tabs.find(t=>t.id===tabId);
       if(tabId!=='all'&&!tab)return;
-      const due=Date.parse((tab??doc.fields).snooze_until);
+      const reminder=tab??doc.fields;
+      const due=Date.parse(reminder.snooze_until);
       if(!Number.isFinite(due)||due>alarm.scheduledTime)return;
       const label=tab?tab.title:automaticGroupLabel(doc.fields,doc.tabs)||doc.fields.name;
       await notify(t('reminderDue',label),false,notificationId);
-      const tabs=tab?doc.tabs.map(t=>t.id===tabId?{...t,snooze_until:null}:t):undefined;
+      const next=nextReminder(due,reminder.snooze_repeat);
+      if(next)await chrome.alarms.create(alarm.name,{when:next});
+      const patch={snooze_until:next&&new Date(next).toISOString()};
+      const tabs=tab?doc.tabs.map(t=>t.id===tabId?{...t,...patch}:t):undefined;
       // The reminder is already on screen; an error under the same id would replace it.
       await call({op:'edit',id:groupId,expected_revision:doc.fields.revision,
-        expected_summary:doc.summary,fields:tab?{}:{snooze_until:null},...(tabs?{tabs:tabs}:{})})
+        expected_summary:doc.summary,fields:tab?{}:patch,...(tabs?{tabs:tabs}:{})})
         .catch(()=>console.warn('Raf: could not clear a delivered reminder'));
     });}catch(e){await notify(t('errReminder',e.message),false,notificationId);}
     return;

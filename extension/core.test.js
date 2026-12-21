@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {saveWindows, eligible, siteName, openMode, restoreTabs, cleanUrl, ensureLibrary, restoreGroups, undoGroups, reminderTime, dueReminders, youtubePlaybackSeconds, tabGroupMeta, buildLiveTabs, reconcileGroupCards, computeStatistics, timeBuckets, openingPlan, tabsToDiscard} from './core.js';
+import {saveWindows, eligible, siteName, openMode, restoreTabs, cleanUrl, ensureLibrary, restoreGroups, undoGroups, reminderTime, dueReminders, nextReminder, reminderRepeat, localDateTime, youtubePlaybackSeconds, tabGroupMeta, buildLiveTabs, reconcileGroupCards, computeStatistics, timeBuckets, openingPlan, tabsToDiscard} from './core.js';
 
 test('playback position is read only on the YouTube watch page at injection time',()=>{
   const video = {querySelector:()=>({currentTime:42})};
@@ -176,6 +176,40 @@ test('reminders calculate one hour, tomorrow and Monday',()=>{
   assert.equal(reminderTime('one_hour',sunday),new Date('2026-10-04T11:00:00Z').getTime());
   assert.equal(new Date(reminderTime('monday_09',sunday)).getUTCDay(),1);
   assert.ok(reminderTime('tomorrow_09',sunday)>sunday.getTime());
+});
+
+test('repeating reminders keep the wall clock and the day of the month, and skip missed rounds',()=>{
+  const at=(...parts)=>new Date(...parts).getTime();
+  const due=at(2026,0,31,9,30);
+  assert.equal(nextReminder(due,'daily',due),at(2026,1,1,9,30));
+  assert.equal(nextReminder(due,'weekly',due),at(2026,1,7,9,30));
+  assert.equal(nextReminder(due,'weekly',at(2026,1,20)),at(2026,1,21,9,30));
+  assert.equal(nextReminder(due,'monthly',due),at(2026,1,28,9,30));
+  // The stored February date alone would move every later reminder to the 28th.
+  const repeat=reminderRepeat('monthly',due);
+  assert.equal(repeat,'monthly-31');
+  const february=nextReminder(due,repeat,due);
+  assert.equal(february,at(2026,1,28,9,30));
+  assert.equal(nextReminder(february,repeat,february),at(2026,2,31,9,30));
+  assert.equal(reminderRepeat('monthly',at(2026,0,5)),'monthly');
+  assert.equal(reminderRepeat('weekly',due),'weekly');
+  assert.equal(reminderRepeat('',due),null);
+  for(const unknown of [null,undefined,'','yearly'])assert.equal(nextReminder(due,unknown,due),null);
+  assert.equal(nextReminder(NaN,'daily',due),null);
+});
+
+test('a restored group picks its repeating reminder up at the next round',()=>{
+  const day=86400000, now=Date.now();
+  const missed=new Date(now-10*day).toISOString();
+  const [due,...rest]=dueReminders({fields:{snooze_until:missed,snooze_repeat:'weekly'},tabs:[{id:'a',snooze_until:missed}]},now);
+  assert.deepEqual(rest,[]);
+  assert.equal(due.when,nextReminder(now-10*day,'weekly',now));
+});
+
+test('the date picker value is the same local minute',()=>{
+  const when=new Date(2026,11,5,7,4).getTime();
+  assert.equal(localDateTime(when),'2026-12-05T07:04');
+  assert.equal(reminderTime(localDateTime(when)),when);
 });
 
 test('YouTube playback position is added to the saved URL',async()=>{

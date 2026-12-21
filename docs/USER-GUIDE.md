@@ -151,7 +151,9 @@ Use **Star** or **Remove star** to mark priority groups. **Importance** can be s
 
 ### Notes and reminders
 
-Add Markdown notes to a group with **Group note**, or to a tab with **Tab note** / **Add / edit note**. Use **Snooze** to set a reminder: **In 1 hour**, **Tomorrow 09:00**, **Monday 09:00**, or **Custom ISO date**. Raf shows a browser notification when it is due.
+Add Markdown notes to a group with **Group note**, or to a tab with **Tab note** / **Add / edit note**. Use **Snooze** to set a reminder: **In 1 hour**, **Tomorrow 09:00**, **Monday 09:00**, or **Custom date**, with a date and time picker. Set **Repeat** to **Every day**, **Every week** or **Every month** to be reminded again at the same local time; a monthly reminder set for the 31st uses the last day of shorter months. Raf shows a browser notification when it is due. A reminder that came due while the browser was closed is shown at the next start, unless it is a one-time reminder more than a week old.
+
+The date of a waiting reminder is shown on the group or tab. Select it, or choose **Snooze** again, to change it or to pick **Remove reminder**.
 
 Choose **Snooze** again on the same saved tab or group to postpone its reminder. If the previous alarm is still waiting to run, Raf keeps the new time and shows the notification when the postponed reminder is due.
 

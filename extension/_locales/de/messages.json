@@ -1570,7 +1570,7 @@
   "message": "Später erinnern"
  },
  "snoozeCustom": {
-  "message": "Eigenes ISO-Datum"
+  "message": "Eigenes Datum"
  },
  "snoozeCustomDate": {
   "message": "Eigenes Datum (falls nötig)"
@@ -1580,6 +1580,24 @@
  },
  "snoozeMonday": {
   "message": "Montag 09:00"
+ },
+ "snoozeRemove": {
+  "message": "Erinnerung entfernen"
+ },
+ "snoozeRepeat": {
+  "message": "Wiederholen"
+ },
+ "repeatNever": {
+  "message": "Keine Wiederholung"
+ },
+ "repeatDaily": {
+  "message": "Jeden Tag"
+ },
+ "repeatWeekly": {
+  "message": "Jede Woche"
+ },
+ "repeatMonthly": {
+  "message": "Jeden Monat"
  },
  "snoozeTomorrow": {
   "message": "Morgen 09:00"

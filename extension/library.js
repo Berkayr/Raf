@@ -1,5 +1,5 @@
 import {LEGACY_AUTO_NAME,migrateUiPrefs,visibleFolderIds,hasAiHistory} from './settings-migration.js';
-import {openMode, restoreTabs, restoreGroups, reminderTime, dueReminders, reconcileGroupCards,
+import {openMode, restoreTabs, restoreGroups, reminderTime, dueReminders, reminderRepeat, localDateTime, reconcileGroupCards,
   computeStatistics, timeBuckets, openingPlan, matchesColorAndTag, sortGroups,
   requireOpenTabs, toggleGroupList, hasTabs, siteTotals, normalizeNumericSettings, isAutoNamed, automaticGroupLabel} from './core.js';
 import {startupWithGroups} from './group-pages.js';
@@ -883,31 +883,50 @@ async function openSelected(event){
   state.selected.clear();state.selectedTabs.clear();render();
 }
 
+const REPEAT_LABELS={daily:'repeatDaily',weekly:'repeatWeekly',monthly:'repeatMonthly'};
+const repeatUnit=item=>String(item.snooze_repeat||'').split('-')[0];
 async function snooze(group, tab=null){
+  const reminderOf=current=>tab?current.tabs.find(item=>item.id===tab.id):current.fields;
+  const current=reminderOf(await doc(group))||{};
+  const set=Number.isFinite(Date.parse(current.snooze_until));
+  const date=set?localDateTime(Date.parse(current.snooze_until)):'';
   // Reminder option values are stable identifiers; labels are translated.
   const answer=await editFields(t('snooze'),[
-    {label:t('time'),value:'tomorrow_09',options:[['one_hour',t('snoozeHour')],
+    {label:t('time'),value:set?'custom':'tomorrow_09',options:[['one_hour',t('snoozeHour')],
       ['tomorrow_09',t('snoozeTomorrow')],['monday_09',t('snoozeMonday')],
-      ['custom',t('snoozeCustom')]]},
-    {label:t('snoozeCustomDate'),value:''}]);
+      ['custom',t('snoozeCustom')],...(set?[['none',t('snoozeRemove')]]:[])]},
+    {label:t('snoozeCustomDate'),value:date,type:'datetime-local'},
+    {label:t('snoozeRepeat'),value:REPEAT_LABELS[repeatUnit(current)]?repeatUnit(current):'',
+      options:[['',t('repeatNever')],...Object.entries(REPEAT_LABELS).map(([value,label])=>[value,t(label)])]}]);
   if(!answer)return;
-  const choice=answer[0]==='custom'?answer[1]:answer[0];
-  const when=reminderTime(choice);
-  if(when<=Date.now())throw Error(t('errFutureDate'));
+  let when=null;
+  if(answer[0]!=='none'){
+    // A date typed in without switching the first field to "Custom date" is still the date that was meant.
+    when=reminderTime(answer[0]==='custom'||answer[1]!==date?answer[1]:answer[0]);
+    if(when<=Date.now())throw Error(t('errFutureDate'));
+  }
+  const reminder={snooze_until:when&&new Date(when).toISOString(),snooze_repeat:when&&reminderRepeat(answer[2],when)};
   const d=await doc(group);
-  const iso=new Date(when).toISOString();
-  if(tab)await change(group,{},d.tabs.map(t=>t.id===tab.id?{...t,snooze_until:iso}:t),0,d);
-  else await change(group,{snooze_until:iso});
-  const result=await chrome.runtime.sendMessage({type:'schedule-reminder',groupId:group.id,tabId:tab?.id,when});
+  if(tab)await change(group,{},d.tabs.map(item=>item.id===tab.id?{...item,...reminder}:item),0,d);
+  else await change(group,reminder);
+  if(when)await scheduleReminder(group.id,tab?.id,when);
+}
+async function scheduleReminder(groupId,tabId,when){
+  const result=await chrome.runtime.sendMessage({type:'schedule-reminder',groupId,tabId,when});
   if(!result?.ok)throw Error(result?.error||t('errSnooze'));
 }
-// A group restored from Trash gets a new id, so alarms set under the old id never reach it.
-async function scheduleRestoredReminders(restored){
-  if(!restored?.id)return;
-  for(const {tabId,when} of dueReminders(await ask({op:'read',id:restored.id}))){
-    const result=await chrome.runtime.sendMessage({type:'schedule-reminder',groupId:restored.id,tabId,when});
-    if(!result?.ok)throw Error(result?.error||t('errSnooze'));
-  }
+function reminderBadge(group,tab=null){
+  const {snooze_until:when,...item}=tab||group;
+  if(!Number.isFinite(Date.parse(when)))return [];
+  const repeat=REPEAT_LABELS[repeatUnit(item)];
+  const badge=button(['⏰ '+fullDate(when),...(repeat?[t(repeat)]:[])].join(' · '),()=>snooze(group,tab));
+  badge.classList.add('reminder-badge');badge.title=t('snooze');
+  return [badge];
+}
+// Alarms name the group and the tab, so a restored, moved or merged tab needs a new one.
+async function scheduleReminders(group){
+  if(!group?.id)return;
+  for(const {tabId,when} of dueReminders(await ask({op:'read',id:group.id})))await scheduleReminder(group.id,tabId,when);
 }
 // A link ends with the browser session; the group file still names the old window.
 const isLive=group=>group.live_window!=null&&
@@ -1375,6 +1394,7 @@ function render(incremental = false, changed = new Set(), revealGroupId = null) 
       if(!source || source.locked)throw Error(t('errLockedMove'));
       try{
         await transferSavedTab(source,group,moved.tab,copy,{read:readSavedGroup,write:writeGroup});
+        await scheduleReminders(group);
       }finally{
         await refresh().catch(report);
       }
@@ -1420,6 +1440,7 @@ function render(incremental = false, changed = new Set(), revealGroupId = null) 
     for(const label of group.tags||[])badges.append(button(label,()=>{
       state.tagFilter=label;render();
     }));
+    badges.append(...reminderBadge(group));
     titleBox.append(badges);
     const side=text('div','', 'groupside');
     side.append(dateLabel(group.created));
@@ -1541,6 +1562,7 @@ function render(incremental = false, changed = new Set(), revealGroupId = null) 
         for(const label of tab.tags||[])sub.append(button(label,()=>{
           state.tagFilter=label;render();
         }));
+        sub.append(...reminderBadge(group,tab));
         if(tab.cleanup_reason)sub.append(text('span',reasonLabel(tab.cleanup_reason),'meta'));
         info.append(sub);
         const tools=text('div','', 'tabtools');
@@ -1827,12 +1849,12 @@ async function renderTrash(root) {
         heading.textContent=`${list.hidden?'▸':'▾'} ${entry.name} · ${tp('nTabs',entry.tab_count)}`;});
       heading.setAttribute('aria-expanded','false');
       row.append(heading,text('p',`${entry.trashed_at?fullDate(entry.trashed_at):''} · ${entry.file}`,'meta'));
-      row.append(button(t('restore'),async()=>{await scheduleRestoredReminders(await ask({op:'restore_trash',file:entry.file}));await refresh();}));
+      row.append(button(t('restore'),async()=>{await scheduleReminders(await ask({op:'restore_trash',file:entry.file}));await refresh();}));
       const list=text('ul','', 'tabs');list.hidden=true;
       for(const tab of doc.tabs){const item=text('li','', 'trash-tab');
         const icon=document.createElement('img');icon.className='favicon';icon.alt='';setFavicon(icon,tab.url);
         item.append(icon,text('span',`${tab.title||tab.url} · ${tab.url}`),
-          button(t('restoreTab'),async()=>{await scheduleRestoredReminders(await ask({op:'restore_trash_tab',
+          button(t('restoreTab'),async()=>{await scheduleReminders(await ask({op:'restore_trash_tab',
             file:entry.file,tab:tab.id}));await refresh();}));list.append(item);}
       row.append(list);entries.append(row);
     }
@@ -2928,7 +2950,7 @@ $('merge').addEventListener('click',guarded(async()=>{
   const result=await editFields(t('mergeGroups'),[{label:t('mergedName'),
     value:state.groups.find(g=>state.selected.has(g.id))?.name||t('mergedDefault')}]);
   if(!result)return;
-  await ask({op:'merge',ids:[...state.selected],name:result[0].trim()});state.selected.clear();await refresh();
+  await scheduleReminders(await ask({op:'merge',ids:[...state.selected],name:result[0].trim()}));state.selected.clear();await refresh();
 }));
 $('clearSelection').addEventListener('click',()=>{state.selected.clear();state.selectedTabs.clear();render();});
 $('openSelected').addEventListener('click',guarded(openSelected));

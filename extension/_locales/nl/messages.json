@@ -1570,7 +1570,7 @@
   "message": "Uitstellen"
  },
  "snoozeCustom": {
-  "message": "Eigen ISO-datum"
+  "message": "Eigen datum"
  },
  "snoozeCustomDate": {
   "message": "Eigen datum (indien nodig)"
@@ -1580,6 +1580,24 @@
  },
  "snoozeMonday": {
   "message": "Maandag 09:00"
+ },
+ "snoozeRemove": {
+  "message": "Herinnering verwijderen"
+ },
+ "snoozeRepeat": {
+  "message": "Herhalen"
+ },
+ "repeatNever": {
+  "message": "Niet herhalen"
+ },
+ "repeatDaily": {
+  "message": "Elke dag"
+ },
+ "repeatWeekly": {
+  "message": "Elke week"
+ },
+ "repeatMonthly": {
+  "message": "Elke maand"
  },
  "snoozeTomorrow": {
   "message": "Morgen 09:00"

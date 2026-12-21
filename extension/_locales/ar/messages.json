@@ -1477,7 +1477,7 @@
   "message": "تأجيل"
  },
  "snoozeCustom": {
-  "message": "تاريخ ISO مخصص"
+  "message": "تاريخ مخصص"
  },
  "snoozeCustomDate": {
   "message": "تاريخ مخصص (عند الحاجة)"
@@ -1487,6 +1487,24 @@
  },
  "snoozeMonday": {
   "message": "الاثنين 09:00"
+ },
+ "snoozeRemove": {
+  "message": "إزالة التذكير"
+ },
+ "snoozeRepeat": {
+  "message": "التكرار"
+ },
+ "repeatNever": {
+  "message": "لا يتكرر"
+ },
+ "repeatDaily": {
+  "message": "كل يوم"
+ },
+ "repeatWeekly": {
+  "message": "كل أسبوع"
+ },
+ "repeatMonthly": {
+  "message": "كل شهر"
  },
  "snoozeTomorrow": {
   "message": "غدًا 09:00"

@@ -9,7 +9,7 @@ const LINE_BREAK = /[\r\n\v\f\x1c-\x1e\x85\u2028\u2029]/gu;
 const COMMENT = ['tags', 'color', 'priority', 'kind', 'duration', 'status', 'ai_note',
   'cleanup_reason', 'cleanup_source', 'cleanup_rejected'];
 const SUMMARY = ('name revision folder starred locked archived task quick_list created updated note ' +
-  'live_window live_session snooze_until imported name_source color priority tags topic part status ' +
+  'live_window live_session snooze_until snooze_repeat imported name_source color priority tags topic part status ' +
   'due_date ai ai_locked ai_note special').split(' ');
 const CRITICAL = new Set(['import_onetab', 'import_library', 'merge', 'empty_trash', 'organize',
   'cleanup_by_rules', 'delete_empty_groups', 'restore_trash_tab']);

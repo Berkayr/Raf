@@ -1051,7 +1051,8 @@ class Raf:
                 'archived': f.get('archived'), 'task': f.get('task'), 'quick_list': f.get('quick_list'),
                 'created': f.get('created'), 'updated': f.get('updated'), 'note': f.get('note'),
                 'live_window': f.get('live_window'), 'live_session': f.get('live_session'),
-                'snooze_until': f.get('snooze_until'), 'imported': f.get('imported')}
+                'snooze_until': f.get('snooze_until'), 'snooze_repeat': f.get('snooze_repeat'),
+                'imported': f.get('imported')}
         tabs = doc['tabs']
         result['newest_tab'] = max((effective_time(t, f) for t in tabs), default=0)
         result['newest_source_order'] = min((t['source_order'] for t in tabs

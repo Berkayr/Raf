@@ -1570,7 +1570,7 @@
   "message": "Tunda"
  },
  "snoozeCustom": {
-  "message": "Tanggal ISO kustom"
+  "message": "Tanggal kustom"
  },
  "snoozeCustomDate": {
   "message": "Tanggal kustom (jika perlu)"
@@ -1580,6 +1580,24 @@
  },
  "snoozeMonday": {
   "message": "Senin 09.00"
+ },
+ "snoozeRemove": {
+  "message": "Hapus pengingat"
+ },
+ "snoozeRepeat": {
+  "message": "Ulangi"
+ },
+ "repeatNever": {
+  "message": "Tidak berulang"
+ },
+ "repeatDaily": {
+  "message": "Setiap hari"
+ },
+ "repeatWeekly": {
+  "message": "Setiap minggu"
+ },
+ "repeatMonthly": {
+  "message": "Setiap bulan"
  },
  "snoozeTomorrow": {
   "message": "Besok 09.00"

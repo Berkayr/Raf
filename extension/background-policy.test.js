@@ -387,6 +387,65 @@ test('an earlier Snooze alarm preserves the updated group or tab reminder', asyn
   assert.equal(mock.notifications.length,2);
 });
 
+test('a repeating reminder moves to its next round instead of ending', async t => {
+  const due=Date.now()-1000, iso=new Date(due).toISOString();
+  const doc={fields:{name:'Group',revision:1,snooze_until:iso,snooze_repeat:'weekly'},
+    tabs:[{id:'tab',title:'Saved tab',snooze_until:iso,snooze_repeat:'daily'}],summary:'current'};
+  let failing=false;
+  const mock=backgroundApi(request=>{
+    if(request.op==='read')return doc;
+    if(request.op==='edit'){
+      if(failing)throw Error('changed elsewhere');
+      Object.assign(doc.fields,request.fields);
+      if(request.tabs)doc.tabs=request.tabs;
+      return {};
+    }
+  });
+  mock.grant();
+  mock.data.storageMode='helper';
+  const created=[];
+  mock.api.alarms.create=async(name,options)=>{if(name.startsWith('reminder:'))created.push([name,options.when]);};
+  globalThis.chrome=mock.api;
+  Object.assign((await import('./platform.js')).api,mock.api);
+  t.after(()=>{delete globalThis.chrome;});
+  await import('./background.js?repeating-reminder');
+  const round=(days,from=due)=>{const next=new Date(from);next.setDate(next.getDate()+days);return next.getTime();};
+  for(const name of ['reminder:g:all','reminder:g:tab'])await mock.events.alarm.listener({name,scheduledTime:due});
+  assert.equal(mock.notifications.length,2);
+  assert.deepEqual(created,[['reminder:g:all',round(7)],['reminder:g:tab',round(1)]]);
+  assert.equal(Date.parse(doc.fields.snooze_until),round(7));
+  assert.equal(doc.fields.snooze_repeat,'weekly');
+  assert.equal(Date.parse(doc.tabs[0].snooze_until),round(1));
+  assert.equal(doc.tabs[0].snooze_repeat,'daily');
+  // Even when the new date cannot be written, the next round is still announced.
+  failing=true;created.length=0;doc.fields.snooze_until=iso;
+  await mock.events.alarm.listener({name:'reminder:g:all',scheduledTime:due});
+  assert.deepEqual(created,[['reminder:g:all',round(7)]]);
+});
+
+test('startup delivers what came due while the browser was closed', async t => {
+  const day=86400000, ago=days=>new Date(Date.now()-days*day).toISOString();
+  const documents={g:{fields:{snooze_until:ago(30),snooze_repeat:'monthly'},
+    tabs:[{id:'missed',snooze_until:ago(2)},{id:'stale',snooze_until:ago(9)}]}};
+  const mock=backgroundApi(request=>{
+    if(request.op==='list')return {groups:[{id:'g'}],next_page:null};
+    if(request.op==='read')return documents[request.id];
+  });
+  mock.grant();
+  mock.data.storageMode='helper';
+  const created=[];
+  mock.api.alarms.getAll=async()=>[];
+  mock.api.alarms.create=async(name,options)=>{if(name.startsWith('reminder:'))created.push([name,options.when]);};
+  globalThis.chrome=mock.api;
+  Object.assign((await import('./platform.js')).api,mock.api);
+  t.after(()=>{delete globalThis.chrome;});
+  await import('./background.js?missed-reminders');
+  const before=Date.now();
+  await mock.events.startup.listener();
+  assert.deepEqual(created.map(([name])=>name),['reminder:g:all','reminder:g:missed']);
+  assert.ok(created.every(([,when])=>when>=before-1000&&when<=Date.now()));
+});
+
 test('a helper that never answers a read is cut off so the next request still gets through', async t => {
   const mock=backgroundApi();
   mock.grant();

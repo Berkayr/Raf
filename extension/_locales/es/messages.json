@@ -1570,7 +1570,7 @@
   "message": "Posponer"
  },
  "snoozeCustom": {
-  "message": "Fecha ISO personalizada"
+  "message": "Fecha personalizada"
  },
  "snoozeCustomDate": {
   "message": "Fecha personalizada (si hace falta)"
@@ -1580,6 +1580,24 @@
  },
  "snoozeMonday": {
   "message": "Lunes 09:00"
+ },
+ "snoozeRemove": {
+  "message": "Quitar recordatorio"
+ },
+ "snoozeRepeat": {
+  "message": "Repetir"
+ },
+ "repeatNever": {
+  "message": "No se repite"
+ },
+ "repeatDaily": {
+  "message": "Cada día"
+ },
+ "repeatWeekly": {
+  "message": "Cada semana"
+ },
+ "repeatMonthly": {
+  "message": "Cada mes"
  },
  "snoozeTomorrow": {
   "message": "Mañana 09:00"

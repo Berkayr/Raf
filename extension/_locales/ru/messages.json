@@ -1570,7 +1570,7 @@
   "message": "Отложить"
  },
  "snoozeCustom": {
-  "message": "Своя дата ISO"
+  "message": "Своя дата"
  },
  "snoozeCustomDate": {
   "message": "Своя дата (при необходимости)"
@@ -1580,6 +1580,24 @@
  },
  "snoozeMonday": {
   "message": "В понедельник, 09:00"
+ },
+ "snoozeRemove": {
+  "message": "Удалить напоминание"
+ },
+ "snoozeRepeat": {
+  "message": "Повтор"
+ },
+ "repeatNever": {
+  "message": "Не повторяется"
+ },
+ "repeatDaily": {
+  "message": "Каждый день"
+ },
+ "repeatWeekly": {
+  "message": "Каждую неделю"
+ },
+ "repeatMonthly": {
+  "message": "Каждый месяц"
  },
  "snoozeTomorrow": {
   "message": "Завтра, 09:00"

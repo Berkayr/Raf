@@ -1570,7 +1570,7 @@
   "message": "Adiar"
  },
  "snoozeCustom": {
-  "message": "Data ISO personalizada"
+  "message": "Data personalizada"
  },
  "snoozeCustomDate": {
   "message": "Data personalizada (se necessário)"
@@ -1580,6 +1580,24 @@
  },
  "snoozeMonday": {
   "message": "Segunda, 09:00"
+ },
+ "snoozeRemove": {
+  "message": "Remover lembrete"
+ },
+ "snoozeRepeat": {
+  "message": "Repetir"
+ },
+ "repeatNever": {
+  "message": "Não se repete"
+ },
+ "repeatDaily": {
+  "message": "Todos os dias"
+ },
+ "repeatWeekly": {
+  "message": "Toda semana"
+ },
+ "repeatMonthly": {
+  "message": "Todo mês"
  },
  "snoozeTomorrow": {
   "message": "Amanhã, 09:00"

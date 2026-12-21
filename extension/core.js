@@ -300,11 +300,50 @@ export async function undoGroups(saved, trash, reopen, checkpoint = async()=>{})
 // Reminders still ahead in a group: the group's own (tabId undefined) and each saved tab's.
 export function dueReminders({fields = {}, tabs = []} = {}, now = Date.now()) {
   const due = [];
-  for (const [tabId, value] of [[undefined, fields.snooze_until], ...tabs.filter(tab => tab.id).map(tab => [tab.id, tab.snooze_until])]) {
-    const when = Date.parse(value);
-    if (Number.isFinite(when) && when > now) due.push({tabId, when});
+  for (const {tabId, when, repeat} of reminders({fields, tabs})) {
+    const next = when > now ? when : nextReminder(when, repeat, now);
+    if (next) due.push({tabId, when: next});
   }
   return due;
+}
+
+export function reminders({fields = {}, tabs = []}) {
+  return [[undefined, fields], ...tabs.filter(tab => tab.id).map(tab => [tab.id, tab])]
+    .map(([tabId, item]) => ({tabId, when: Date.parse(item.snooze_until), repeat: item.snooze_repeat}))
+    .filter(({when}) => Number.isFinite(when));
+}
+
+// A monthly reminder set on the 29th-31st stores that day; a short month would otherwise move it for good.
+export function reminderRepeat(choice, when) {
+  const day = new Date(when).getDate();
+  return choice === 'monthly' && day > 28 ? 'monthly-' + day : choice || null;
+}
+
+// The first round after now at the same local time. Null when the reminder does not repeat.
+export function nextReminder(when, repeat, now = Date.now()) {
+  const [unit, day] = String(repeat || '').split('-');
+  if (!Number.isFinite(when) || !['daily', 'weekly', 'monthly'].includes(unit)) return null;
+  const start = new Date(when);
+  // Start close to now; a reminder missed for years needs no round-by-round walk.
+  const days = unit === 'daily' ? 1 : 7;
+  let round = unit === 'monthly'
+    ? Math.max(1, (new Date(now).getFullYear() - start.getFullYear()) * 12 + new Date(now).getMonth() - start.getMonth())
+    : Math.max(1, Math.floor((now - when) / 86400000 / days));
+  for (;; round++) {
+    const next = new Date(start);
+    if (unit === 'monthly') {
+      next.setDate(1);
+      next.setMonth(next.getMonth() + round);
+      next.setDate(Math.min(Number(day) || start.getDate(), new Date(next.getFullYear(), next.getMonth() + 1, 0).getDate()));
+    } else next.setDate(next.getDate() + round * days);
+    if (next.getTime() > now) return next.getTime();
+  }
+}
+
+// The value a datetime-local field takes: local time without a zone.
+export function localDateTime(when) {
+  const date = new Date(when);
+  return new Date(when - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 }
 
 export function reminderTime(choice, current = new Date()) {

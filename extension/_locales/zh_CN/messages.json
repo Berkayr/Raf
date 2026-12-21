@@ -1570,7 +1570,7 @@
   "message": "稍后提醒"
  },
  "snoozeCustom": {
-  "message": "自定义 ISO 日期"
+  "message": "自定义日期"
  },
  "snoozeCustomDate": {
   "message": "自定义日期（如需要）"
@@ -1580,6 +1580,24 @@
  },
  "snoozeMonday": {
   "message": "周一 09:00"
+ },
+ "snoozeRemove": {
+  "message": "移除提醒"
+ },
+ "snoozeRepeat": {
+  "message": "重复"
+ },
+ "repeatNever": {
+  "message": "不重复"
+ },
+ "repeatDaily": {
+  "message": "每天"
+ },
+ "repeatWeekly": {
+  "message": "每周"
+ },
+ "repeatMonthly": {
+  "message": "每月"
  },
  "snoozeTomorrow": {
   "message": "明天 09:00"
