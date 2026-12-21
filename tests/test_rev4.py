@@ -64,6 +64,15 @@ class RevisionFourTests(unittest.TestCase):
         self.create('Other', url='https://example.org/b')
         self.assertEqual(self.raf.run({'op': 'statistics'})['tabs'], 2)
 
+    def test_statistics_follow_a_folder_renamed_by_another_process(self):
+        folder = self.raf.run({'op': 'create_folder', 'name': 'Old'})['id']
+        self.create(fields={'folder': folder})
+        self.assertEqual(self.raf.run({'op': 'statistics'})['folders'], [('Old', 1)])
+        signature, result, _ = self.raf._statistics_cache
+        Raf(self.raf.config_path).run({'op': 'edit_folder', 'id': folder, 'name': 'Renamed'})
+        self.raf._statistics_cache = (signature, result, float('-inf'))
+        self.assertEqual(self.raf.run({'op': 'statistics'})['folders'], [('Renamed', 1)])
+
     def test_locked_target_ai_note_and_cleanup_rule(self):
         source = self.create('Kaynak', url='https://youtube.com/')
         target = self.create('Hedef', {'ai_locked': True}, 'https://youtube.com/watch?v=abc')

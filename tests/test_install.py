@@ -227,6 +227,18 @@ class LinuxInstallerTests(unittest.TestCase):
         self.assertFalse(old_manifest.exists())
         self.assertFalse(old_config.exists())
 
+    def test_uninstall_removes_only_its_own_custom_manifests(self):
+        chromium, firefox = self.home / 'custom profile', self.home / 'custom hosts'
+        self.install('--browser', 'chromium', '--browser-directory', str(chromium))
+        self.install('--browser', 'firefox', '--manifest-directory', str(firefox))
+        manifests = [chromium / 'NativeMessagingHosts' / f'{HOST}.json', firefox / f'{HOST}.json']
+        other = firefox / 'unrelated_host.json'
+        other.write_text('{}', encoding='utf-8')
+        changed = json.loads(manifests[1].read_text(encoding='utf-8')) | {'path': '/another/helper'}
+        manifests[1].write_text(json.dumps(changed), encoding='utf-8')
+        subprocess.run(['bash', str(PROJECT / 'uninstall-linux.sh')], env=self.env, capture_output=True, check=True)
+        self.assertEqual([path.exists() for path in (*manifests, other)], [False, True, True])
+
     def test_uninstall_keeps_tab_data(self):
         data = self.home / 'data'
         self.install('--browser', 'firefox', '--data-root', str(data))

@@ -14,6 +14,25 @@ for dir in "$HOME/.config/BraveSoftware/Brave-Browser/NativeMessagingHosts" \
     if [[ -f "$file" ]]; then rm -f -- "$file"; echo "Removed: $file"; fi
   done
 done
+# Custom manifest directories: remove only the files this helper's config names and still owns.
+python3 - "$HOME/.local/share/raf" <<'PY'
+import json, sys
+from pathlib import Path
+
+install = Path(sys.argv[1])
+def read(path):
+    try:
+        value = json.loads(path.read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return {}
+    return value if isinstance(value, dict) else {}
+config = read(install / 'config.json')
+for key in ('manifest_path', 'firefox_manifest_path'):
+    manifest = Path(str(config.get(key) or ''))
+    if manifest.name == 'raf_host.json' and read(manifest).get('path') == str(install / 'raf-host.sh'):
+        manifest.unlink()
+        print(f'Removed: {manifest}')
+PY
 # v1 and v2 local helper filenames; the data root is never removed.
 for file in raf-host.sh config.json signatures.json last-save.json ayar.json imzalar.json son-kayit.json; do
   rm -f -- "$HOME/.local/share/raf/$file"

@@ -38,6 +38,8 @@ bash install-linux.sh --browser firefox                                     # ad
 (Firefox) / `~/.librewolf/native-messaging-hosts/` (LibreWolf). Options: `--python PATH`,
 `--browser-directory DIR` (a non-default browser profile root) and `--manifest-directory DIR` (put the
 manifest exactly here). To remove the registrations (tab data is kept): `bash uninstall-linux.sh`.
+For custom directories it removes the last one used for each browser family; delete `raf_host.json`
+yourself from any earlier ones.
 
 On macOS the same script writes the manifest under `~/Library/Application Support/<browser>/NativeMessagingHosts/`
 (macOS support is untested; reports are welcome).

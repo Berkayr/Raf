@@ -1411,7 +1411,7 @@ class Raf:
         if self._statistics_cache and time.monotonic() - self._statistics_cache[2] < 1:
             return self._statistics_cache[1]
         files = self.files()
-        signature = tuple((p.name, p.stat().st_mtime_ns, p.stat().st_size) for p in files)
+        signature = tuple((p.name, p.stat().st_mtime_ns, p.stat().st_size) for p in [*files, *self.folder_files()])
         if self._statistics_cache and self._statistics_cache[0] == signature:
             return self._statistics_cache[1]
         groups = [self.summary(p) for p in files if self.summary(p)['tab_count']]
