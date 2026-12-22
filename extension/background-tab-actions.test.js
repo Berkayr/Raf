@@ -111,7 +111,7 @@ async function browser(t, tabs, {consent = true, settings = {}, preferences = {}
     const listed = await send('cleanup-list');
     return send('cleanup-preview', {listId: listed.result.listId, tabIds: ids});
   };
-  return {open, calls, created, removed, grouped, moved, groupUpdates, sessionData, local: chrome.storage.local, data, newWindows,
+  return {open, calls, responses, created, removed, grouped, moved, groupUpdates, sessionData, local: chrome.storage.local, data, newWindows,
     sender, send, cleanupPreview, restart, chrome, beforeJournal: fn => { beforeJournal = fn; },
     undo: () => undo, failCreate: index => { failAt = index; }, beforeCreate: fn => { beforeCreate = fn; },
     failClose: fn => { failClose = fn; }, cancelClose: fn => { cancelClose = fn; }};
@@ -716,4 +716,52 @@ test('AI safe close supports agent data tabs and keeps a live library window for
   assert.deepEqual(mock.removed,[1]);
   assert.deepEqual(result.close.map(({tab}) => tab.id),[3]);
   assert.deepEqual(mock.created,[]);
+});
+
+test('the address bar finds open tabs, every group and saved tabs, and goes to the open copy', async t => {
+  const mock = await browser(t, [tab(1, 'https://docs.test/kitchen', {title: 'Kitchen <plan>'}),
+    tab(2, 'chrome-extension://raf/library.html', {title: 'Kitchen library'}), tab(3, 'https://other.test/')]);
+  // The 101st group was never suggested while only the first page of groups was read.
+  const groups = Array.from({length: 101}, (_, index) => ({id: `g${index}`, name: `Group ${index}`, tab_count: 1}));
+  groups.push({id: 'k', name: 'Kitchen & co', tab_count: 2}, {id: 'empty', name: 'Kitchen empty', tab_count: 0});
+  mock.responses.list = ({offset = 0}) => ({groups: groups.slice(offset, offset + 100),
+    next_offset: offset + 100 < groups.length ? offset + 100 : null});
+  const rows = [{id: 'r1', group: 'k', group_name: 'Kitchen & co', title: 'Kitchen scale', url: 'https://shop.test/scale'},
+    {id: 'r2', group: 'k', group_name: 'Kitchen & co', title: 'Same page', url: 'https://docs.test/kitchen'},
+    {id: 'r3', group: 'k', group_name: 'Kitchen & co', title: 'Unrelated', url: 'https://x.test/'}];
+  mock.responses.time_list = () => ({rows, next_page: null});
+  const suggest = text => new Promise(resolve => mock.chrome.omnibox.onInputChanged.listener(text, resolve));
+  assert.deepEqual(await suggest('kitchen'), [
+    {content: 'https://docs.test/kitchen', description: 'Open tab: Kitchen &lt;plan&gt; · docs.test'},
+    {content: 'k', description: 'Group: Kitchen &amp; co'},
+    {content: 'https://shop.test/scale', description: 'Saved tab: Kitchen scale · Kitchen &amp; co'}]);
+  assert.deepEqual((await suggest('group 100')).map(item => item.content), ['g100']);
+
+  const focused = [];
+  mock.chrome.windows.update = async (id, options) => focused.push({window: id, ...options});
+  mock.chrome.tabs.update = async (id, options) => focused.push({tab: id, ...options});
+  const enter = async text => {
+    const before = mock.calls.length;
+    await mock.chrome.omnibox.onInputEntered.listener(text);
+    return mock.calls.slice(before).filter(call => typeof call === 'object');
+  };
+  assert.deepEqual(await enter('https://docs.test/kitchen'), []);
+  assert.deepEqual(focused, [{window: 1, focused: true}, {tab: 1, active: true}]);
+  assert.deepEqual(await enter('https://shop.test/scale'), [{url: 'https://shop.test/scale'}]);
+  // An address typed by hand that Raf has not saved only searches the library.
+  assert.deepEqual(await enter('https://unknown.test/'),
+    [{url: 'chrome-extension://raf/library.html?q=https%3A%2F%2Funknown.test%2F'}]);
+  assert.deepEqual(await enter('javascript:alert(1)'),
+    [{url: 'chrome-extension://raf/library.html?q=javascript%3Aalert(1)'}]);
+});
+
+test('the address bar shows no open tabs before consent and drops an outdated answer', async t => {
+  const mock = await browser(t, [tab(1, 'https://a.test/kitchen', {title: 'Kitchen'})], {consent: false});
+  mock.responses.list = () => ({groups: [{id: 'k', name: 'Kitchen', tab_count: 1}], next_offset: null});
+  mock.responses.time_list = () => ({rows: [], next_page: null});
+  const answers = [];
+  const first = mock.chrome.omnibox.onInputChanged.listener('kitc', items => answers.push(['first', items]));
+  await mock.chrome.omnibox.onInputChanged.listener('kitchen', items => answers.push(['second', items]));
+  await first;
+  assert.deepEqual(answers, [['second', [{content: 'k', description: 'Group: Kitchen'}]]]);
 });

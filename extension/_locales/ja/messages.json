@@ -1299,8 +1299,24 @@
    }
   }
  },
+ "paletteOpenTab": {
+  "message": "開いているタブ: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "paletteSavedTab": {
+  "message": "保存済みのタブ: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
  "paletteSearch": {
-  "message": "コマンドやグループを検索"
+  "message": "コマンド、グループ、タブを検索"
  },
  "partNumber": {
   "message": "パート番号"

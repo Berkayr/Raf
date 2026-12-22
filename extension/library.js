@@ -12,7 +12,7 @@ import {DEFAULT_ALLOWLIST} from './cleanup.js';
 import {aiModeChange,parseSiteList,appendDonation,settingsTabs,showDialog,saveAutoCloseSetting} from './settings-dialog.js';
 import {autoCloseSetting} from './auto-close-journal.js';
 import {agentBridgeSetting} from './agent-bridge.js';
-import {helperTimeMatches,searchedTabs,searchHelperFolders,searchMatcher} from './search-matching.js';
+import {findSavedTabs,helperTimeMatches,searchedTabs,searchHelperFolders,searchMatcher,tabSearchValues} from './search-matching.js';
 import {syncMirror,mirrorHandle,backupHandle} from './folder-mirror.js';
 import {runFolderBackup,configureFolderBackup,disableFolderBackup,backupStale,exportDocument,STATE_KEY as BACKUP_KEY} from './folder-backup.js';
 import {groupExportFormats,prepareImport} from './import-export.js';
@@ -3274,8 +3274,30 @@ function paletteCommands(){
   }
   return actions;
 }
+const siteName=address=>{try{return new URL(address).hostname||address;}catch{return address;}};
+// Opens a saved tab as a click in the library would, including its group's usual open mode.
+function openFoundTab(row,event){
+  const group=state.groups.find(item=>item.id===row.group);
+  if(!group)throw Error(t('errSavedGroupMissing'));
+  return open(group,row,event);
+}
+async function paletteTabs(query){
+  const matches=searchMatcher(query,{});
+  const [windows,saved]=await Promise.all([
+    message('list-open-tabs').catch(error=>{report(error);return null;}),
+    findSavedTabs(ask,query,20).catch(error=>{report(error);return [];})]);
+  const own=chrome.runtime.getURL('');
+  const open=(windows??[]).flatMap(({tabs})=>tabs)
+    .filter(tab=>!tab.url.startsWith(own)&&matches(tabSearchValues(tab)));
+  const openUrls=new Set(open.map(tab=>tab.url));
+  return [...open.slice(0,10).map(tab=>[`${t('paletteOpenTab',tab.title||tab.url)} · ${siteName(tab.url)}`,
+    guarded(()=>message('focus-open-tab',{tabId:tab.id}))]),
+  ...saved.filter(row=>!openUrls.has(row.url)).slice(0,10).map(row=>
+    [`${t('paletteSavedTab',row.title||row.url)} · ${row.group_name}`,
+      guarded(event=>openFoundTab(row,event))])];
+}
 const openPalette=commandPalette({dialog:$('palette'),query:$('paletteQuery'),results:$('paletteResults'),
-  empty:$('paletteEmpty'),close:$('closePalette'),launcher:$('commandsMenu'),commands:paletteCommands,
+  empty:$('paletteEmpty'),close:$('closePalette'),launcher:$('commandsMenu'),commands:paletteCommands,findTabs:paletteTabs,
   button,closeMenu:()=>closeMenus(true),locale:LOCALE});
 document.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){

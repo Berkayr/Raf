@@ -1299,8 +1299,24 @@
    }
   }
  },
+ "paletteOpenTab": {
+  "message": "Otwarta karta: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "paletteSavedTab": {
+  "message": "Zapisana karta: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
  "paletteSearch": {
-  "message": "Szukaj poleceń lub grup"
+  "message": "Szukaj poleceń, grup lub kart"
  },
  "partNumber": {
   "message": "Numer części"

@@ -1299,8 +1299,24 @@
    }
   }
  },
+ "paletteOpenTab": {
+  "message": "Open tabblad: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "paletteSavedTab": {
+  "message": "Opgeslagen tabblad: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
  "paletteSearch": {
-  "message": "Zoek opdrachten of groepen"
+  "message": "Opdrachten, groepen of tabbladen zoeken"
  },
  "partNumber": {
   "message": "Deelnummer"

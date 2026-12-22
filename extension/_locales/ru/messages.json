@@ -1299,8 +1299,24 @@
    }
   }
  },
+ "paletteOpenTab": {
+  "message": "Открытая вкладка: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "paletteSavedTab": {
+  "message": "Сохранённая вкладка: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
  "paletteSearch": {
-  "message": "Поиск команд или групп"
+  "message": "Поиск команд, групп или вкладок"
  },
  "partNumber": {
   "message": "Номер части"

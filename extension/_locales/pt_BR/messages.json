@@ -1299,8 +1299,24 @@
    }
   }
  },
+ "paletteOpenTab": {
+  "message": "Aba aberta: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "paletteSavedTab": {
+  "message": "Aba salva: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
  "paletteSearch": {
-  "message": "Buscar comandos ou grupos"
+  "message": "Pesquisar comandos, grupos ou abas"
  },
  "partNumber": {
   "message": "Número da parte"
