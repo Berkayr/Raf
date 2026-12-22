@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {eligible, tabGroupMeta, restoreGroups} from './core.js';
 
 const event = () => ({listeners: [], addListener(fn) { this.listeners.push(fn); }});
@@ -172,6 +173,32 @@ test('undo worker checkpoints partial progress, serializes clicks and clears the
   } finally {
     browser.runtime.connectNative=originalConnect;
     browser.tabs.create=originalCreate;
+    delete globalThis.browser;
+  }
+});
+
+test('Firefox address bar suggestions show names as typed', async () => {
+  const originalConnect=browser.runtime.connectNative;
+  browser.runtime.connectNative=()=>{
+    const port={onMessage:event(),onDisconnect:event(),disconnect(){}};
+    port.postMessage=request=>queueMicrotask(()=>{
+      const result=request.op==='list'?{groups:[{id:'g',name:'Q&A <docs>',tab_count:1}],next_offset:null}
+        :request.op==='time_list'?{rows:[],next_page:null}:{};
+      for(const listener of port.onMessage.listeners)listener({ok:true,result,_raf_id:request._raf_id});
+    });
+    return port;
+  };
+  const fetch=globalThis.fetch;
+  const english=readFileSync(new URL('./_locales/en/messages.json',import.meta.url),'utf8');
+  globalThis.fetch=async()=>new Response(english);
+  globalThis.browser=browser;
+  try{
+    await import('./background.js?omnibox');
+    const changed=browser.omnibox.onInputChanged.listeners.at(-1);
+    assert.deepEqual(await new Promise(resolve=>changed('q&a',resolve)),[{content:'g',description:'Group: Q&A <docs>'}]);
+  } finally {
+    browser.runtime.connectNative=originalConnect;
+    globalThis.fetch=fetch;
     delete globalThis.browser;
   }
 });

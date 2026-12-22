@@ -1277,8 +1277,24 @@
    }
   }
  },
+ "paletteOpenTab": {
+  "message": "Thẻ đang mở: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "paletteSavedTab": {
+  "message": "Thẻ đã lưu: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
  "paletteSearch": {
-  "message": "Tìm lệnh hoặc nhóm"
+  "message": "Tìm lệnh, nhóm hoặc thẻ"
  },
  "partNumber": {
   "message": "Số phần"

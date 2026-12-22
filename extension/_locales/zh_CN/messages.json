@@ -1277,8 +1277,24 @@
    }
   }
  },
+ "paletteOpenTab": {
+  "message": "打开的标签页：$P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "paletteSavedTab": {
+  "message": "已保存的标签页：$P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
  "paletteSearch": {
-  "message": "搜索命令或分组"
+  "message": "搜索命令、分组或标签页"
  },
  "partNumber": {
   "message": "部分编号"

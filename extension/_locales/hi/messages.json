@@ -1277,8 +1277,24 @@
    }
   }
  },
+ "paletteOpenTab": {
+  "message": "खुला टैब: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "paletteSavedTab": {
+  "message": "सहेजा गया टैब: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
  "paletteSearch": {
-  "message": "आदेश या समूह खोजें"
+  "message": "कमांड, समूह या टैब खोजें"
  },
  "partNumber": {
   "message": "भाग संख्या"

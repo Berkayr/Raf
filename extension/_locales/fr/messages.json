@@ -1277,8 +1277,24 @@
    }
   }
  },
+ "paletteOpenTab": {
+  "message": "Onglet ouvert : $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "paletteSavedTab": {
+  "message": "Onglet enregistré : $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
  "paletteSearch": {
-  "message": "Rechercher des commandes ou des groupes"
+  "message": "Rechercher des commandes, groupes ou onglets"
  },
  "partNumber": {
   "message": "Numéro de partie"

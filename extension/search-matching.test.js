@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {helperTimeMatches,searchedTabs,searchHelperFolders,searchMatcher} from './search-matching.js';
+import {findSavedTabs,helperTimeMatches,searchedTabs,searchHelperFolders,searchMatcher} from './search-matching.js';
 
 test('a search shows only matching titles, addresses and notes, in stable order',()=>{
   const otherTabs=Array.from({length:51},(_,index)=>({title:`Tab ${index}`}));
@@ -9,6 +9,25 @@ test('a search shows only matching titles, addresses and notes, in stable order'
   const tabs=[...otherTabs,...matches,{title:'Reporting'}];
   assert.deepEqual(searchedTabs(tabs,searchMatcher('report',{whole_word:true})),matches);
   assert.equal(tabs[0],otherTabs[0]);
+});
+
+test('saved tab search keeps one newest row per address whose own text matches',async()=>{
+  const row=(id,title,url,group='g')=>({id,title,url,group,group_name:'Reading'});
+  const pages=[
+    {rows:[row('1','Other page','https://a.test/'),row('2','Kitchen recipes','https://b.test/'),
+      row('3','Kitchen again','https://b.test/'),row('4','Kitchen tool','javascript:alert(1)')],next_page:1},
+    {rows:[row('5','No','https://c.test/kitchen'),row('6','Kitchen file','file:///tmp/kitchen.html')],next_page:2},
+    {rows:[row('7','Kitchen later','https://d.test/')],next_page:3},
+    {rows:[row('8','Kitchen never read','https://e.test/')],next_page:null}];
+  const requests=[];
+  const ask=async request=>{requests.push(request);return pages[request.page];};
+  const found=await findSavedTabs(ask,'kitchen',10);
+  assert.deepEqual(found.map(item=>item.id),['2','5','6','7']);
+  assert.deepEqual(requests.map(request=>request.page),[0,1,2]);
+  assert.deepEqual(requests[0],{op:'time_list',filter:{query:'kitchen'},page:0});
+  requests.length=0;
+  assert.deepEqual((await findSavedTabs(ask,'kitchen',1)).map(item=>item.id),['2']);
+  assert.equal(requests.length,1);
 });
 
 test('a group found only by its name keeps all its tabs',()=>{

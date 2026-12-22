@@ -1,3 +1,5 @@
+import {savedUrl} from './saved-url.js';
+
 export const casefold = value => String(value ?? '').replace(/[^ı]+/gu,
   part => part.toUpperCase().toLowerCase().replaceAll('ς', 'σ').replaceAll('ß', 'ss'));
 
@@ -11,6 +13,22 @@ export function searchMatcher(query, options) {
 }
 
 export const tabSearchValues = tab => [tab.title, tab.blocked_url ?? tab.url, tab.note];
+
+// The newest saved tabs whose own title, address or note matches, one per address.
+export async function findSavedTabs(ask, query, limit) {
+  const matches = searchMatcher(query, {});
+  const found = new Map();
+  // A matching group name returns every tab of the group, so a few pages may hold no match.
+  for (let page = 0; page != null && page < 3 && found.size < limit;) {
+    const {rows, next_page} = await ask({op: 'time_list', filter: {query}, page});
+    for (const row of rows) {
+      if (found.size < limit && !found.has(row.url) && savedUrl(row.url, true) && matches(tabSearchValues(row)))
+        found.set(row.url, row);
+    }
+    page = next_page;
+  }
+  return [...found.values()];
+}
 
 // A search shows only the matching tabs. A group found by its name or folder keeps all its tabs.
 export function searchedTabs(tabs, matches) {

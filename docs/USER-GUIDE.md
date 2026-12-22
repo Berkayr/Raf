@@ -53,7 +53,7 @@ Right-click a page, link, or the Raf toolbar action to see the available Raf act
 
 ### Library and address bar
 
-In the library, click **Save open tabs** to save tabs. To search from the address bar, type `raf`, then Space or Tab, and enter a name or search term. Choose a suggestion to open the matching group in the library. A 26-character group ID can also be entered to jump directly to it.
+In the library, click **Save open tabs** to save tabs. To search from the address bar, type `raf`, then Space or Tab, and enter a name or search term. Raf suggests up to three open tabs, three groups and three saved tabs whose title or address matches. Choose an open tab to switch to it, a group to show it in the library, or a saved tab to open it in a new tab; the saved copy stays in its group. Press Enter on your own text to search the library. A 26-character group ID can also be entered to jump directly to it. Open tabs appear only after you have given Raf access to your tabs.
 
 ### YouTube playback position
 
@@ -115,7 +115,7 @@ Choose **Import** from the library menu, select a file or paste the export, and 
 
 Session Buddy sessions and collections become Raf groups. Tabs from multiple windows stay in source order in the same group. Each Tab Session Manager session becomes a group named after the session, with its windows and tabs in source order, pinned tabs marked pinned, and browser tab groups kept as each tab's group name and color; tab history, favicons, window size and position, and session tags are not imported, and the preview says so. Each Toby list becomes a group, with custom card titles taking precedence when present. Both browser storage and the local helper support these imports.
 
-Press **Ctrl+K** or **Cmd+K** to open **Commands** and search commands or groups. Press **/** outside a text field to focus the search box.
+Press **Ctrl+K** or **Cmd+K** to open **Commands** and search commands, groups or tabs. After you type two or more characters, open tabs (**Open tab:**) and saved tabs (**Saved tab:**) whose title, address or note matches appear below the commands. Choose an open tab to switch to it, or a saved tab to open it as if you had clicked it in the library. A saved tab that is already open is listed once, as an open tab. Use **↓** and **↑** to move through the results. Press **/** outside a text field to focus the search box.
 
 ### Export a group
 

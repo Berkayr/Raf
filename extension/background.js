@@ -1,12 +1,13 @@
 import {HOST, STATUS_NOTIFICATION_ID, helperErrorMessage, reminderNotificationId, handleNotificationButton, handleNotificationClick, saveWindows, eligible, cleanUrl, ensureLibrary, undoGroups, youtubePlaybackSeconds, tabGroupMeta, buildLiveTabs, prepareSavedGroups, tabsToDiscard, automaticGroupLabel} from './core.js';
 import {initI18n, t, tp, bcp47, LOCALES} from './i18n.js';
-import {api as chrome, supports, hasSidePanel, openSidePanel} from './platform.js';
+import {api as chrome, isFirefox, supports, hasSidePanel, openSidePanel} from './platform.js';
 import {createLocalStore, localOperations, localWrites} from './local-store.js';
 import {idbAdapter} from './local-store-idb.js';
 import {exportHelper, importHelper, readHelperGroup, readHelperGroups, readHelperRecord} from './helper-transfer.js';
 import {listedGroups, startupWithGroups} from './group-pages.js';
 import {storagePolicy, trustedSender, validLocale} from './storage-policy.js';
 import {savedUrl} from './saved-url.js';
+import {findSavedTabs, searchMatcher} from './search-matching.js';
 import {migrateOpeningSettings,migrateOpenTabsWarningThreshold} from './settings-migration.js';
 import {focusBrowserTab} from './tab-opening.js';
 import {agentTabs,saveOrCloseAgentTabs} from './open-tabs.js';
@@ -932,14 +933,52 @@ chrome.alarms.onAlarm.addListener(async alarm => {
   }
 });
 const xmlEntities={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'};
+// Firefox shows suggestion text as typed; Chromium reads it as XML.
+const suggestionText=text=>isFirefox ? text : text.replace(/[&<>"']/g,c=>xmlEntities[c]);
+const siteName=address=>{try{return new URL(address).hostname||address;}catch{return address;}};
+async function openTabsMatching(matches){
+  if(!(await policy.read()).permitted)return [];
+  const own=chrome.runtime.getURL('');
+  return (await normalWindows('normal')).flatMap(window=>window.tabs)
+    .filter(tab=>tab.url&&!tab.url.startsWith(own)&&matches([tab.title,tab.url]));
+}
+let omniboxSearch=0;
 chrome.omnibox.onInputChanged.addListener(async (text, suggest) => {
+  const current=++omniboxSearch;
+  const query=text.trim();
+  if(!query)return;
   try {
-    const result = await call({op: 'list', size: 100});
-    suggest(result.groups.filter(g => g.name.toLocaleLowerCase(bcp47()).includes(text.toLocaleLowerCase(bcp47())))
-      .slice(0, 5).map(g => ({content: g.id, description: g.name.replace(/[&<>"']/g,c=>xmlEntities[c])})));
+    await i18nReady;
+    const matches=searchMatcher(query,{});
+    const groups=[];
+    for await (const group of listedGroups(call)){
+      if(current!==omniboxSearch)return;
+      if(group.tab_count&&matches([group.name]))groups.push(group);
+    }
+    const [open,saved]=await Promise.all([openTabsMatching(matches).catch(()=>[]),
+      query.length>1 ? findSavedTabs(call,query,6).catch(()=>[]) : []]);
+    if(current!==omniboxSearch)return;
+    const openUrls=new Set(open.map(tab=>tab.url));
+    // The address is what the browser fills in while the user moves through the list.
+    suggest([
+      ...open.slice(0,3).map(tab=>({content:tab.url,
+        description:suggestionText(`${t('paletteOpenTab',tab.title||tab.url)} · ${siteName(tab.url)}`)})),
+      ...groups.slice(0,3).map(group=>({content:group.id,description:suggestionText(t('paletteGroup',group.name))})),
+      ...saved.filter(row=>!openUrls.has(row.url)).slice(0,3).map(row=>({content:row.url,
+        description:suggestionText(`${t('paletteSavedTab',row.title||row.url)} · ${row.group_name}`)}))]);
   } catch {}
 });
 chrome.omnibox.onInputEntered.addListener(async text => {
-  if (/^[0-9A-HJKMNP-TV-Z]{26}$/.test(text)) chrome.tabs.create({url: chrome.runtime.getURL('library.html') + '#'+ text});
-  else chrome.tabs.create({url: chrome.runtime.getURL('library.html') + '?q=' + encodeURIComponent(text)});
+  if (/^[0-9A-HJKMNP-TV-Z]{26}$/.test(text)) {
+    chrome.tabs.create({url: chrome.runtime.getURL('library.html') + '#'+ text});
+    return;
+  }
+  if (savedUrl(text, true)) {
+    // An address from a suggestion: go to the tab where it is open, else open the saved copy.
+    const [tab] = await openTabsMatching(values => values[1] === text).catch(() => []);
+    if (tab) return focusBrowserTab(chrome, tab);
+    const saved = await findSavedTabs(call, text, 50).catch(() => []);
+    if (saved.some(row => row.url === text)) return chrome.tabs.create({url: text});
+  }
+  chrome.tabs.create({url: chrome.runtime.getURL('library.html') + '?q=' + encodeURIComponent(text)});
 });

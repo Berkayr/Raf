@@ -27,7 +27,9 @@ function setup(t) {
     }
   });
   const results = {
+    children: [],
     replaceChildren(...children) { this.children = children; },
+    append(...children) { this.children.push(...children); },
     get firstElementChild() { return this.children[0]; }
   };
   const empty = {hidden: true};
@@ -40,10 +42,12 @@ function setup(t) {
   const shown = [];
   const commands = () => ['Open tabs', 'Group: Recipe · Cooking', 'Group: Recipe · Reference']
     .map(label => [label, () => shown.push({label, dialogOpen: dialog.open})]);
+  const searches = [];
+  const findTabs = query => new Promise(resolve => searches.push({query, resolve}));
   const open = commandPalette({
-    dialog, query, results, empty, close, launcher, commands, button, closeMenu: () => more.focus()
+    dialog, query, results, empty, close, launcher, commands, findTabs, button, closeMenu: () => more.focus()
   });
-  return {document, dialog, more, launcher, close, query, results, shown, empty, open};
+  return {document, dialog, more, launcher, close, query, results, shown, empty, open, searches};
 }
 
 test('the More menu opens Commands and Enter runs the matching group after closing the dialog', t => {
@@ -65,11 +69,17 @@ test('the More menu opens Commands and Enter runs the matching group after closi
   assert.equal(document.activeElement, more);
 });
 
-test('an empty command search reports no results and reopening clears the previous search', t => {
-  const {dialog, close, query, results, shown, empty, open} = setup(t);
+test('an empty command search reports no results and reopening clears the previous search', async t => {
+  t.mock.timers.enable({apis: ['setTimeout']});
+  const {dialog, close, query, results, shown, empty, open, searches} = setup(t);
   open();
   query.value = 'missing';
   query.dispatchEvent(new Event('input'));
+  // "Nothing matches" waits until the tab search has answered too.
+  assert.equal(empty.hidden, true);
+  t.mock.timers.tick(150);
+  searches[0].resolve([]);
+  await new Promise(setImmediate);
   assert.equal(empty.hidden, false);
   assert.deepEqual(results.children, []);
   query.dispatchEvent(Object.assign(new Event('keydown'), {key: 'Enter'}));
@@ -81,4 +91,61 @@ test('an empty command search reports no results and reopening clears the previo
   assert.equal(query.value, '');
   assert.equal(empty.hidden, true);
   assert.equal(results.firstElementChild.label, 'Open tabs');
+});
+
+test('tabs found while typing join below the commands and an older answer is ignored', async t => {
+  t.mock.timers.enable({apis: ['setTimeout']});
+  const {document, dialog, query, results, shown, empty, open, searches} = setup(t);
+  open();
+  query.value = 're';
+  query.dispatchEvent(new Event('input'));
+  t.mock.timers.tick(100);
+  query.value = 'recipe';
+  query.dispatchEvent(new Event('input'));
+  t.mock.timers.tick(150);
+  assert.deepEqual(searches.map(item => item.query), ['recipe']);
+  query.value = 'recipe ';
+  query.dispatchEvent(new Event('input'));
+  t.mock.timers.tick(150);
+  const found = label => [label, () => shown.push({label, dialogOpen: dialog.open})];
+  searches[0].resolve([found('Open tab: Stale')]);
+  searches[1].resolve([found('Open tab: Recipe blog · food.test'), found('Saved tab: Soup · Cooking')]);
+  await new Promise(setImmediate);
+  assert.deepEqual(results.children.map(item => item.label), ['Group: Recipe · Cooking', 'Group: Recipe · Reference',
+    'Open tab: Recipe blog · food.test', 'Saved tab: Soup · Cooking']);
+  assert.equal(empty.hidden, true);
+
+  // Arrow keys move through the list and wrap around to the search box.
+  const key = name => {
+    const event = Object.assign(new Event('keydown', {cancelable: true}), {key: name});
+    dialog.dispatchEvent(event);
+    return event.defaultPrevented;
+  };
+  query.focus();
+  assert.equal(key('ArrowUp'), true);
+  assert.equal(document.activeElement.label, 'Saved tab: Soup · Cooking');
+  key('ArrowDown');
+  assert.equal(document.activeElement, query);
+  key('ArrowDown');
+  key('ArrowDown');
+  assert.equal(document.activeElement.label, 'Group: Recipe · Reference');
+  document.activeElement.click();
+  assert.deepEqual(shown, [{label: 'Group: Recipe · Reference', dialogOpen: false}]);
+});
+
+test('one typed letter searches commands only, and a closed dialog drops a late answer', async t => {
+  t.mock.timers.enable({apis: ['setTimeout']});
+  const {dialog, query, results, open, searches} = setup(t);
+  open();
+  query.value = 'r';
+  query.dispatchEvent(new Event('input'));
+  t.mock.timers.tick(150);
+  assert.equal(searches.length, 0);
+  query.value = 'ref';
+  query.dispatchEvent(new Event('input'));
+  t.mock.timers.tick(150);
+  dialog.close();
+  searches[0].resolve([['Open tab: Late', () => {}]]);
+  await new Promise(setImmediate);
+  assert.deepEqual(results.children.map(item => item.label), ['Group: Recipe · Reference']);
 });

@@ -21,7 +21,8 @@ function backgroundApi(handleNative = () => undefined){
         posts.push(request);
         const result=handleNative(request) ?? {status:{host:'helper'},read_settings:{autosave_minutes:15,open_target:'incognito'},
           create:{id:'saved',summary:'verified',tab_count:1},save_snapshot:{saved:true},
-          list:{groups:[{id:'g',name:`Q&A <"docs">'new'`}]}}[request.op];
+          list:{groups:[{id:'g',name:`Q&A <"docs">'new'`,tab_count:1}],next_offset:null},
+          time_list:{rows:[],next_page:null}}[request.op];
         queueMicrotask(()=>port.onMessage.listener({ok:true,result,_raf_id:request._raf_id}));
       };
       return port;
@@ -176,7 +177,7 @@ test('dispatcher blocks tab reads before consent, protects sender, and tracks on
     assert.equal((await send({type:'native',payload:{op:'read_settings'}})).result.open_target,'new');
     let suggestions;
     await mock.api.omnibox.onInputChanged.listener('q&a',items=>{suggestions=items;});
-    assert.deepEqual(suggestions,[{content:'g',description:'Q&amp;A &lt;&quot;docs&quot;&gt;&apos;new&apos;'}]);
+    assert.deepEqual(suggestions,[{content:'g',description:'Group: Q&amp;A &lt;&quot;docs&quot;&gt;&apos;new&apos;'}]);
 
     mock.setWindowOpen(true);
     await send({type:'set-consent',snapshots:true});
