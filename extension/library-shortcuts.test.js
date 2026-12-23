@@ -64,6 +64,8 @@ test('library shortcuts move DOM focus, toggle the heading and use the open butt
   assert.equal(first.title['aria-expanded'], 'false');
   press('Enter');
   assert.equal(first.title['aria-expanded'], 'true');
+  press('Enter', {repeat: true});
+  assert.equal(first.title['aria-expanded'], 'true');
   press('o');
   press('o', {repeat: true});
   assert.equal(opens, 1);

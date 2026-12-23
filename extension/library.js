@@ -840,6 +840,8 @@ async function openItems(items, event = {}, single = false, card = null) {
     },receipt));
   } catch(error) {
     restoreCard();
+    // Some tabs may already have opened and left the saved group.
+    await refresh().catch(()=>{});
     throw error;
   } finally {
     if(showProgress)$('alert').textContent='';
@@ -1341,6 +1343,15 @@ function syncOpenTabsView(){
   return active;
 }
 
+// The groups of the current list in the order they are shown.
+function displayedGroups(){
+  const list=sortGroups(state.groups.filter(visible),$('sort').value);
+  if(state.view==='topics')list.sort((a,b)=>String(a.topic).localeCompare(String(b.topic),LOCALE)||
+    Number(a.part?.order||0)-Number(b.part?.order||0));
+  if(state.view==='cleanup')list.sort((a,b)=>a.name.localeCompare(b.name,LOCALE));
+  return list;
+}
+
 function render(incremental = false, changed = new Set(), revealGroupId = null) {
   renderGeneration++;
   syncSearchLimit();
@@ -1418,13 +1429,8 @@ function render(incremental = false, changed = new Set(), revealGroupId = null) 
     renderTime(root).catch(report);
     return;
   }
-  let list=state.groups.filter(visible);
+  const list=displayedGroups();
   $('exportHtml').disabled=!list.length;
-  const sort=$('sort').value;
-  list=sortGroups(list,sort);
-  if(state.view==='topics')list.sort((a,b)=>String(a.topic).localeCompare(String(b.topic),LOCALE)||
-    Number(a.part?.order||0)-Number(b.part?.order||0));
-  if(state.view==='cleanup')list.sort((a,b)=>a.name.localeCompare(b.name,LOCALE));
   if(revealGroupId)visibleLimit=Math.max(visibleLimit,list.findIndex(group=>group.id===revealGroupId)+1);
   $('count').textContent = state.view === 'all' ? '' : tp('nGroups',list.length);
   if(!list.length){
@@ -1920,7 +1926,9 @@ async function renderTrash(root) {
       row.append(list);entries.append(row);
     }
     if(result.next_page!=null)entries.append(button(t('more'),event=>{
-      event.currentTarget.remove();load(result.next_page).catch(report);}));
+      // Kept until the next page arrives, so a failed read can be retried.
+      const more=event.currentTarget;more.disabled=true;
+      load(result.next_page).then(()=>more.remove(),error=>{more.disabled=false;report(error);});}));
   };
   let searchTimer;search.addEventListener('input',()=>{clearTimeout(searchTimer);
     searchTimer=setTimeout(()=>load().catch(report),250);});
@@ -3015,7 +3023,7 @@ $('selectInvert').addEventListener('click',()=>{
   render();
 });
 for(const [id,above] of [['selectAbove',true],['selectBelow',false]]) $(id).addEventListener('click',()=>{
-  const list=state.groups.filter(visible);const anchor=list.findIndex(g=>state.selected.has(g.id));
+  const list=displayedGroups();const anchor=list.findIndex(g=>state.selected.has(g.id));
   if(anchor<0)return;
   list.forEach((g,i)=>{if(above?i<anchor:i>anchor)state.selected.add(g.id);});render();
 });

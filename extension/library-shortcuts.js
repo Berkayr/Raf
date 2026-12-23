@@ -38,7 +38,7 @@ export function libraryShortcut(event, root, search) {
     }
   } else if ((key === 'Enter' || key === ' ') && active.matches('h2[tabindex]') && root.contains(active)) {
     event.preventDefault();
-    active.click();
+    if (!event.repeat) active.click();
   } else if (key === 'o' && heading === active && root.contains(card)) {
     event.preventDefault();
     if (!event.repeat) card.querySelector('.group-open').click();

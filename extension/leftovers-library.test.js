@@ -139,3 +139,21 @@ test('splitting reports a rejected plan, and restored browser groups use the ver
   assert.match(section('async function refresh(', 'function searchPayload('),
     /if\(sequence!==refreshSequence\)return;\s*refreshFailed = true;/);
 });
+
+test('select above and below follow the order on screen', () => {
+  const state = {view: 'all', selected: new Set(['b']), groups: [{id: 'a', n: 3}, {id: 'b', n: 2}, {id: 'c', n: 1}]};
+  const ui = page({state, visible: () => true, render: () => {}, LOCALE: 'en',
+    sortGroups: list => [...list].sort((x, y) => x.n - y.n)});
+  const order = source.includes('function displayedGroups(') ? section('function displayedGroups(', 'function render(') : '';
+  run(order + section("for(const [id,above] of [['selectAbove'", "$('merge').addEventListener"), ui);
+  ui.handlers.get('selectAbove:click')();
+  assert.deepEqual([...state.selected].sort(), ['b', 'c']);
+});
+
+test('a failed bulk open refreshes the library, and a failed Trash page keeps its More button', () => {
+  assert.match(section('async function openItems(', 'function showOpenReceipt('),
+    /restoreCard\(\);[^}]*await refresh\(\)\.catch[\s\S]{0,20}throw error;/);
+  const trash = section('async function renderTrash(', 'function renderEmpty(');
+  assert.doesNotMatch(trash, /currentTarget\.remove\(\)/);
+  assert.match(trash, /more\.disabled=false;report\(error\)/);
+});
