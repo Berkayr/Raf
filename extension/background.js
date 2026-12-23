@@ -596,8 +596,10 @@ async function call(request) {
 
 function browserName(){
   if(isFirefox)return 'Firefox';
-  if(navigator.brave)return 'Brave';
-  const brands=(navigator.userAgentData?.brands??[]).map(({brand})=>brand);
+  // Node 20 runs the tests without a navigator.
+  const browser=globalThis.navigator;
+  if(browser?.brave)return 'Brave';
+  const brands=(browser?.userAgentData?.brands??[]).map(({brand})=>brand);
   return ['Microsoft Edge','Google Chrome','Vivaldi'].find(name=>brands.includes(name))??'Chromium';
 }
 async function notify(message, undo = false, id = STATUS_NOTIFICATION_ID) {

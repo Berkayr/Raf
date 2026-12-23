@@ -62,7 +62,7 @@ def build(target, folder=None):
 def checksums(outputs):
     lines = [f'{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}\n' for path in outputs]
     listing = outputs[0].parent / 'SHA256SUMS'
-    listing.write_text(''.join(lines), encoding='utf-8', newline='\n')
+    listing.write_bytes(''.join(lines).encode('utf-8'))
     return listing
 
 
