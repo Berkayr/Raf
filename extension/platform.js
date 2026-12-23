@@ -36,9 +36,12 @@ export async function initPanelClose(button, api, view) {
   } else {
     if (!api.sidePanel || await api.tabs.getCurrent()) return;
     // Chromium 114 has sidePanel but predates runtime.getContexts.
-    const panels = await api.runtime.getContexts?.({
-      contextTypes: ['SIDE_PANEL'], documentUrls: [view.location.href]
-    });
+    let panels;
+    try {
+      panels = await api.runtime.getContexts?.({
+        contextTypes: ['SIDE_PANEL'], documentUrls: [view.location.href]
+      });
+    } catch { /* A failed check must not stop the library from starting. */ }
     if (panels && !panels.length) return;
     close = () => view.close();
   }

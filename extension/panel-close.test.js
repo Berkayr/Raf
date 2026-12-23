@@ -79,3 +79,8 @@ test('panel close waits for the exit animation and ignores a repeated click', as
   await closing;
   assert.equal(calls, 1);
 });
+
+test('a failed side panel check does not stop the library from starting', async () => {
+  await initPanelClose({}, {sidePanel: {}, tabs: {getCurrent: async () => undefined},
+    runtime: {getContexts: async () => { throw Error('context lost'); }}}, {location: {href: 'chrome-extension://raf/library.html'}});
+});
