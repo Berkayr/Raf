@@ -6,7 +6,7 @@ export const SAFE_NEW_TAB_URL = /^(?:chrome|brave):\/\/newtab\/?$/i;
 const isBlankAddress = url => url === 'about:blank' || SAFE_NEW_TAB_URL.test(url);
 const SENSITIVE_CLOSE_URL = /login|signin|checkout|pay|auth|account|password|billing|bank|verify|otp|2fa|giris|odeme|sepet|kart|sifre|dogrula|cart|signup|register|sso|mfa|3ds/i;
 const TEN_MINUTES_MS = 10 * 60 * 1000;
-// Loaded duplicates must be idle for a full day before automatic closure.
+// A duplicate, loaded or sleeping, must be idle for a full day before automatic closure.
 const DUPLICATE_IDLE_MS = 24 * 60 * 60 * 1000;
 
 function inactiveFor(tab, now, duration) {
@@ -52,9 +52,7 @@ export function safeCloseReason(tab, tabs, groups, now, settings = {}, context =
   const copies = tabs.filter((other) => other.id !== tab.id && !other.incognito
     && other.url === url && !isPlaywrightTab(other, groups) && !isHiddenTab(other, settings));
   if (!copies.length) return isData ? 'safe: agent' : null;
-  if (tab.discarded === true) {
-    if (!sessions || !inactiveFor(tab, now, TEN_MINUTES_MS)) return null;
-  } else if (isPlaywrightGroup || !inactiveFor(tab, now, DUPLICATE_IDLE_MS)) return null;
+  if (!inactiveFor(tab, now, DUPLICATE_IDLE_MS) || (tab.discarded === true ? !sessions : isPlaywrightGroup)) return null;
 
   // A tie or missing timestamp cannot identify a unique survivor.
   const newerCopy = Number.isFinite(tab.lastAccessed) && tab.lastAccessed > 0

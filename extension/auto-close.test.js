@@ -11,8 +11,8 @@ const blank = { ...base, url: 'about:blank' };
 const agent = { ...base, groupId: group.id };
 const newer = { ...base, id: 2, lastAccessed: now };
 const old = now - 7_200_000;
-const oldCopy = { ...base, lastAccessed: old, discarded: true };
 const idleCopy = { ...base, lastAccessed: now - 25 * 60 * 60 * 1000, discarded: false };
+const oldCopy = { ...idleCopy, discarded: true };
 const idleThreshold = now - 24 * 60 * 60 * 1000;
 const dataAge = now - 600_000;
 const anchor = { ...base, id: 8, url: 'https://example.test/other' };
@@ -33,7 +33,7 @@ for (const [name, tab, copies, title, reason, settings, options] of [
     url: 'data:text/plain,ok' }, [opener], group.title, 'safe: agent'],
   ['Playwright data tab younger than ten minutes', { ...agent, openerTabId: opener.id, lastAccessed: dataAge + 1,
     url: 'data:text/plain,ok' }, [opener], group.title, null],
-  ['recent discarded data duplicate still requires ten minutes', { ...agent, discarded: true, openerTabId: opener.id,
+  ['recent discarded data duplicate stays open', { ...agent, discarded: true, openerTabId: opener.id,
     url: 'data:text/plain,ok' }, [opener, { ...newer, url: 'data:text/plain,ok' }], group.title, null],
   ['Playwright data tab whose opener has closed', { ...agent, openerTabId: 99, lastAccessed: dataAge,
     url: 'data:text/plain,ok' }, [], group.title, null],
@@ -47,11 +47,11 @@ for (const [name, tab, copies, title, reason, settings, options] of [
   ['Playwright opener in another group', { ...agent, lastAccessed: old, openerTabId: newer.id },
     [{ ...newer, url: opener.url }], group.title, null],
   ['exact older copy across windows', oldCopy, [{ ...newer, windowId: 3 }], '', 'safe: duplicate'],
-  ['discarded copy is safe at ten minutes with sessions', { ...oldCopy, lastAccessed: dataAge }, [newer], '', 'safe: duplicate'],
-  ['discarded copy stays open one millisecond before ten minutes',
-    { ...oldCopy, lastAccessed: dataAge + 1 }, [newer], '', null],
+  ['discarded copy is safe at 24 hours with sessions', { ...oldCopy, lastAccessed: idleThreshold }, [newer], '', 'safe: duplicate'],
+  ['discarded copy stays open one millisecond before 24 hours',
+    { ...oldCopy, lastAccessed: idleThreshold + 1 }, [newer], '', null],
   ['discarded copy stays open without sessions', oldCopy, [newer], '', null, {}, {sessions: false}],
-  ['non-discarded exact copy remains open after two hours', { ...oldCopy, discarded: false }, [newer], '', null],
+  ['non-discarded exact copy remains open after two hours', { ...idleCopy, lastAccessed: old }, [newer], '', null],
   ['non-discarded exact copy is safe after 25 hours', idleCopy, [newer], '', 'safe: duplicate'],
   ['non-discarded exact copy is safe at 24 hours', { ...idleCopy, lastAccessed: idleThreshold },
     [newer], '', 'safe: duplicate'],
@@ -99,7 +99,7 @@ for (const [name, tab, copies, title, reason, settings, options] of [
   ['same URL except trailing slash', { ...oldCopy, url: 'https://example.test/article' },
     [{ ...newer, url: 'https://example.test/article/' }], '', null],
   ['latest exact copy survives', { ...newer, discarded: true }, [base], '', null],
-  ['tied access times', oldCopy, [{ ...newer, lastAccessed: old }], '', null],
+  ['tied access times', oldCopy, [{ ...newer, lastAccessed: oldCopy.lastAccessed }], '', null],
   ['discarded copy with a future timestamp', { ...oldCopy, lastAccessed: now + 1 },
     [{ ...newer, lastAccessed: now + 2 }], '', null],
   ['a future timestamp cannot establish a keeper', oldCopy, [{ ...newer, lastAccessed: now + 1 }], '', null],

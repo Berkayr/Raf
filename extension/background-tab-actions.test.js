@@ -657,7 +657,7 @@ test('automatic closure queries all groups and excludes a newer Playwright copy 
 test('a discarded duplicate stays open if optional sessions permission is lost during preview', async t => {
   const url = 'https://duplicate.test/article';
   const mock = await browser(t, [
-    tab(1, url, {discarded:true,lastAccessed:Date.now()-11*60*1000}),
+    tab(1, url, {discarded:true,lastAccessed:Date.now()-25*60*60*1000}),
     tab(2, url, {lastAccessed:Date.now()}), tab(3, 'https://other.test/')
   ], {preferences:{autoCloseJunk:true}, sessions:{getRecentlyClosed:async () => []}});
   let revocations = 0;
