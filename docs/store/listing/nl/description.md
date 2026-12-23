@@ -1,4 +1,4 @@
-Sla alle open tabbladen met één klik op en vind elk ervan in enkele seconden terug. Raf maakt je browser leeg zonder iets kwijt te raken.
+Sla alle open tabs met één klik op en vind elk ervan in enkele seconden terug. Raf maakt je browser leeg zonder iets kwijt te raken.
 
 **Geen account. Geen server. Geen telemetrie.** Je tabs blijven op je apparaat. Er wordt niets gevolgd, niets verzonden.
 

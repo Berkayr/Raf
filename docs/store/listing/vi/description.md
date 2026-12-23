@@ -10,7 +10,7 @@ Lưu mọi thẻ đang mở chỉ bằng một cú nhấp và tìm lại bất k
 - **Chuyển đổi không gian làm việc:** biến cửa sổ hiện tại thành bất kỳ nhóm đã lưu nào, và hoàn tác chỉ với một lần nhấp.
 - **Không gì bị mất:** hoàn tác bất kỳ lần lưu nào, giữ các nhóm đã xóa trong Thùng rác cục bộ và tự động sao lưu vào thư mục bạn chọn.
 - **Của bạn, không phải của chúng tôi:** miễn phí và mã nguồn mở (MIT). Không quảng cáo, không đăng ký, không tốn phí.
-- **Tệp thuần nếu bạn muốn:** giữ giá của bạn dưới dạng tệp Markdown trên ổ đĩa của chính bạn và đồng bộ bằng bất kỳ công cụ nào.
+- **Tệp thuần nếu bạn muốn:** giữ kệ của bạn dưới dạng tệp Markdown trên ổ đĩa của chính bạn và đồng bộ bằng bất kỳ công cụ nào.
 
 **VÀ HƠN THẾ NỮA**
 
@@ -24,6 +24,6 @@ Lưu mọi thẻ đang mở chỉ bằng một cú nhấp và tìm lại bất k
 
 **THÔNG BÁO VỀ DỮ LIỆU DUYỆT WEB**
 
-Để hoạt động như một trình quản lý thẻ, Raf đọc địa chỉ và tiêu đề của các thẻ đang mở trong cửa sổ thông thường (không riêng tư). Khi cài đặt lần đầu, Raf xin sự đồng ý của bạn trước khi lưu bất cứ điều gì. Ảnh chụp nhanh cửa sổ tự động được tắt theo mặc định. Cửa sổ riêng tư (ẩn danh) không bao giờ được lưu hay giám sát. Mọi dữ liệu nằm trên thiết bị của bạn, trong bộ nhớ cục bộ của trình duyệt. Nếu bạn tùy chọn cài trình hỗ trợ Python cục bộ và cấp quyền, Raf sẽ ghi các tệp Markdown thuần vào một thư mục do bạn chọn. Raf không vận hành máy chủ nào và không bao giờ gửi dữ liệu duyệt web của bạn qua mạng.
+Để hoạt động như một trình quản lý thẻ, Raf đọc địa chỉ và tiêu đề của các thẻ đang mở trong cửa sổ thông thường (không riêng tư). Khi cài đặt lần đầu, Raf xin sự đồng ý của bạn trước khi lưu bất cứ điều gì. Bản chụp cửa sổ tự động được tắt theo mặc định. Cửa sổ riêng tư (ẩn danh) không bao giờ được lưu hay giám sát. Mọi dữ liệu nằm trên thiết bị của bạn, trong bộ nhớ cục bộ của trình duyệt. Nếu bạn tùy chọn cài trình hỗ trợ Python cục bộ và cấp quyền, Raf sẽ ghi các tệp Markdown thuần vào một thư mục do bạn chọn. Raf không vận hành máy chủ nào và không bao giờ gửi dữ liệu duyệt web của bạn qua mạng.
 
 Raf là trình quản lý thẻ và cửa sổ ưu tiên cục bộ cho các trình duyệt Chromium và Firefox. Raf miễn phí, theo giấy phép MIT và có đủ mọi tính năng.
