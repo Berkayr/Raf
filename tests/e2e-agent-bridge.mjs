@@ -20,7 +20,7 @@ const profile = join(root, 'profile'), extension = join(root, 'extension'), conf
 const python = process.env.PYTHON || 'python3';
 const server = createServer((request, response) => {
   response.writeHead(200, {'Content-Type':'text/html'});
-  response.end(`<!doctype html><title>Page ${request.url.split('?')[0]}</title><p>Fixture</p>`);
+  response.end(`<!doctype html><title>Page ${request.url.split('?')[0].replace(/[<>&"']/g, '')}</title><p>Fixture</p>`);
 });
 const agent = async (...args) => JSON.parse((await run(python,
   [join(project, 'host/raf.py'), '--config', config, ...args], {encoding:'utf8'})).stdout);

@@ -12,7 +12,7 @@ const extension = fileURLToPath(new URL('../extension', import.meta.url));
 const root = await mkdtemp(join(tmpdir(), 'raf-find-tabs-'));
 const server = createServer((request, response) => {
   response.writeHead(200, {'Content-Type': 'text/html'});
-  response.end(`<!doctype html><title>${request.url.slice(1)} recipe page</title><p>Fixture</p>`);
+  response.end(`<!doctype html><title>${request.url.slice(1).replace(/[<>&"']/g, '')} recipe page</title><p>Fixture</p>`);
 });
 let context;
 try {
