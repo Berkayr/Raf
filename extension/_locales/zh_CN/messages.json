@@ -635,7 +635,7 @@
   "message": "导出 HTML"
  },
  "extDescription": {
-  "message": "将打开的标签页保存到浏览器内的私人书库,随时查找并以休眠状态重新打开。无需账号,没有服务器。"
+  "message": "将打开的标签页保存到浏览器内的私人资料库,随时查找并以休眠状态重新打开。无需账号,没有服务器。"
  },
  "extName": {
   "message": "Raf"
@@ -695,7 +695,7 @@
   "message": "此次导入超过了辅助程序的消息大小上限。"
  },
  "libraryKeyboardShortcuts": {
-  "message": "资料库键盘快捷键。/ 聚焦搜索框，Esc 清空搜索内容，j/k 或 ↓/↑ 在群组间移动焦点，Enter 展开或折叠当前群组，o 打开该群组的标签页。"
+  "message": "资料库键盘快捷键。/ 聚焦搜索框，Esc 清空搜索内容，j/k 或 ↓/↑ 在分组间移动焦点，Enter 展开或折叠当前分组，o 打开该分组的标签页。"
  },
  "importOneTab": {
   "message": "导入 OneTab"
@@ -2109,7 +2109,7 @@
   "message": "本机助手"
  },
  "storageModeHelp": {
-  "message": "切换存储位置后，各书库仍保留在原处。要迁移书库，请先导出，再切换存储位置并导入文件。"
+  "message": "切换存储位置后，各资料库仍保留在原处。要迁移资料库，请先导出，再切换存储位置并导入文件。"
  },
  "persistenceGranted": {
   "message": "浏览器已授予持久存储权限。"
@@ -2118,13 +2118,13 @@
   "message": "浏览器未授予持久存储权限。"
  },
  "browserUninstall": {
-  "message": "卸载 Raf 会清除其浏览器数据。卸载或删除数据前，请先导出书库。"
+  "message": "卸载 Raf 会清除其浏览器数据。卸载或删除数据前，请先导出资料库。"
  },
  "exportReminder": {
-  "message": "你尚未导出书库，或距上次导出已至少两周。"
+  "message": "你尚未导出资料库，或距上次导出已至少两周。"
  },
  "exportData": {
-  "message": "导出书库（JSON）"
+  "message": "导出资料库（JSON）"
  },
  "importData": {
   "message": "导入文件"
@@ -2133,7 +2133,7 @@
   "message": "删除所有数据"
  },
  "typeDelete": {
-  "message": "此操作会永久删除浏览器中的书库、快照、回收站和备份。若要留存副本，请先导出书库。输入 DELETE 确认。"
+  "message": "此操作会永久删除浏览器中的资料库、快照、回收站和备份。若要留存副本，请先导出资料库。输入 DELETE 确认。"
  },
  "reconnectHelper": {
   "message": "重新连接助手"
@@ -2166,10 +2166,10 @@
   "message": "自动窗口快照是可选功能。开启后，Raf 也会记录普通窗口中已打开标签页的网址和标题。"
  },
  "consentBrowserLocation": {
-  "message": "书库保存在此浏览器中。卸载 Raf 会删除书库。你可以导出书库以留存副本。"
+  "message": "资料库保存在此浏览器中。卸载 Raf 会删除资料库。你可以导出资料库以留存副本。"
  },
  "consentHelperLocation": {
-  "message": "本机助手将书库保存在此设备上的文件夹中。你可以导出书库以留存副本。"
+  "message": "本机助手将资料库保存在此设备上的文件夹中。你可以导出资料库以留存副本。"
  },
  "consentLocalOnly": {
   "message": "Raf 不会通过互联网发送这些数据。"
@@ -2187,13 +2187,13 @@
   "message": "查看说明并同意"
  },
  "existingConsentNotice": {
-  "message": "Raf 会保留现有书库和快照设置。你可以在“设置 → 隐私”中管理标签页访问。"
+  "message": "Raf 会保留现有资料库和快照设置。你可以在“设置 → 隐私”中管理标签页访问。"
  },
  "backToLibrary": {
-  "message": "返回书库"
+  "message": "返回资料库"
  },
  "emptyLibrary": {
-  "message": "你的书库还没有内容。"
+  "message": "你的资料库还没有内容。"
  },
  "saveThisWindow": {
   "message": "保存此窗口"
@@ -2208,13 +2208,13 @@
   "message": "已选择 Raf 导出文件。"
  },
  "errStorageChanged": {
-  "message": "存储位置已更改。请重新打开书库后重试。"
+  "message": "存储位置已更改。请重新打开资料库后重试。"
  },
  "helperBrowser": {
   "message": "浏览器"
  },
  "exportScope": {
-  "message": "JSON 文件包含书库的分组、文件夹和设置。快照、回收站内容和备份记录保留在原存储位置。"
+  "message": "JSON 文件包含资料库的分组、文件夹和设置。快照、回收站内容和备份记录保留在原存储位置。"
  },
  "errHelperNotFound": {
   "message": "此浏览器未安装辅助程序。请查看设置中的存储部分。"
@@ -2452,7 +2452,7 @@
   "message": "已超过你设置的 $1 个标签页的阈值。"
  },
  "agentTabGroups": {
-  "message": "代理标签组"
+  "message": "代理标签页分组"
  },
  "agentBadge": {
   "message": "代理"
@@ -2509,7 +2509,7 @@
   "message": "保存并关闭"
  },
  "cleanupPreviewHelp": {
-  "message": "有地址的标签页将保存到 Raf 库。空白标签页将直接关闭。"
+  "message": "有地址的标签页将保存到 Raf 资料库。空白标签页将直接关闭。"
  },
  "cleanupNothingSelected": {
   "message": "所选标签页均无法关闭。"
@@ -2632,7 +2632,7 @@
   "message": "午夜"
  },
  "cleanupByGroup": {
-  "message": "标签页组"
+  "message": "标签页分组"
  },
  "sortTabsByTitle": {
   "message": "标签页排序：标题"
@@ -2774,10 +2774,10 @@
   "message": "$1 个未尝试"
  },
  "openMissing": {
-  "message": "所选标签页中已不在库中的数量：$1"
+  "message": "所选标签页中已不在资料库中的数量：$1"
  },
  "openReceiptKept": {
-  "message": "标签页已打开，但分组无法移到回收站，仍在库中。"
+  "message": "标签页已打开，但分组无法移到回收站，仍在资料库中。"
  },
  "openReceiptWriteFailed": {
   "message": "标签页已打开，但 Raf 无法更新资料库。"

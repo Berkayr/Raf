@@ -1197,7 +1197,7 @@
   "message": "Ayıklanacak boş sayfa veya kopya yok."
  },
  "noticeSaveFailed": {
-  "message": "Kaydetme başarısız: $P1$. Yardımcı programa ulaşılamıyorsa KURULUM.md dosyasındaki doktor adımını çalıştırın.",
+  "message": "Kaydetme başarısız: $P1$. Yardımcı programa ulaşılamıyorsa kurulum rehberindeki doctor adımını çalıştırın.",
   "placeholders": {
    "p1": {
     "content": "$1"
@@ -2324,7 +2324,7 @@
   "message": "Klasördeki eşitleme durum dosyası bozuk. Hiçbir şey değiştirilmedi."
  },
  "mirrorEmpty": {
-  "message": "Kitaplıkta ya da klasörde hiç grup bulunamadı. Verilerini korumak için eşitleme durdu."
+  "message": "Kütüphanede ya da klasörde hiç grup bulunamadı. Verilerini korumak için eşitleme durdu."
  },
  "mirrorIncomingTrashed": {
   "message": "İçe alınan veya güncellenen: $P1$. Çöpe taşınan: $P2$.",
@@ -2376,7 +2376,7 @@
   }
  },
  "mirrorChanged": {
-  "message": "Eşitleme sırasında kitaplık veya klasör değişti. Yeniden eşitle."
+  "message": "Eşitleme sırasında kütüphane veya klasör değişti. Yeniden eşitle."
  },
  "viewOpenTabs": {
   "message": "Açık sekmeler"

@@ -509,7 +509,7 @@
   "message": "Uit een vergrendelde groep kunnen geen tabs worden verwijderd."
  },
  "errAddToLive": {
-  "message": "Deze groep is gekoppeld aan een open venster, dus het tabblad is niet toegevoegd. Stop eerst de live koppeling."
+  "message": "Deze groep is gekoppeld aan een open venster, dus de tab is niet toegevoegd. Stop eerst de live koppeling."
  },
  "errLockedMove": {
   "message": "Uit een vergrendelde groep kunnen geen tabs worden verplaatst."
@@ -1300,7 +1300,7 @@
   }
  },
  "paletteOpenTab": {
-  "message": "Open tabblad: $P1$",
+  "message": "Open tab: $P1$",
   "placeholders": {
    "p1": {
     "content": "$1"
@@ -1308,7 +1308,7 @@
   }
  },
  "paletteSavedTab": {
-  "message": "Opgeslagen tabblad: $P1$",
+  "message": "Opgeslagen tab: $P1$",
   "placeholders": {
    "p1": {
     "content": "$1"
@@ -1316,7 +1316,7 @@
   }
  },
  "paletteSearch": {
-  "message": "Opdrachten, groepen of tabbladen zoeken"
+  "message": "Opdrachten, groepen of tabs zoeken"
  },
  "partNumber": {
   "message": "Deelnummer"
@@ -2635,16 +2635,16 @@
   "message": "Tabgroepen"
  },
  "sortTabsByTitle": {
-  "message": "Tabbladen sorteren: titel"
+  "message": "Tabs sorteren: titel"
  },
  "sortTabsByAddress": {
-  "message": "Tabbladen sorteren: adres"
+  "message": "Tabs sorteren: adres"
  },
  "sortTabsByAdded": {
-  "message": "Tabbladen sorteren: datum toegevoegd"
+  "message": "Tabs sorteren: datum toegevoegd"
  },
  "tabsSorted": {
-  "message": "De tabbladen in “$P1$” zijn gesorteerd.",
+  "message": "De tabs in “$P1$” zijn gesorteerd.",
   "placeholders": {
    "p1": {
     "content": "$1"
@@ -2652,10 +2652,10 @@
   }
  },
  "tabsAlreadySorted": {
-  "message": "De tabbladen staan al in deze volgorde."
+  "message": "De tabs staan al in deze volgorde."
  },
  "settingIncludePinned": {
-  "message": "Vastgezette tabbladen meenemen bij opslaan (ze blijven open)"
+  "message": "Vastgezette tabs meenemen bij opslaan (ze blijven open)"
  },
  "folderBackupTitle": {
   "message": "Ook opslaan in een map"
@@ -2724,13 +2724,13 @@
   }
  },
  "agentBridge": {
-  "message": "Lokale AI-agents wijzigingen voor open tabbladen laten voorstellen"
+  "message": "Lokale AI-agents wijzigingen voor open tabs laten voorstellen"
  },
  "agentBridgeHelp": {
-  "message": "Programma’s op deze computer kunnen via het hulpprogramma een gemaskeerde lijst van je open tabbladen lezen en een plan sturen. Er verandert niets totdat je het goedkeurt."
+  "message": "Programma’s op deze computer kunnen via het hulpprogramma een gemaskeerde lijst van je open tabs lezen en een plan sturen. Er verandert niets totdat je het goedkeurt."
  },
  "agentPlanArrived": {
-  "message": "$P1$ stelt wijzigingen voor je open tabbladen voor.",
+  "message": "$P1$ stelt wijzigingen voor je open tabs voor.",
   "placeholders": {
    "p1": {
     "content": "$1"
@@ -2756,7 +2756,7 @@
   "message": "Al open: $1"
  },
  "autoCloseUndoFailed": {
-  "message": "$1 van de automatisch gesloten tabbladen konden niet opnieuw worden geopend. Probeer opnieuw ongedaan te maken."
+  "message": "$1 van de automatisch gesloten tabs konden niet opnieuw worden geopend. Probeer opnieuw ongedaan te maken."
  },
  "openReceiptNew": {
   "message": "$1 nieuw"
@@ -2774,13 +2774,13 @@
   "message": "$1 niet geprobeerd"
  },
  "openMissing": {
-  "message": "Geselecteerde tabbladen die niet meer in de bibliotheek staan: $1"
+  "message": "Geselecteerde tabs die niet meer in de bibliotheek staan: $1"
  },
  "openReceiptKept": {
-  "message": "Tabbladen geopend, maar de groep kon niet naar de prullenbak worden verplaatst en staat nog in de bibliotheek."
+  "message": "Tabs geopend, maar de groep kon niet naar de prullenbak worden verplaatst en staat nog in de bibliotheek."
  },
  "openReceiptWriteFailed": {
-  "message": "Tabbladen zijn geopend; Raf kon de bibliotheek niet bijwerken."
+  "message": "Tabs zijn geopend; Raf kon de bibliotheek niet bijwerken."
  },
  "showInRaf": {
   "message": "Tonen in Raf"
@@ -2789,6 +2789,6 @@
   "message": "Die rijen staan niet meer in de bibliotheek."
  },
  "exportScopePageNotes": {
-  "message": "Notities bij open tabbladen (weergave Open tabs) blijven in dit browserprofiel. Ze zitten niet in de export, back-ups of de bibliotheekmap."
+  "message": "Notities bij open tabs (weergave Open tabs) blijven in dit browserprofiel. Ze zitten niet in de export, back-ups of de bibliotheekmap."
  }
 }
