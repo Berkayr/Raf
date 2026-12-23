@@ -2464,7 +2464,7 @@
   "message": "Tutup tab agen ($1)"
  },
  "agentCloseConfirm": {
-  "message": "Disimpan ke Raf lalu ditutup: $1. Ditutup tanpa disimpan (kosong): $2."
+  "message": "Akan disimpan ke Raf lalu ditutup: $1. Akan ditutup tanpa disimpan (kosong): $2."
  },
  "copyAiContext": {
   "message": "Salin sebagai konteks AI"
@@ -2620,7 +2620,7 @@
   "message": "Browser ini tidak mendukung tindakan tersebut"
  },
  "aiTabListPrompt": {
-  "message": "Kembalikan JSON dengan skema \"sekme-plan/1\" dan array actions. Gunakan tabId tiap tab dan salin url-nya persis. Untuk close atau keep, sertakan tabId dan url. Untuk group, sertakan title, color, dan tabs. Untuk order, daftarkan tab sesuai urutan yang diinginkan. Setiap entri tabs memerlukan tabId dan url. Pratinjau menampilkan kolom opsional reason, note, dan why. Sertakan \"source\": \"AI\" dan pakai salah satu warna grup ini: $1. Susun ulang hanya tab yang tidak disematkan dalam jendela dan grup yang sama."
+  "message": "Kembalikan JSON dengan \"schema\": \"sekme-plan/1\" dan array actions. Gunakan tabId tiap tab dan salin url-nya persis. Untuk close atau keep, sertakan tabId dan url. Untuk group, sertakan title, color, dan tabs. Untuk order, daftarkan tab sesuai urutan yang diinginkan. Setiap entri tabs memerlukan tabId dan url. Pratinjau menampilkan kolom opsional reason, note, dan why. Sertakan \"source\": \"AI\" dan pakai salah satu warna grup ini: $1. Susun ulang hanya tab yang tidak disematkan dalam jendela dan grup yang sama."
  },
  "appearancePresets": {
   "message": "Preset tema"

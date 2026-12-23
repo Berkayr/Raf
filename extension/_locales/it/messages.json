@@ -2464,7 +2464,7 @@
   "message": "Chiudi le schede dell'agente ($1)"
  },
  "agentCloseConfirm": {
-  "message": "Salvate in Raf e chiuse: $1. Chiuse senza salvare (vuote): $2."
+  "message": "Verranno salvate in Raf e chiuse: $1. Verranno chiuse senza salvare (vuote): $2."
  },
  "copyAiContext": {
   "message": "Copia come contesto per l'IA"
@@ -2620,7 +2620,7 @@
   "message": "Questo browser non supporta l'azione"
  },
  "aiTabListPrompt": {
-  "message": "Restituisci JSON con lo schema \"sekme-plan/1\" e un array actions. Usa il tabId di ogni scheda e copia esattamente il suo url. Per close o keep, indica tabId e url. Per group, indica title, color e tabs. Per order, elenca le schede nell'ordine desiderato. Ogni voce di tabs richiede tabId e url. L'anteprima mostra i campi facoltativi reason, note e why. Includi \"source\": \"AI\" e usa uno di questi colori di gruppo: $1. Riordina solo le schede non fissate nella stessa finestra e nello stesso gruppo."
+  "message": "Restituisci JSON con \"schema\": \"sekme-plan/1\" e un array actions. Usa il tabId di ogni scheda e copia esattamente il suo url. Per close o keep, indica tabId e url. Per group, indica title, color e tabs. Per order, elenca le schede nell'ordine desiderato. Ogni voce di tabs richiede tabId e url. L'anteprima mostra i campi facoltativi reason, note e why. Includi \"source\": \"AI\" e usa uno di questi colori di gruppo: $1. Riordina solo le schede non fissate nella stessa finestra e nello stesso gruppo."
  },
  "appearancePresets": {
   "message": "Temi predefiniti"

@@ -2464,7 +2464,7 @@
   "message": "Close agent tabs ($1)"
  },
  "agentCloseConfirm": {
-  "message": "Saved to Raf and closed: $1. Closed without saving (blank): $2."
+  "message": "Will be saved to Raf and closed: $1. Will be closed without saving (blank): $2."
  },
  "copyAiContext": {
   "message": "Copy as AI context"
@@ -2620,7 +2620,7 @@
   "message": "This browser does not support the action"
  },
  "aiTabListPrompt": {
-  "message": "Return JSON with schema \"sekme-plan/1\" and an actions array. Use each tab’s tabId and copy its url exactly. For close or keep, supply tabId and url. For group, supply title, color and tabs. For order, list tabs in the desired order. Each tabs entry needs tabId and url. The preview shows optional reason, note and why fields. Include \"source\": \"AI\" and use one of these group colors: $1. Reorder only unpinned tabs in the same window and group."
+  "message": "Return JSON with \"schema\": \"sekme-plan/1\" and an actions array. Use each tab’s tabId and copy its url exactly. For close or keep, supply tabId and url. For group, supply title, color and tabs. For order, list tabs in the desired order. Each tabs entry needs tabId and url. The preview shows optional reason, note and why fields. Include \"source\": \"AI\" and use one of these group colors: $1. Reorder only unpinned tabs in the same window and group."
  },
  "appearancePresets": {
   "message": "Theme presets"

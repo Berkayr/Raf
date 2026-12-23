@@ -2620,7 +2620,7 @@
   "message": "Bu tarayıcı işlemi desteklemiyor"
  },
  "aiTabListPrompt": {
-  "message": "\"sekme-plan/1\" şeması ve actions dizisiyle JSON döndür. Her sekmenin tabId değerini kullan ve url değerini aynen kopyala. close veya keep için tabId ve url, group için title, color ve tabs ver. order için tabs dizisini istenen sırada yaz. Her tabs öğesi tabId ve url içermeli. İsteğe bağlı reason, note ve why alanları önizlemede görünür. \"source\": \"AI\" alanını ekle. Grup rengi olarak şunlardan birini kullan: $1. Yalnız aynı pencere ve gruptaki sabitlenmemiş sekmeleri sırala."
+  "message": "\"schema\": \"sekme-plan/1\" alanı ve actions dizisi içeren JSON döndür. Her sekmenin tabId değerini kullan ve url değerini aynen kopyala. close veya keep için tabId ve url, group için title, color ve tabs ver. order için tabs dizisini istenen sırada yaz. Her tabs öğesi tabId ve url içermeli. İsteğe bağlı reason, note ve why alanları önizlemede görünür. \"source\": \"AI\" alanını ekle. Grup rengi olarak şunlardan birini kullan: $1. Yalnız aynı pencere ve gruptaki sabitlenmemiş sekmeleri sırala."
  },
  "appearancePresets": {
   "message": "Hazır temalar"

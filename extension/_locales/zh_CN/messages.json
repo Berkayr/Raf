@@ -2620,7 +2620,7 @@
   "message": "此浏览器不支持该操作"
  },
  "aiTabListPrompt": {
-  "message": "请返回包含 schema \"sekme-plan/1\" 和 actions 数组的 JSON。使用各标签页的 tabId，并原样复制 url。close 和 keep 需提供 tabId 和 url。group 需提供 title、color 和 tabs。order 的 tabs 按目标顺序排列。每个 tabs 条目需含 tabId 和 url。预览会显示可选的 reason、note 和 why。 加入 \"source\": \"AI\"。组颜色可选 $1。仅对同一窗口、同一组内未固定的标签页重新排序。"
+  "message": "请返回包含 \"schema\": \"sekme-plan/1\" 和 actions 数组的 JSON。使用各标签页的 tabId，并原样复制 url。close 和 keep 需提供 tabId 和 url。group 需提供 title、color 和 tabs。order 的 tabs 按目标顺序排列。每个 tabs 条目需含 tabId 和 url。预览会显示可选的 reason、note 和 why。 加入 \"source\": \"AI\"。组颜色可选 $1。仅对同一窗口、同一组内未固定的标签页重新排序。"
  },
  "appearancePresets": {
   "message": "主题预设"

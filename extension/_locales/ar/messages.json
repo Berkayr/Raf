@@ -2512,7 +2512,7 @@
   "message": "لا يدعم هذا المتصفح هذا الإجراء"
  },
  "aiTabListPrompt": {
-  "message": "أعد JSON يحتوي على schema بقيمة \"sekme-plan/1\" ومصفوفة actions. استخدم tabId لكل علامة تبويب وانسخ url كما هو. مع close أو keep أدرج tabId وurl. مع group أدرج title وcolor وtabs. مع order رتّب tabs بالتسلسل المطلوب. يتطلب كل عنصر في tabs قيمتي tabId وurl. تظهر الحقول الاختيارية reason وnote وwhy في المعاينة. أدرج \"source\": \"AI\" واختر لون المجموعة من $1. أعد ترتيب علامات التبويب غير المثبّتة ضمن النافذة والمجموعة نفسيهما فقط."
+  "message": "أعد JSON يحتوي على \"schema\": \"sekme-plan/1\" ومصفوفة actions. استخدم tabId لكل علامة تبويب وانسخ url كما هو. مع close أو keep أدرج tabId وurl. مع group أدرج title وcolor وtabs. مع order رتّب tabs بالتسلسل المطلوب. يتطلب كل عنصر في tabs قيمتي tabId وurl. تظهر الحقول الاختيارية reason وnote وwhy في المعاينة. أدرج \"source\": \"AI\" واختر لون المجموعة من $1. أعد ترتيب علامات التبويب غير المثبّتة ضمن النافذة والمجموعة نفسيهما فقط."
  },
  "appearancePresets": {
   "message": "سمات جاهزة"

@@ -2620,7 +2620,7 @@
   "message": "이 브라우저에서는 지원하지 않는 작업입니다"
  },
  "aiTabListPrompt": {
-  "message": "schema가 \"sekme-plan/1\"이고 actions 배열이 있는 JSON을 반환하세요. 각 탭의 tabId를 사용하고 url을 그대로 복사하세요. close 또는 keep에는 tabId와 url을 넣으세요. group에는 title, color, tabs를 넣으세요. order에는 원하는 순서대로 tabs를 나열하세요. 각 tabs 항목에는 tabId와 url이 필요합니다. 미리보기에는 선택 항목인 reason, note, why 필드가 표시됩니다. \"source\": \"AI\"를 포함하고 그룹 색상은 다음 중 하나를 사용하세요: $1. 같은 창과 같은 그룹 안에서 고정되지 않은 탭만 순서를 변경하세요."
+  "message": "\"schema\": \"sekme-plan/1\"과 actions 배열이 있는 JSON을 반환하세요. 각 탭의 tabId를 사용하고 url을 그대로 복사하세요. close 또는 keep에는 tabId와 url을 넣으세요. group에는 title, color, tabs를 넣으세요. order에는 원하는 순서대로 tabs를 나열하세요. 각 tabs 항목에는 tabId와 url이 필요합니다. 미리보기에는 선택 항목인 reason, note, why 필드가 표시됩니다. \"source\": \"AI\"를 포함하고 그룹 색상은 다음 중 하나를 사용하세요: $1. 같은 창과 같은 그룹 안에서 고정되지 않은 탭만 순서를 변경하세요."
  },
  "appearancePresets": {
   "message": "테마 프리셋"
