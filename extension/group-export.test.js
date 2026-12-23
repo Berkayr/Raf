@@ -86,3 +86,10 @@ test('Markdown export escapes a single-line heading and requires a supported lin
     {title: 'Example', url: 'urn:example:fixture'}
   ], '<em>Group</em>\nSecond line'), '# \\<em\\>Group\\</em\\> Second line\n\n- Example');
 });
+
+test('AI context leaves out a blocked address on a hidden site', async () => {
+  const {groupExportFormats} = await import('./import-export.js');
+  const text = groupExportFormats.ai.content(
+    [{url: 'about:invalid', blocked_url: 'blob:https://secret.test/file', title: 'Secret plan'}], 'Group', ['secret.test']);
+  assert.equal(text.includes('Secret plan'), false);
+});

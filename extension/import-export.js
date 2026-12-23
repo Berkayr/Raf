@@ -74,6 +74,7 @@ function prepareTabSessionManager(sessions, value) {
 }
 
 export function prepareImport(value) {
+  value = value.replace(/^\uFEFF/, '');
   if (!value.trim()) throw Error(t('errNothingToImport'));
   if (!/^[{\[]/.test(value.trimStart())) return {op: 'import_onetab', text: value};
 
@@ -138,6 +139,7 @@ export const groupExportFormats = {
   ai: {extension: 'txt', type: 'text/plain', content: (tabs, name, hiddenDomains = []) => {
     if (hiddenDomains.length) {
       const visible = tabs.filter(tab => !isHiddenTab(tab, {hiddenDomains}) &&
+        !isHiddenTab({url: tab.blocked_url, pendingUrl: tab.blocked_original_url}, {hiddenDomains}) &&
         !isHiddenTab({url: tab.original_url, pendingUrl: tab.title}, {hiddenDomains}));
       if (visible.length !== tabs.length || isHiddenTab({url: name}, {hiddenDomains})) name = '';
       tabs = visible;
