@@ -579,3 +579,34 @@ test('stopping mid-run commits only the base entries already written', async () 
   assert.deepEqual(Object.keys(baseOf(store).files), [groupKey(1)]);
   assert.equal((await a.sync()).conflicts.length, 0);
 });
+
+test('turning sync off while files are checked applies nothing', async () => {
+  let active = true;
+  const host = fakeDir(new Map([[group(1), markdown(1)]]));
+  let applied = false, reads = 0;
+  const original = host.dir.getDirectoryHandle;
+  host.dir.getDirectoryHandle = async (name, options) => {
+    const dir = await original(name, options);
+    if (name !== 'groups') return dir;
+    const open = dir.getFileHandle;
+    return {...dir, async getFileHandle(file, settings) {
+      if (++reads > 1) active = false;
+      return open.call(dir, file, settings);
+    }};
+  };
+  await assert.rejects(syncMirror({dir: host.dir, files: {}, library: 'A', active: () => active,
+    apply: async () => { applied = true; return {imported: 1, updated: 0, trashed: 0}; }}), {code: 'stopped'});
+  assert.equal(applied, false);
+});
+
+test('files written before a failure are remembered and do not become conflicts', async () => {
+  let fail = true;
+  const host = fakeDir(new Map(), {beforeWrite: key => { if (fail && key === group(2)) throw Error('disk full'); }});
+  const run = files => syncMirror({dir: host.dir, files, library: 'A',
+    apply: async () => assert.fail('nothing to import')});
+  const files = {[group(1)]: markdown(1), [group(2)]: markdown(2)};
+  await assert.rejects(run(files), /disk full/);
+  fail = false;
+  const result = await run({...files, [group(1)]: markdown(1, 'Edited')});
+  assert.deepEqual(result.conflicts, []);
+});

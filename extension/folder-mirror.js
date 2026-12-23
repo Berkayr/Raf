@@ -312,6 +312,8 @@ async function applyChanges({dir, plan, local, apply, verifyDisk, running}) {
   const removeIds = removes.map(path => GROUP_FILE.exec(path)[1]);
   if (removeIds.length) await verifyRemovedGroups(dir, removeIds);
   if (typeof apply !== 'function') throw failure('missingApply', 'Two-way sync requires an apply handler');
+  // Sync can be turned off while the files are being checked.
+  await running();
   const inputFiles = records => Object.fromEntries([...records.values()].map(({path, text}) => [path, text]));
   return apply({upserts: inputFiles(upserts), copies: inputFiles(copies),
     removes: removeIds, expected: await sha256(JSON.stringify(local))});
@@ -415,7 +417,8 @@ async function run({dir, exportFiles, apply, hash, library = null, allowDeletes,
     await reconcile({dir, disk, base, local: records, plan, applied, verifyDisk, running, result});
     await syncSettings(dir, after['settings.json'], base, hash, running, result);
   } catch (error) {
-    if (error.code === 'stopped' && snapshot(base) !== before) await writeBase(dir, library, base, fresh);
+    // Remember what was already written, or the retry reports those files as conflicts.
+    if (snapshot(base) !== before) await writeBase(dir, library, base, fresh).catch(() => {});
     throw error;
   }
   if (save || snapshot(base) !== before) await writeBase(dir, library, base, fresh);
