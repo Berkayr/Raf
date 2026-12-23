@@ -50,12 +50,18 @@ def build(target, folder=None):
     folder = Path(folder or ROOT / 'dist')
     folder.mkdir(parents=True, exist_ok=True)
     output = folder / f"raf-{target}-{data['version']}.zip"
-    with zipfile.ZipFile(output, 'w') as archive:
-        add(archive, 'manifest.json', json.dumps(data, indent=2) + '\n')
-        for path in sorted(SOURCE.rglob('*')):
-            if (path.is_file() and path.suffix in KEEP and path.name not in SKIP
-                    and not path.name.endswith('.test.js')):
-                add(archive, path.relative_to(SOURCE).as_posix(), path.read_bytes())
+    # A build that stops halfway must not leave a partial ZIP under the upload name.
+    staged = output.with_name(output.name + '.part')
+    try:
+        with zipfile.ZipFile(staged, 'w') as archive:
+            add(archive, 'manifest.json', json.dumps(data, indent=2) + '\n')
+            for path in sorted(SOURCE.rglob('*')):
+                if (path.is_file() and path.suffix in KEEP and path.name not in SKIP
+                        and not path.name.endswith('.test.js')):
+                    add(archive, path.relative_to(SOURCE).as_posix(), path.read_bytes())
+        staged.replace(output)
+    finally:
+        staged.unlink(missing_ok=True)
     return output
 
 

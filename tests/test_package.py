@@ -40,6 +40,16 @@ class PackageTests(unittest.TestCase):
             expected = ''.join(f'{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}\n' for path in first)
             self.assertEqual(package.checksums(second).read_text(encoding='utf-8'), expected)
 
+    def test_a_failed_build_keeps_the_previous_zip(self):
+        with tempfile.TemporaryDirectory() as folder:
+            output = package.build('chrome', folder)
+            previous = output.read_bytes()
+            with mock.patch.object(package, 'add', side_effect=[None, OSError('disk full')]):
+                with self.assertRaises(OSError):
+                    package.build('chrome', folder)
+            self.assertEqual(output.read_bytes(), previous)
+            self.assertEqual(list(Path(folder).iterdir()), [output])
+
     def test_locale_listing_limits(self):
         for path in package.SOURCE.glob('_locales/*/messages.json'):
             messages = json.loads(path.read_text(encoding='utf-8'))
