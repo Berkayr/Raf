@@ -66,6 +66,9 @@ GROUPS = [
 
 def main(target):
     base = Path(target).resolve()
+    # A used folder may hold a real config.json or library, which the demo would overwrite or fill.
+    if base.exists() and any(base.iterdir()):
+        raise SystemExit(f'{base} is not empty.\n{__doc__}')
     data = base / 'data'
     data.mkdir(parents=True, exist_ok=True)
     config = base / 'config.json'
