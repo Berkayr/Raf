@@ -1,0 +1,141 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {test} from 'node:test';
+
+const source = readFileSync(new URL('./library.js', import.meta.url), 'utf8');
+const section = (from, to) => {
+  const start = source.indexOf(from), end = source.indexOf(to, start + from.length);
+  assert.ok(start >= 0 && end > start, from);
+  return source.slice(start, end);
+};
+const run = (code, dependencies) => new Function(...Object.keys(dependencies), code)(...Object.values(dependencies));
+const tick = () => new Promise(resolve => setImmediate(resolve));
+
+function page(extra = {}) {
+  const nodes = new Map(), handlers = new Map();
+  const $ = id => {
+    if (!nodes.has(id)) nodes.set(id, {id, value: '', textContent: '', disabled: false, closed: 0,
+      close() { this.closed++; }, listeners: new Map(),
+      addEventListener(type, fn) { this.listeners.set(type, fn); handlers.set(id + ':' + type, fn); },
+      dispatchEvent(event) { this.listeners.get(event.type)?.(event); }});
+    return nodes.get(id);
+  };
+  return {$, handlers, guarded: fn => fn, ...extra};
+}
+
+function documents(ask, state = {docs: new Map()}) {
+  const code = section('const pendingDocuments=new Map();', 'const openingError') +
+    'return {loadDocument,forget:typeof forgetDocument==="function"?forgetDocument:id=>state.docs.delete(id)};';
+  return {state, ...run(code, {state, ask})};
+}
+
+test('a document read that started before a change is not cached again', async () => {
+  let answer;
+  const {state, loadDocument, forget} = documents(() => new Promise(resolve => { answer = resolve; }));
+  const reading = loadDocument({id: 'a'});
+  await tick();
+  forget('a');
+  answer({documents: {a: 'old'}});
+  assert.equal(await reading, 'old');
+  assert.equal(state.docs.has('a'), false);
+});
+
+test('one unreadable group does not blank the rest of its batch', async () => {
+  const {loadDocument} = documents(async ({ids}) => {
+    if (ids.includes('gone')) throw Error('missing');
+    return {documents: Object.fromEntries(ids.map(id => [id, id]))};
+  });
+  const [kept, gone] = await Promise.allSettled([loadDocument({id: 'a'}), loadDocument({id: 'gone'})]);
+  assert.equal(kept.value, 'a');
+  assert.equal(gone.status, 'rejected');
+});
+
+test('confirming a tag, color or importance dialog unchanged writes nothing', async () => {
+  const writes = [];
+  const edit = run(section('async function editTags(', 'async function splitGroup(') +
+    'return {editTags,editColor,editImportance};', {
+    state: {groups: []}, t: key => key, tagText: tags => (tags || []).join(', '), parseTags: value => [value],
+    colorOptions: [], change: async () => writes.push(1), editFields: async (title, fields) => [fields[0].value]
+  });
+  const group = {tags: ['a'], color: 'red', priority: 2};
+  await edit.editTags([group]);
+  await edit.editColor([group]);
+  await edit.editImportance(group);
+  assert.equal(writes.length, 0);
+});
+
+test('bulk trash uses the versions that were confirmed before the backup', async () => {
+  const state = {selected: new Set(['a']), groups: [{id: 'a', summary: 'confirmed'}]};
+  const sent = [];
+  const ui = page({state, confirm: () => true, tp: () => '', refresh: async () => {},
+    ask: async request => {
+      sent.push(request);
+      if (request.op === 'backup') state.groups = [{id: 'a', summary: 'newer'}];
+    }});
+  run(section("$('bulkTrash').addEventListener", "$('bulkFolder').addEventListener"), ui);
+  await ui.handlers.get('bulkTrash:click')();
+  assert.equal(sent.at(-1).expected_summary, 'confirmed');
+});
+
+test('a draft typed while an import is written stays in the dialog, and a new file drops the old preview', async () => {
+  let finish;
+  const ui = page({ask: () => new Promise(resolve => { finish = resolve; }), refresh: async () => {},
+    prepareImport: value => ({op: 'import_library', value}), t: key => key, tp: () => '', report: () => {},
+    window: {addEventListener() {}}, Event: class { constructor(type) { this.type = type; } }});
+  run('let importChange=0;' + section("$('importFile').addEventListener", 'async function importBrowserLinks('), ui);
+  const text = ui.$('importText');
+  text.value = 'first';
+  await ui.handlers.get('previewButton:click')();
+  const writing = ui.handlers.get('confirmImport:click')();
+  text.value = 'second';
+  ui.handlers.get('importText:input')();
+  finish();
+  await writing;
+  assert.equal(text.value, 'second');
+  assert.equal(ui.$('importDialog').closed, 0);
+
+  await ui.handlers.get('previewButton:click')();
+  const loading = ui.handlers.get('importFile:change')({target: {files: [{size: 1, text: () => new Promise(() => {})}]}});
+  assert.equal(ui.$('confirmImport').disabled, true);
+  await ui.handlers.get('confirmImport:click')();
+  assert.ok(loading);
+});
+
+test('a link to a group followed inside the open library reveals it', async () => {
+  const listeners = new Map(), revealed = [];
+  const id = '01M6ADGEHY81FVPC4GBM6X762Z';
+  const ui = page({window: {addEventListener: (type, fn) => listeners.set(type, fn)}, location: {hash: '#' + id},
+    refresh: async () => {}, revealSavedGroup: group => revealed.push(group.id), state: {groups: [{id}]},
+    report: () => {}});
+  const start = source.indexOf("window.addEventListener('hashchange'");
+  assert.ok(start >= 0, 'no hashchange listener');
+  run(section("window.addEventListener('hashchange'", "$('importText').addEventListener"), ui);
+  listeners.get('hashchange')();
+  await tick();
+  assert.deepEqual(revealed, [id]);
+});
+
+test('moving a group between folders redraws the folder counts', () => {
+  const code = section('const folderKey=JSON.stringify', 'if(syncOpenTabsView())return;');
+  let drawn = 0;
+  const state = {groups: [{folder: 'a'}]};
+  const draw = incremental => run(code, {state, incremental, renderFolders: () => drawn++, syncSidebarState: () => {}});
+  draw(false);
+  draw(true);
+  state.groups = [{folder: 'b'}];
+  draw(true);
+  assert.equal(drawn, 2);
+});
+
+test('one unreadable Trash record does not hide the others', () => {
+  const trash = section('async function renderTrash(', 'function renderEmpty(');
+  assert.match(trash, /Promise\.allSettled/);
+  assert.match(trash, /report\(failed\.reason\)/);
+});
+
+test('splitting reports a rejected plan, and restored browser groups use the version being opened', () => {
+  assert.match(section('async function splitGroup(', 'const SORT_LABELS'), /status==='rejected'/);
+  assert.match(source, /restoreGroups\(created,chrome,current\.fields\.name/);
+  assert.match(section('async function refresh(', 'function searchPayload('),
+    /if\(sequence!==refreshSequence\)return;\s*refreshFailed = true;/);
+});

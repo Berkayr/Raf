@@ -59,6 +59,9 @@ const expandedGroups=new Set();
 const collapsedGroups=new Set();
 let pageObserver;
 const pendingDocuments=new Map();
+// Counts refreshes that dropped a cached document, so an older read in flight is not cached again.
+const documentAges=new Map();
+function forgetDocument(id){documentAges.set(id,(documentAges.get(id)||0)+1);state.docs.delete(id);}
 let documentBatchScheduled=false;
 function scheduleDocumentBatch(){
   if(documentBatchScheduled)return;
@@ -67,14 +70,25 @@ function scheduleDocumentBatch(){
     documentBatchScheduled=false;
     const batch=[...pendingDocuments].slice(0,30);
     for(const [id] of batch)pendingDocuments.delete(id);
-    try{
-      const response=await ask({op:'read_many',ids:batch.map(([id])=>id)});
-      for(const [id,callbacks] of batch){
-        const value=response.documents[id];state.docs.set(id,value);
-        if(state.docs.size>90)state.docs.delete(state.docs.keys().next().value);
+    const ages=new Map(batch.map(([id])=>[id,documentAges.get(id)]));
+    const read=async entries=>{
+      const response=await ask({op:'read_many',ids:entries.map(([id])=>id)});
+      for(const [id,callbacks] of entries){
+        const value=response.documents[id];
+        if(ages.get(id)===documentAges.get(id)){
+          state.docs.set(id,value);
+          if(state.docs.size>90)state.docs.delete(state.docs.keys().next().value);
+        }
         for(const callback of callbacks)callback.resolve(value);
       }
-    }catch(error){for(const [,callbacks] of batch)for(const callback of callbacks)callback.reject(error);}
+    };
+    const fail=(callbacks,error)=>{for(const callback of callbacks)callback.reject(error);};
+    try{await read(batch);}
+    catch(error){
+      // One missing or oversized group must not blank every card in the batch.
+      if(batch.length===1)fail(batch[0][1],error);
+      else for(const entry of batch)await read([entry]).catch(error=>fail(entry[1],error));
+    }
     if(pendingDocuments.size)scheduleDocumentBatch();
   });
 }
@@ -158,21 +172,21 @@ async function editTags(groups){
   const current=groups.length===1?tagText(groups[0].tags):'';
   const answer=await editFields(t('tags'),[{label:t('tagsHint',all.join(', ')),
     value:current,suggestions:all}]);
-  if(!answer)return;
+  if(!answer||(groups.length===1&&answer[0]===current))return;
   const labels=parseTags(answer[0]);
   for(const group of groups)await change(group,{tags:labels});
 }
 async function editColor(groups){
-  const answer=await editFields(t('color'),[{label:t('colorHint'),
-    value:groups.length===1?groups[0].color||'':'',options:colorOptions}]);
-  if(!answer)return;
+  const current=groups.length===1?groups[0].color||'':'';
+  const answer=await editFields(t('color'),[{label:t('colorHint'),value:current,options:colorOptions}]);
+  if(!answer||(groups.length===1&&answer[0]===current))return;
   for(const group of groups)await change(group,{color:answer[0]||null});
 }
 async function editImportance(group){
   const options=[['',t('none')],...[1,2,3,4,5].map(n=>[String(n),String(n)])];
-  const answer=await editFields(t('importance'),[{label:t('importanceHint'),
-    value:String(group.priority||''),options}]);
-  if(answer)await change(group,{priority:answer[0]?Number(answer[0]):null});
+  const current=String(group.priority||'');
+  const answer=await editFields(t('importance'),[{label:t('importanceHint'),value:current,options}]);
+  if(answer&&answer[0]!==current)await change(group,{priority:answer[0]?Number(answer[0]):null});
 }
 async function splitGroup(group){
   const current=await doc(group);
@@ -197,10 +211,12 @@ async function splitGroup(group){
   const topic=answer[0].trim()||group.name;
   const clusters=parts.map((part,i)=>({existing:i===0,name:group.name,
     part:{order:i+1,total:parts.length},tabs:part.map(t=>t.id)}));
-  await ask({op:'organize',author:'user',plan:{ops:[
+  const result=await ask({op:'organize',author:'user',plan:{ops:[
     {op:'split_group',group:group.id,expected_revision:current.fields.revision,
       topic:topic,clusters}]}});
   await refresh();
+  const failed=result?.ops?.find(item=>item.status==='rejected');
+  if(failed)throw Error(failed.error);
 }
 const SORT_LABELS={title:'sortTabsByTitle',address:'sortTabsByAddress',added:'sortTabsByAdded'};
 let sortUndo;
@@ -518,6 +534,7 @@ async function refresh() {
     initial = await startupWithGroups(ask);
     refreshFailed = false;
   } catch (error) {
+    if(sequence!==refreshSequence)return;
     refreshFailed = true;
     if ($('status').textContent === t('loading')) $('status').textContent = t('errHelper');
     throw error;
@@ -533,8 +550,8 @@ async function refresh() {
   ].filter(Boolean).join(' ');
   for(const path of conflicts.files) $('alert').append(button(path,()=>showConflict(path)));
   const changed = refreshChanges.changed(previous, groups);
-  for (const id of previous.keys()) if (!groups.some(group => group.id === id)) state.docs.delete(id);
-  for (const id of changed) state.docs.delete(id);
+  for (const id of previous.keys()) if (!groups.some(group => group.id === id)) forgetDocument(id);
+  for (const id of changed) forgetDocument(id);
   state.groups = groups;
   state.liveSession = liveSession;
   if(uiPrefs.showAiTools===undefined){
@@ -815,7 +832,7 @@ async function openItems(items, event = {}, single = false, card = null) {
           }
         });
         if (target === 'group' || target === 'collapsed') {
-          await restoreGroups(created,chrome,group.name,target==='collapsed',group.color||'grey');
+          await restoreGroups(created,chrome,current.fields.name||group.name,target==='collapsed',current.fields.color||'grey');
         }
         return opened;
       },
@@ -1346,8 +1363,10 @@ function render(incremental = false, changed = new Set(), revealGroupId = null) 
     state.searchIds&&[...state.searchIds].sort(),$('sort').value,$('filterCase').checked,$('filterWord').checked]);
   if(state.displayKey!==displayKey){state.displayKey=displayKey;visibleLimit=30;incremental=false;}
   if(['timeline','trash','stats','backups','journals','suggestions','topics','cleanup','empty','sites'].includes(state.view))incremental=false;
-  if (!incremental) renderFolders();
+  const folderKey=JSON.stringify(state.groups.map(group=>group.folder||'').sort());
+  if (!incremental || state.folderKey!==folderKey) renderFolders();
   else syncSidebarState();
+  state.folderKey=folderKey;
   if(syncOpenTabsView())return;
   const tagBox=$('tagFilters');
   if(tagBox){
@@ -1876,9 +1895,13 @@ async function renderTrash(root) {
       entries.append(text('p',t(q?'emptySearch':'emptyTrashState'),'muted'));
       return;
     }
-    const details=await Promise.all(result.groups.map(async entry=>({entry,
+    const reads=await Promise.allSettled(result.groups.map(async entry=>({entry,
       doc:await ask({op:'read_trash',file:entry.file})})));
     if(mine!==generation)return;
+    // One unreadable record must not hide the others or the next page.
+    const details=reads.filter(read=>read.status==='fulfilled').map(read=>read.value);
+    const failed=reads.find(read=>read.status==='rejected');
+    if(failed)report(failed.reason);
     for(const {entry,doc} of details){
       const row=text('article','', 'group');
       const heading=button(`▸ ${entry.name} · ${tp('nTabs',entry.tab_count)}`,()=>{
@@ -3007,11 +3030,10 @@ $('clearSelection').addEventListener('click',()=>{state.selected.clear();state.s
 $('openSelected').addEventListener('click',guarded(openSelected));
 $('bulkTrash').addEventListener('click',guarded(async()=>{
   if(!state.selected.size||!confirm(tp('confirmTrashGroups',state.selected.size)))return;
+  // The versions the user confirmed: a group changed during the backup is refused, not trashed.
+  const confirmed=state.groups.filter(item=>state.selected.has(item.id));
   await ask({op:'backup',reason:'bulk-trash-move'});
-  for(const id of state.selected){
-    const group=state.groups.find(item=>item.id===id);
-    if(group)await ask({op:'move_to_trash',id,expected_summary:group.summary});
-  }
+  for(const {id,summary} of confirmed)await ask({op:'move_to_trash',id,expected_summary:summary});
   state.selected.clear();await refresh();
 }));
 $('bulkFolder').addEventListener('click',guarded(async()=>{
@@ -3181,6 +3203,8 @@ let importChange=0;
 $('importFile').addEventListener('change',guarded(async event=>{
   const file=event.target.files[0];
   if(!file)return;
+  // The preview of the previous draft must not be importable while this file loads.
+  importPreview=null;$('confirmImport').disabled=true;$('preview').textContent='';
   if(file.size>150*1024*1024)throw Error(t('errImportTooLarge'));
   const change=++importChange,content=await file.text();
   if(change!==importChange)return; // Newer input replaced this file while it was being read.
@@ -3188,6 +3212,10 @@ $('importFile').addEventListener('change',guarded(async event=>{
   $('importText').dispatchEvent(new Event('input'));
 }));
 let importPreview=null;
+window.addEventListener('hashchange',()=>{
+  const id=location.hash.slice(1);
+  if(/^[0-9A-HJKMNP-TV-Z]{26}$/.test(id))refresh().then(()=>revealSavedGroup(state.groups.find(group=>group.id===id))).catch(report);
+});
 $('importText').addEventListener('input',()=>{
   importChange++;
   importPreview=null;
@@ -3226,8 +3254,12 @@ $('confirmImport').addEventListener('click',guarded(async()=>{
     if(importPreview===preview)$('confirmImport').disabled=false;
     throw error;
   }finally{$('previewButton').disabled=false;}
-  $('importText').value='';$('importFile').value='';$('importText').dispatchEvent(new Event('input'));
-  $('importDialog').close();await refresh();
+  // A draft typed or picked while this import was being written stays in the dialog.
+  if(importPreview===preview){
+    $('importText').value='';$('importFile').value='';$('importText').dispatchEvent(new Event('input'));
+    $('importDialog').close();
+  }
+  await refresh();
 }));
 async function importBrowserLinks(kind){
   const tabs=await readBrowserImport(chrome,kind);

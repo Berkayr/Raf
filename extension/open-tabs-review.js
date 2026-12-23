@@ -329,9 +329,14 @@ export function openTabsReview({message,report,refresh}) {
   }));
   $('openTabsPasteAi').addEventListener('click',openPaste);
   inspect.addEventListener('click',() => run(async () => {
-    const preview = await ask('ai-plan-preview',{text:paste.value});
+    const text = paste.value;
+    const preview = await ask('ai-plan-preview',{text});
     if (preview.automaticallyClosed) showAutoClose(preview.journal);
-    if (!available || !dialog.open) return;
+    // A plan edited while it was being inspected stays editable.
+    if (!available || !dialog.open || paste.value !== text) {
+      if (preview.automaticallyClosed) await refresh();
+      return;
+    }
     if (preview.invalid || preview.snapshotRequired) {
       dialogError.textContent = t(preview.invalid ? 'aiPlanInvalid' : 'aiPlanSnapshotRequired');
       paste.focus();

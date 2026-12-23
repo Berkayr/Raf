@@ -271,3 +271,19 @@ test('the Undo strip is visible before a status announcement and Dismiss restore
   assert.equal(document.activeElement,get('PasteAi'));
   assert.deepEqual(errors,[]);
 });
+
+test('a plan edited while it is inspected stays editable', async test => {
+  let answer;
+  const responses = {'ai-plan-preview': new Promise(resolve => { answer = resolve; })};
+  const {get} = setup(test, responses);
+  get('PasteAi').click();
+  const input = get('AiText');
+  input.value = 'Old plan';
+  get('InspectPlan').click();
+  await settle();
+  input.value = 'Revised plan';
+  answer({previewId: 'old', close: [{tab}], group: [], order: [], keep: [], note: [], rejected: []});
+  await settle();
+  assert.equal(input.hidden, false);
+  assert.equal(input.value, 'Revised plan');
+});
