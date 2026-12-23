@@ -139,10 +139,13 @@ class Exchange:
             raise AgentError(f'The plan must be a JSON object with "schema": "{PLAN_SCHEMA}"')
         if len(json.dumps(plan, ensure_ascii=False).encode('utf-8', errors='replace')) > PLAN_LIMIT:
             raise AgentError('The plan exceeds 256 KB')
-        if len(self._plans(run)) >= OPEN_PLANS:
+        waiting = self._plans(run)
+        if len(waiting) >= OPEN_PLANS:
             raise AgentError(f'{OPEN_PLANS} plans already wait for the user in this browser')
         ident = uuid.uuid4().hex
-        self._write(self._plan_path(ident), {'id': ident, 'run': run, 'seq': seq, 'at': time.time(),
+        # A coarse clock gives two quick plans the same time, so keep each one later than those already waiting.
+        at = max([time.time(), *(item['at'] + 1e-6 for item in waiting)])
+        self._write(self._plan_path(ident), {'id': ident, 'run': run, 'seq': seq, 'at': at,
                                              'status': 'sent', 'plan': plan})
         return ident
 

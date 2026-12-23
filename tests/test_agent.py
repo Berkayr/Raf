@@ -9,6 +9,7 @@ import threading
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from host import agent
 from host.raf import Raf
@@ -49,6 +50,13 @@ class AgentTests(unittest.TestCase):
         # A decision is final, even when the browser repeats an older answer.
         self.sync(results=[{'id': first, 'status': 'waiting'}])
         self.assertEqual(self.exchange.status(first)['status'], 'applied')
+
+    def test_plans_sent_in_the_same_clock_tick_keep_their_order(self):
+        self.sync(snapshot=SNAPSHOT)
+        snapshot = self.exchange.tabs()[0]['snapshotId']
+        with mock.patch.object(agent.time, 'time', return_value=time.time()):
+            sent = [self.exchange.propose(snapshot, PLAN) for _ in range(agent.OPEN_PLANS)]
+        self.assertEqual([plan['id'] for plan in self.exchange._plans(RUN)], sent)
 
     def test_the_library_is_untouched_and_other_accounts_cannot_read_the_list(self):
         before = sorted((self.config.parent / 'data').rglob('*'))
