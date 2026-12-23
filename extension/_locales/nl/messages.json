@@ -2620,7 +2620,7 @@
   "message": "Deze browser ondersteunt de actie niet"
  },
  "aiTabListPrompt": {
-  "message": "Geef JSON terug met \"schema\": \"sekme-plan/1\" en een actions-array. Gebruik van elke tab de tabId en kopieer de url exact. Geef bij close of keep tabId en url op. Geef bij group title, color en tabs op. Zet bij order de tabs in de gewenste volgorde. Elk item in tabs heeft tabId en url nodig. Het voorbeeld toont de optionele velden reason, note en why. Voeg \"source\": \"AI\" toe en gebruik een van deze groepskleuren: $1. Herorden alleen niet-vastgemaakte tabs in hetzelfde venster en dezelfde groep."
+  "message": "Geef JSON terug met \"schema\": \"sekme-plan/1\" en een actions-array. Geef elke actie een \"type\": close, keep, group of order. Gebruik van elke tab de tabId en kopieer de url exact. Geef bij close of keep tabId en url op. Geef bij group title, color en tabs op. Zet bij order de tabs in de gewenste volgorde. Elk item in tabs heeft tabId en url nodig. Het voorbeeld toont de optionele velden reason, note en why. Voeg \"source\": \"AI\" toe en gebruik een van deze groepskleuren: $1. Herorden alleen niet-vastgemaakte tabs in hetzelfde venster en dezelfde groep."
  },
  "appearancePresets": {
   "message": "Themavoorinstellingen"

@@ -2620,7 +2620,7 @@
   "message": "このブラウザはこの操作に対応していません"
  },
  "aiTabListPrompt": {
-  "message": "\"schema\": \"sekme-plan/1\" と actions 配列を持つ JSON を返してください。各タブの tabId を使い、url は一字一句そのままコピーしてください。close または keep には tabId と url を指定します。group には title、color、tabs を指定します。order には、希望する順序でタブを列挙します。tabs の各要素には tabId と url が必要です。プレビューには、省略可能な reason、note、why の各項目が表示されます。\"source\": \"AI\" を含め、グループの色は次のいずれかを使ってください: $1。並べ替えできるのは、同じウィンドウかつ同じグループ内の固定されていないタブのみです。"
+  "message": "\"schema\": \"sekme-plan/1\" と actions 配列を持つ JSON を返してください。各アクションには \"type\" として close、keep、group、order のいずれかを指定してください。各タブの tabId を使い、url は一字一句そのままコピーしてください。close または keep には tabId と url を指定します。group には title、color、tabs を指定します。order には、希望する順序でタブを列挙します。tabs の各要素には tabId と url が必要です。プレビューには、省略可能な reason、note、why の各項目が表示されます。\"source\": \"AI\" を含め、グループの色は次のいずれかを使ってください: $1。並べ替えできるのは、同じウィンドウかつ同じグループ内の固定されていないタブのみです。"
  },
  "appearancePresets": {
   "message": "テーマのプリセット"

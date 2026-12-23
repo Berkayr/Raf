@@ -2620,7 +2620,7 @@
   "message": "यह ब्राउज़र इस कार्रवाई का समर्थन नहीं करता"
  },
  "aiTabListPrompt": {
-  "message": "\"schema\": \"sekme-plan/1\" और actions सरणी वाला JSON दें। हर टैब का tabId इस्तेमाल करें और url ज्यों का त्यों कॉपी करें। close या keep में tabId और url दें। group में title, color और tabs दें। order में tabs इच्छित क्रम में दें। हर tabs प्रविष्टि में tabId और url चाहिए। वैकल्पिक reason, note और why पूर्वावलोकन में दिखेंगे। \"source\": \"AI\" जोड़ें। समूह के लिए इनमें से एक रंग चुनें: $1। केवल एक ही विंडो और समूह के अनपिन किए गए टैब का क्रम बदलें।"
+  "message": "\"schema\": \"sekme-plan/1\" और actions सरणी वाला JSON दें। हर कार्रवाई में \"type\" दें: close, keep, group या order। हर टैब का tabId इस्तेमाल करें और url ज्यों का त्यों कॉपी करें। close या keep में tabId और url दें। group में title, color और tabs दें। order में tabs इच्छित क्रम में दें। हर tabs प्रविष्टि में tabId और url चाहिए। वैकल्पिक reason, note और why पूर्वावलोकन में दिखेंगे। \"source\": \"AI\" जोड़ें। समूह के लिए इनमें से एक रंग चुनें: $1। केवल एक ही विंडो और समूह के अनपिन किए गए टैब का क्रम बदलें।"
  },
  "appearancePresets": {
   "message": "थीम प्रीसेट"

@@ -2620,7 +2620,7 @@
   "message": "This browser does not support the action"
  },
  "aiTabListPrompt": {
-  "message": "Return JSON with \"schema\": \"sekme-plan/1\" and an actions array. Use each tab’s tabId and copy its url exactly. For close or keep, supply tabId and url. For group, supply title, color and tabs. For order, list tabs in the desired order. Each tabs entry needs tabId and url. The preview shows optional reason, note and why fields. Include \"source\": \"AI\" and use one of these group colors: $1. Reorder only unpinned tabs in the same window and group."
+  "message": "Return JSON with \"schema\": \"sekme-plan/1\" and an actions array. Give every action a \"type\" of close, keep, group or order. Use each tab’s tabId and copy its url exactly. For close or keep, supply tabId and url. For group, supply title, color and tabs. For order, list tabs in the desired order. Each tabs entry needs tabId and url. The preview shows optional reason, note and why fields. Include \"source\": \"AI\" and use one of these group colors: $1. Reorder only unpinned tabs in the same window and group."
  },
  "appearancePresets": {
   "message": "Theme presets"

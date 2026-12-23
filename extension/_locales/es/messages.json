@@ -2620,7 +2620,7 @@
   "message": "Este navegador no admite la acción"
  },
  "aiTabListPrompt": {
-  "message": "Devuelve JSON con \"schema\": \"sekme-plan/1\" y un array actions. Usa el tabId de cada pestaña y copia su url exacta. Para close o keep, incluye tabId y url. Para group, incluye title, color y tabs. Para order, ordena tabs como quieras aplicarlo. Cada entrada de tabs requiere tabId y url. La vista previa muestra los campos opcionales reason, note y why. Incluye \"source\": \"AI\" y elige uno de estos colores para el grupo: $1. Reordena solo pestañas sin fijar de la misma ventana y el mismo grupo."
+  "message": "Devuelve JSON con \"schema\": \"sekme-plan/1\" y un array actions. Indica en cada acción un \"type\": close, keep, group u order. Usa el tabId de cada pestaña y copia su url exacta. Para close o keep, incluye tabId y url. Para group, incluye title, color y tabs. Para order, ordena tabs como quieras aplicarlo. Cada entrada de tabs requiere tabId y url. La vista previa muestra los campos opcionales reason, note y why. Incluye \"source\": \"AI\" y elige uno de estos colores para el grupo: $1. Reordena solo pestañas sin fijar de la misma ventana y el mismo grupo."
  },
  "appearancePresets": {
   "message": "Temas predefinidos"

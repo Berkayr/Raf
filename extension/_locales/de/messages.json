@@ -2620,7 +2620,7 @@
   "message": "Dieser Browser unterstützt die Aktion nicht"
  },
  "aiTabListPrompt": {
-  "message": "Gib JSON mit \"schema\": \"sekme-plan/1\" und einem actions-Array zurück. Verwende die tabId jedes Tabs und kopiere seine url exakt. Für close oder keep gib tabId und url an. Für group gib title, color und tabs an. Für order liste die Tabs in der gewünschten Reihenfolge auf. Jeder tabs-Eintrag braucht tabId und url. Die Vorschau zeigt die optionalen Felder reason, note und why. Füge \"source\": \"AI\" hinzu und nutze eine dieser Gruppenfarben: $1. Ordne nur nicht angeheftete Tabs im selben Fenster und in derselben Gruppe neu."
+  "message": "Gib JSON mit \"schema\": \"sekme-plan/1\" und einem actions-Array zurück. Gib jeder Aktion einen \"type\": close, keep, group oder order. Verwende die tabId jedes Tabs und kopiere seine url exakt. Für close oder keep gib tabId und url an. Für group gib title, color und tabs an. Für order liste die Tabs in der gewünschten Reihenfolge auf. Jeder tabs-Eintrag braucht tabId und url. Die Vorschau zeigt die optionalen Felder reason, note und why. Füge \"source\": \"AI\" hinzu und nutze eine dieser Gruppenfarben: $1. Ordne nur nicht angeheftete Tabs im selben Fenster und in derselben Gruppe neu."
  },
  "appearancePresets": {
   "message": "Designvorlagen"

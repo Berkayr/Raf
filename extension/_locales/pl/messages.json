@@ -2620,7 +2620,7 @@
   "message": "Ta przeglądarka nie obsługuje tej akcji"
  },
  "aiTabListPrompt": {
-  "message": "Zwróć JSON z polem \"schema\": \"sekme-plan/1\" i tablicą actions. Użyj tabId każdej karty i skopiuj jej url dokładnie. Dla close lub keep podaj tabId i url. Dla group podaj title, color i tabs. Dla order wypisz karty w żądanej kolejności. Każdy wpis tabs wymaga tabId i url. Podgląd pokazuje opcjonalne pola reason, note i why. Dodaj \"source\": \"AI\" i użyj jednego z tych kolorów grup: $1. Zmieniaj kolejność tylko kart nieprzypiętych w tym samym oknie i tej samej grupie."
+  "message": "Zwróć JSON z polem \"schema\": \"sekme-plan/1\" i tablicą actions. W każdej akcji podaj \"type\": close, keep, group lub order. Użyj tabId każdej karty i skopiuj jej url dokładnie. Dla close lub keep podaj tabId i url. Dla group podaj title, color i tabs. Dla order wypisz karty w żądanej kolejności. Każdy wpis tabs wymaga tabId i url. Podgląd pokazuje opcjonalne pola reason, note i why. Dodaj \"source\": \"AI\" i użyj jednego z tych kolorów grup: $1. Zmieniaj kolejność tylko kart nieprzypiętych w tym samym oknie i tej samej grupie."
  },
  "appearancePresets": {
   "message": "Motywy gotowe"

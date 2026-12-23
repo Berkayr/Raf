@@ -77,11 +77,11 @@ test('each locale ships the same keys and preserves message substitutions', () =
 });
 
 test('AI plan prompt keeps the JSON field names in every locale', () => {
-  const fields = ['actions', 'tabId', 'url', 'title', 'color', 'tabs', 'reason', 'note', 'why'];
+  const fields = ['actions', 'close', 'keep', 'group', 'order', 'tabId', 'url', 'title', 'color', 'tabs', 'reason', 'note', 'why'];
   const broken = [];
   for (const code of LOCALES) {
     const {message} = read(code).aiTabListPrompt;
-    for (const text of ['"schema": "sekme-plan/1"', '"source": "AI"'])
+    for (const text of ['"schema": "sekme-plan/1"', '"source": "AI"', '"type"'])
       if (!message.includes(text)) broken.push(`${code}: ${text}`);
     for (const field of fields)
       if (!new RegExp(`(?<![A-Za-z])${field}(?![A-Za-z])`).test(message)) broken.push(`${code}: ${field}`);

@@ -2620,7 +2620,7 @@
   "message": "Este navegador não permite a ação"
  },
  "aiTabListPrompt": {
-  "message": "Responda com um JSON que contenha \"schema\": \"sekme-plan/1\" e uma matriz actions. Use o tabId de cada aba e copie o url exatamente. Para close ou keep, informe tabId e url. Para group, informe title, color e tabs. Para order, liste as abas na ordem desejada. Cada entrada de tabs precisa de tabId e url. A prévia mostra os campos opcionais reason, note e why. Inclua \"source\": \"AI\" e use uma destas cores de grupo: $1. Reordene apenas abas não fixadas na mesma janela e no mesmo grupo."
+  "message": "Responda com um JSON que contenha \"schema\": \"sekme-plan/1\" e uma matriz actions. Informe em cada ação um \"type\": close, keep, group ou order. Use o tabId de cada aba e copie o url exatamente. Para close ou keep, informe tabId e url. Para group, informe title, color e tabs. Para order, liste as abas na ordem desejada. Cada entrada de tabs precisa de tabId e url. A prévia mostra os campos opcionais reason, note e why. Inclua \"source\": \"AI\" e use uma destas cores de grupo: $1. Reordene apenas abas não fixadas na mesma janela e no mesmo grupo."
  },
  "appearancePresets": {
   "message": "Temas prontos"

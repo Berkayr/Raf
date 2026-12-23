@@ -2620,7 +2620,7 @@
   "message": "Trình duyệt này không hỗ trợ hành động đó"
  },
  "aiTabListPrompt": {
-  "message": "Trả về JSON có \"schema\": \"sekme-plan/1\" và mảng actions. Dùng tabId của từng thẻ và sao chép nguyên văn url của nó. Với close hoặc keep, cung cấp tabId và url. Với group, cung cấp title, color và tabs. Với order, liệt kê các thẻ theo thứ tự mong muốn. Mỗi mục trong tabs cần có tabId và url. Bản xem trước hiển thị các trường tùy chọn reason, note và why. Thêm \"source\": \"AI\" và dùng một trong các màu nhóm sau: $1. Chỉ sắp xếp lại các thẻ chưa ghim trong cùng một cửa sổ và nhóm."
+  "message": "Trả về JSON có \"schema\": \"sekme-plan/1\" và mảng actions. Mỗi hành động cần có \"type\" là close, keep, group hoặc order. Dùng tabId của từng thẻ và sao chép nguyên văn url của nó. Với close hoặc keep, cung cấp tabId và url. Với group, cung cấp title, color và tabs. Với order, liệt kê các thẻ theo thứ tự mong muốn. Mỗi mục trong tabs cần có tabId và url. Bản xem trước hiển thị các trường tùy chọn reason, note và why. Thêm \"source\": \"AI\" và dùng một trong các màu nhóm sau: $1. Chỉ sắp xếp lại các thẻ chưa ghim trong cùng một cửa sổ và nhóm."
  },
  "appearancePresets": {
   "message": "Mẫu chủ đề"
