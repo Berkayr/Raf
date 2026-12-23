@@ -54,7 +54,7 @@ export async function createLibraryTab(chrome, tab, mode, windowId, options={}, 
   const serial=options.serial||(fn=>fn());
   const {existing,created}=await serial(async()=>{
     const existing=options.matchExisting === false || target !== 'current' || mode.background ? null :
-      (await chrome.tabs.query({})).find(t=>!t.incognito && t.url===url);
+      (await chrome.tabs.query({})).find(t=>!t.incognito && t.url===url && (!t.pendingUrl||t.pendingUrl===url));
     if(existing){
       if(single)await focusBrowserTab(chrome,existing);
       return {existing};

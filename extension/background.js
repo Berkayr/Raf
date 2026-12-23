@@ -12,7 +12,7 @@ import {migrateOpeningSettings,migrateOpenTabsWarningThreshold} from './settings
 import {focusBrowserTab} from './tab-opening.js';
 import {agentTabs,saveOrCloseAgentTabs} from './open-tabs.js';
 import {createTabActions} from './tab-actions.js';
-import {sameTabAddress} from './cleanup.js';
+import {sameTabAddress, DEFAULT_ALLOWLIST, matchesAllowlist} from './cleanup.js';
 import {devReloadCheck} from './dev-reload.js';
 import {runFolderBackup} from './folder-backup.js';
 import {backupHandle} from './folder-mirror.js';
@@ -148,14 +148,21 @@ async function syncLive(groupId,windowId){
   const current=await call({op:'read',id:groupId});
   if(current.fields.live_window!==windowId || current.fields.live_session!==await sessionToken())return;
   const tabs=await normalTabs(windowId);
-  if(!tabs)return;
+  // An open window always has a tab: an empty answer means it is closing.
+  if(!tabs?.length)return;
   const updated=await buildLiveTabs(current.tabs,tabs,tabMeta);
   if(JSON.stringify(updated)===JSON.stringify(current.tabs))return;
   await call({op:'edit',id:groupId,expected_revision:current.fields.revision,
     expected_summary:current.summary,fields:{},tabs:updated,
     allowed_decrease:Math.max(0,current.tabs.length-updated.length)});
 }
+let trackingStarted=false;
 function scheduleLive(windowId){
+  // The event that wakes the worker arrives before the saved bindings are loaded; look again after them.
+  if(!trackingStarted){
+    exclusive(async()=>{if(trackingStarted)scheduleLive(windowId);}).catch(()=>{});
+    return;
+  }
   for(const [groupId,boundWindow] of liveBindings)if(boundWindow===windowId){
     clearTimeout(liveTimers.get(groupId));
     liveTimers.set(groupId,setTimeout(()=>{
@@ -287,6 +294,10 @@ async function showLibrary(onboarding = false) {
     const url=onboarding&&settings.revoked ? libraryUrl+'?onboarding=1' : libraryUrl;
     if(libraryTab){
       try {
+        // The remembered tab may have been navigated to another page since.
+        const shown=await chrome.tabs.get(libraryTab.id);
+        const address=shown.pendingUrl||shown.url;
+        if(address&&!address.startsWith(libraryUrl))throw Error('navigated away');
         await chrome.windows.update(libraryTab.windowId,{focused:true});
         return await chrome.tabs.update(libraryTab.id,{active:true,...(onboarding&&settings.revoked?{url}:{})});
       }catch{libraryTab=undefined;}
@@ -614,13 +625,24 @@ async function saveTabWindows(windows, close, name) {
     {...await saveOptions(), name: name || t('autoNameTabs',new Date().toLocaleString(bcp47())), autoNamed: !name});
 }
 
+// A failed close may still have closed some tabs; report those so Undo can reopen them.
+async function removeTabs(ids) {
+  try{await chrome.tabs.remove(ids);}
+  catch(error){
+    const left=await Promise.all(ids.map(id=>chrome.tabs.get(id).catch(()=>null)));
+    const closed=ids.filter((id,index)=>!left[index]);
+    if(!closed.length)throw error;
+    return closed;
+  }
+}
+
 function closeSavedTabs(windows) {
   const windowIds=new Map(windows.flatMap(({id,tabs})=>tabs.map(tab=>[tab.id,id])));
   return async ids => {
     const windowId=windowIds.get(ids[0]);
     const all=await normalTabs(windowId);
     if(all?.length===ids.length)closingForSave.add(windowId);
-    await chrome.tabs.remove(ids);
+    return removeTabs(ids);
   };
 }
 
@@ -639,7 +661,7 @@ async function saveAll(tab) {
   const result = await saveWindows(windows, call, async ids => {
     const win=windows.find(w=>w.tabs?.some(t=>ids.includes(t.id)));
     if(win && (await normalTabs(win.id))?.length===ids.length)closingForSave.add(win.id);
-    await chrome.tabs.remove(ids);
+    return removeTabs(ids);
   }, await saveOptions());
   const count = result.groups.reduce((n, g) => n + g.tab_count, 0);
   if(count)await showSaveSuccess(count);
@@ -770,6 +792,7 @@ async function startTracking(reschedule = true) {
     await loadLiveBindings(settings.storageMode).catch(()=>{});
     await liveRelink.begin().catch(error=>console.warn('Raf live link:',error));
   }
+  trackingStarted=true;
   if(reschedule)await scheduleAutosave().catch(()=>{});
   if(settings.snapshots){
     await loadWindowCache().catch(error=>console.warn('Raf window cache:',error));
@@ -959,11 +982,13 @@ async function control(request, sender) {
     }
     case 'close-agent-tabs': {
       if(!(await policy.read()).permitted)throw Error(t('reviewConsent'));
-      const names=String((await call({op:'read_settings'})).agent_tab_groups||'Claude, Codex, Gemini, Agent').split(',');
+      const settings=await call({op:'read_settings'});
+      const names=String(settings.agent_tab_groups||'Claude, Codex, Gemini, Agent').split(',');
+      const kept=typeof settings.never_close_sites==='string' ? settings.never_close_sites.split(',') : DEFAULT_ALLOWLIST;
       const windows=await withGroupTitles(await normalWindows('normal'));
       const selected=new Set(Array.isArray(request.tabIds)?request.tabIds.filter(Number.isInteger):[]);
       const agents=agentTabs(windows,names).flatMap(window=>window.tabs.map(tab=>({...tab,windowId:window.id})))
-        .filter(tab=>selected.has(tab.id));
+        .filter(tab=>selected.has(tab.id)&&!matchesAllowlist(tab.url,kept));
       await saveOrCloseAgentTabs(agents,saveTabs,async tab=>{
         const current=await chrome.tabs.get(tab.id).catch(()=>null);
         if(current && !current.incognito && !current.pinned && !current.audible &&
@@ -1026,11 +1051,12 @@ async function control(request, sender) {
         await chrome.storage.session?.remove(liveKey('browser'));
         await liveRelink.clear();
         await resetTracking();
-        await scheduleAutosave();
+        await startTracking();
         return result;
       }
       if(['startup','read_settings','write_settings','export_library'].includes(payload.op))await migrateThreshold().catch(error=>console.warn('Raf threshold migration:',error));
       const result=await call(payload);
+      if(payload.op==='restore_backup'){lastSave=undefined;lastAutosaveSignature=undefined;}
       if(['import_library','import_external','restore_backup'].includes(payload.op))await scheduleAutosave().catch(()=>{});
       return result;
     }

@@ -6,7 +6,7 @@ export const HOST = 'raf_host';
 export const STATUS_NOTIFICATION_ID = 'raf-status';
 // Exclude browser internal pages and extension pages, including Raf itself.
 // Both Chromium and Firefox internal URL schemes are covered.
-export const internal = url => !url || /^(?:brave|chrome|chrome-extension|about|devtools|moz-extension|resource|view-source):/i.test(url);
+export const internal = url => !url || /^(?:brave|chrome|chrome-extension|about|devtools|moz-extension|resource|view-source|edge|vivaldi|data|blob|javascript):/i.test(url);
 // `includePinned` is an options object, not a boolean, because callers pass `eligible` straight to Array#filter.
 export const eligible = (tab, options) => !tab.incognito && (options?.includePinned === true || !tab.pinned) && !internal(tab.url);
 export function tabsToDiscard(tabs, windowId) {
@@ -213,7 +213,7 @@ export function timeBuckets(stats, range = '30d', now = Date.now()) {
       buckets.set(key,{label:key,saved:0,opened:0});
     }
   }
-  const add = (dates, field) => {for (const value of dates) if (value >= start) {
+  const add = (dates, field) => {for (const value of dates) if (value >= start && value <= now) {
     const key = format(value);
     if (!buckets.has(key)) buckets.set(key,{label:key,saved:0,opened:0});
     buckets.get(key)[field]++;
@@ -237,8 +237,10 @@ export function openingPlan(count, singleTab, settings = {}) {
 }
 
 export async function ensureLibrary(api, libraryUrl) {
-  const existing = (await api.tabs.query({})).find(t => !t.incognito && (t.url === libraryUrl ||
-    t.url?.startsWith(libraryUrl + '?') || t.url?.startsWith(libraryUrl + '#')));
+  const isLibrary = url => url === libraryUrl ||
+    url?.startsWith(libraryUrl + '?') || url?.startsWith(libraryUrl + '#');
+  const existing = (await api.tabs.query({})).find(t => !t.incognito && isLibrary(t.url) &&
+    (!t.pendingUrl || isLibrary(t.pendingUrl)));
   if (existing) {
     await api.windows.update(existing.windowId,{focused:true});
     await api.tabs.update(existing.id,{active:true});
@@ -255,7 +257,9 @@ export function youtubePlaybackSeconds(page = location, doc = document) {
 
 export async function tabGroupMeta(api, tab) {
   if(tab.groupId == null || tab.groupId < 0 || !api.tabGroups)return {tab_group:null};
-  const group=await api.tabGroups.get(tab.groupId);
+  // The group can disappear while the window is being saved; the address matters more than its group.
+  const group=await api.tabGroups.get(tab.groupId).catch(()=>null);
+  if(!group)return {tab_group:null};
   return {tab_group:{name:group.title||'',color:group.color,collapsed:group.collapsed}};
 }
 
@@ -348,7 +352,7 @@ export function localDateTime(when) {
 
 export function reminderTime(choice, current = new Date()) {
   const result=new Date(current);
-  if(choice==='one_hour')result.setHours(result.getHours()+1);
+  if(choice==='one_hour')result.setTime(result.getTime()+3600000);
   else if(choice==='tomorrow_09'){result.setDate(result.getDate()+1);result.setHours(9,0,0,0);}
   else if(choice==='monday_09'){
     const days=(8-result.getDay())%7 || 7;
@@ -361,14 +365,29 @@ export function reminderTime(choice, current = new Date()) {
   return result.getTime();
 }
 
+function withoutPlayback(address) {
+  try {
+    const url=new URL(address);
+    if(url.hostname!=='www.youtube.com'||url.pathname!=='/watch')return address;
+    url.searchParams.delete('t');
+    return url.href;
+  } catch { return address; }
+}
+
 export async function buildLiveTabs(existing, browserTabs, metadata, at = new Date().toISOString()) {
+  // A saved row can differ from the open tab: tracking cleanup, a playback position or a blocked address.
   const previous=new Map();
-  for(const tab of existing){
-    if(!previous.has(tab.url))previous.set(tab.url,[]);
-    previous.get(tab.url).push(tab);
-  }
+  const remember=(address,tab)=>{
+    if(!address)return;
+    if(!previous.has(address))previous.set(address,[]);
+    previous.get(address).push(tab);
+  };
+  for(const tab of existing)for(const address of new Set([tab.blocked_url??tab.url,tab.original_url,
+    withoutPlayback(tab.url)]))remember(address,tab);
+  const used=new Set();
   return Promise.all(browserTabs.filter(eligible).map(async tab=>{
-    const old=previous.get(tab.url)?.shift();
+    const old=(previous.get(tab.url)??previous.get(withoutPlayback(tab.url)))?.find(row=>!used.has(row));
+    if(old)used.add(old);
     return old?{...old,title:tab.title||old.title}:{title:tab.title||tab.url,url:tab.url,
       added:at,open_count:0,...await metadata(tab)};
   }));

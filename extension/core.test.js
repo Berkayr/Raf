@@ -324,3 +324,57 @@ test('Array#filter can still use eligible directly', () => {
   const tabs = [{url: 'https://a.test'}, {url: 'https://b.test'}, {url: 'https://c.test', pinned: true}];
   assert.equal(tabs.filter(eligible).length, 2);
 });
+
+test('saving leaves addresses Raf cannot reopen as open tabs', async () => {
+  const {eligible} = await import('./core.js');
+  for (const url of ['data:text/html,x', 'blob:https://a.test/1', 'javascript:void 0', 'edge://settings', 'vivaldi://about'])
+    assert.equal(eligible({url}), false, url);
+  assert.equal(eligible({url: 'https://a.test/'}), true);
+});
+
+test('a live group keeps notes when the open address differs from the saved one', async () => {
+  const {buildLiveTabs} = await import('./core.js');
+  const existing = [
+    {url: 'https://www.youtube.com/watch?v=a&t=90s', title: 'Video', note: 'one'},
+    {url: 'https://a.test/', original_url: 'https://a.test/?utm_source=x', title: 'A', note: 'two'},
+    {url: 'about:invalid', blocked_url: 'ftp://b.test/', title: 'B', note: 'three'}];
+  const result = await buildLiveTabs(existing, [
+    {url: 'https://www.youtube.com/watch?v=a', title: 'Video'},
+    {url: 'https://a.test/?utm_source=x', title: 'A'},
+    {url: 'ftp://b.test/', title: 'B'}], async () => ({}));
+  assert.deepEqual(result.map(tab => tab.note), ['one', 'two', 'three']);
+});
+
+test('saving continues when a tab group disappears during the save', async () => {
+  const {tabGroupMeta} = await import('./core.js');
+  const api = {tabGroups: {get: async () => { throw Error('No group'); }}};
+  assert.deepEqual(await tabGroupMeta(api, {groupId: 3}), {tab_group: null});
+});
+
+test('a one-hour reminder is one hour away across a clock change, and charts skip future dates', async () => {
+  const {reminderTime, timeBuckets} = await import('./core.js');
+  const zone = process.env.TZ;
+  process.env.TZ = 'Europe/Warsaw';
+  try {
+    const before = new Date('2026-03-29T00:30:00Z');
+    assert.equal(reminderTime('one_hour', before) - before.getTime(), 3600000);
+    const autumn = new Date('2026-10-25T00:30:00Z');
+    assert.equal(reminderTime('one_hour', autumn) - autumn.getTime(), 3600000);
+  } finally {
+    if (zone === undefined) delete process.env.TZ; else process.env.TZ = zone;
+  }
+  const now = Date.parse('2026-12-01T12:00:00Z');
+  const buckets = timeBuckets({savedDates: [now - 1000, now + 40 * 86400000], openedDates: []}, '12m', now);
+  assert.equal(buckets.reduce((sum, bucket) => sum + bucket.saved, 0), 1);
+});
+
+test('a library tab that is leaving Raf is not reused', async () => {
+  const {ensureLibrary} = await import('./core.js');
+  const {createLibraryTab} = await import('./tab-opening.js');
+  const api = tabs => ({windows: {update: async () => {}}, tabs: {query: async () => tabs,
+    update: async () => {}, create: async () => ({id: 2})}});
+  const library = 'chrome-extension://raf/library.html';
+  assert.equal((await ensureLibrary(api([{id: 1, url: library, pendingUrl: 'https://a.test/'}]), library)).id, 2);
+  const leaving = [{id: 1, url: 'https://a.test/', pendingUrl: 'https://b.test/', windowId: 1}];
+  assert.equal((await createLibraryTab(api(leaving), {url: 'https://a.test/'}, {}, undefined, {single: true})).id, 2);
+});
