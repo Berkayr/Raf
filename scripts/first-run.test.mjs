@@ -23,8 +23,8 @@ test('a fresh Chromium profile saves its first tab with one confirmation', {skip
     '--no-first-run', '--no-default-browser-check', '--lang=en-US',
     '--remote-debugging-port=0', '--window-size=1100,760',
     `--user-data-dir=${profile}`, `--disable-extensions-except=${extension}`,
-    `--load-extension=${extension}`, url
-  ], {stdio: ['ignore', 'ignore', 'ignore']});
+    `--load-extension=${extension}`
+  ], {stdio: ['ignore', 'ignore', 'ignore'], detached: true});
   const exited = once(browser, 'exit');
   let ws;
   async function until(get, label) {
@@ -80,6 +80,8 @@ test('a fresh Chromium profile saves its first tab with one confirmation', {skip
       const shot = await call('Page.captureScreenshot', {format:'png'});
       await writeFile(process.env.RAF_FIRST_RUN_SCREENSHOT, Buffer.from(shot.data, 'base64'));
     }
+    // Brave Origin shows its own startup page instead of a command-line URL, so open the fixture here.
+    await evaluate(`chrome.tabs.create({url:${JSON.stringify(url)}, active:false}).then(() => true)`);
     // Saving skips a tab whose address is still pending, so wait until the fixture has loaded.
     await until(() => evaluate(`chrome.tabs.query({}).then(tabs =>
       tabs.some(tab => tab.url === ${JSON.stringify(url)} && tab.status === 'complete'))`), 'fixture loaded before the click');
@@ -131,7 +133,9 @@ test('a fresh Chromium profile saves its first tab with one confirmation', {skip
     });
   } finally {
     ws?.close();
-    browser.kill();
+    // Child processes keep writing the profile after the main one exits, so stop the whole group.
+    if (process.platform === 'win32') browser.kill();
+    else try { process.kill(-browser.pid, 'SIGKILL'); } catch (error) { if (error.code !== 'ESRCH') throw error; }
     server.close();
     await exited;
     await rm(profile, {recursive:true, force:true});
