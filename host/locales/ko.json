@@ -21,7 +21,7 @@
  "conflict_original_missing": "원본 그룹을 찾을 수 없습니다",
  "conflict_path_invalid": "잘못된 충돌 경로",
  "duplicate_refused": "중복 주소가 있어 탭을 닫지 않았습니다",
- "duration_invalid": "잘못된 기간",
+ "duration_invalid": "잘못된 소요 시간",
  "filter_invalid": "잘못된 필터",
  "fixed_field": "고정 항목은 변경할 수 없습니다",
  "file_error": "{file}: {error}",

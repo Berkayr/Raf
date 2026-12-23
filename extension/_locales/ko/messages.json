@@ -112,7 +112,7 @@
   "message": "북마크 가져오기"
  },
  "backup_bulk_move_to_trash": {
-  "message": "일괄 삭제 전"
+  "message": "일괄 휴지통 이동 전"
  },
  "backup_cleanup_by_rules": {
   "message": "규칙 정리"
@@ -456,7 +456,7 @@
   "message": "기한"
  },
  "durationMinutes": {
-  "message": "기간(분)"
+  "message": "소요 시간(분)"
  },
  "editNote": {
   "message": "메모 추가/편집"
@@ -1447,7 +1447,7 @@
   }
  },
  "noTabsSaved": {
-  "message": "저장된 탭이 없습니다."
+  "message": "탭이 저장되지 않았습니다."
  },
  "savedSummary": {
   "message": "$P1$개 저장됨. $P2$개 건너뜀(고정되었거나 다시 열 수 없음).",
@@ -2118,7 +2118,7 @@
   "message": "브라우저가 영구 저장소를 허용하지 않았습니다."
  },
  "browserUninstall": {
-  "message": "Raf를 제거하면 브라우저 데이터가 삭제됩니다. Raf를 제거하거나 데이터를 삭제하기 전에 라이브러리를 내보내세요."
+  "message": "Raf를 제거하면 브라우저에 저장된 Raf 데이터가 삭제됩니다. Raf를 제거하거나 데이터를 삭제하기 전에 라이브러리를 내보내세요."
  },
  "exportReminder": {
   "message": "마지막으로 내보낸 지 2주 이상 지났거나 아직 내보낸 적이 없습니다."
@@ -2464,7 +2464,7 @@
   "message": "에이전트 탭 닫기($1)"
  },
  "agentCloseConfirm": {
-  "message": "Raf에 저장하고 닫음: $1. 저장하지 않고 닫음(빈 탭): $2."
+  "message": "Raf에 저장하고 닫을 탭: $1. 저장하지 않고 닫을 탭(빈 탭): $2."
  },
  "copyAiContext": {
   "message": "AI 컨텍스트로 복사"
@@ -2578,7 +2578,7 @@
   "message": "적용할 수 있는 작업이 없습니다."
  },
  "aiPlanGroup": {
-  "message": "$1에서 탭 그룹화($2)"
+  "message": "$1(으)로 탭 그룹화($2)"
  },
  "aiPlanOrder": {
   "message": "탭 순서 변경"

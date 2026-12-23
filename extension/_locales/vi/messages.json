@@ -674,7 +674,7 @@
   "message": "Ghi chú nhóm"
  },
  "imageDim": {
-  "message": "Làm mờ hình ảnh"
+  "message": "Làm tối hình ảnh"
  },
  "import": {
   "message": "Nhập"
@@ -683,7 +683,7 @@
   "message": "Chọn tệp JSON xuất từ Raf, Session Buddy, Tab Session Manager hoặc Toby, hay tệp văn bản của OneTab. Bạn cũng có thể dán nội dung đã xuất, nhập dấu trang hoặc nhập danh sách đọc."
  },
  "importSkippedTsm": {
-  "message": "Không được nhập: lịch sử tab, favicon, kích thước và vị trí cửa sổ, thẻ phiên."
+  "message": "Không được nhập: lịch sử thẻ, favicon, kích thước và vị trí cửa sổ, nhãn phiên."
  },
  "errReleaseImportPermission": {
   "message": "Raf không thể thu hồi quyền trình duyệt đã dùng cho lần nhập này."
@@ -915,10 +915,10 @@
   "message": "Tên nhóm đã gộp"
  },
  "more": {
-  "message": "Thêm"
+  "message": "Xem thêm"
  },
  "moreCount": {
-  "message": "Thêm ($P1$)",
+  "message": "Xem thêm ($P1$)",
   "placeholders": {
    "p1": {
     "content": "$1"
@@ -926,7 +926,7 @@
   }
  },
  "moreOptions": {
-  "message": "Thêm tùy chọn"
+  "message": "Tùy chọn khác"
  },
  "mostOpenedSites": {
   "message": "Trang web mở nhiều nhất"
@@ -1319,7 +1319,7 @@
   "message": "Tìm lệnh, nhóm hoặc thẻ"
  },
  "partNumber": {
-  "message": "Số phần"
+  "message": "Phần số"
  },
  "partTotal": {
   "message": "Tổng số phần"
@@ -2464,7 +2464,7 @@
   "message": "Đóng thẻ của tác nhân ($1)"
  },
  "agentCloseConfirm": {
-  "message": "Đã lưu vào Raf và đóng: $1. Đã đóng không lưu (trống): $2."
+  "message": "Sẽ lưu vào Raf và đóng: $1. Sẽ đóng mà không lưu (trống): $2."
  },
  "copyAiContext": {
   "message": "Sao chép làm ngữ cảnh AI"
@@ -2635,16 +2635,16 @@
   "message": "Nhóm thẻ"
  },
  "sortTabsByTitle": {
-  "message": "Sắp xếp tab: tiêu đề"
+  "message": "Sắp xếp thẻ: tiêu đề"
  },
  "sortTabsByAddress": {
-  "message": "Sắp xếp tab: địa chỉ"
+  "message": "Sắp xếp thẻ: địa chỉ"
  },
  "sortTabsByAdded": {
-  "message": "Sắp xếp tab: ngày thêm"
+  "message": "Sắp xếp thẻ: ngày thêm"
  },
  "tabsSorted": {
-  "message": "Đã sắp xếp các tab trong “$P1$”.",
+  "message": "Đã sắp xếp các thẻ trong “$P1$”.",
   "placeholders": {
    "p1": {
     "content": "$1"
@@ -2652,10 +2652,10 @@
   }
  },
  "tabsAlreadySorted": {
-  "message": "Các tab đã theo thứ tự này rồi."
+  "message": "Các thẻ đã theo thứ tự này rồi."
  },
  "settingIncludePinned": {
-  "message": "Gồm cả tab đã ghim khi lưu (tab vẫn được giữ mở)"
+  "message": "Gồm cả thẻ đã ghim khi lưu (thẻ vẫn được giữ mở)"
  },
  "folderBackupTitle": {
   "message": "Lưu thêm vào một thư mục"
