@@ -121,10 +121,18 @@ for existing in (config_path, old_config):
         raise SystemExit(f'Unsafe Raf configuration: {existing}')
 try:
     config = legacy.normalize(json.loads((config_path if config_path.exists() else old_config).read_text(encoding='utf-8')))
-except (OSError, ValueError):
+except FileNotFoundError:
     config = {}
-if env['RAF_DATA'] or 'data_root' not in config:
-    config['data_root'] = env['RAF_DATA'] or str(Path.home() / 'Documents' / 'Raf')
+except (OSError, ValueError):
+    # Replacing an unreadable file would silently move a custom library back to the default folder.
+    if not env['RAF_DATA']:
+        raise SystemExit(f'Cannot read the Raf configuration in {install}. Fix or move it, or pass --data-root.')
+    config = {}
+if env['RAF_DATA']:
+    # The browser starts the host from another directory, so a relative path must be anchored now.
+    config['data_root'] = os.path.abspath(os.path.expanduser(env['RAF_DATA']))
+elif 'data_root' not in config:
+    config['data_root'] = str(Path.home() / 'Documents' / 'Raf')
 config['extension_id'] = CHROMIUM_ID
 config['firefox_id'] = FIREFOX_ID
 config['manifest_path' if env['RAF_KIND'] == 'chromium' else 'firefox_manifest_path'] = str(manifest_path)

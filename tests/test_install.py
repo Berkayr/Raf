@@ -239,6 +239,22 @@ class LinuxInstallerTests(unittest.TestCase):
         subprocess.run(['bash', str(PROJECT / 'uninstall-linux.sh')], env=self.env, capture_output=True, check=True)
         self.assertEqual([path.exists() for path in (*manifests, other)], [False, True, True])
 
+    def test_a_relative_data_root_is_stored_as_an_absolute_path(self):
+        self.install('--data-root', os.path.relpath(self.home / 'data'))
+        self.assertEqual(self.config()['data_root'], str(self.home / 'data'))
+
+    def test_an_unreadable_config_is_not_replaced_without_a_data_root(self):
+        self.install('--data-root', str(self.home / 'custom'))
+        config = self.home / '.local/share/raf/config.json'
+        broken = config.read_text(encoding='utf-8')[:-2]
+        config.write_text(broken, encoding='utf-8')
+        result = self.install(check=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('Cannot read the Raf configuration', result.stderr)
+        self.assertEqual(config.read_text(encoding='utf-8'), broken)
+        self.install('--data-root', str(self.home / 'custom'))
+        self.assertEqual(self.config()['data_root'], str(self.home / 'custom'))
+
     def test_uninstall_keeps_tab_data(self):
         data = self.home / 'data'
         self.install('--browser', 'firefox', '--data-root', str(data))
