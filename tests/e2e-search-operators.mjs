@@ -64,7 +64,19 @@ try {
   await page.keyboard.press('Control+K');
   await page.locator('#paletteQuery').fill('group:cooking note:oven');
   await page.locator('#paletteResults button', {hasText: 'Saved tab: Bread recipe'}).waitFor();
-  console.log('Search operators narrow both library layouts and Commands');
+  // The first Escape clears the field, the second closes the dialog.
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+
+  for (const path of ['/soup', '/bread']) await (await context.newPage()).goto(base + path);
+  await page.bringToFront();
+  await page.locator('[data-view="open-tabs"]').click();
+  await page.locator('#openTabsSearch').fill('site:127.0.0.1 -url:soup');
+  await page.waitForFunction(() => document.querySelector('#openTabsList').innerText.includes('/bread') &&
+    !document.querySelector('#openTabsList').innerText.includes('/soup'));
+  if (process.env.RAF_SCREENSHOTS)
+    await page.screenshot({path: join(resolve(process.env.RAF_SCREENSHOTS), 'open-tabs-operators.png')});
+  console.log('Search operators narrow both library layouts, Commands and Open tabs');
 } finally {
   try { await context?.close(); }
   finally { server.close(); await rm(root, {recursive: true, force: true}); }

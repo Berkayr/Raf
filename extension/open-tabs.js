@@ -1,4 +1,5 @@
 import {bcp47, t} from './i18n.js';
+import {searchTerms, tabMatcher} from './search-matching.js';
 
 export const DEFAULT_OPEN_TABS_WARNING_THRESHOLD = 30;
 
@@ -15,8 +16,18 @@ export function updateOpenTabCount(status, windows, threshold) {
   if (status.textContent !== message) status.textContent = message;
 }
 
-export function filterOpenTabs(windows, query, locale, {withNotesOnly = false, onlyIds} = {}) {
+// Plain text is one phrase; operators work as in the library, with the browser tab group as the group.
+function openTabMatcher(query, locale, fields) {
+  if (searchTerms(query)) {
+    const matches = tabMatcher(query, {});
+    return tab => matches({...tab, url: tab.url || tab.pendingUrl}, {name: tab.groupTitle});
+  }
   const term = query.trim().toLocaleLowerCase(locale);
+  return tab => !term || fields.some(field => tab[field]?.toLocaleLowerCase(locale).includes(term));
+}
+
+export function filterOpenTabs(windows, query, locale, {withNotesOnly = false, onlyIds} = {}) {
+  const matches = openTabMatcher(query, locale, ['title', 'url', 'note']);
   const firstWindowByUrl = new Map();
   const duplicates = new Set();
   for (const {id, tabs} of windows) {
@@ -29,16 +40,13 @@ export function filterOpenTabs(windows, query, locale, {withNotesOnly = false, o
   return windows.map(({id, tabs}, index) => ({
     id,
     number: index + 1,
-    tabs: tabs.filter(({id, title, url, note}) => (!onlyIds || onlyIds.has(id)) && (!withNotesOnly || note) &&
-      (!term || [title, url, note].some(value => value?.toLocaleLowerCase(locale).includes(term))))
+    tabs: tabs.filter(tab => (!onlyIds || onlyIds.has(tab.id)) && (!withNotesOnly || tab.note) && matches(tab))
       .map(tab => ({...tab, duplicate: duplicates.has(tab.url)}))
   })).filter(window => window.tabs.length);
 }
 
 export function cleanupChoices({domains, duplicates, blank}, query, locale) {
-  const term = query.trim().toLocaleLowerCase(locale);
-  const matches = tab => [tab.title, tab.url, tab.pendingUrl].some(value =>
-    value?.toLocaleLowerCase(locale).includes(term)) || !term;
+  const matches = openTabMatcher(query, locale, ['title', 'url', 'pendingUrl']);
   const entries = groups => groups.map(group => ({...group, tabs: group.tabs.filter(matches)}))
     .filter(group => group.tabs.length);
   return {

@@ -123,7 +123,7 @@ Words are searched as one phrase, so `soup recipe` finds that exact text. Operat
 | `"soup recipe"`, `title:"soup recipe"` | with the exact phrase |
 | `-soup`, `-site:example.com` | without the match |
 
-For example, `recipe -site:example.com note:oven`. Operators also work in **Commands** and in the address bar. In the library search box, `site:` switches to **By time** and shows a site filter. With the optional Markdown helper, use a helper version that supports operators; Raf tells you if it needs an update.
+For example, `recipe -site:example.com note:oven`. Operators also work in **Commands**, in the address bar and in the **Open tabs** search, where `group:` means the browser tab group. In the library search box, `site:` switches to **By time** and shows a site filter. With the optional Markdown helper, use a helper version that supports operators; Raf tells you if it needs an update.
 
 In **All**, set **View** to **By time**, then open **Search filters** and select **Duplicate addresses**. Raf compares complete saved addresses across the library, including query parameters and fragments. Search or add another filter to narrow the results. Each copy shows its saved group. With the optional Markdown helper, use a helper version that supports this filter.
 

@@ -107,6 +107,21 @@ test('cleanup search includes pending addresses and displays only duplicate extr
   assert.deepEqual(cleanupChoices(groups,'reference','en').duplicates,[]);
 });
 
+test('open tab and cleanup searches accept the library operators', () => {
+  const tabs = [{id:1,title:'Song mix',url:'https://www.video.test/a',note:'evening'},
+    {id:2,title:'Lecture',url:'https://video.test/b',groupTitle:'School work'},
+    {id:3,title:'About video.test',url:'https://blog.test/'},
+    {id:4,title:'Loading',url:'',pendingUrl:'https://video.test/c'}];
+  const ids = query => filterOpenTabs([{id:1,tabs}],query,'en').flatMap(window => window.tabs.map(tab => tab.id));
+  assert.deepEqual(ids('site:video.test'),[1,2,4]);
+  assert.deepEqual(ids('site:video.test -song'),[2,4]);
+  assert.deepEqual(ids('note:evening'),[1]);
+  assert.deepEqual(ids('group:"school work"'),[2]);
+  const choices = cleanupChoices({domains:[{domain:'video.test',tabs}],duplicates:[],blank:[{id:5,title:'New tab'}]},'site:video.test -lecture','en');
+  assert.deepEqual(choices.domains[0].tabs.map(tab => tab.id),[1,4]);
+  assert.deepEqual(choices.blank,[]);
+});
+
 test('agent tabs match group names case-insensitively and include blank tabs only when eligible', () => {
   const windows=[{id:1,tabs:[
     {id:1,groupTitle:'cOdEx',url:'https://example.test'},
