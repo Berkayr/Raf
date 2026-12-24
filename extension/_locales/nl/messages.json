@@ -680,10 +680,13 @@
   "message": "Importeren"
  },
  "importHelp": {
-  "message": "Kies een JSON-export van Raf, Session Buddy, Tab Session Manager of Toby, of een OneTab-tekstbestand. Je kunt ook de export plakken, bladwijzers importeren of je leeslijst importeren. HTML-bestanden met bladwijzers uit elke browser en CSV-bestanden met een kolom url werken ook."
+  "message": "Kies een JSON-export van Raf, Session Buddy, Tab Session Manager of Toby, of een OneTab-tekstbestand. Je kunt ook de export plakken, bladwijzers importeren of je leeslijst importeren. HTML-bestanden met bladwijzers uit elke browser en CSV-bestanden met een kolom url werken ook. Kies voor Arc het bestand StorableSidebar.json."
  },
  "importSkippedTsm": {
   "message": "Niet geïmporteerd: tabgeschiedenis, favicons, venstergrootte en -positie, sessietags."
+ },
+ "importSkippedArc": {
+  "message": "Niet geïmporteerd: gearchiveerde tabbladen, profielen, pictogrammen en kleuren van spaces."
  },
  "errReleaseImportPermission": {
   "message": "Raf kon de browsermachtiging voor deze import niet vrijgeven."

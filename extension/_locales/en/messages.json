@@ -680,10 +680,13 @@
   "message": "Import"
  },
  "importHelp": {
-  "message": "Choose a Raf, Session Buddy, Tab Session Manager, or Toby JSON export, or a OneTab text file. You can also paste the export, import bookmarks, or import your reading list. Bookmark HTML files from any browser and CSV files with a url column also work."
+  "message": "Choose a Raf, Session Buddy, Tab Session Manager, or Toby JSON export, or a OneTab text file. You can also paste the export, import bookmarks, or import your reading list. Bookmark HTML files from any browser and CSV files with a url column also work. From Arc, choose its StorableSidebar.json file."
  },
  "importSkippedTsm": {
   "message": "Not imported: tab history, favicons, window size and position, session tags."
+ },
+ "importSkippedArc": {
+  "message": "Not imported: archived tabs, profiles, space icons and colors."
  },
  "errReleaseImportPermission": {
   "message": "Raf could not release the browser permission for this import."

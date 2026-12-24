@@ -60,14 +60,23 @@ try {
   await choose('raindrop.csv', 'text/csv', `title,url,folder\nNovel,${base}/novel,Reading\n`);
   await page.locator('#confirmImport').click();
   await page.locator('#importDialog').waitFor({state: 'hidden'});
+  const arcTab = {id: 'T', title: 'Stew', childrenIds: [], createdAt: 700000000, data: {tab: {savedURL: base + '/stew'}}};
+  await choose('StorableSidebar.json', 'application/json', JSON.stringify({sidebar: {containers: [{global: {}}, {
+    spaces: ['S', {id: 'S', title: 'Cooking', newContainerIDs: [{pinned: {}}, 'P', {unpinned: {}}, 'U']}],
+    items: ['P', {id: 'P', childrenIds: ['T'], data: {itemContainer: {}}}, 'T', arcTab]}]}}));
+  assert.match(await page.locator('#preview').innerText(), /^1 group, 1 tab\. Not imported: archived tabs/);
+  if (process.env.RAF_SCREENSHOTS)
+    await page.screenshot({path: join(resolve(process.env.RAF_SCREENSHOTS), 'arc-import.png')});
+  await page.locator('#confirmImport').click();
+  await page.locator('#importDialog').waitFor({state: 'hidden'});
 
   const {groups} = await native('list', {});
-  assert.deepEqual(groups.map(group => group.name).sort(), ['Bookmarks bar', 'Reading']);
+  assert.deepEqual(groups.map(group => group.name).sort(), ['Bookmarks bar', 'Cooking', 'Reading']);
   const {tabs} = await native('read', {id: groups.find(group => group.name === 'Bookmarks bar').id});
   assert.deepEqual(tabs.map(({title, url, note}) => ({title, url, note})),
     [{title: 'Soup & bread', url: base + '/soup', note: 'Try on Sunday'}]);
   await page.locator('#groups').getByText('Soup & bread').waitFor();
-  console.log('Bookmark HTML and CSV files import from the dialog');
+  console.log('Bookmark HTML, CSV and Arc files import from the dialog');
 } finally {
   try { await context?.close(); }
   finally { server.close(); await rm(root, {recursive: true, force: true}); }

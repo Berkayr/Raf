@@ -131,11 +131,18 @@ Press **/** to focus search and **Esc** to clear it and leave the search box. In
 
 ### Import saved tabs
 
-Choose **Import** from the library menu, select a file or paste the export, and choose **Preview** and then **Import**. Raf recognizes Raf JSON, OneTab text, Session Buddy v3 and v4 JSON, Tab Session Manager JSON, and Toby JSON by their contents. The dialog also offers **Bookmarks** and **Reading list**.
+Choose **Import** from the library menu, select a file or paste the export, and choose **Preview** and then **Import**. Raf recognizes Raf JSON, OneTab text, Session Buddy v3 and v4 JSON, Tab Session Manager JSON, Toby JSON, and Arc's sidebar file by their contents. The dialog also offers **Bookmarks** and **Reading list**.
 
 To bring links from another browser or service, choose its bookmark file (HTML) or a CSV file. Every browser can export bookmarks as HTML, and services such as Raindrop and Pinboard export HTML or CSV. Each bookmark folder becomes a group named after its path, for example `Bookmarks bar / Work`; folders with more than 500 links are split. Raf keeps titles, dates added, tags and descriptions (as tab notes). Links that are not web or file addresses, such as bookmarklets, are left out and counted in the preview. A CSV file needs a header row with a `url` (or `link`) column; `title`, `folder`, `tags`, `note` and `created` columns are used when present. Raf's own HTML and CSV exports can be imported the same way.
 
 Session Buddy sessions and collections become Raf groups. Tabs from multiple windows stay in source order in the same group. Each Tab Session Manager session becomes a group named after the session, with its windows and tabs in source order, pinned tabs marked pinned, and browser tab groups kept as each tab's group name and color; tab history, favicons, window size and position, and session tags are not imported, and the preview says so. Each Toby list becomes a group, with custom card titles taking precedence when present. Both browser storage and the local helper support these imports.
+
+To move from Arc, choose its `StorableSidebar.json` file. It stays on your computer after Arc stops working:
+
+- macOS: `~/Library/Application Support/Arc/StorableSidebar.json` (press **Cmd+Shift+G** in the file dialog and paste the path)
+- Windows: `%LOCALAPPDATA%\Packages\TheBrowserCompany.Arc_…\LocalCache\Local\Arc\StorableSidebar.json`
+
+Favorites, each space, each folder and each space's **Today** tabs become groups, named like `Work / Reading` or `Work / Today`, in the order Arc showed them. Raf keeps the names you gave tabs and the dates they were added. Archived tabs, profiles, and space icons and colors are not imported.
 
 Press **Ctrl+K** or **Cmd+K** to open **Commands** and search commands, groups or tabs. After you type two or more characters, open tabs (**Open tab:**) and saved tabs (**Saved tab:**) whose title, address or note matches appear below the commands. Choose an open tab to switch to it, or a saved tab to open it as if you had clicked it in the library. A saved tab that is already open is listed once, as an open tab. Use **↓** and **↑** to move through the results. Press **/** outside a text field to focus the search box.
 

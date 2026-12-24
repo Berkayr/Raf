@@ -680,10 +680,13 @@
   "message": "导入"
  },
  "importHelp": {
-  "message": "请选择 Raf、Session Buddy、Tab Session Manager 或 Toby 的 JSON 导出文件，或 OneTab 文本文件。您也可以粘贴导出内容，或导入书签或阅读清单。任何浏览器导出的书签 HTML 文件以及包含 url 列的 CSV 文件也可以使用。"
+  "message": "请选择 Raf、Session Buddy、Tab Session Manager 或 Toby 的 JSON 导出文件，或 OneTab 文本文件。您也可以粘贴导出内容，或导入书签或阅读清单。任何浏览器导出的书签 HTML 文件以及包含 url 列的 CSV 文件也可以使用。对于 Arc，请选择 StorableSidebar.json 文件。"
  },
  "importSkippedTsm": {
   "message": "不会导入：标签页历史记录、网站图标、窗口大小和位置、会话标签。"
+ },
+ "importSkippedArc": {
+  "message": "不会导入：已归档的标签页、个人资料、空间图标和颜色。"
  },
  "errReleaseImportPermission": {
   "message": "Raf 无法撤销此次导入所用的浏览器权限。"

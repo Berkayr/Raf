@@ -680,10 +680,13 @@
   "message": "Importa"
  },
  "importHelp": {
-  "message": "Scegli un'esportazione JSON di Raf, Session Buddy, Tab Session Manager o Toby, oppure un file di testo di OneTab. Puoi anche incollare l'esportazione, importare i segnalibri o importare l'elenco di lettura. Vanno bene anche i file HTML dei segnalibri di qualsiasi browser e i file CSV con una colonna url."
+  "message": "Scegli un'esportazione JSON di Raf, Session Buddy, Tab Session Manager o Toby, oppure un file di testo di OneTab. Puoi anche incollare l'esportazione, importare i segnalibri o importare l'elenco di lettura. Vanno bene anche i file HTML dei segnalibri di qualsiasi browser e i file CSV con una colonna url. Per Arc, scegli il file StorableSidebar.json."
  },
  "importSkippedTsm": {
   "message": "Non importati: cronologia delle schede, favicon, dimensione e posizione delle finestre, tag della sessione."
+ },
+ "importSkippedArc": {
+  "message": "Non importati: schede archiviate, profili, icone e colori degli spazi."
  },
  "errReleaseImportPermission": {
   "message": "Raf non è riuscito a rilasciare l’autorizzazione del browser per questa importazione."

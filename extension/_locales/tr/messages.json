@@ -680,10 +680,13 @@
   "message": "İçe aktar"
  },
  "importHelp": {
-  "message": "Raf, Session Buddy, Tab Session Manager veya Toby JSON dışa aktarımını ya da bir OneTab metin dosyasını seçin. Dışa aktarımı yapıştırabilir, yer imlerini veya okuma listenizi de içe aktarabilirsiniz. Herhangi bir tarayıcının yer imi HTML dosyası ve url sütunu olan CSV dosyaları da olur."
+  "message": "Raf, Session Buddy, Tab Session Manager veya Toby JSON dışa aktarımını ya da bir OneTab metin dosyasını seçin. Dışa aktarımı yapıştırabilir, yer imlerini veya okuma listenizi de içe aktarabilirsiniz. Herhangi bir tarayıcının yer imi HTML dosyası ve url sütunu olan CSV dosyaları da olur. Arc için StorableSidebar.json dosyasını seçin."
  },
  "importSkippedTsm": {
   "message": "İçe aktarılmayanlar: sekme geçmişi, site simgeleri, pencere boyutu ve konumu, oturum etiketleri."
+ },
+ "importSkippedArc": {
+  "message": "İçe aktarılmaz: arşivlenmiş sekmeler, profiller, alan simgeleri ve renkleri."
  },
  "errReleaseImportPermission": {
   "message": "Raf bu içe aktarma için aldığı tarayıcı iznini geri bırakamadı."

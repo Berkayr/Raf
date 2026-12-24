@@ -680,10 +680,13 @@
   "message": "Importar"
  },
  "importHelp": {
-  "message": "Elige una exportación JSON de Raf, Session Buddy, Tab Session Manager o Toby, o un archivo de texto de OneTab. También puedes pegar la exportación o importar tus marcadores o tu lista de lectura. También sirven los archivos HTML de marcadores de cualquier navegador y los CSV con una columna url."
+  "message": "Elige una exportación JSON de Raf, Session Buddy, Tab Session Manager o Toby, o un archivo de texto de OneTab. También puedes pegar la exportación o importar tus marcadores o tu lista de lectura. También sirven los archivos HTML de marcadores de cualquier navegador y los CSV con una columna url. Para Arc, elige su archivo StorableSidebar.json."
  },
  "importSkippedTsm": {
   "message": "No se importa: historial de pestañas, favicons, tamaño y posición de ventanas, etiquetas de sesión."
+ },
+ "importSkippedArc": {
+  "message": "No se importa: pestañas archivadas, perfiles, iconos y colores de los espacios."
  },
  "errReleaseImportPermission": {
   "message": "Raf no pudo retirar el permiso del navegador para esta importación."

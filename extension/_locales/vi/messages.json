@@ -680,10 +680,13 @@
   "message": "Nhập"
  },
  "importHelp": {
-  "message": "Chọn tệp JSON xuất từ Raf, Session Buddy, Tab Session Manager hoặc Toby, hay tệp văn bản của OneTab. Bạn cũng có thể dán nội dung đã xuất, nhập dấu trang hoặc nhập danh sách đọc. Tệp HTML dấu trang từ mọi trình duyệt và tệp CSV có cột url cũng dùng được."
+  "message": "Chọn tệp JSON xuất từ Raf, Session Buddy, Tab Session Manager hoặc Toby, hay tệp văn bản của OneTab. Bạn cũng có thể dán nội dung đã xuất, nhập dấu trang hoặc nhập danh sách đọc. Tệp HTML dấu trang từ mọi trình duyệt và tệp CSV có cột url cũng dùng được. Với Arc, hãy chọn tệp StorableSidebar.json."
  },
  "importSkippedTsm": {
   "message": "Không được nhập: lịch sử thẻ, favicon, kích thước và vị trí cửa sổ, nhãn phiên."
+ },
+ "importSkippedArc": {
+  "message": "Không nhập: thẻ đã lưu trữ, hồ sơ, biểu tượng và màu của không gian."
  },
  "errReleaseImportPermission": {
   "message": "Raf không thể thu hồi quyền trình duyệt đã dùng cho lần nhập này."

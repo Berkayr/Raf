@@ -680,10 +680,13 @@
   "message": "Importuj"
  },
  "importHelp": {
-  "message": "Wybierz eksport JSON z Raf, Session Buddy, Tab Session Manager lub Toby albo plik tekstowy OneTab. Możesz też wkleić eksport, zaimportować zakładki lub listę czytelniczą. Działają też pliki HTML z zakładkami z dowolnej przeglądarki i pliki CSV z kolumną url."
+  "message": "Wybierz eksport JSON z Raf, Session Buddy, Tab Session Manager lub Toby albo plik tekstowy OneTab. Możesz też wkleić eksport, zaimportować zakładki lub listę czytelniczą. Działają też pliki HTML z zakładkami z dowolnej przeglądarki i pliki CSV z kolumną url. W przypadku Arc wybierz plik StorableSidebar.json."
  },
  "importSkippedTsm": {
   "message": "Nie zostanie zaimportowane: historia kart, favikony, rozmiar i położenie okien, tagi sesji."
+ },
+ "importSkippedArc": {
+  "message": "Nie zostanie zaimportowane: zarchiwizowane karty, profile, ikony i kolory przestrzeni."
  },
  "errReleaseImportPermission": {
   "message": "Raf nie mógł zwolnić uprawnienia przeglądarki użytego do tego importu."

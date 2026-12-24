@@ -93,3 +93,38 @@ test('a nested bookmark folder and a folder whose name holds the separator stay 
   assert.deepEqual(links(file), [['Work / Plans', [['Nested', 'https://nested.test/']]],
     ['Work / Plans', [['Flat', 'https://flat.test/']]]]);
 });
+
+test('an Arc sidebar keeps spaces, folders, given names and the shown order', () => {
+  const tab = (id, title = null, url = `https://${id}.test/`) =>
+    ({id, title, childrenIds: [], createdAt: 700000000, data: {tab: {savedURL: url, savedTitle: `Page ${id}`}}});
+  const box = (id, childrenIds, data = {itemContainer: {}}, title = null) => ({id, title, childrenIds, data});
+  const items = [
+    // Stored out of order; childrenIds has the order Arc shows.
+    tab('late'), tab('mail', 'My mail'), tab('a'), tab('b'), tab('deep'), tab('news'), tab('fav'), tab('old'), tab('gone'),
+    tab('script', null, 'javascript:alert(1)'),
+    box('top', ['fav']),
+    box('pin', ['mail', 'split', 'reading', 'late', 'missing', 'script']),
+    box('split', ['a', 'b'], {splitView: {}}),
+    box('reading', ['deep', 'reading'], {list: {}}, 'Reading'),
+    box('today', ['news', 'fav']),
+    box('pin-old', ['old'])
+  ];
+  const space = {id: 'S', title: 'Work', containerIDs: ['pinned', 'pin-old', 'unpinned', 'today'],
+    newContainerIDs: [{pinned: {}}, 'pin', {unpinned: {_0: {shared: {}}}}, 'today']};
+  const file = JSON.stringify({sidebar: {containers: [{global: {}}, {spaces: ['S', space],
+    topAppsContainerIDs: [{default: true}, 'top'], items: items.flatMap(item => [item.id, item])}]}});
+  const prepared = prepareImport(file);
+  assert.equal(prepared.tab_count, 8);
+  assert.match(prepared.skipped, /^1 .*\. Not imported: archived tabs/);
+  assert.deepEqual(groups(file).map(({name, tabs}) => [name, tabs.map(item => item.title)]), [
+    ['Favorites', ['Page fav']],
+    ['Work', ['My mail', 'Page a', 'Page b', 'Page late']],
+    ['Work / Reading', ['Page deep']],
+    ['Work / Today', ['Page news']],
+    ['Work', ['Page old']]
+  ]);
+  const saved = groups(file)[1].tabs[0];
+  assert.equal(saved.url, 'https://mail.test/');
+  assert.equal(new Date(saved.added).toISOString(), '2023-03-08T20:26:40.000Z');
+  assert.throws(() => prepareImport('{"sidebar":{"containers":[{"items":[null,1,{"id":"x","childrenIds":7}],"spaces":[null,{}]}]}}'));
+});

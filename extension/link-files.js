@@ -120,3 +120,50 @@ export function readLinkCsv(source) {
   }
   return null;
 }
+
+const objects = value => (Array.isArray(value) ? value : []).filter(item => item && typeof item === 'object');
+const string = value => typeof value === 'string' ? value.trim() : '';
+export const isArcSidebar = data => objects(data?.sidebar?.containers).some(container => Array.isArray(container.items));
+
+// Arc's StorableSidebar.json: `items` and `spaces` alternate ids and records, `childrenIds` holds the shown order,
+// and a space names its containers as ["pinned", id, "unpinned", id] or [{pinned: {}}, id, {unpinned: {}}, id].
+export function readArcSidebar(data) {
+  const containers = objects(data.sidebar.containers);
+  const items = new Map(containers.flatMap(container => objects(container.items)).map(item => [item.id, item]));
+  const groups = [], seen = new Set();
+  const read = (id, path) => {
+    const group = {name: path.filter(Boolean).join(' / '), tabs: []};
+    groups.push(group);
+    const walk = parent => {
+      for (const child of Array.isArray(parent?.childrenIds) ? parent.childrenIds : []) {
+        const item = items.get(child);
+        if (!item || seen.has(child)) continue;
+        seen.add(child);
+        const tab = item.data?.tab;
+        if (tab) group.tabs.push({url: string(tab.savedURL), title: string(item.title) || string(tab.savedTitle),
+          // Seconds since 2001-01-01.
+          added: Number.isFinite(item.createdAt) ? (item.createdAt + 978_307_200) * 1000 : undefined, tags: []});
+        if (item.data?.list) read(child, [...path, string(item.title)]);
+        else walk(item); // The tabs of a split view stay where the split view is.
+      }
+    };
+    walk(items.get(id));
+  };
+  for (const container of containers)
+    for (const id of Array.isArray(container.topAppsContainerIDs) ? container.topAppsContainerIDs : [])
+      if (typeof id === 'string') read(id, ['Favorites']);
+  for (const space of containers.flatMap(container => objects(container.spaces))) {
+    const name = string(space.title) || 'Arc';
+    // Either list can name a container that the other one lacks.
+    for (const ids of [space.newContainerIDs, space.containerIDs]) {
+      if (!Array.isArray(ids)) continue;
+      ids.forEach((id, index) => {
+        const kind = ids[index - 1];
+        if (typeof id !== 'string' || !kind) return;
+        if (kind === 'pinned' || kind.pinned) read(id, [name]);
+        else if (kind === 'unpinned' || kind.unpinned) read(id, [name, 'Today']);
+      });
+    }
+  }
+  return groups.filter(group => group.tabs.length);
+}

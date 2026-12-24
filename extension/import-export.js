@@ -1,6 +1,6 @@
 import {FILE_LIMIT, externalImportFiles} from './local-store.js';
 import {t, tp} from './i18n.js';
-import {readBookmarkHtml, readLinkCsv} from './link-files.js';
+import {isArcSidebar, readArcSidebar, readBookmarkHtml, readLinkCsv} from './link-files.js';
 import {isHiddenTab, redactTitle, redactUrl} from './plan.js';
 import {savedUrl} from './saved-url.js';
 
@@ -76,7 +76,7 @@ function prepareTabSessionManager(sessions, value) {
 
 const LINKS_PER_GROUP = 500;
 
-function prepareLinks(folders, source, fallbackName) {
+function prepareLinks(folders, source, fallbackName, notice = '') {
   let sourceOrder = 0, invalid = 0;
   const groups = folders.flatMap(({name, tabs}) => {
     const links = tabs.flatMap(({url, title, added, note, tags}) => {
@@ -93,7 +93,7 @@ function prepareLinks(folders, source, fallbackName) {
   });
   if (!groups.length) throw Error(t('errNothingToImport'));
   return {op: 'import_external', files: externalImportFiles(groups, source, fallbackName, t('errImportFileLimit')),
-    group_count: groups.length, tab_count: sourceOrder, ...(invalid && {skipped: tp('nInvalid', invalid)})};
+    group_count: groups.length, tab_count: sourceOrder, skipped: [invalid && tp('nInvalid', invalid), notice].filter(Boolean).join('. ')};
 }
 
 export function prepareImport(value) {
@@ -113,6 +113,7 @@ export function prepareImport(value) {
     return {op: 'import_library', files: data.files};
   }
 
+  if (isArcSidebar(data)) return prepareLinks(readArcSidebar(data), 'arc-import', 'Arc', t('importSkippedArc'));
   if (isTabSessionManager(data)) return prepareTabSessionManager(data, value);
 
   const toby = Array.isArray(data?.lists);

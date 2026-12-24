@@ -680,10 +680,13 @@
   "message": "가져오기"
  },
  "importHelp": {
-  "message": "Raf, Session Buddy, Tab Session Manager, Toby JSON 내보내기 파일이나 OneTab 텍스트 파일을 선택하세요. 내보낸 내용을 붙여넣거나 북마크 또는 읽기 목록을 가져올 수도 있습니다. 모든 브라우저의 북마크 HTML 파일과 url 열이 있는 CSV 파일도 사용할 수 있습니다."
+  "message": "Raf, Session Buddy, Tab Session Manager, Toby JSON 내보내기 파일이나 OneTab 텍스트 파일을 선택하세요. 내보낸 내용을 붙여넣거나 북마크 또는 읽기 목록을 가져올 수도 있습니다. 모든 브라우저의 북마크 HTML 파일과 url 열이 있는 CSV 파일도 사용할 수 있습니다. Arc는 StorableSidebar.json 파일을 선택하세요."
  },
  "importSkippedTsm": {
   "message": "가져오지 않는 항목: 탭 기록, 파비콘, 창 크기와 위치, 세션 태그."
+ },
+ "importSkippedArc": {
+  "message": "가져오지 않는 항목: 보관된 탭, 프로필, 스페이스 아이콘과 색상."
  },
  "errReleaseImportPermission": {
   "message": "Raf가 이 가져오기에 사용한 브라우저 권한을 해제하지 못했습니다."
