@@ -351,6 +351,16 @@ test('a live group keeps notes when the open address differs from the saved one'
   assert.deepEqual(result.map(tab => tab.note), ['one', 'two', 'three']);
 });
 
+test('a live group gives each open tab the row saved with its exact address first', async () => {
+  const {buildLiveTabs} = await import('./core.js');
+  const video = 'https://www.youtube.com/watch?v=a';
+  const notes = async (rows, urls) => (await buildLiveTabs(rows, urls.map(url => ({url, title: 'Video'})),
+    async () => ({}))).map(tab => tab.note);
+  const rows = [{url: video + '&t=90s', title: 'Video', note: 'later'}, {url: video, title: 'Video', note: 'start'}];
+  assert.deepEqual(await notes(rows, [video, video + '&t=90s']), ['start', 'later']);
+  assert.deepEqual(await notes(rows, [video + '&t=90s', video + '&t=90s']), ['later', 'start']);
+});
+
 test('saving continues when a tab group disappears during the save', async () => {
   const {tabGroupMeta} = await import('./core.js');
   const api = {tabGroups: {get: async () => { throw Error('No group'); }}};

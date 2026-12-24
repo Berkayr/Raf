@@ -386,10 +386,17 @@ export async function buildLiveTabs(existing, browserTabs, metadata, at = new Da
   };
   for(const tab of existing)for(const address of new Set([tab.blocked_url??tab.url,tab.original_url,
     withoutPlayback(tab.url)]))remember(address,tab);
-  const used=new Set();
-  return Promise.all(browserTabs.filter(eligible).map(async tab=>{
-    const old=(previous.get(tab.url)??previous.get(withoutPlayback(tab.url)))?.find(row=>!used.has(row));
-    if(old)used.add(old);
+  const open=browserTabs.filter(eligible),used=new Set(),matched=new Map();
+  const match=(tab,rows)=>{
+    const row=rows.find(row=>!used.has(row));
+    if(row){used.add(row);matched.set(tab,row);}
+  };
+  // Exact addresses first, so a similar address cannot take the row of another open tab.
+  for(const tab of open)match(tab,(previous.get(tab.url)??[]).filter(row=>(row.blocked_url??row.url)===tab.url));
+  for(const tab of open)if(!matched.has(tab))
+    match(tab,[...previous.get(tab.url)??[],...previous.get(withoutPlayback(tab.url))??[]]);
+  return Promise.all(open.map(async tab=>{
+    const old=matched.get(tab);
     return old?{...old,title:tab.title||old.title}:{title:tab.title||tab.url,url:tab.url,
       added:at,open_count:0,...await metadata(tab)};
   }));
