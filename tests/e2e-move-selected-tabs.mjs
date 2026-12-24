@@ -90,8 +90,48 @@ try {
   assert.equal(await page.locator('#groups .tabselect:checked').count(), 2);
   assert.deepEqual(await contents(), saved);
 
-  // A link typed by hand joins the group; a wrong address keeps the dialog open.
+  // A linked group mirrors its window: a tab moved out would come back and one moved in would be dropped.
   await page.locator('#clearSelection').click();
+  const windowId = await page.evaluate(async urls => (await chrome.windows.create({url: urls, focused: false})).id,
+    [`${base}/left`, `${base}/right`]);
+  const linked = await make('Linked', 'left', 'right');
+  const bound = await page.evaluate(message => chrome.runtime.sendMessage(message),
+    {type: 'bind-live', groupId: linked.id, windowId});
+  assert.equal(bound?.ok, true, bound?.error);
+  // The first sync takes the page titles.
+  for (const end = Date.now() + 10_000; Date.now() < end && !(await contents()).Linked[1].startsWith('Page');) await page.waitForTimeout(100);
+  await page.reload();
+  const refused = page.getByText('Stop its live link first.').first();
+  await select('Page left');
+  await move.click();
+  await refused.waitFor();
+  assert.equal(await dialog.evaluate(element => element.open), false);
+  const drop = async (from, title, to, ctrlKey = false) => {
+    await page.reload();
+    await page.locator('#groups .group', {hasText: to}).waitFor();
+    const source = (await native('list')).groups.find(group => group.name === from);
+    const {id: tab} = (await native('read', {id: source.id})).tabs.find(tab => tab.title === title);
+    await page.locator('#groups .group', {hasText: to}).evaluate((card, {moved, ctrlKey}) => {
+      const dataTransfer = new DataTransfer();
+      dataTransfer.setData('application/x-raf-tab', JSON.stringify(moved));
+      card.dispatchEvent(new DragEvent('drop', {bubbles: true, cancelable: true, ctrlKey, dataTransfer}));
+    }, {moved: {group: source.id, tab}, ctrlKey});
+  };
+  await drop('Linked', 'Page left', 'Recipes');
+  await refused.waitFor();
+  await drop('Recipes', 'bread', 'Linked');
+  await refused.waitFor();
+  // Outlast the one-second delay of the next sync.
+  await page.evaluate(id => chrome.tabs.create({windowId: id, url: 'about:blank', active: false}), windowId);
+  await page.waitForTimeout(2500);
+  assert.deepEqual(await contents(), {...saved, Linked: ['Page left: about left', 'Page right: about right']});
+  await drop('Linked', 'Page left', 'Recipes', true);
+  for (const end = Date.now() + 10_000; Date.now() < end && (await contents()).Recipes.length < 3;) await page.waitForTimeout(100);
+  assert.deepEqual((await contents()).Recipes, [...saved.Recipes, 'Page left: about left']);
+  assert.equal((await contents()).Linked.length, 2);
+  await page.reload();
+
+  // A link typed by hand joins the group; a wrong address keeps the dialog open.
   const recipes = page.locator('#groups .group', {hasText: 'Recipes'});
   await recipes.locator('.group-menu summary, .group-menu > button, [aria-haspopup]').first().click();
   await page.getByText('Add link\u2026', {exact: true}).locator('visible=true').click();

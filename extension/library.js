@@ -950,7 +950,8 @@ function addLink(group){
 async function moveSelectedTabs(){
   const sources=state.groups.filter(group=>state.selectedTabs.get(group.id)?.size);
   if(sources.some(group=>group.locked))throw Error(t('errLockedMove'));
-  // A live group mirrors its window; the next sync would drop a row that is not open there.
+  // A live group mirrors its window; the next sync would bring a moved row back and drop one that is not open there.
+  if(sources.some(isLive))throw Error(t('errAddToLive'));
   const targets=state.groups.filter(group=>!group.archived&&!isLive(group)&&group.special!=='cleanup'&&
     !(sources.length===1&&sources[0]===group)).sort((a,b)=>a.name.localeCompare(b.name,LOCALE));
   const answer=await editFields(t('moveTabsToGroup'),[
@@ -1540,6 +1541,7 @@ function render(incremental = false, changed = new Set(), revealGroupId = null) 
     card.addEventListener('drop',guarded(e=>savedTabDrop(e,group.id,null,async (moved,copy)=>{
       const source=state.groups.find(g=>g.id===moved.group);
       if(!source || source.locked)throw Error(t('errLockedMove'));
+      if(isLive(group)||(!copy&&isLive(source)))throw Error(t('errAddToLive'));
       try{
         await transferSavedTab(source,group,moved.tab,copy,{read:readSavedGroup,write:writeGroup});
         await scheduleReminders(group);
