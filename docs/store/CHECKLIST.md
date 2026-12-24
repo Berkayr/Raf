@@ -101,7 +101,6 @@ Each store still reviews every version before it reaches users.
 The store text lives in one folder per language: `name.txt`, `summary.txt` (at most 132 characters) and `description.md`.
 
 - **Firefox Add-ons (AMO):** automatic. The `stores` job in `.github/workflows/release-please.yml` runs `node scripts/amo-listing.mjs --apply` after the AMO upload when `AMO_JWT_SECRET` is set. Preview first with `node scripts/amo-listing.mjs` (dry run, sends nothing). AMO has no Arabic, Hindi or Indonesian locale, so those pages show the English text.
-- **Chrome Web Store:** no listing API, so fill it in by hand for now. In the Developer Dashboard open *Store listing*, pick a language, paste `summary.txt` into *Summary* and `description.md` into *Description* (the description is plain text there, so the `**` marks show as typed; remove them when pasting). Repeat per language.
-- **Microsoft Edge Add-ons:** same by hand in Partner Center under *Store listings*, one language at a time, from the same files.
-- Later: a bot for these two stores can read the same folders, so keep edits in `docs/store/listing/` and never in the dashboards.
+- **Chrome Web Store and Microsoft Edge Add-ons:** no listing API, so the text is pasted by hand. `node scripts/store-listing.mjs` checks every language, text length and image size (it sends and writes nothing). `node scripts/store-listing.mjs --write` also builds `dist/store-listing/index.html`: open it in a browser, use **Copy** next to a language and paste into *Store listing* → *Description* (Chrome Developer Dashboard) or *Store listings* (Edge Partner Center). The Markdown marks are already removed. The name and summary come from the uploaded package.
+- Keep edits in `docs/store/listing/` and never in the dashboards.
 

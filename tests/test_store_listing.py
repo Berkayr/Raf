@@ -60,8 +60,8 @@ class StoreListingTests(unittest.TestCase):
         self.assertEqual(len(set(shapes.values())), 1, shapes)
 
     @unittest.skipUnless(shutil.which('node'), 'node is not installed')
-    def test_amo_script_unit_tests(self):
-        result = subprocess.run(['node', '--test', str(PROJECT / 'scripts' / 'amo-listing.test.mjs')],
+    def test_listing_script_unit_tests(self):
+        result = subprocess.run(['node', '--test', *(str(PROJECT / 'scripts' / f'{name}.test.mjs') for name in ('amo-listing', 'store-listing'))],
                                 capture_output=True, text=True, cwd=PROJECT, timeout=120)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
