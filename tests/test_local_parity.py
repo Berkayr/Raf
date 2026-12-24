@@ -290,6 +290,31 @@ class LocalParityTests(unittest.TestCase):
                     self.assertEqual((rows.get('operators', False), found.get('operators', False)),
                                      (operators, operators))
 
+    def test_site_names_outside_ascii_find_the_same_tabs_in_both_stores(self):
+        # A browser saves the punycode address; an imported file may hold the readable one.
+        addresses = ['https://xn--mnchen-3ya.de/a', 'https://shop.münchen.de/b', 'https://xn--strae-oqa.test/c',
+                     'https://munchen.de/d', 'https://xn--r8jz45g.jp/e']
+        cases = {'münchen.de': [0, 1], 'MÜNCHEN.de': [0, 1], 'mu\u0308nchen.de': [0, 1], 'xn--mnchen-3ya.de': [0, 1],
+                 'straße.test': [2], 'strasse.test': [], '例え。jp': [4], 'münchen.de/a': []}
+        steps = [{'op': 'create', 'name': 'Sites',
+                  'tabs': [{'title': str(index), 'url': url} for index, url in enumerate(addresses)]}]
+        for site in cases:
+            steps += [{'op': 'time_list', 'filter': {'site': site, 'subdomains': True}},
+                      {'op': 'time_list', 'filter': {'query': f'site:{site}'}},
+                      {'op': 'time_list', 'filter': {'query': f'-site:{site}'}}]
+        with tempfile.TemporaryDirectory() as directory:
+            config = Path(directory) / 'config.json'
+            config.write_text(json.dumps({'data_root': str(config.parent / 'data')}), encoding='utf-8')
+            host = raf.Raf(config)
+            native = [{'result': host.run(step)} for step in steps]
+        for store, outcomes in (('native', native), ('browser', node(steps))):
+            for number, (site, expected) in enumerate(cases.items()):
+                with self.subTest(store=store, site=site):
+                    found = [sorted(int(row['title']) for row in outcome['result']['rows'])
+                             for outcome in outcomes[1 + number * 3:][:3]]
+                    rest = [index for index in range(len(addresses)) if index not in expected]
+                    self.assertEqual(found, [expected, expected, rest])
+
     def test_markdown_round_trip_in_both_directions(self):
         group_id, folder_id, tab_id = ('0' * 25 + digit for digit in '123')
         field_data = {'schema': 'raf/v2', 'id': group_id, 'name': 'Native [group]', 'revision': 7,

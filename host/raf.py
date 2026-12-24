@@ -1227,7 +1227,7 @@ class Raf:
         operators = search_query.search_terms(query) is not None
         matches = search_query.record_matcher(query, filt)
         folder_names = self.folder_names() if operators else {}
-        site = str(filt.get('site') or '').lower().strip('. ')
+        site = search_query.site_name(filt.get('site'))
         site_subdomains = bool(filt.get('subdomains', False))
         documents = (self.group_document(p) for p in self.files())
         duplicate_addresses = None
@@ -1246,7 +1246,7 @@ class Raf:
                 if duplicate_addresses is not None and duplicate_addresses[tab.get('url')] < 2:
                     continue
                 if site:
-                    hostname = (urlsplit(tab.get('url') or '').hostname or '').lower()
+                    hostname = search_query.site_name(urlsplit(tab.get('url') or '').hostname)
                     if hostname != site and not (site_subdomains and hostname.endswith('.' + site)):
                         continue
                 if filt.get('with_notes') and not (fields.get('note') or tab.get('note')):

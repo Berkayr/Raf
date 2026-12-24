@@ -1,8 +1,12 @@
 """Search query operators. extension/search-matching.js implements the same rules."""
 import re
+import unicodedata
 from urllib.parse import urlsplit
 
 TOKEN = re.compile(r'(?<!\S)(-(?!-))?(?:(title|url|site|note|group):)?(?:"([^"]+)"|(\S+))(?!\S)', re.I)
+
+# Characters that browsers leave out of site names.
+INVISIBLE = re.compile('[\u00ad\u034f\u115f\u1160\u17b4\u17b5\u180b-\u180f\u200b\u2060-\u2064\u206a-\u206f\u3164\ufe00-\ufe0f\ufeff\uffa0\U000e0100-\U000e01ef]')
 
 
 def search_terms(query):
@@ -24,12 +28,28 @@ def text_test(needle, options):
     return test
 
 
+def site_name(value):
+    """A site as addresses hold it: "münchen.de" is saved as "xn--mnchen-3ya.de"."""
+    site = str(value or '').lower().strip('. ')
+    if site.isascii() or re.search(r'[/?#@:\\]', site):
+        return site
+    # The standard library's IDNA codec turns "ß" into "ss" and "ς" into "σ"; browsers keep both.
+    name = ''.join(char if char in 'ßς' else unicodedata.normalize('NFKC', char).casefold()
+                   for char in INVISIBLE.sub('', site))
+    name = unicodedata.normalize('NFKC', name).replace('。', '.')
+    try:
+        return '.'.join(label if label.isascii() else 'xn--' + label.encode('punycode').decode('ascii')
+                        for label in name.split('.'))
+    except UnicodeError:
+        return site
+
+
 def site_test(site):
-    site = site.lower().strip('. ')
+    site = site_name(site)
 
     def test(values):
         try:
-            host = (urlsplit(values[0] or '').hostname or '').lower()
+            host = site_name(urlsplit(values[0] or '').hostname)
         except ValueError:
             return False
         return host == site or host.endswith('.' + site)

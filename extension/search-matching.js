@@ -33,8 +33,15 @@ export function splitSiteTerm(query) {
   return {site: (phrase || word).toLowerCase(), query: (query.slice(0, index) + query.slice(index + token.length)).trim()};
 }
 
+// A site as addresses hold it: "münchen.de" is saved as "xn--mnchen-3ya.de". host/search_query.py has the same rules.
+export function siteName(value) {
+  const site = String(value || '').toLowerCase().replace(/^[. ]+|[. ]+$/g, '');
+  if (!/[^\x00-\x7f]/.test(site) || /[/?#@:\\]/.test(site)) return site;
+  return URL.canParse('https://' + site) ? new URL('https://' + site).hostname : site;
+}
+
 function siteMatcher(site) {
-  const wanted = site.toLowerCase().replace(/^[. ]+|[. ]+$/g, '');
+  const wanted = siteName(site);
   return ([address]) => {
     try {
       const host = new URL(address).hostname;

@@ -1,5 +1,5 @@
 import {migrateOpeningSettings} from './settings-migration.js';
-import {casefold,searchTerms,tabMatcher} from './search-matching.js';
+import {casefold,searchTerms,siteName,tabMatcher} from './search-matching.js';
 
 const SCHEMA = 'raf/v2';
 const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
@@ -274,7 +274,7 @@ function timeList(groups, folderNames, request, error) {
   if (filter.groups != null && (!Array.isArray(filter.groups) || filter.groups.some(id => typeof id !== 'string')))
     error('group_filter_invalid');
   const allowed = filter.groups && new Set(filter.groups);
-  const site = String(filter.site || '').toLowerCase().replace(/^[. ]+|[. ]+$/g, '');
+  const site = siteName(filter.site);
   const rows = [], batch = new Map();
   const duplicateAddresses = filter.duplicates_only ? new Map() : null;
   if (duplicateAddresses) {
