@@ -1738,6 +1738,9 @@
  "invalidSettingsNotice": {
   "message": "Raf a détecté des paramètres invalides et a ignoré les valeurs concernées. L’enregistrement remplace le fichier settings.md endommagé et en conserve une copie dans conflicts/settings-replaced/."
  },
+ "dailyBackupTooLarge": {
+  "message": "Cette bibliothèque est trop volumineuse pour la sauvegarde quotidienne de Raf (256 Mo au total, 32 Mo par fichier) ; aucune n’a été faite aujourd’hui. L’enregistrement fonctionne toujours, mais Raf refuse de retirer des onglets et d’effectuer d’autres modifications risquées. Copiez vous-même le dossier de la bibliothèque, puis sortez-en les gros fichiers."
+ },
  "syncConflicts_one": {
   "message": "$P1$ conflit Syncthing. ",
   "placeholders": {

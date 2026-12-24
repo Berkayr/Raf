@@ -1738,6 +1738,9 @@
  "invalidSettingsNotice": {
   "message": "O Raf encontrou configurações inválidas e ignorou os valores afetados. Ao salvar, um settings.md danificado é substituído e uma cópia fica em conflicts/settings-replaced/."
  },
+ "dailyBackupTooLarge": {
+  "message": "Esta biblioteca é grande demais para o backup diário do Raf (256 MB no total, 32 MB por arquivo), então nenhum foi feito hoje. Salvar continua funcionando, mas o Raf recusa remover abas e outras alterações arriscadas. Copie você mesmo a pasta da biblioteca e depois tire dela os arquivos grandes."
+ },
  "syncConflicts_one": {
   "message": "$P1$ conflito do Syncthing. ",
   "placeholders": {

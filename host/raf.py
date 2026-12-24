@@ -63,6 +63,12 @@ LIMIT = 900_000
 BACKUP_FILE_LIMIT = 50_000
 BACKUP_ENTRY_LIMIT = 32 * 1024 * 1024
 BACKUP_BYTES_LIMIT = 256 * 1024 * 1024
+
+
+class BackupTooLarge(ValueError):
+    pass
+
+
 GROUP = re.compile(r'^([0-9A-HJKMNP-TV-Z]{26})--[\w-]+\.md$')
 # Titles may contain escaped brackets and backslashes, or an unescaped opening bracket.
 # Preserve titles such as "[GitHub] ..." and "n8n[DEV]" when reading links.
@@ -373,6 +379,7 @@ class Raf:
         self._group_cache = {}
         self._statistics_cache = None
         self._today_backup = None
+        self._daily_backup_too_large = False
         self._file_list_cache = None
         counter_cache = self.root / 'backups' / 'count-cache.json'
         try:
@@ -652,7 +659,7 @@ class Raf:
     @staticmethod
     def check_backup_budget(count, largest, total):
         if count > BACKUP_FILE_LIMIT or largest > BACKUP_ENTRY_LIMIT or total > BACKUP_BYTES_LIMIT:
-            raise ValueError(t('backup_too_large'))
+            raise BackupTooLarge(t('backup_too_large'))
 
     def backup_item_count(self, paths):
         # The compatibility mirror and device replicas represent one settings record.
@@ -666,6 +673,9 @@ class Raf:
         dest = self.backup_destination(reason)
         files, groups, tabs = self.write_backup_archive(dest, raw_settings=raw_settings, paths=paths)
         self.prune_backups()
+        if paths is None:
+            self._today_backup = datetime.now().strftime('%Y-%m-%d')
+            self._daily_backup_too_large = False
         return {'file': dest.relative_to(self.root).as_posix(),
                 'file_count': files, 'size': dest.stat().st_size,
                 'date': now(), 'reason': reason, 'group_count': groups, 'tab_count': tabs}
@@ -685,7 +695,9 @@ class Raf:
             raise ValueError(t('restore_config_inside_library'))
         self.checked_path(dest, root=root)
         paths = self.backup_files() if paths is None else paths
-        self.check_backup_budget(len(paths), 0, 0)
+        # Check before copying: an oversized library asks for its daily backup again on every write.
+        sizes = [path.stat().st_size for path in paths]
+        self.check_backup_budget(len(sizes), max(sizes, default=0), sum(sizes))
         fingerprints = {}
         total = 0
         dest.parent.mkdir(parents=True, exist_ok=True)
@@ -1395,6 +1407,14 @@ class Raf:
             return not self.cleanup_candidates()
         return False
 
+    def daily_backup(self, *, required=False, raw_settings=False):
+        try:
+            self.backup('daily', raw_settings=raw_settings)
+        except BackupTooLarge:
+            self._daily_backup_too_large = True
+            if required:
+                raise
+
     def has_today_backup(self):
         today = datetime.now().strftime('%Y-%m-%d')
         if self._today_backup == today:
@@ -1589,9 +1609,11 @@ class Raf:
                                   'delete_empty_groups', 'restore_trash_tab'}
                 if op == 'move_to_trash' and a.get('bulk'):
                     critical = True
-                if critical or not self.has_today_backup():
-                    self.backup(op if critical else 'daily')
-                    self._today_backup = datetime.now().strftime('%Y-%m-%d')
+                if critical:
+                    self.backup(op)
+                elif not self.has_today_backup():
+                    # Saving goes on without the daily copy; removing tabs or folders does not.
+                    self.daily_backup(required=op == 'delete_folder' or op == 'edit' and bool(a.get('allowed_decrease')))
                 trash_source = self.group_path(a['id']) if op == 'move_to_trash' else None
                 writes = {}
                 changes_groups = op in {
@@ -1684,6 +1706,8 @@ class Raf:
             if any(record.invalid and (record.name == 'settings.md' or record.name.startswith(settings_store.CLAIMED))
                    for record in settings_inputs.external):
                 result['invalid_settings'] = True
+            if self._daily_backup_too_large:
+                result['daily_backup_too_large'] = True
             if len(json.dumps(result, ensure_ascii=False).encode('utf-8')) > LIMIT:
                 # A large library sends its group summaries through `list` pages instead.
                 result.update(groups=[], groups_paged=True)

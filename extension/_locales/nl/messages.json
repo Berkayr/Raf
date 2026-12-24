@@ -1738,6 +1738,9 @@
  "invalidSettingsNotice": {
   "message": "Raf heeft ongeldige instellingen gevonden en de betrokken waarden genegeerd. Bij opslaan wordt een beschadigde settings.md vervangen en blijft een kopie in conflicts/settings-replaced/."
  },
+ "dailyBackupTooLarge": {
+  "message": "Deze bibliotheek is te groot voor de dagelijkse back-up van Raf (256 MB in totaal, 32 MB per bestand), dus vandaag is er geen gemaakt. Opslaan werkt nog, maar Raf weigert tabbladen te verwijderen en andere riskante wijzigingen. Kopieer de bibliotheekmap zelf en verplaats daarna grote bestanden eruit."
+ },
  "syncConflicts_one": {
   "message": "$P1$ Syncthing-conflict. ",
   "placeholders": {

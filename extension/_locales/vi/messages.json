@@ -1738,6 +1738,9 @@
  "invalidSettingsNotice": {
   "message": "Raf phát hiện cài đặt không hợp lệ và đã bỏ qua các giá trị đó. Khi lưu, settings.md bị hỏng sẽ được thay thế và một bản sao được giữ trong conflicts/settings-replaced/."
  },
+ "dailyBackupTooLarge": {
+  "message": "Thư viện này quá lớn so với bản sao lưu hằng ngày của Raf (tổng 256 MB, 32 MB mỗi tệp), nên hôm nay không có bản sao lưu nào. Việc lưu vẫn hoạt động, nhưng Raf từ chối gỡ thẻ và các thay đổi rủi ro khác. Hãy tự sao chép thư mục thư viện, rồi chuyển các tệp lớn ra ngoài."
+ },
  "syncConflicts_one": {
   "message": "$P1$ xung đột Syncthing. ",
   "placeholders": {

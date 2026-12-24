@@ -1738,6 +1738,9 @@
  "invalidSettingsNotice": {
   "message": "Raf가 잘못된 설정을 발견해 해당 값을 무시했습니다. 저장하면 손상된 settings.md가 교체되고 사본이 conflicts/settings-replaced/에 보관됩니다."
  },
+ "dailyBackupTooLarge": {
+  "message": "이 라이브러리는 Raf의 일일 백업 한도(전체 256MB, 파일당 32MB)를 넘어 오늘 백업을 만들지 못했습니다. 저장은 계속되지만 탭 제거와 그 밖의 위험한 변경은 거부됩니다. 라이브러리 폴더를 직접 복사한 다음 큰 파일을 폴더 밖으로 옮기세요."
+ },
  "syncConflicts_one": {
   "message": "Syncthing 충돌 $P1$건. ",
   "placeholders": {

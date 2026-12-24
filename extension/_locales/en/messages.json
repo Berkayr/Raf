@@ -1738,6 +1738,9 @@
  "invalidSettingsNotice": {
   "message": "Raf found invalid settings and ignored the affected values. Saving replaces a damaged settings.md and keeps a copy in conflicts/settings-replaced/."
  },
+ "dailyBackupTooLarge": {
+  "message": "This library is too large for Raf’s daily backup (256 MB in total, 32 MB per file), so none was made today. Saving still works, but Raf refuses to remove tabs or make other risky changes. Copy the library folder yourself, then move large files out of it."
+ },
  "syncConflicts_one": {
   "message": "$P1$ Syncthing conflict. ",
   "placeholders": {

@@ -1738,6 +1738,9 @@
  "invalidSettingsNotice": {
   "message": "Raf menemukan pengaturan yang tidak valid dan mengabaikan nilai yang terdampak. Saat disimpan, settings.md yang rusak diganti dan salinannya disimpan di conflicts/settings-replaced/."
  },
+ "dailyBackupTooLarge": {
+  "message": "Pustaka ini terlalu besar untuk cadangan harian Raf (total 256 MB, 32 MB per file), jadi hari ini tidak ada cadangan yang dibuat. Penyimpanan tetap berfungsi, tetapi Raf menolak menghapus tab dan perubahan berisiko lainnya. Salin sendiri folder pustaka, lalu pindahkan file besar keluar dari folder itu."
+ },
  "syncConflicts_one": {
   "message": "$P1$ konflik Syncthing. ",
   "placeholders": {

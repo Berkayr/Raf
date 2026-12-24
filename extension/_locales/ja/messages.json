@@ -1738,6 +1738,9 @@
  "invalidSettingsNotice": {
   "message": "Raf は無効な設定を見つけ、該当する値を無視しました。保存すると破損した settings.md が置き換えられ、そのコピーが conflicts/settings-replaced/ に保存されます。"
  },
+ "dailyBackupTooLarge": {
+  "message": "このライブラリは Raf の毎日のバックアップには大きすぎるため（合計 256 MB、1 ファイル 32 MB まで）、今日のバックアップは作成されませんでした。保存は引き続きできますが、タブの削除やその他の危険な変更は拒否されます。ライブラリフォルダーをご自身でコピーしてから、大きなファイルをフォルダーの外へ移動してください。"
+ },
  "syncConflicts_one": {
   "message": "Syncthing の競合が $P1$ 件あります。",
   "placeholders": {

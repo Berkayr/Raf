@@ -207,6 +207,8 @@ The helper writes to a temporary file, flushes it, reads it back for verificatio
 
 Raf creates daily backups and backups before risky operations. Open **Backups** from Settings to click **Back up now**, or use **Restore this backup**. Before restoring, Raf backs up the current state. Backups older than 30 days are thinned to one per month.
 
+With the Markdown helper, a backup holds at most 256 MB and 32 MB per file. If the library folder is larger, Raf keeps saving without the daily backup, shows a warning, and refuses to remove tabs or make other risky changes until the folder fits again.
+
 The native helper keeps its pending recovery ZIP (`restore-pending.zip`) next to its configuration file. Keep this configuration folder local to each device and outside the synced library. After an interrupted restore, the helper uses this file to recover the library it was created for. If the configured library has changed, Raf reports an error and keeps the recovery file in place. Once recovery or restoration completes, the ZIP appears in **Backups** as a **before-restore** backup.
 
 **Also save to a folder** (Settings → Backups, Browser storage only) writes a separate daily copy of the whole library as `raf-backup-YYYY-MM-DD.json` and keeps the latest 14. Chromium browsers write into the folder you choose; Firefox writes into `Downloads/Raf` after you allow the optional downloads permission. Restore a file with **Import a file**. Raf shows the date of the last folder backup and warns when it is more than 7 days old.

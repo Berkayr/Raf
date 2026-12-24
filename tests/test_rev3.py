@@ -206,6 +206,35 @@ class RevisionThreeTests(unittest.TestCase):
                            'expected_summary': group['summary'], 'tabs': [], 'allowed_decrease': 1})
         self.assertEqual(path.read_bytes(), original)
 
+    def test_a_library_too_large_for_its_daily_backup_still_saves(self):
+        group = self.create(count=2)
+        last_good = self.raf.backup_list()[0]
+        os.utime(self.raf.path(last_good['file']), (1767225600, 1767225600))  # 2026-01-01
+        yesterday = self.raf.path('backups/2026-01/2026-01-01T00-00-00-000000--daily.zip')
+        yesterday.parent.mkdir(parents=True, exist_ok=True)
+        self.raf.path(last_good['file']).rename(yesterday)
+        kept = yesterday.read_bytes()
+        fresh = Raf(self.raf.config_path)
+        with patch('host.raf.BACKUP_BYTES_LIMIT', 1):
+            saved = fresh.run({'op': 'create', 'name': 'Still saved', 'tabs': [{'url': 'https://a.test', 'title': 'A'}]})
+            fresh.run({'op': 'write_settings', 'settings': {'autosave_count': 25}})
+            self.assertTrue(fresh.group_path(saved['id']).exists())
+            self.assertEqual(fresh.settings()['autosave_count'], 25)
+            self.assertTrue(fresh.run({'op': 'startup'})['daily_backup_too_large'])
+            self.assertEqual([item['file'] for item in fresh.backup_list()],
+                             [yesterday.relative_to(fresh.root).as_posix()])
+            self.assertEqual(yesterday.read_bytes(), kept)
+            before = fresh.group_path(group['id']).read_bytes()
+            for request in ({'op': 'edit', 'id': group['id'], 'expected_revision': group['revision'],
+                             'expected_summary': group['summary'], 'tabs': [], 'allowed_decrease': 2},
+                            {'op': 'move_to_trash', 'id': group['id'], 'bulk': True}):
+                with self.subTest(op=request['op']), self.assertRaisesRegex(ValueError, 'backup size limits'):
+                    fresh.run(request)
+            self.assertEqual(fresh.group_path(group['id']).read_bytes(), before)
+        fresh.run({'op': 'create', 'name': 'Backed up again', 'tabs': [{'url': 'https://b.test', 'title': 'B'}]})
+        self.assertNotIn('daily_backup_too_large', fresh.run({'op': 'startup'}))
+        self.assertEqual(len(fresh.backup_list()), 2)
+
     @unittest.skipUnless(os.name == 'posix', 'Requires POSIX permissions')
     def test_backup_zip_is_private_before_and_after_publication(self):
         create_archive = zipfile.ZipFile

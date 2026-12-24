@@ -1738,6 +1738,9 @@
  "invalidSettingsNotice": {
   "message": "Raf 发现了无效设置，已忽略受影响的值。保存时会替换损坏的 settings.md，并在 conflicts/settings-replaced/ 中保留副本。"
  },
+ "dailyBackupTooLarge": {
+  "message": "此资料库超出了 Raf 每日备份的大小限制（总计 256 MB，单个文件 32 MB），因此今天没有创建备份。保存仍可使用，但 Raf 会拒绝移除标签页和其他有风险的更改。请先自行复制资料库文件夹，再把大文件移出该文件夹。"
+ },
  "syncConflicts_one": {
   "message": "$P1$ 个 Syncthing 冲突。",
   "placeholders": {

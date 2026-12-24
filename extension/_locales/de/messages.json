@@ -1738,6 +1738,9 @@
  "invalidSettingsNotice": {
   "message": "Raf hat ungültige Einstellungen gefunden und die betroffenen Werte ignoriert. Beim Speichern wird eine beschädigte settings.md ersetzt und eine Kopie in conflicts/settings-replaced/ behalten."
  },
+ "dailyBackupTooLarge": {
+  "message": "Diese Bibliothek ist zu groß für Rafs tägliche Sicherung (256 MB insgesamt, 32 MB pro Datei), daher wurde heute keine erstellt. Speichern funktioniert weiterhin, aber Raf verweigert das Entfernen von Tabs und andere riskante Änderungen. Kopiere den Bibliotheksordner selbst und verschiebe dann große Dateien aus ihm heraus."
+ },
  "syncConflicts_one": {
   "message": "$P1$ Syncthing-Konflikt. ",
   "placeholders": {

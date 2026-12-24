@@ -550,6 +550,7 @@ async function refresh() {
   $('alert').textContent = [
     takePendingNotice(),
     initial.invalid_settings ? t('invalidSettingsNotice') : '',
+    initial.daily_backup_too_large ? t('dailyBackupTooLarge') : '',
     conflicts.files.length ? tp('syncConflicts',conflicts.files.length) : ''
   ].filter(Boolean).join(' ');
   for(const path of conflicts.files) $('alert').append(button(path,()=>showConflict(path)));

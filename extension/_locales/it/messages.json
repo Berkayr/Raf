@@ -1738,6 +1738,9 @@
  "invalidSettingsNotice": {
   "message": "Raf ha trovato impostazioni non valide e ha ignorato i valori interessati. Il salvataggio sostituisce un settings.md danneggiato e ne conserva una copia in conflicts/settings-replaced/."
  },
+ "dailyBackupTooLarge": {
+  "message": "Questa libreria è troppo grande per il backup giornaliero di Raf (256 MB in totale, 32 MB per file), quindi oggi non ne è stato creato uno. Il salvataggio funziona ancora, ma Raf rifiuta di rimuovere schede e altre modifiche rischiose. Copia tu la cartella della libreria, poi sposta fuori i file grandi."
+ },
  "syncConflicts_one": {
   "message": "$P1$ conflitto di Syncthing. ",
   "placeholders": {

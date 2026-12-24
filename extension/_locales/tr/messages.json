@@ -1738,6 +1738,9 @@
  "invalidSettingsNotice": {
   "message": "Raf geçersiz ayarlar buldu ve bu değerleri kullanmadı. Kaydettiğinizde bozuk settings.md yenilenir ve bir kopyası conflicts/settings-replaced/ klasöründe saklanır."
  },
+ "dailyBackupTooLarge": {
+  "message": "Bu kütüphane Raf’ın günlük yedeği için çok büyük (toplam 256 MB, dosya başına 32 MB); bugün yedek alınmadı. Kaydetme çalışıyor, ama Raf sekme kaldırmayı ve diğer riskli değişiklikleri reddediyor. Kütüphane klasörünü kendiniz kopyalayın, sonra büyük dosyaları klasörün dışına taşıyın."
+ },
  "syncConflicts_one": {
   "message": "$P1$ Syncthing çakışması var. ",
   "placeholders": {

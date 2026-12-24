@@ -1738,6 +1738,9 @@
  "invalidSettingsNotice": {
   "message": "Raf znalazł nieprawidłowe ustawienia i pominął te wartości. Zapisanie zastąpi uszkodzony plik settings.md, a jego kopia zostanie w conflicts/settings-replaced/."
  },
+ "dailyBackupTooLarge": {
+  "message": "Ta biblioteka jest za duża na codzienną kopię zapasową Raf (256 MB łącznie, 32 MB na plik), więc dziś jej nie utworzono. Zapisywanie nadal działa, ale Raf odmawia usuwania kart i innych ryzykownych zmian. Skopiuj folder biblioteki samodzielnie, a potem przenieś z niego duże pliki."
+ },
  "syncConflicts_one": {
   "message": "$P1$ konflikt Syncthing. ",
   "placeholders": {

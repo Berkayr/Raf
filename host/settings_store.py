@@ -686,10 +686,10 @@ class Store:
             if paths:
                 self.library.backup('settings-migration', raw_settings=True, paths=paths)
             elif changes is not None and not self.library.has_today_backup():
-                self.library.backup('daily', raw_settings=True)
+                self.library.daily_backup(raw_settings=True)
             inputs = load_inputs(self.root)
         elif changes is not None and not self.library.has_today_backup():
-            self.library.backup('daily', raw_settings=True)
+            self.library.daily_backup(raw_settings=True)
             inputs = load_inputs(self.root)
         if observed_approvals is not None and (prior_invalid or approval_sources(inputs) - observed_approvals):
             changes = {key: value for key, value in changes.items() if key != 'ai_mode'}
