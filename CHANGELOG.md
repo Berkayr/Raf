@@ -87,6 +87,7 @@ All notable changes are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Save selected page text as a note from the right-click menu. Quotes are collected in a **Page quotes** group and the page stays open.
 - Import bookmark HTML files from any browser and CSV link lists (such as a Raindrop export). Folders become groups; titles, dates, tags and notes are kept.
 - Narrow a search with `title:`, `url:`, `site:`, `note:`, `group:`, quotes for an exact phrase and `-` to leave results out, in the library, **Commands** and the address bar.
 - Open **Commands** from the library's **More** menu to jump to a saved group by name or folder, or switch to **Open tabs**, **Sites**, or **Statistics**.

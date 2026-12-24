@@ -2796,5 +2796,19 @@
  },
  "searchOperatorsHelperUpdate": {
   "message": "Aktualisiere den Raf-Helfer, um mit title:, Anführungszeichen oder Minuszeichen zu suchen."
+ },
+ "menu_quote": {
+  "message": "Ausgewählten Text als Notiz speichern"
+ },
+ "quotesGroup": {
+  "message": "Zitate von Seiten"
+ },
+ "quoteSaved": {
+  "message": "Der ausgewählte Text wurde in „$P1$“ gespeichert.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

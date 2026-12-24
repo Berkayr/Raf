@@ -1,4 +1,4 @@
-import {HOST, STATUS_NOTIFICATION_ID, helperErrorMessage, reminderNotificationId, handleNotificationButton, handleNotificationClick, saveWindows, eligible, cleanUrl, ensureLibrary, undoGroups, youtubePlaybackSeconds, tabGroupMeta, buildLiveTabs, prepareSavedGroups, tabsToDiscard, automaticGroupLabel, reminders, nextReminder} from './core.js';
+import {HOST, STATUS_NOTIFICATION_ID, helperErrorMessage, reminderNotificationId, handleNotificationButton, handleNotificationClick, saveWindows, eligible, excludedSite, cleanUrl, ensureLibrary, undoGroups, youtubePlaybackSeconds, tabGroupMeta, buildLiveTabs, prepareSavedGroups, tabsToDiscard, automaticGroupLabel, reminders, nextReminder} from './core.js';
 import {initI18n, t, tp, bcp47, LOCALES} from './i18n.js';
 import {api as chrome, isFirefox, supports, hasSidePanel, openSidePanel} from './platform.js';
 import {createLocalStore, localOperations, localWrites} from './local-store.js';
@@ -21,6 +21,7 @@ import {createPristineBlankTracker} from './auto-close.js';
 import {createAutoCloseJournal} from './auto-close-journal.js';
 import {createLiveRelink} from './live-relink.js';
 import {addTargets, appendTabs, removeAppended} from './add-to-group.js';
+import {saveQuote} from './page-quotes.js';
 import {AGENT_ALARM,createAgentBridge} from './agent-bridge.js';
 
 // Handlers displaying text wait for the locale catalog.
@@ -706,6 +707,20 @@ async function addToGroup(id, info, tab) {
   await notify(t('addedToGroup',name),true).catch(()=>{});
 }
 
+async function savePageQuote(info, tab) {
+  if(!await maySave(tab))return;
+  const settings=await call({op:'read_settings'});
+  if(!info.selectionText?.trim()||!savedUrl(tab?.url,true)||excludedSite(tab.url,settings.excluded_domains))
+    return notify(t('noTabsSaved'));
+  const {platform:system}=await call({op:'status'});
+  const {quotesGroup}=await chrome.storage.local.get('quotesGroup');
+  const saved=await saveQuote({id:quotesGroup,name:t('quotesGroup'),text:info.selectionText,system,
+    tab:{title:tab.title||tab.url,...cleanUrl(tab.url,settings.clean_tracking)}},call);
+  if(saved.id!==quotesGroup)await chrome.storage.local.set({quotesGroup:saved.id});
+  await showSaveSuccess(1);
+  await notify(t('quoteSaved',saved.name));
+}
+
 async function saveSelection(mode, info, tab) {
   if(!await maySave(tab))return skipSave();
   const window = tab ? {id:tab.windowId} : await chrome.windows.getCurrent();
@@ -783,6 +798,7 @@ async function buildMenus(){
     chrome.contextMenus.create({id:ADD_MENU,title:t('menu_addTo'),contexts});
     for(const {id,title} of addMenu)chrome.contextMenus.create({id:`${ADD_MENU}:${id}`,parentId:ADD_MENU,title,contexts});
   }
+  chrome.contextMenus.create({id:'quote',title:t('menu_quote'),contexts:['selection']});
   if(supports.tabDiscard)chrome.contextMenus.create({id:'sleep-other',title:t('menu_sleepOther'),contexts:['action']});
 }
 async function startTracking(reschedule = true) {
@@ -859,6 +875,7 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
   exclusive(async()=>{
     if(String(info.menuItemId).startsWith(ADD_MENU+':'))
       return addToGroup(info.menuItemId.slice(ADD_MENU.length+1),info,tab);
+    if(info.menuItemId==='quote')return savePageQuote(info,tab);
     if(info.menuItemId!=='exclude')return saveSelection(info.menuItemId,info,tab);
     if(!await maySave(tab))return;
     let domain;

@@ -2688,5 +2688,19 @@
  },
  "searchOperatorsHelperUpdate": {
   "message": "حدّث مساعد Raf للبحث باستخدام title: أو علامتي الاقتباس أو علامة الطرح."
+ },
+ "menu_quote": {
+  "message": "حفظ النص المحدد كملاحظة"
+ },
+ "quotesGroup": {
+  "message": "اقتباسات الصفحات"
+ },
+ "quoteSaved": {
+  "message": "تم حفظ النص المحدد في «$P1$».",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

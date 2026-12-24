@@ -2796,5 +2796,19 @@
  },
  "searchOperatorsHelperUpdate": {
   "message": "Perbarui helper Raf untuk mencari dengan title:, tanda kutip, atau tanda minus."
+ },
+ "menu_quote": {
+  "message": "Simpan teks terpilih sebagai catatan"
+ },
+ "quotesGroup": {
+  "message": "Kutipan halaman"
+ },
+ "quoteSaved": {
+  "message": "Teks terpilih disimpan ke “$P1$”.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

@@ -2796,5 +2796,19 @@
  },
  "searchOperatorsHelperUpdate": {
   "message": "title:, उद्धरण चिह्न या ऋण चिह्न से खोजने के लिए Raf सहायक को अपडेट करें।"
+ },
+ "menu_quote": {
+  "message": "चुना हुआ टेक्स्ट नोट के रूप में सहेजें"
+ },
+ "quotesGroup": {
+  "message": "पेज के उद्धरण"
+ },
+ "quoteSaved": {
+  "message": "चुना हुआ टेक्स्ट “$P1$” में सहेजा गया।",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

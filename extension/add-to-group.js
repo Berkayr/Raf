@@ -12,13 +12,13 @@ export function addTargets(groups) {
     .slice(0, LIMIT).map(({id, name}) => ({id, title: menuTitle(name || id)}));
 }
 
-const edit = (doc, tabs, call) => call({op: 'edit', id: doc.fields.id, expected_revision: doc.fields.revision,
+export const editTabs = (doc, tabs, call) => call({op: 'edit', id: doc.fields.id, expected_revision: doc.fields.revision,
   expected_summary: doc.summary, fields: {}, tabs, allowed_decrease: Math.max(0, doc.tabs.length - tabs.length)});
 
 export async function appendTabs(doc, tabs, call, at = new Date().toISOString()) {
   const {id} = doc.fields;
   const known = new Set(doc.tabs.map(tab => tab.id));
-  await edit(doc, [...doc.tabs, ...tabs.map(tab => ({...tab, id: null, added: at}))], call);
+  await editTabs(doc, [...doc.tabs, ...tabs.map(tab => ({...tab, id: null, added: at}))], call);
   const saved = await call({op: 'read', id});
   return {id, summary: saved.summary,
     rows: saved.tabs.filter(tab => !known.has(tab.id)).map(tab => JSON.stringify(tab))};
@@ -28,5 +28,5 @@ export async function appendTabs(doc, tabs, call, at = new Date().toISOString())
 export async function removeAppended({id, rows}, call) {
   const doc = await call({op: 'read', id});
   const kept = doc.tabs.filter(tab => !rows.includes(JSON.stringify(tab)));
-  if (kept.length < doc.tabs.length) await edit(doc, kept, call);
+  if (kept.length < doc.tabs.length) await editTabs(doc, kept, call);
 }

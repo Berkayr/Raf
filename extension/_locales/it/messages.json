@@ -2796,5 +2796,19 @@
  },
  "searchOperatorsHelperUpdate": {
   "message": "Aggiorna l'helper di Raf per cercare con title:, virgolette o segno meno."
+ },
+ "menu_quote": {
+  "message": "Salva il testo selezionato come nota"
+ },
+ "quotesGroup": {
+  "message": "Citazioni dalle pagine"
+ },
+ "quoteSaved": {
+  "message": "Il testo selezionato è stato salvato in “$P1$”.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

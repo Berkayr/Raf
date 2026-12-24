@@ -2796,5 +2796,19 @@
  },
  "searchOperatorsHelperUpdate": {
   "message": "Werk het Raf-hulpprogramma bij om met title:, aanhalingstekens of een minteken te zoeken."
+ },
+ "menu_quote": {
+  "message": "Geselecteerde tekst als notitie opslaan"
+ },
+ "quotesGroup": {
+  "message": "Citaten van pagina's"
+ },
+ "quoteSaved": {
+  "message": "De geselecteerde tekst is opgeslagen in ‘$P1$’.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

@@ -2796,5 +2796,19 @@
  },
  "searchOperatorsHelperUpdate": {
   "message": "Mettez à jour l’assistant Raf pour chercher avec title:, des guillemets ou le signe moins."
+ },
+ "menu_quote": {
+  "message": "Enregistrer le texte sélectionné comme note"
+ },
+ "quotesGroup": {
+  "message": "Citations de pages"
+ },
+ "quoteSaved": {
+  "message": "Le texte sélectionné a été enregistré dans « $P1$ ».",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

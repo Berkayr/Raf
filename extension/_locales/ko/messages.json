@@ -2796,5 +2796,19 @@
  },
  "searchOperatorsHelperUpdate": {
   "message": "title:, 따옴표 또는 빼기 기호로 검색하려면 Raf 도우미를 업데이트하세요."
+ },
+ "menu_quote": {
+  "message": "선택한 텍스트를 메모로 저장"
+ },
+ "quotesGroup": {
+  "message": "페이지 인용"
+ },
+ "quoteSaved": {
+  "message": "선택한 텍스트를 “$P1$”에 저장했습니다.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

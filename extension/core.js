@@ -443,6 +443,11 @@ export function siteName(tabs) {
   return hosts.slice(0, 2).join(', ') + (rest > 0 ? ` +${rest}` : '');
 }
 
+export const excludedSite = (address, domains = []) => domains.some(domain => {
+  try { const host = new URL(address).hostname; return host === domain || host.endsWith('.' + domain); }
+  catch { return false; }
+});
+
 export async function saveWindows(windows, write, close, options = {}) {
   const groups = [];
   const closings = [];
@@ -453,11 +458,7 @@ export async function saveWindows(windows, write, close, options = {}) {
     if (window.incognito) continue;
     const tabs = (window.tabs || []).filter(tab => {
       if (!eligible(tab, options)) { skipped++; return false; }
-      const excluded = options.excludedDomains?.some(domain => {
-        try { const host = new URL(tab.url).hostname; return host === domain || host.endsWith('.' + domain); }
-        catch { return false; }
-      });
-      if (excluded) { skipped++; return false; }
+      if (excludedSite(tab.url, options.excludedDomains)) { skipped++; return false; }
       return true;
     });
     if (!tabs.length) continue;

@@ -2796,5 +2796,19 @@
  },
  "searchOperatorsHelperUpdate": {
   "message": "Hãy cập nhật trình hỗ trợ Raf để tìm bằng title:, dấu ngoặc kép hoặc dấu trừ."
+ },
+ "menu_quote": {
+  "message": "Lưu văn bản đã chọn làm ghi chú"
+ },
+ "quotesGroup": {
+  "message": "Trích dẫn trang"
+ },
+ "quoteSaved": {
+  "message": "Đã lưu văn bản đã chọn vào “$P1$”.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

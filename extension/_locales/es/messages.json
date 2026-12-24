@@ -2796,5 +2796,19 @@
  },
  "searchOperatorsHelperUpdate": {
   "message": "Actualiza el asistente de Raf para buscar con title:, comillas o el signo menos."
+ },
+ "menu_quote": {
+  "message": "Guardar el texto seleccionado como nota"
+ },
+ "quotesGroup": {
+  "message": "Citas de páginas"
+ },
+ "quoteSaved": {
+  "message": "El texto seleccionado se guardó en «$P1$».",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

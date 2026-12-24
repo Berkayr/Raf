@@ -2796,5 +2796,19 @@
  },
  "searchOperatorsHelperUpdate": {
   "message": "title:、引用符、マイナス記号を使って検索するには、Raf ヘルパーを更新してください。"
+ },
+ "menu_quote": {
+  "message": "選択したテキストをメモとして保存"
+ },
+ "quotesGroup": {
+  "message": "ページの引用"
+ },
+ "quoteSaved": {
+  "message": "選択したテキストを「$P1$」に保存しました。",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

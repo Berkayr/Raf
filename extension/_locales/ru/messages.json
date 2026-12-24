@@ -2796,5 +2796,19 @@
  },
  "searchOperatorsHelperUpdate": {
   "message": "Обновите помощник Raf, чтобы искать с помощью title:, кавычек или знака минус."
+ },
+ "menu_quote": {
+  "message": "Сохранить выделенный текст как заметку"
+ },
+ "quotesGroup": {
+  "message": "Цитаты со страниц"
+ },
+ "quoteSaved": {
+  "message": "Выделенный текст сохранён в группе «$P1$».",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

@@ -178,3 +178,40 @@ test('a group linked to a window since the menu was built keeps the tab open and
   assert.equal(mock.open.size, 1);
   assert.deepEqual(urls(await mock.read(id)), ['https://first.test/']);
 });
+
+test('selected text becomes the note of its page, and more text joins that note', async t => {
+  const mock = await browser(t, [{id: 1, url: 'https://a.test/', title: 'Article'}, {id: 2, url: 'https://b.test/'}]);
+  const tabs = [...mock.open.values()];
+  const quote = (text, tab) => mock.click('', {menuItemId: 'quote', selectionText: text}, tab);
+  const saved = async count => {
+    await until('notice ' + count, () => mock.notices.length === count);
+    const {groups} = await mock.native('list');
+    return groups.filter(group => !group.archived);
+  };
+  quote(' First point ', tabs[0]);
+  const [{id, name}] = await saved(1);
+  assert.equal(name, 'Page quotes');
+  quote('Second point', tabs[0]);
+  await saved(2);
+  quote('Elsewhere', tabs[1]);
+  assert.equal((await saved(3)).length, 1);
+  assert.deepEqual((await mock.read(id)).tabs.map(tab => [tab.title, tab.url, tab.note]),
+    [['Article', 'https://a.test/', 'First point · Second point'], ['Tab 2', 'https://b.test/', 'Elsewhere']]);
+  assert.equal(mock.open.size, 2);
+
+  await mock.edit(id, {archived: true});
+  quote('After archiving', tabs[0]);
+  const [fresh] = await saved(4);
+  assert.notEqual(fresh.id, id);
+  const {summary} = await mock.read(fresh.id);
+  await mock.native('move_to_trash', {id: fresh.id, expected_summary: summary});
+  quote('After deleting', tabs[0]);
+  const [last] = await saved(5);
+  assert.notEqual(last.id, fresh.id);
+  assert.equal((await mock.read(last.id)).tabs[0].note, 'After deleting');
+
+  await mock.native('write_settings', {settings: {excluded_domains: ['b.test']}});
+  quote('Private', tabs[1]);
+  await saved(6);
+  assert.equal((await mock.read(last.id)).tabs.length, 1);
+});

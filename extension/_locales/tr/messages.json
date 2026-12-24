@@ -2796,5 +2796,19 @@
  },
  "searchOperatorsHelperUpdate": {
   "message": "title:, tırnak veya eksi işaretiyle aramak için Raf yardımcısını güncelleyin."
+ },
+ "menu_quote": {
+  "message": "Seçili metni not olarak kaydet"
+ },
+ "quotesGroup": {
+  "message": "Sayfa alıntıları"
+ },
+ "quoteSaved": {
+  "message": "Seçili metin “$P1$” grubuna kaydedildi.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

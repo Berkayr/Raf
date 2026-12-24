@@ -2796,5 +2796,19 @@
  },
  "searchOperatorsHelperUpdate": {
   "message": "Atualize o auxiliar do Raf para pesquisar com title:, aspas ou o sinal de menos."
+ },
+ "menu_quote": {
+  "message": "Salvar o texto selecionado como nota"
+ },
+ "quotesGroup": {
+  "message": "Citações de páginas"
+ },
+ "quoteSaved": {
+  "message": "O texto selecionado foi salvo em “$P1$”.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

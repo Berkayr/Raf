@@ -2796,5 +2796,19 @@
  },
  "searchOperatorsHelperUpdate": {
   "message": "请更新 Raf 助手，以便使用 title:、引号或减号进行搜索。"
+ },
+ "menu_quote": {
+  "message": "将所选文字保存为笔记"
+ },
+ "quotesGroup": {
+  "message": "网页摘录"
+ },
+ "quoteSaved": {
+  "message": "所选文字已保存到“$P1$”。",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

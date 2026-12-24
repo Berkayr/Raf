@@ -2796,5 +2796,19 @@
  },
  "searchOperatorsHelperUpdate": {
   "message": "Оновіть помічник Raf, щоб шукати за допомогою title:, лапок або знака мінус."
+ },
+ "menu_quote": {
+  "message": "Зберегти виділений текст як нотатку"
+ },
+ "quotesGroup": {
+  "message": "Цитати зі сторінок"
+ },
+ "quoteSaved": {
+  "message": "Виділений текст збережено в групі «$P1$».",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }
