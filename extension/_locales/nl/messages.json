@@ -2810,5 +2810,14 @@
     "content": "$1"
    }
   }
+ },
+ "idleSleep": {
+  "message": "Ongebruikte tabbladen in slaapstand zetten na"
+ },
+ "idleSleepOff": {
+  "message": "Uit"
+ },
+ "idleSleepHelp": {
+  "message": "Slapende tabbladen blijven in de tabbalk en laden opnieuw als je ze kiest. Actieve, vastgezette en hoorbare tabbladen en je ‘nooit sluiten’-sites blijven wakker. Getypte maar niet verzonden tekst kan verloren gaan."
  }
 }

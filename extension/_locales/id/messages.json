@@ -2810,5 +2810,14 @@
     "content": "$1"
    }
   }
+ },
+ "idleSleep": {
+  "message": "Tidurkan tab yang tidak dipakai setelah"
+ },
+ "idleSleepOff": {
+  "message": "Nonaktif"
+ },
+ "idleSleepHelp": {
+  "message": "Tab yang tidur tetap ada di bilah tab dan dimuat ulang saat dipilih. Tab aktif, tersemat, bersuara, dan situs “jangan pernah tutup” tidak ditidurkan. Teks yang diketik di halaman tetapi belum dikirim bisa hilang."
  }
 }

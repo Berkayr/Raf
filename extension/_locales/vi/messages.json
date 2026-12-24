@@ -2810,5 +2810,14 @@
     "content": "$1"
    }
   }
+ },
+ "idleSleep": {
+  "message": "Cho thẻ không dùng ngủ sau"
+ },
+ "idleSleepOff": {
+  "message": "Tắt"
+ },
+ "idleSleepHelp": {
+  "message": "Thẻ đang ngủ vẫn nằm trên thanh thẻ và tải lại khi bạn chọn. Thẻ đang mở, đã ghim, đang phát âm thanh và các trang “không bao giờ đóng” không bị cho ngủ. Văn bản đã nhập nhưng chưa gửi có thể bị mất."
  }
 }

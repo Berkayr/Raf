@@ -2810,5 +2810,14 @@
     "content": "$1"
    }
   }
+ },
+ "idleSleep": {
+  "message": "Unbenutzte Tabs schlafen legen nach"
+ },
+ "idleSleepOff": {
+  "message": "Aus"
+ },
+ "idleSleepHelp": {
+  "message": "Schlafende Tabs bleiben in der Tableiste und laden beim Auswählen neu. Aktive, angeheftete und tönende Tabs sowie deine „Nie schließen“-Websites bleiben wach. Eingegebener, aber nicht abgesendeter Text kann verloren gehen."
  }
 }

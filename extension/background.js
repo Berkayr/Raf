@@ -22,6 +22,7 @@ import {createAutoCloseJournal} from './auto-close-journal.js';
 import {createLiveRelink} from './live-relink.js';
 import {addTargets, appendTabs, removeAppended} from './add-to-group.js';
 import {saveQuote} from './page-quotes.js';
+import {IDLE_SLEEP_ALARM, IDLE_SLEEP_HOURS, createIdleSleep} from './idle-sleep.js';
 import {AGENT_ALARM,createAgentBridge} from './agent-bridge.js';
 
 // Handlers displaying text wait for the locale catalog.
@@ -69,6 +70,8 @@ chrome.tabs.onActivated?.addListener(({tabId}) => trackPristine('removed', tabId
 const tabActions = createTabActions({api:chrome,libraryUrl,listWindows:()=>normalWindows('normal'),
   getGroupTitles:openGroupTitles,getSettings:()=>call({op:'read_settings'}),save:saveTabWindows,
   autoClose,isLiveWindow,isPristineBlank:async id=>(await pristineReady).isPristine(id)});
+const idleSleep = createIdleSleep({api:chrome,listWindows:()=>normalWindows('normal'),ownUrl:libraryUrl,
+  permitted:async()=>supports.tabDiscard&&(await policy.read()).permitted,getSettings:()=>call({op:'read_settings'})});
 async function sendToAgentStore(request){
   try{return await call({...request,_locale:'en'});}
   catch(error){throw error.message==='Unknown operation' ? Error(t('errHelperOutdated')) : error;}
@@ -851,6 +854,7 @@ chrome.alarms.clear('refresh').catch(()=>{});
 devReloadCheck(chrome).then(state=>state==='absent'?chrome.alarms.clear('dev-reload'):chrome.alarms.create('dev-reload',{periodInMinutes:1})).catch(()=>{});
 exclusive(()=>startTracking(false)).catch(()=>{});
 exclusive(()=>agentBridge.schedule()).catch(()=>{});
+exclusive(()=>idleSleep.schedule()).catch(()=>{});
 // Reconcile on the first worker start even if the browser did not dispatch onStartup.
 if(chrome.storage.session && chrome.alarms.getAll)restoreSessionReminders();
 chrome.contextMenus.onClicked.addListener((info, tab) => {
@@ -970,6 +974,10 @@ async function control(request, sender) {
       }
       return result;
     }
+    case 'set-idle-sleep':
+      if(sender.url.split(/[?#]/,1)[0]!==libraryUrl||(request.hours!==0&&!IDLE_SLEEP_HOURS.includes(request.hours)))
+        throw Error(t('errInvalidRequest'));
+      return idleSleep.set(request.hours);
     case 'agent-plan-status':
       return agentBridge.current();
     case 'set-agent-bridge':
@@ -1091,6 +1099,10 @@ chrome.alarms.onAlarm.addListener(async alarm => {
   if(alarm.name==='dev-reload'){await devReloadCheck(chrome).catch(()=>{});return}
   if(alarm.name===AGENT_ALARM){
     await exclusive(()=>agentBridge.sync()).catch(error=>console.warn('Raf agent bridge:',error.message));
+    return;
+  }
+  if(alarm.name===IDLE_SLEEP_ALARM){
+    await exclusive(()=>idleSleep.run()).catch(error=>console.warn('Raf idle tabs:',error));
     return;
   }
   if(alarm.name.startsWith('reminder:')){

@@ -2810,5 +2810,14 @@
     "content": "$1"
    }
   }
+ },
+ "idleSleep": {
+  "message": "Sospendi le schede inutilizzate dopo"
+ },
+ "idleSleepOff": {
+  "message": "Disattivato"
+ },
+ "idleSleepHelp": {
+  "message": "Le schede sospese restano nella barra e si ricaricano quando le selezioni. Le schede attive, bloccate o con audio e i siti da non chiudere mai restano attivi. Il testo digitato in una pagina e non inviato può andare perso."
  }
 }

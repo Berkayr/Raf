@@ -2810,5 +2810,14 @@
     "content": "$1"
    }
   }
+ },
+ "idleSleep": {
+  "message": "Usypiaj nieużywane karty po"
+ },
+ "idleSleepOff": {
+  "message": "Wyłączone"
+ },
+ "idleSleepHelp": {
+  "message": "Uśpione karty zostają na pasku i ładują się ponownie po wybraniu. Karty aktywne, przypięte i odtwarzające dźwięk oraz witryny, których Raf ma nigdy nie zamykać, nie są usypiane. Tekst wpisany na stronie, ale niewysłany, może zostać utracony."
  }
 }

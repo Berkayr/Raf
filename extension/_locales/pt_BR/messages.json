@@ -2810,5 +2810,14 @@
     "content": "$1"
    }
   }
+ },
+ "idleSleep": {
+  "message": "Suspender abas sem uso após"
+ },
+ "idleSleepOff": {
+  "message": "Desativado"
+ },
+ "idleSleepHelp": {
+  "message": "Abas suspensas continuam na barra e recarregam quando você as seleciona. Abas ativas, fixadas ou com som e seus sites de “nunca fechar” não são suspensas. Texto digitado em uma página e não enviado pode ser perdido."
  }
 }

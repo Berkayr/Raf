@@ -2810,5 +2810,14 @@
     "content": "$1"
    }
   }
+ },
+ "idleSleep": {
+  "message": "Mettre en veille les onglets inutilisés après"
+ },
+ "idleSleepOff": {
+  "message": "Désactivé"
+ },
+ "idleSleepHelp": {
+  "message": "Les onglets en veille restent dans la barre et se rechargent quand vous les sélectionnez. Les onglets actifs, épinglés ou sonores et vos sites à ne jamais fermer restent éveillés. Le texte saisi dans une page mais non envoyé peut être perdu."
  }
 }

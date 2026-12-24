@@ -11,6 +11,7 @@ import {savedUrl,consumeErrorQuery} from './saved-url.js';
 import {DEFAULT_ALLOWLIST} from './cleanup.js';
 import {aiModeChange,parseSiteList,appendDonation,settingsTabs,showDialog,saveAutoCloseSetting} from './settings-dialog.js';
 import {autoCloseSetting} from './auto-close-journal.js';
+import {idleSleepSetting,IDLE_SLEEP_HOURS} from './idle-sleep.js';
 import {agentBridgeSetting} from './agent-bridge.js';
 import {findSavedTabs,helperTimeMatches,searchedTabs,searchHelperFolders,searchTerms,tabMatcher} from './search-matching.js';
 import {syncMirror,mirrorHandle,backupHandle} from './folder-mirror.js';
@@ -2729,6 +2730,14 @@ function setupStorageSettings(){
   tabThreshold.id='settingOpenTabsWarningThreshold';tabThreshold.type='number';tabThreshold.min='0';
   tabThreshold.max=String(Number.MAX_SAFE_INTEGER);tabThreshold.required=true;
   panels.general.append(labeledControl('openTabsWarningThresholdRow',t('openTabsWarningThreshold'),tabThreshold));
+  if(supports.tabDiscard){
+    const hours=new Intl.NumberFormat(bcp47(),{style:'unit',unit:'hour',unitDisplay:'long'});
+    const idleSleep=selectControl('settingIdleSleep',[['0',t('idleSleepOff')],...IDLE_SLEEP_HOURS.map(value=>[String(value),hours.format(value)])]);
+    idleSleep.setAttribute('aria-describedby','idleSleepHelp');
+    const idleSleepHelp=text('p',t('idleSleepHelp'),'meta');idleSleepHelp.id='idleSleepHelp';
+    panels.general.append(labeledControl('idleSleepRow',t('idleSleep'),idleSleep),idleSleepHelp);
+    idleSleep.addEventListener('change',guarded(()=>message('set-idle-sleep',{hours:Number(idleSleep.value)})));
+  }
   panels.general.append(text('p',t('libraryKeyboardShortcuts'),'meta'));
   appendDonation(panels.general,t);
   moveSettings(panels.opening,['settingConfirmOpen','settingOpenThreshold','settingOpenTarget',
@@ -3070,9 +3079,10 @@ function openSettings(category){
   const s=state.settings;
   const autoClose=$('settingAutoCloseJunk');
   autoClose.disabled=true;
-  chrome.storage.local.get([autoCloseSetting,agentBridgeSetting]).then(data=>{
+  chrome.storage.local.get([autoCloseSetting,agentBridgeSetting,idleSleepSetting]).then(data=>{
     autoClose.checked=data[autoCloseSetting]===true;
     $('settingAgentBridge').checked=data[agentBridgeSetting]===true;
+    if(supports.tabDiscard)$('settingIdleSleep').value=String(data[idleSleepSetting]||0);
   }).catch(report).finally(()=>{autoClose.disabled=false;});
   $('settingTracking').checked=!!s.clean_tracking;
   $('settingIncludePinned').checked=s.include_pinned===true;

@@ -2810,5 +2810,14 @@
     "content": "$1"
    }
   }
+ },
+ "idleSleep": {
+  "message": "Put untouched tabs to sleep after"
+ },
+ "idleSleepOff": {
+  "message": "Off"
+ },
+ "idleSleepHelp": {
+  "message": "Sleeping tabs stay in the tab bar and reload when you select them. Active, pinned and audible tabs and your “Never close” sites stay awake. Text typed into a page but not sent can be lost."
  }
 }

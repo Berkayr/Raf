@@ -2810,5 +2810,14 @@
     "content": "$1"
    }
   }
+ },
+ "idleSleep": {
+  "message": "Dokunulmayan sekmeleri şu süreden sonra uyut"
+ },
+ "idleSleepOff": {
+  "message": "Kapalı"
+ },
+ "idleSleepHelp": {
+  "message": "Uyuyan sekmeler sekme çubuğunda kalır, seçince yeniden yüklenir. Etkin, sabitlenmiş ve ses çalan sekmeler ile “asla kapatma” siteleriniz uyutulmaz. Sayfaya yazılıp gönderilmemiş metin kaybolabilir."
  }
 }
