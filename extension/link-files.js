@@ -38,7 +38,7 @@ export function readBookmarkHtml(html) {
   const {add, groups} = collector();
   const folders = [];
   let heading = '', start = 0, link = null, last = null, note = false;
-  for (const match of html.matchAll(/<(\/?)([a-z][a-z0-9]*)((?:[^>"']|"[^"]*"|'[^']*')*)>/gi)) {
+  for (const match of html.matchAll(/<(\/?)([a-z][a-z0-9]*)((?:[^<>"']|"[^"]*"|'[^']*')*)>/gi)) {
     const closing = !!match[1], tag = match[2].toLowerCase();
     const text = () => plain(html.slice(start, match.index));
     if (note && last) last.note = text() || undefined;

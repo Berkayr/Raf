@@ -81,4 +81,7 @@ test('large folders are split and OneTab text is still read as OneTab', () => {
     [['Big', 500], ['Big (2)', 500], ['Big (3)', 1]]);
   assert.equal(prepareImport('https://a.test/ | A, url, title').op, 'import_onetab');
   assert.throws(() => prepareImport('<p>No links here</p>'));
+  const start = performance.now();
+  assert.deepEqual(links("<a href=x title=it's ".repeat(20000) + '<a href="https://b.test/">B</a>'), [['Bookmarks', [['B', 'https://b.test/']]]]);
+  assert.ok(performance.now() - start < 2000, 'broken markup is read in linear time');
 });
