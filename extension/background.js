@@ -20,6 +20,7 @@ import {switchWindow} from './workspace-switch.js';
 import {createPristineBlankTracker} from './auto-close.js';
 import {createAutoCloseJournal} from './auto-close-journal.js';
 import {createLiveRelink} from './live-relink.js';
+import {UNDO_LAYOUT, createUndoLayout, undoLayout} from './undo-layout.js';
 import {addTargets, appendTabs, removeAppended} from './add-to-group.js';
 import {saveQuote} from './page-quotes.js';
 import {IDLE_SLEEP_ALARM, IDLE_SLEEP_HOURS, createIdleSleep} from './idle-sleep.js';
@@ -338,10 +339,16 @@ async function tabMeta(tab) {
 async function saveOptions() {
   const settings = await call({op: 'read_settings'});
   const status = await call({op: 'status'});
-  return {getTab: id => chrome.tabs.get(id), tabMeta, system: status.platform,
+  const tabGroups = new Map();
+  return {getTab: id => chrome.tabs.get(id), system: status.platform,
     cleanTracking: !!settings.clean_tracking,
     excludedDomains: settings.excluded_domains || [],
     includePinned: settings.include_pinned === true,
+    tabMeta: async tab => {
+      const meta = await tabMeta(tab);
+      tabGroups.set(tab.id, meta.tab_group);
+      return meta;
+    },
     prepare: async groups => {
       await chrome.storage.session?.remove([SWITCH_UNDO,ADD_UNDO]).catch(()=>{});
       await prepareSavedGroups(groups,settings,call,showLibrary);
@@ -349,6 +356,7 @@ async function saveOptions() {
     },
     checkpoint: async (groups,tabs) => {
       lastSave = {groups,tabs:tabs.map(({url})=>({url}))};
+      await rememberLayout(tabs, tabGroups);
       await writeUndoRecord(lastSave);
     },
     rollback: group => call({op: 'move_to_trash', id: group.id, expected_summary: group.summary})};
@@ -405,6 +413,11 @@ function writeUndoRecord({groups,tabs}) {
     groups:groups.map(({id,summary,trash_file})=>({id,summary,trash_file})),
     tabs:tabs.map(({url,opened})=>({url,opened:Boolean(opened)}))});
 }
+// Without the layout Undo still reopens every tab, in the current window.
+async function rememberLayout(tabs, groups) {
+  await chrome.storage.session?.set({[UNDO_LAYOUT]:undoLayout(tabs,groups)})
+    .catch(error=>console.warn('Raf undo layout:',error));
+}
 // Undoing a window switch also drops the live link to the target group and closes its untouched sleeping tabs,
 // so the reopened tabs are not written into the target group.
 async function undoSwitchLink() {
@@ -456,7 +469,13 @@ function switchThisWindow(request) {
       return true;
     },
     syncLive,saveNewGroup:saveForSwitch,
-    recordLiveUndo:async urls=>{await chrome.storage.session?.remove(ADD_UNDO);lastSave={groups:[],tabs:urls.map(url=>({url}))};await writeUndoRecord(lastSave);},
+    recordLiveUndo:async tabs=>{
+      await chrome.storage.session?.remove(ADD_UNDO);
+      const groups=await Promise.all(tabs.map(async tab=>[tab.id,(await tabGroupMeta(chrome,tab)).tab_group]));
+      await rememberLayout(tabs,new Map(groups));
+      lastSave={groups:[],tabs:tabs.map(({url})=>({url}))};
+      await writeUndoRecord(lastSave);
+    },
     unlink:groupId=>setLive(groupId,null),
     link:setLive,
     remember:value=>chrome.storage.session?.set({[SWITCH_UNDO]:value})});
@@ -475,13 +494,16 @@ async function resumeUndoSave() {
   lastSave=saved;
   await undoSwitchLink();
   if(!saved.groups.length)await undoAddedRows();
+  const stored=await chrome.storage.session?.get(UNDO_LAYOUT).catch(()=>null);
+  const layout=createUndoLayout(chrome,stored?.[UNDO_LAYOUT],saved.tabs);
   await undoGroups(saved, group => call({op:'move_to_trash',id:group.id,expected_summary:group.summary}),
     tab => {
       const url=savedUrl(tab.url,true);
       if(!url)throw Error(t('errUnopenable',String(tab.blocked_url||tab.url||'').slice(0,200)));
-      return chrome.tabs.create({url,active:false});
+      return layout.reopen(tab,url);
     },
-    writeUndoRecord);
+    writeUndoRecord).finally(()=>layout.regroup().catch(error=>console.warn('Raf undo tab groups:',error)));
+  await chrome.storage.session?.remove(UNDO_LAYOUT).catch(()=>{});
   await call({op:'delete_last_save'});
   lastSave = null;
   await notify(t('undoDone'));

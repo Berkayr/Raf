@@ -35,7 +35,7 @@ async function openAsleep(api, tabs, windowId) {
 }
 
 // deps: api, call, permitted(), normalWindow(id), normalTabs(id), liveSource(windowId) -> {id, doc} | null,
-// showLinked(groupId) -> true when another window already shows the group, syncLive(groupId, windowId), saveNewGroup(windows, close), recordLiveUndo(urls), unlink(groupId),
+// showLinked(groupId) -> true when another window already shows the group, syncLive(groupId, windowId), saveNewGroup(windows, close), recordLiveUndo(tabs), unlink(groupId),
 // link(groupId, windowId), remember({targetId, windowId, openedIds})
 export async function switchWindow({windowId, targetId}, deps) {
   const {api, call} = deps;
@@ -71,7 +71,7 @@ export async function switchWindow({windowId, targetId}, deps) {
   if (writable) {
     await deps.syncLive(source.id, windowId);
     // The tabs are already in the source group; Undo only has to bring them back.
-    await deps.recordLiveUndo(movable.map(tab => tab.url));
+    await deps.recordLiveUndo(movable);
     await openTarget();
     await closeOld(movable);
   } else {

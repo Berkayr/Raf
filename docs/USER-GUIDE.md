@@ -223,7 +223,7 @@ Raf periodically saves snapshots of open windows (default 15 minutes; set **Auto
 
 ### Undo last save
 
-Use **Undo** in the save notification or the library's **Undo last save** button. Raf reopens the saved tabs and moves the saved group to Trash.
+Use **Undo** in the save notification or the library's **Undo last save** button. Raf reopens the saved tabs and moves the saved group to Trash. Tabs return to the window, position and browser tab group they came from; a window that closed is opened again. After a browser restart, Undo reopens the tabs in the current window without their tab groups.
 
 ## 8. Appearance
 

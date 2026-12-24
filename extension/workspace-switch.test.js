@@ -30,7 +30,7 @@ function setup({tabs, source = null, target, incognito = false, windowId = 1, sh
       log.push(['save-new', windows[0].tabs.map(tab => tab.id)]);
       log.push(['closed', await close(windows[0].tabs.map(tab => tab.id))]);
     },
-    recordLiveUndo: async urls => log.push(['undo-record', urls]),
+    recordLiveUndo: async tabs => log.push(['undo-record', tabs.map(({url}) => url)]),
     unlink: async id => log.push(['unlink', id]),
     link: async (id, win) => log.push(['link', id, win]),
     remember: async value => log.push(['remember', value])
