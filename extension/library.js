@@ -1,13 +1,13 @@
 import {LEGACY_AUTO_NAME,migrateUiPrefs,visibleFolderIds,hasAiHistory} from './settings-migration.js';
 import {openMode, restoreTabs, restoreGroups, reminderTime, dueReminders, reminderRepeat, localDateTime, reconcileGroupCards,
   computeStatistics, timeBuckets, openingPlan, matchesColorAndTag, sortGroups,
-  requireOpenTabs, toggleGroupList, hasTabs, siteTotals, normalizeNumericSettings, isAutoNamed, automaticGroupLabel} from './core.js';
+  requireOpenTabs, toggleGroupList, cleanUrl, hasTabs, siteTotals, normalizeNumericSettings, isAutoNamed, automaticGroupLabel} from './core.js';
 import {startupWithGroups} from './group-pages.js';
 import {createLibraryTab,opensInBackground,openTargetWindow,keepFocus,focusFirstOpened} from './tab-opening.js';
 import {initI18n,applyI18n,t,tp,has,backupReasonLabel,bcp47,direction,LOCALES,NATIVE_NAMES,storedLanguage} from './i18n.js';
 import {api as chrome,supports,initPanelClose} from './platform.js';
 import {ACCENTS,THEME_PRESETS,applyAppearance,loadAppearance,saveAppearance,imageToDataUrl} from './appearance.js';
-import {savedUrl,consumeErrorQuery} from './saved-url.js';
+import {savedUrl,typedUrl,consumeErrorQuery} from './saved-url.js';
 import {DEFAULT_ALLOWLIST} from './cleanup.js';
 import {aiModeChange,parseSiteList,appendDonation,settingsTabs,showDialog,saveAutoCloseSetting} from './settings-dialog.js';
 import {autoCloseSetting} from './auto-close-journal.js';
@@ -19,6 +19,7 @@ import {syncMirror,mirrorHandle,backupHandle} from './folder-mirror.js';
 import {runFolderBackup,configureFolderBackup,disableFolderBackup,backupStale,exportDocument,STATE_KEY as BACKUP_KEY} from './folder-backup.js';
 import {groupExportFormats,prepareImport} from './import-export.js';
 import {withoutBookmarkIcons} from './link-files.js';
+import {appendTabs} from './add-to-group.js';
 import {libraryShortcut} from './library-shortcuts.js';
 import {commandPalette} from './command-palette.js';
 import {savedTabDrop, transferSavedTab} from './saved-tab-drop.js';
@@ -930,6 +931,16 @@ async function openSelected(event){
   state.selected.clear();state.selectedTabs.clear();render();
 }
 
+function addLink(group){
+  return editFields(t('addLink'),[{label:t('address')},{label:t('title')}],t('addLink'),async([address,title])=>{
+    const url=typedUrl(address);
+    if(!url)throw Error(t('errUnopenable',address.slice(0,200)));
+    const tab=cleanUrl(url,state.settings.clean_tracking);
+    await appendTabs(await readSavedGroup(group),[{title:title.trim()||tab.url,...tab}],ask);
+    await refresh();
+  });
+}
+
 async function moveSelectedTabs(){
   const sources=state.groups.filter(group=>state.selectedTabs.get(group.id)?.size);
   if(sources.some(group=>group.locked))throw Error(t('errLockedMove'));
@@ -1588,6 +1599,7 @@ function render(incremental = false, changed = new Set(), revealGroupId = null) 
         [t('openInNewWindow'),()=>open(group,null,{shiftKey:true})],
         [t('rename'),async()=>{const result=await editFields(t('groupName'),[{label:t('name'),value:group.name}]);
           if(result?.[0]?.trim())return change(group,{name:result[0].trim()});}],
+        [t('addLink')+'…',()=>addLink(group),{disabled:isLive(group)||group.special==='cleanup'}],
         [t('editNote'),()=>editSavedFields(group,t('groupNote'),[
           {key:'note',label:t('note'),multiline:true}])],
         [t('color')+'…',()=>editColor([group])],

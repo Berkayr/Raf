@@ -2731,5 +2731,8 @@
  },
  "newGroupName": {
   "message": "اسم المجموعة الجديدة"
+ },
+ "addLink": {
+  "message": "إضافة رابط"
  }
 }

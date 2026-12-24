@@ -189,6 +189,8 @@ If the group changes while you edit a saved tab, Raf can report a revision confl
 
 ### Merge, split, and locks
 
+To add a page you have not opened, choose **Add link…** in a group's menu and enter its address; the title is optional. Raf does not open or contact the page. A group linked to an open window cannot take links by hand.
+
 Select tabs with their checkboxes, in one or several groups, and choose **Move tabs to group** to put them in a new group or an existing one. Notes and reminders move with them. Nothing moves if one of the tabs is in a locked group.
 
 Select groups and choose **Merge**, then enter the merged group's name. Use **Split** on a group to divide it by **Topic**, **Tabs per part (default 12)**, or **Only these positions (comma-separated; empty = fixed-size parts)**. **Lock** prevents accidental removal, movement, or automatic modification; **Unlock** removes that protection. **AI lock** is separate and prevents external AI plans from changing the group.

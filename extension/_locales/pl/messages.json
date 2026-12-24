@@ -2839,5 +2839,8 @@
  },
  "newGroupName": {
   "message": "Nazwa nowej grupy"
+ },
+ "addLink": {
+  "message": "Dodaj link"
  }
 }

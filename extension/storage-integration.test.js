@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {storagePolicy, trustedSender, validLocale} from './storage-policy.js';
-import {savedUrl, errorQuery,consumeErrorQuery} from './saved-url.js';
+import {savedUrl, typedUrl, errorQuery,consumeErrorQuery} from './saved-url.js';
 import {createLibraryTab} from './tab-opening.js';
 import {buildLiveTabs, eligible, saveWindows} from './core.js';
 import {LOCALES} from './i18n.js';
@@ -267,4 +267,12 @@ test('Settings → Storage says open-tab notes are not exported', () => {
   assert.match(library,/t\('exportScope'\),'meta'\),text\('p',t\('exportScopePageNotes'\),'meta'\)/);
   const english=JSON.parse(readFileSync(new URL('./_locales/en/messages.json',import.meta.url),'utf8'));
   assert.match(english.exportScopePageNotes.message,/not in the export/);
+});
+
+test('a typed address gets https when it has no scheme and refuses what Raf cannot open',()=>{
+  assert.equal(typedUrl(' example.com/a?b=1 '),'https://example.com/a?b=1');
+  assert.equal(typedUrl('localhost:3000'),'https://localhost:3000/');
+  assert.equal(typedUrl('http://example.com'),'http://example.com/');
+  for(const value of ['','two words','javascript:alert(1)','mailto:someone@example.com','chrome://settings'])
+    assert.equal(typedUrl(value),null,value);
 });

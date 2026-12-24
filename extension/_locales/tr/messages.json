@@ -2839,5 +2839,8 @@
  },
  "newGroupName": {
   "message": "Yeni grubun adı"
+ },
+ "addLink": {
+  "message": "Bağlantı ekle"
  }
 }

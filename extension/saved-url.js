@@ -11,6 +11,13 @@ export function savedUrl(value, allowFile = false) {
   return null;
 }
 
+// An address typed by hand: "example.com/page" and "localhost:3000" get https, other schemes are refused.
+export function typedUrl(value) {
+  const typed = value.trim();
+  const address = savedUrl(/^[a-z][a-z\d+.-]*:(?!\d)/i.test(typed) ? typed : 'https://' + typed, true);
+  return address && new URL(address).href;
+}
+
 export function errorQuery(search) {
   return (new URLSearchParams(search).get('error') || '').slice(0, 500);
 }

@@ -2839,5 +2839,8 @@
  },
  "newGroupName": {
   "message": "Nama grup baru"
+ },
+ "addLink": {
+  "message": "Tambahkan tautan"
  }
 }

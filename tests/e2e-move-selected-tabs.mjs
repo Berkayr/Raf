@@ -89,7 +89,20 @@ try {
   assert.equal(await dialog.evaluate(element => element.open), false);
   assert.equal(await page.locator('#groups .tabselect:checked').count(), 2);
   assert.deepEqual(await contents(), saved);
-  console.log('Selected tabs move together into a new or existing group');
+
+  // A link typed by hand joins the group; a wrong address keeps the dialog open.
+  await page.locator('#clearSelection').click();
+  const recipes = page.locator('#groups .group', {hasText: 'Recipes'});
+  await recipes.locator('.group-menu summary, .group-menu > button, [aria-haspopup]').first().click();
+  await page.getByText('Add link\u2026', {exact: true}).locator('visible=true').click();
+  await dialog.getByLabel('Address').fill('javascript:alert(1)');
+  await page.locator('#confirmEdit').click();
+  await dialog.locator('.dialog-error').getByText('cannot open this address').waitFor();
+  await dialog.getByLabel('Address').fill('example.com/cake');
+  await page.locator('#confirmEdit').click();
+  await dialog.waitFor({state: 'hidden'});
+  await recipes.locator('a[href="https://example.com/cake"]').waitFor();
+  console.log('Selected tabs move together and a typed link joins a group');
 } finally {
   try { await context?.close(); }
   finally { server.close(); await rm(root, {recursive: true, force: true}); }
