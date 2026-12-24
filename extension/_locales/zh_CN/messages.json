@@ -2819,5 +2819,16 @@
  },
  "idleSleepHelp": {
   "message": "休眠的标签页仍留在标签栏中，选中时会重新加载。当前、已固定和正在播放声音的标签页以及您设为“永不关闭”的网站不会休眠。已在页面中输入但尚未提交的文字可能会丢失。"
+ },
+ "savedInGroup": {
+  "message": "已保存到“$P1$”",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "notSavedYet": {
+  "message": "尚未保存"
  }
 }

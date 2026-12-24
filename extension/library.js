@@ -13,6 +13,7 @@ import {aiModeChange,parseSiteList,appendDonation,settingsTabs,showDialog,saveAu
 import {autoCloseSetting} from './auto-close-journal.js';
 import {idleSleepSetting,IDLE_SLEEP_HOURS} from './idle-sleep.js';
 import {agentBridgeSetting} from './agent-bridge.js';
+import {createSavedAddresses} from './saved-addresses.js';
 import {findSavedTabs,helperTimeMatches,searchedTabs,searchHelperFolders,searchTerms,tabMatcher} from './search-matching.js';
 import {syncMirror,mirrorHandle,backupHandle} from './folder-mirror.js';
 import {runFolderBackup,configureFolderBackup,disableFolderBackup,backupStale,exportDocument,STATE_KEY as BACKUP_KEY} from './folder-backup.js';
@@ -1200,6 +1201,19 @@ function emptyViewMessage(){
 }
 
 let openWindows;
+const readSavedAddresses=createSavedAddresses(ask);
+let savedAddresses;
+let savedAddressSequence=0;
+async function syncSavedAddresses(){
+  const sequence=++savedAddressSequence;
+  // Closing a tab in a live window also removes it from its group, so that group is no lasting copy.
+  const found=await readSavedAddresses(state.groups.filter(group=>group.special!=='cleanup'&&!isLive(group)));
+  if(sequence!==savedAddressSequence)return;
+  const previous=savedAddresses;
+  savedAddresses=found;
+  if(openTabsActive()&&(!previous||previous.size!==found.size||[...found].some(([address,id])=>previous.get(address)!==id)))
+    drawOpenTabs();
+}
 let loadingOpenTabs=false;
 const openTabsActive=()=>state.view==='open-tabs'&&!$('libraryShell').hidden;
 const activeSearch=()=>$(state.view==='open-tabs'?'openTabsSearch':'search');
@@ -1219,10 +1233,13 @@ function drawOpenTabs(){
   const query=$('openTabsSearch').value;
   const withNotesOnly=$('openTabsWithNotes').checked;
   const agentOnly=$('openTabsAgentOnly').checked;
+  const unsavedOnly=$('openTabsUnsavedOnly').checked;
+  if(unsavedOnly&&!savedAddresses){root.append(text('p',t('loading'),'meta'));return;}
   const agents=agentTabs(openWindows,state.settings.agent_tab_groups?.split(',')||['Claude','Codex','Gemini','Agent'])
     .flatMap(window=>window.tabs.map(tab=>({...tab,windowId:window.id})));
   const agentIds=new Set(agents.map(tab=>tab.id));
-  const windows=filterOpenTabs(openWindows,query,LOCALE,{withNotesOnly,onlyIds:agentOnly?agentIds:undefined});
+  const windows=filterOpenTabs(openWindows,query,LOCALE,{withNotesOnly,onlyIds:agentOnly?agentIds:undefined,
+    hidden:unsavedOnly?tab=>!savedUrl(tab.url,true)||savedAddresses.has(tab.url):undefined});
   for(const window of windows)for(const tab of window.tabs)tab.agent=agentIds.has(tab.id);
   if(agents.length)root.append(button(t('closeAgentTabs',agents.length),async()=>{
     const saved=agents.filter(tab=>tab.url&&tab.url!=='about:blank').length;
@@ -1231,7 +1248,7 @@ function drawOpenTabs(){
     await message('close-agent-tabs',{tabIds:agents.map(tab=>tab.id)});
     await loadOpenTabs();
   }));
-  if(!windows.length)root.append(text('p',t(query.trim()||withNotesOnly||agentOnly?'emptySearch':'emptyOpenTabs'),'meta'));
+  if(!windows.length)root.append(text('p',t(query.trim()||withNotesOnly||agentOnly||unsavedOnly?'emptySearch':'emptyOpenTabs'),'meta'));
   for(const {id,number,tabs} of windows){
     const card=text('article','','group open-window');
     const head=text('div','','grouphead');
@@ -1283,6 +1300,13 @@ function openTabRow(tab){
   row.append(icon,info);
   if(tab.duplicate)row.append(text('span',t('duplicateOpenTab'),'group-badge'));
   if(tab.agent)row.append(text('span',t('agentBadge'),'group-badge'));
+  const savedIn=state.groups.find(group=>group.id===savedAddresses?.get(tab.url));
+  if(savedIn){
+    const badge=button(t('savedInGroup',savedIn.name),()=>
+      revealSavedGroup(state.groups.find(group=>group.id===savedIn.id)));
+    badge.id='saved-open-tab-'+tab.id;badge.className='group-badge saved-badge';badge.title=badge.textContent;
+    row.append(badge);
+  }
   if(savedUrl(tab.url,true)){
     const edit=iconButton('✎',t('editNote'),async()=>{
       const answer=await editFields(t('editNote'),[{label:t('tabNote'),value:tab.note,
@@ -1342,6 +1366,7 @@ function syncOpenTabsView(){
     }else drawOpenTabCount();
     $('exportHtml').disabled=true;
     loadOpenTabs().catch(report);
+    syncSavedAddresses().catch(report);
   }else if(changed){
     openWindows=undefined;
     drawOpenTabCount();
@@ -3014,6 +3039,7 @@ $('search').value=state.query;
 $('openTabsSearch').addEventListener('input',drawOpenTabs);
 $('openTabsWithNotes').addEventListener('change',drawOpenTabs);
 $('openTabsAgentOnly').addEventListener('change',drawOpenTabs);
+$('openTabsUnsavedOnly').addEventListener('change',drawOpenTabs);
 let searchTimer;
 $('search').addEventListener('input',e=>{
   const match=e.target.value.match(/(?:^|\s)site:([^\s]+)/i);

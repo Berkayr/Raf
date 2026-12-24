@@ -2819,5 +2819,16 @@
  },
  "idleSleepHelp": {
   "message": "Thẻ đang ngủ vẫn nằm trên thanh thẻ và tải lại khi bạn chọn. Thẻ đang mở, đã ghim, đang phát âm thanh và các trang “không bao giờ đóng” không bị cho ngủ. Văn bản đã nhập nhưng chưa gửi có thể bị mất."
+ },
+ "savedInGroup": {
+  "message": "Đã lưu trong “$P1$”",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "notSavedYet": {
+  "message": "Chưa lưu"
  }
 }

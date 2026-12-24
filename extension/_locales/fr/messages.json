@@ -2819,5 +2819,16 @@
  },
  "idleSleepHelp": {
   "message": "Les onglets en veille restent dans la barre et se rechargent quand vous les sélectionnez. Les onglets actifs, épinglés ou sonores et vos sites à ne jamais fermer restent éveillés. Le texte saisi dans une page mais non envoyé peut être perdu."
+ },
+ "savedInGroup": {
+  "message": "Enregistré dans « $P1$ »",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "notSavedYet": {
+  "message": "Pas encore enregistrés"
  }
 }

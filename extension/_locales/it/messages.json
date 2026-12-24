@@ -2819,5 +2819,16 @@
  },
  "idleSleepHelp": {
   "message": "Le schede sospese restano nella barra e si ricaricano quando le selezioni. Le schede attive, bloccate o con audio e i siti da non chiudere mai restano attivi. Il testo digitato in una pagina e non inviato può andare perso."
+ },
+ "savedInGroup": {
+  "message": "Salvata in “$P1$”",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "notSavedYet": {
+  "message": "Non ancora salvate"
  }
 }

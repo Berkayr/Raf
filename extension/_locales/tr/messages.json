@@ -2819,5 +2819,16 @@
  },
  "idleSleepHelp": {
   "message": "Uyuyan sekmeler sekme çubuğunda kalır, seçince yeniden yüklenir. Etkin, sabitlenmiş ve ses çalan sekmeler ile “asla kapatma” siteleriniz uyutulmaz. Sayfaya yazılıp gönderilmemiş metin kaybolabilir."
+ },
+ "savedInGroup": {
+  "message": "“$P1$” grubunda kayıtlı",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "notSavedYet": {
+  "message": "Henüz kaydedilmemiş"
  }
 }

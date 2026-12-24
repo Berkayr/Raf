@@ -2819,5 +2819,16 @@
  },
  "idleSleepHelp": {
   "message": "Schlafende Tabs bleiben in der Tableiste und laden beim Auswählen neu. Aktive, angeheftete und tönende Tabs sowie deine „Nie schließen“-Websites bleiben wach. Eingegebener, aber nicht abgesendeter Text kann verloren gehen."
+ },
+ "savedInGroup": {
+  "message": "Gespeichert in „$P1$“",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "notSavedYet": {
+  "message": "Noch nicht gespeichert"
  }
 }

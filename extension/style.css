@@ -557,6 +557,7 @@ dialog label select { margin-inline-start: 6px; }
 .open-window .tabs li { flex-wrap: nowrap; }
 .open-window .tabinfo { min-width: 0; }
 .open-window .group-badge, .open-window button.icon { flex: none; }
+.open-window .saved-badge { display: block; max-width: 14em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #openTabsResult:empty, #openTabsReviewHelp:empty, #openTabsAiText[hidden] { display: none; }
 #openTabsAutoClose:not([hidden]) {
   display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2);

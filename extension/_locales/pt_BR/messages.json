@@ -2819,5 +2819,16 @@
  },
  "idleSleepHelp": {
   "message": "Abas suspensas continuam na barra e recarregam quando você as seleciona. Abas ativas, fixadas ou com som e seus sites de “nunca fechar” não são suspensas. Texto digitado em uma página e não enviado pode ser perdido."
+ },
+ "savedInGroup": {
+  "message": "Salva em “$P1$”",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "notSavedYet": {
+  "message": "Ainda não salvas"
  }
 }

@@ -2819,5 +2819,16 @@
  },
  "idleSleepHelp": {
   "message": "Sleeping tabs stay in the tab bar and reload when you select them. Active, pinned and audible tabs and your “Never close” sites stay awake. Text typed into a page but not sent can be lost."
+ },
+ "savedInGroup": {
+  "message": "Saved in “$P1$”",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "notSavedYet": {
+  "message": "Not saved yet"
  }
 }

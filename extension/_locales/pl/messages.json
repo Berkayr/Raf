@@ -2819,5 +2819,16 @@
  },
  "idleSleepHelp": {
   "message": "Uśpione karty zostają na pasku i ładują się ponownie po wybraniu. Karty aktywne, przypięte i odtwarzające dźwięk oraz witryny, których Raf ma nigdy nie zamykać, nie są usypiane. Tekst wpisany na stronie, ale niewysłany, może zostać utracony."
+ },
+ "savedInGroup": {
+  "message": "Zapisano w „$P1$”",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "notSavedYet": {
+  "message": "Jeszcze niezapisane"
  }
 }

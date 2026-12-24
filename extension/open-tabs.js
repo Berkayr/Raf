@@ -26,7 +26,7 @@ function openTabMatcher(query, locale, fields) {
   return tab => !term || fields.some(field => tab[field]?.toLocaleLowerCase(locale).includes(term));
 }
 
-export function filterOpenTabs(windows, query, locale, {withNotesOnly = false, onlyIds} = {}) {
+export function filterOpenTabs(windows, query, locale, {withNotesOnly = false, onlyIds, hidden} = {}) {
   const matches = openTabMatcher(query, locale, ['title', 'url', 'note']);
   const firstWindowByUrl = new Map();
   const duplicates = new Set();
@@ -40,7 +40,8 @@ export function filterOpenTabs(windows, query, locale, {withNotesOnly = false, o
   return windows.map(({id, tabs}, index) => ({
     id,
     number: index + 1,
-    tabs: tabs.filter(tab => (!onlyIds || onlyIds.has(tab.id)) && (!withNotesOnly || tab.note) && matches(tab))
+    tabs: tabs.filter(tab => (!onlyIds || onlyIds.has(tab.id)) && (!withNotesOnly || tab.note) &&
+      !hidden?.(tab) && matches(tab))
       .map(tab => ({...tab, duplicate: duplicates.has(tab.url)}))
   })).filter(window => window.tabs.length);
 }

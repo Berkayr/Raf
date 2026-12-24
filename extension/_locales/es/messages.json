@@ -2819,5 +2819,16 @@
  },
  "idleSleepHelp": {
   "message": "Las pestañas suspendidas siguen en la barra y se recargan al seleccionarlas. Las pestañas activas, fijadas o con sonido y tus sitios de «no cerrar nunca» no se suspenden. El texto escrito en una página y no enviado puede perderse."
+ },
+ "savedInGroup": {
+  "message": "Guardada en «$P1$»",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "notSavedYet": {
+  "message": "Sin guardar"
  }
 }
