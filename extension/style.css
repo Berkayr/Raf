@@ -624,7 +624,7 @@ body:has(#libraryShell[hidden]) { display: flow-root; }
   border-bottom: 1px solid var(--border);
 }
 #helperNotice[hidden], #privacyNotice[hidden], #libraryExportReminder[hidden], #sortNotice[hidden], #backupNotice[hidden], #agentPlanNotice[hidden],
-#settingsDialog [hidden], [data-ai-tool][hidden] { display: none; }
+#settingsDialog [hidden], #openDialog [hidden], [data-ai-tool][hidden] { display: none; }
 .library-empty { padding: var(--space-5) 0; }
 .library-empty p { flex-basis: 100%; margin: 0; }
 .tabinfo > span.saved-tab-title, .time-info > span.saved-tab-title {

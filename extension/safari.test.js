@@ -4,6 +4,7 @@ import {eligible, ensureLibrary} from './core.js';
 import {protectedReason} from './cleanup.js';
 import {focusBrowserTab, openTargetWindow} from './tab-opening.js';
 import {createUndoLayout} from './undo-layout.js';
+import {storagePolicy} from './storage-policy.js';
 
 const event = () => ({listeners: [], addListener(fn) { this.listeners.push(fn); }});
 
@@ -42,7 +43,8 @@ test('Safari is recognized by its extension address and reports what it lacks', 
   const {isFirefox, supports, hasSidePanel} = await import('./platform.js');
   assert.equal(isFirefox, false);
   assert.equal(hasSidePanel(browser), false);
-  for (const name of ['favicon', 'notifications', 'tabGroups', 'tabDiscard', 'contextMenus'])
+  for (const name of ['favicon', 'notifications', 'tabGroups', 'tabDiscard', 'contextMenus', 'bookmarks', 'readingList',
+    'downloads', 'sessions', 'helper', 'tabGroupChoices', 'newWindow'])
     assert.equal(supports[name], false, name);
 });
 
@@ -96,4 +98,30 @@ test('tabs open in the current window where new windows are not possible', async
   const layout = createUndoLayout(api, tabs.map((tab, index) => ({...tab, windowId: 9, index})), tabs);
   for (const tab of tabs) await layout.reopen(tab, tab.url);
   assert.deepEqual(created.map(({url, windowId}) => [url, windowId]), [['https://a.test', undefined], ['https://b.test', 1]]);
+});
+
+test('the library always stays in the browser where the helper cannot run', async () => {
+  for (const saved of [{}, {storageMode: 'helper'}]) for (const reason of ['install', 'update']) {
+    const data = structuredClone(saved);
+    const policy = storagePolicy({get: async () => ({...data}), set: async patch => { Object.assign(data, patch); }}, {helper: false});
+    assert.equal((await policy.read()).storageMode, 'browser');
+    await policy.install(reason);
+    const {storageMode, permitted} = await policy.read();
+    assert.deepEqual({storageMode, permitted}, {storageMode: 'browser', permitted: false});
+  }
+  const sender = {id: 'raf', url: 'safari-web-extension://raf/library.html'};
+  const ask = request => new Promise(resolve => browser.runtime.onMessage.listeners[0](request, sender, resolve));
+  assert.equal((await ask({type: 'set-storage-mode', mode: 'helper'})).ok, false);
+  assert.equal((await ask({type: 'storage-state'})).result.storageMode, 'browser');
+});
+
+test('automatic closing asks for no permission that the browser does not have', async () => {
+  const {saveAutoCloseSetting} = await import('./settings-dialog.js');
+  const saved = {}, refuse = () => { throw Error('unknown permission'); };
+  const api = {permissions: {request: refuse, remove: refuse},
+    storage: {local: {set: async patch => { Object.assign(saved, patch); }}}};
+  for (const enabled of [true, false]) {
+    await saveAutoCloseSetting(api, enabled);
+    assert.deepEqual(Object.values(saved), [enabled]);
+  }
 });

@@ -1,5 +1,6 @@
 // The install event publishes its write before other handlers resume from storage reads.
-export function storagePolicy(storage) {
+// `helper` is false in browsers that cannot start the native helper: the library then always stays in the browser.
+export function storagePolicy(storage, {helper = true} = {}) {
   let installation;
   let generation = 0;
   const keys = ['storageMode', 'consent', 'legacyConsent', 'consentNotice', 'lastExport', 'openLibraryAfterSaveDefault'];
@@ -8,7 +9,7 @@ export function storagePolicy(storage) {
     await installation;
     const saved = await storage.get(keys);
     if (started !== generation) return read();
-    const storageMode = saved.storageMode === 'browser' ? 'browser' : 'helper';
+    const storageMode = !helper || saved.storageMode === 'browser' ? 'browser' : 'helper';
     const consent = saved.consent?.version === 1 && typeof saved.consent.at === 'string' &&
       typeof saved.consent.snapshots === 'boolean' ? saved.consent : null;
     const legacy = saved.consent === undefined && saved.legacyConsent === true;
@@ -22,10 +23,10 @@ export function storagePolicy(storage) {
       const saved = await storage.get(keys);
       const patch = {};
       if (!Object.hasOwn(saved, 'storageMode')) {
-        patch.storageMode = reason === 'install' ? 'browser' : 'helper';
+        patch.storageMode = !helper || reason === 'install' ? 'browser' : 'helper';
         if (reason === 'install') patch.openLibraryAfterSaveDefault = true;
       }
-      if (reason === 'update' && !Object.hasOwn(saved, 'consent') &&
+      if (helper && reason === 'update' && !Object.hasOwn(saved, 'consent') &&
           !Object.hasOwn(saved, 'legacyConsent') && saved.storageMode !== 'browser') {
         Object.assign(patch, {legacyConsent: true, consentNotice: true});
       }

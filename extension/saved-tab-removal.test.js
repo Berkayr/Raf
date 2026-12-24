@@ -15,7 +15,7 @@ function removalFromTimeRow(tabs, fields = {}) {
   const dependencies = {
     state: {groups: [group]}, text: node, document: {createElement: node},
     setFavicon() {}, savedLink: node, handleSavedLink() {}, fullDate() {},
-    t: key => key, button: node, folderName() {}, tabSelector() {},
+    supports: {notifications: true}, t: key => key, button: node, folderName() {}, tabSelector() {},
     iconButton: (icon, label, action) => buttons.set(label, action),
     ask: async request => {
       calls.push(request);

@@ -44,7 +44,7 @@ let cacheSnapshots=false;
 let libraryTab;
 let localStore;
 const libraryUrl = chrome.runtime.getURL('library.html');
-const policy = storagePolicy(chrome.storage.local);
+const policy = storagePolicy(chrome.storage.local,supports);
 const isLiveWindow = id => [...liveBindings.values()].includes(id);
 const autoClose = createAutoCloseJournal({api: chrome, sessionToken, isLiveWindow,
   listWindows: () => normalWindows('normal')});
@@ -819,6 +819,7 @@ async function buildMenus(){
   await chrome.contextMenus.removeAll();
   for (const id of MENU_IDS) {
     if(id==='panel'&&!hasSidePanel(chrome))continue;
+    if(id==='group'&&!supports.tabGroupChoices)continue;
     chrome.contextMenus.create({id, title: t('menu_'+id),
       contexts:['library','panel'].includes(id)?['action']:id === 'link' ? ['link'] : ['page']});
   }
@@ -946,7 +947,7 @@ async function control(request, sender) {
       return {...status, helperPermission:status.storageMode==='helper' && await hasHelperPermission()};
     }
     case 'set-storage-mode': {
-      if(!['browser','helper'].includes(request.mode))throw Error(t('errInvalidRequest'));
+      if(!['browser',...(supports.helper?['helper']:[])].includes(request.mode))throw Error(t('errInvalidRequest'));
       if((await policy.read()).storageMode===request.mode)return;
       await agentBridge.stop();
       await chrome.storage.local.set({storageMode:request.mode});

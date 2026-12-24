@@ -18,8 +18,17 @@ export const supports = {
   notifications: Boolean(api?.notifications),
   // Firefox does not support notification action buttons.
   notificationButtons: !isFirefox,
+  // Chromium hides optional APIs until their permission is granted, so these cannot be probed.
   // The reading list API is Chromium-only.
-  readingList: !isFirefox,
+  readingList: !isFirefox && !isSafari,
+  bookmarks: !isSafari,
+  downloads: !isSafari,
+  sessions: !isSafari,
+  // Safari passes native messages only to the app that contains the extension.
+  helper: !isSafari,
+  // Firefox without tab groups keeps these choices and opens plain tabs.
+  tabGroupChoices: !isSafari,
+  newWindow: Boolean(api?.windows?.create),
   // Tab group support depends on the browser version.
   tabGroups: Boolean(api?.tabGroups && api?.tabs?.group),
   tabDiscard: typeof api?.tabs?.discard === 'function',

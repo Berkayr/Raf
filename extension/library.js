@@ -735,6 +735,12 @@ async function createTab(tab, mode, windowId, options={}) {
   return createLibraryTab(chrome,tab,mode,windowId,{...options,matchExisting:storageState.permitted},state.settings);
 }
 
+// A saved target this browser does not offer shows as "This window", which is what opening does with it.
+function setOpenTarget(select, target){
+  select.value=target;
+  if(!select.value)select.value='current';
+}
+
 function confirmBulkOpen(count, defaults, missing){
   return new Promise(resolve=>{
     const dialog=$('openDialog');
@@ -742,7 +748,7 @@ function confirmBulkOpen(count, defaults, missing){
     $('openCount').textContent=tp('willOpenTabs',count);
     $('openMissing').hidden=!missing;
     $('openMissing').textContent=missing?t('openMissing',missing):'';
-    $('openTarget').value=defaults.target;
+    setOpenTarget($('openTarget'),defaults.target);
     $('discard').checked=defaults.discard;
     $('openBatch').value=defaults.batch;
     const done=accepted=>{
@@ -1631,7 +1637,7 @@ function render(incremental = false, changed = new Set(), revealGroupId = null) 
           ()=>change(group,{task:group.task==='pending'?'done':
             group.task==='done'?null:'pending'})]]:[]),
         [group.archived?t('unarchive'):t('archiveAction'),()=>change(group,{archived:!group.archived})],
-        [t('snooze')+'…',()=>snooze(group)],
+        ...(supports.notifications?[[t('snooze')+'…',()=>snooze(group)]]:[]),
         [isLive(group)?t('liveUnbind'):t('liveBind'),()=>toggleLive(group)],
         [t('switchWindow'),()=>switchWindowTo(group),{disabled:privateWindow()||!hasTabs(group)}],
         [t('copyLinks'),()=>copyGroup(group)],
@@ -1729,7 +1735,7 @@ function render(incremental = false, changed = new Set(), revealGroupId = null) 
           }),
           iconButton('✎',t('editTitleAddress'),()=>editSavedTabTitle(group,selected())),
           iconButton('📝',t('note'),()=>editSavedTabNote(group,selected())),
-          iconButton('⏰',t('snooze'),()=>snooze(group,tab)),
+          ...(supports.notifications?[iconButton('⏰',t('snooze'),()=>snooze(group,tab))]:[]),
           iconButton(group.special==='cleanup'?t('toTrash'):'✕',
             group.special==='cleanup'?t('moveToTrash'):t('removeFromList'),()=>removeSavedTab(group,selected())));
         li.append(tabSelector(group,tab),number,icon,info,tools);
@@ -1875,7 +1881,7 @@ function timeRow(row){
   actions.append(
     iconButton('✎',t('editTitleAddress'),()=>editSavedTabTitle(group,row)),
     iconButton('📝',t('note'),()=>editSavedTabNote(group,row)),
-    iconButton('⏰',t('snooze'),()=>snooze(group,row)),
+    ...(supports.notifications?[iconButton('⏰',t('snooze'),()=>snooze(group,row))]:[]),
     iconButton('✕',t('removeFromList'),()=>removeSavedTab(group,row)));
   li.append(tabSelector(group,row),icon,info,actions);return li;
 }
@@ -2685,7 +2691,7 @@ function createMirrorSettings(){
 // Independent daily backup (see folder-backup.js): a folder in Chromium, Downloads/Raf in Firefox.
 const downloadsPerm={permissions:['downloads']};
 const folderBackupKind=()=>typeof window.showDirectoryPicker==='function'?'folder':'downloads';
-const backupAllowed=()=>storageState.permitted&&storageState.storageMode==='browser';
+const backupAllowed=()=>(supports.downloads||folderBackupKind()==='folder')&&storageState.permitted&&storageState.storageMode==='browser';
 const readBackupState=async()=>(await chrome.storage.local.get(BACKUP_KEY))[BACKUP_KEY]||null;
 async function runLibraryBackup(force=false){
   if(!backupAllowed())return;
@@ -2874,8 +2880,8 @@ function setupStorageSettings(){
   const dataActions=text('div','', 'settings-inline-actions');
   const exportButton=button(t('exportData'),exportData);exportButton.id='exportData';
   dataActions.append(exportButton,button(t('importData'),openImport));
-  panels.storage.append(labeledControl('modeSetting',t('storageMode'),mode),text('p',t('storageModeHelp')),
-    dataActions,text('p',t('exportScope'),'meta'),text('p',t('exportScopePageNotes'),'meta'),reminder,createMirrorSettings(),browserData);
+  if(supports.helper)panels.storage.append(labeledControl('modeSetting',t('storageMode'),mode),text('p',t('storageModeHelp')));
+  panels.storage.append(dataActions,text('p',t('exportScope'),'meta'),text('p',t('exportScopePageNotes'),'meta'),reminder,createMirrorSettings(),browserData);
 
   const backups=button(t('backups'),()=>{dialog.close();state.view='backups';render();});
   panels.backups.append(backups,createFolderBackupSettings());
@@ -2933,7 +2939,7 @@ function setupStorageSettings(){
 
 function syncStorageSettings(){
   const browser=storageState.storageMode==='browser';
-  $('storageMode').value=storageState.storageMode;
+  if(supports.helper)$('storageMode').value=storageState.storageMode;
   $('browserDataSettings').hidden=!browser;
   $('helperSettings').hidden=browser;
   $('helperNotice').hidden=browser||storageState.helperPermission;
@@ -3172,7 +3178,7 @@ function openSettings(category){
   $('settingTabDate').checked=s.show_tab_date!==false;
   $('settingConfirmOpen').checked=s.confirm_open!==false;
   $('settingOpenThreshold').value=s.open_confirmation_threshold??8;
-  $('settingOpenTarget').value=s.open_target||'current';
+  setOpenTarget($('settingOpenTarget'),s.open_target||'current');
   $('settingDiscard').checked=s.discard_tabs!==false;
   $('settingBackground').checked=s.open_in_background!==false;
   $('settingBatch').value=s.open_batch_size??5;
@@ -3391,6 +3397,13 @@ function importBrowser(kind){
 $('importBookmarks').addEventListener('click',importBrowser('bookmarks'));
 $('importReading').addEventListener('click',importBrowser('readingList'));
 $('importReading').hidden=!supports.readingList;
+$('importBookmarks').hidden=!supports.bookmarks;
+for(const id of ['openTarget','settingOpenTarget']){
+  const remove=value=>$(id).querySelector(`option[value="${value}"]`).remove();
+  if(!supports.newWindow)remove('new');
+  if(!supports.tabGroupChoices){remove('group');remove('collapsed');}
+}
+for(const id of ['discard','settingDiscard'])$(id).closest('label').hidden=!supports.tabDiscard;
 function paletteCommands(){
   const actions=[[t('search'),()=>activeSearch().focus()],
     [t('settings'),()=>{$('settingsButton').focus();$('settingsButton').click();}],

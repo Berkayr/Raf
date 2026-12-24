@@ -1,15 +1,16 @@
 import {normalizeDomain} from './cleanup.js';
 import {autoCloseSetting, sessionsPermission} from './auto-close-journal.js';
+import {supports} from './platform.js';
 import {t} from './i18n.js';
 
 export async function saveAutoCloseSetting(api, enabled) {
-  if (enabled) {
+  if (enabled && supports.sessions) {
     // Permission denial still leaves URL-based Undo available.
     await api.permissions.request(sessionsPermission).catch(error =>
       console.warn('Raf sessions permission:', error.message));
   }
   await api.storage.local.set({[autoCloseSetting]: enabled});
-  if (!enabled) await api.permissions.remove(sessionsPermission).catch(error =>
+  if (!enabled && supports.sessions) await api.permissions.remove(sessionsPermission).catch(error =>
     console.warn('Raf sessions permission:', error.message));
 }
 
