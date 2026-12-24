@@ -59,6 +59,16 @@ try {
   await page.locator('#openTabsUnsavedOnly').check();
   assert.deepEqual(await rows.allTextContents(), [base + '/cake']);
 
+  // Copying takes the listed tabs only and leaves them open.
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.locator('[id^="copy-open-window-"]').click();
+  await page.locator('#editDialog select').selectOption('text');
+  await page.locator('#confirmEdit').click();
+  await page.locator('#editDialog').waitFor({state: 'hidden'});
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  assert.ok(copied.includes(base + '/cake') && !copied.includes('/bread'), copied);
+  assert.equal(await page.evaluate(async id => (await chrome.tabs.get(id)).id, cake), cake);
+
   // A tab saved while the list is open leaves the filter without a reload.
   await native('create', {name: 'Desserts', tabs: [{url: base + '/cake', title: 'Cake'}]});
   await page.waitForFunction(() => !document.querySelector('#openTabsList .open-tab-link'));

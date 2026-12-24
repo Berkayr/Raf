@@ -547,6 +547,7 @@ dialog label select { margin-inline-start: 6px; }
 }
 #openTabsTotal:not(:empty) { margin-bottom: var(--space-3); }
 .open-window .grouphead { align-items: center; }
+.open-window .grouphead h2 { flex: 1; }
 .open-tab-link {
   display: flex; flex-direction: column; align-items: stretch;
   padding: 0; background: transparent; border: 0;

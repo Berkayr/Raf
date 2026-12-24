@@ -1045,11 +1045,17 @@ async function copyGroup(group){
   else throw Error(t('errFormat'));
 }
 
+const linkFormats=()=>[['markdown',t('formatMarkdown')],['csv',t('formatCsv')],['text',t('formatPlainText')]];
+async function copyOpenTabs(tabs, name){
+  const answer=await editFields(t('copyLinks'),[{label:t('format'),value:'markdown',options:linkFormats()}],t('copyExport'));
+  if(answer)await navigator.clipboard.writeText(groupExportFormats[answer[0]].content(tabs,name));
+}
+
 async function exportGroup(group, action){
   const {tabs}=await doc(group);
   const copying=action==='copy';
   const answer=await editFields(t(copying?'copyAs':'downloadAs'),[{label:t('format'),value:'markdown',
-    options:[['markdown',t('formatMarkdown')],['csv',t('formatCsv')],['text',t('formatPlainText')],
+    options:[...linkFormats(),
       ...(copying?[['ai',t('aiContext')]]:[])]}],
     t(copying?'copyExport':'downloadExport'));
   if(!answer)return;
@@ -1256,7 +1262,10 @@ function drawOpenTabs(){
     save.id='save-open-window-'+id;
     const copy=button(t('copyAiContext'),()=>tabReview.copyWindow(id,new Set(tabs.map(tab=>tab.id)),
       groupExportFormats.ai.content));
-    head.append(text('h2',t('openWindowNumber',number)),save,copy);
+    const links=tabs.filter(tab=>savedUrl(tab.url,true));
+    const copyLinks=button(t('copyLinks')+'…',()=>copyOpenTabs(links,t('openWindowNumber',number)));
+    copyLinks.id='copy-open-window-'+id;copyLinks.disabled=!links.length;
+    head.append(text('h2',t('openWindowNumber',number)),save,copyLinks,copy);
     const list=text('ul','','tabs');
     for(const tab of tabs)list.append(openTabRow(tab));
     card.append(head,list);
