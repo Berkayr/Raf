@@ -17,13 +17,15 @@ function attributes(source) {
   return found;
 }
 
-// Groups links by name; the same folder name twice in one file stays one group.
+// Groups links by folder; the same folder twice in one file stays one group. Two folders can share a shown name:
+// "Work / Plans" and Plans inside Work.
 function collector() {
   const groups = new Map();
   return {
-    add(name, tab) {
-      if (!groups.has(name)) groups.set(name, {name, tabs: []});
-      groups.get(name).tabs.push(tab);
+    add(path, tab) {
+      const key = JSON.stringify(path);
+      if (!groups.has(key)) groups.set(key, {name: path.join(' / '), tabs: []});
+      groups.get(key).tabs.push(tab);
       return tab;
     },
     groups: () => [...groups.values()]
@@ -52,8 +54,7 @@ export function readBookmarkHtml(html) {
       last = null;
     } else if (tag === 'a') {
       if (closing && link) {
-        const name = folders.length ? folders.filter(Boolean).join(' / ') : heading;
-        last = add(name, {url: link.href.trim(), title: text(), added: Number(link.add_date) || undefined,
+        last = add((folders.length ? folders : [heading]).filter(Boolean), {url: link.href.trim(), title: text(), added: Number(link.add_date) || undefined,
           tags: labels(link.tags ?? '', ',')});
       }
       link = closing ? null : attributes(match[3]);
@@ -111,7 +112,7 @@ export function readLinkCsv(source) {
       const url = value('url');
       if (!url) continue;
       const added = value('added');
-      add(value('folder'), {url, title: value('title').replace(/\s+/g, ' '),
+      add([value('folder')], {url, title: value('title').replace(/\s+/g, ' '),
         added: /^\d+$/.test(added) ? Number(added) || undefined : added || undefined,
         note: value('note') || undefined, tags: labels(value('tags'), /[,|]/)});
     }

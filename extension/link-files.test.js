@@ -85,3 +85,11 @@ test('large folders are split and OneTab text is still read as OneTab', () => {
   assert.deepEqual(links("<a href=x title=it's ".repeat(20000) + '<a href="https://b.test/">B</a>'), [['Bookmarks', [['B', 'https://b.test/']]]]);
   assert.ok(performance.now() - start < 2000, 'broken markup is read in linear time');
 });
+
+test('a nested bookmark folder and a folder whose name holds the separator stay apart', () => {
+  const file = `<!DOCTYPE NETSCAPE-Bookmark-file-1><DL><p>
+    <DT><H3>Work</H3><DL><p><DT><H3>Plans</H3><DL><p><DT><A HREF="https://nested.test/">Nested</A></DL><p></DL><p>
+    <DT><H3>Work / Plans</H3><DL><p><DT><A HREF="https://flat.test/">Flat</A></DL><p></DL><p>`;
+  assert.deepEqual(links(file), [['Work / Plans', [['Nested', 'https://nested.test/']]],
+    ['Work / Plans', [['Flat', 'https://flat.test/']]]]);
+});
