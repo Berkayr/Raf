@@ -271,11 +271,13 @@ export async function restoreGroups(opened, api, fallbackName, collapsed=false, 
     const data=tab.tab_group||{};
     const key=JSON.stringify([data.name||fallbackName,data.color||fallbackColor]);
     if(!buckets.has(key))buckets.set(key,[]);
-    buckets.get(key).push(result.id);
+    buckets.get(key).push(result);
   }
-  for(const [key,ids] of buckets){
+  for(const [key,tabs] of buckets){
     const [title,color]=JSON.parse(key);
-    const id=await api.tabs.group({tabIds:ids});
+    // Without a window the browser moves the tabs to the focused one, which may have changed while they opened.
+    const {windowId}=tabs[0];
+    const id=await api.tabs.group({tabIds:tabs.map(tab=>tab.id),...(windowId===undefined?{}:{createProperties:{windowId}})});
     await api.tabGroups.update(id,{title,color,collapsed});
   }
 }

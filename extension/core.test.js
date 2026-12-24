@@ -154,6 +154,12 @@ test('restore browser groups with their names and colors',async()=>{
     {tabIds:[3]},[11,{title:'Home',color:'red',collapsed:true}]]);
 });
 
+test('restored groups stay in the window their tabs opened in',async()=>{
+  const calls=[],api={tabs:{group:async args=>{calls.push(args);return 1;}},tabGroups:{update:async()=>{}}};
+  await restoreGroups([{tab:{},result:{id:1,windowId:7}},{tab:{},result:{id:2,windowId:7}}],api,'Work');
+  assert.deepEqual(calls,[{tabIds:[1,2],createProperties:{windowId:7}}]);
+});
+
 test('undo trashes groups before reopening tabs',async()=>{
   const calls=[];
   await undoGroups({groups:[{id:'g'}],tabs:[{url:'https://a.test'}]},
