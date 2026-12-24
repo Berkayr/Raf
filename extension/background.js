@@ -659,6 +659,8 @@ async function removeTabs(ids) {
   catch(error){
     const left=await Promise.all(ids.map(id=>chrome.tabs.get(id).catch(()=>null)));
     const closed=ids.filter((id,index)=>!left[index]);
+    // The window stays open, so its next close must still save a snapshot.
+    for(const tab of left)if(tab)closingForSave.delete(tab.windowId);
     if(!closed.length)throw error;
     return closed;
   }

@@ -138,3 +138,20 @@ test('Delete all data restarts snapshot tracking', () => {
   // resetTracking stops snapshots; only startTracking turns them back on for the running worker.
   assert.match(block, /await resetTracking\(\);\s*await startTracking\(\);/);
 });
+
+test('a window whose tabs did not all close is still kept as a snapshot when it closes later', async context => {
+  const mock = await load('refused', {tabs: [{id: 1, url: 'https://one.test/', title: 'One'},
+    {id: 2, url: 'https://two.test/', title: 'Two'}]});
+  context.after(mock.done);
+  await mock.start();
+  await mock.send({type: 'set-consent', snapshots: true});
+  mock.api.tabs.remove = async () => { mock.open.delete(1); throw Error('Tabs cannot be edited right now'); };
+  assert.equal((await mock.send({type: 'save-all'})).ok, true);
+  mock.open.set(3, {id: 3, windowId: 1, index: 1, incognito: false, url: 'https://later.test/', title: 'Later'});
+  mock.events.updated.listener(3, {url: 'https://later.test/'}, mock.open.get(3));
+  await sleep(1500);
+  mock.posts.length = 0;
+  await mock.api.windows.onRemoved.listener(1);
+  const snapshots = mock.posts.filter(request => request.op === 'save_snapshot');
+  assert.deepEqual(snapshots.map(({windows}) => windows[0].tabs.map(tab => tab.url)), [['https://two.test/', 'https://later.test/']]);
+});
