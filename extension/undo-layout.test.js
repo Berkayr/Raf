@@ -38,3 +38,39 @@ test('a closed window is opened once, also in a browser that needs it focused; n
   assert.deepEqual(calls, [['window', 'https://a.test/'],
     ['tab', {url: 'https://b.test/', active: false, windowId: 50, index: 1}]]);
 });
+
+test('a second try after an interrupted undo uses the window and tab group of the first', async () => {
+  const saved = ['https://a.test/', 'https://b.test/', 'https://c.test/'].map(url => ({url}));
+  const closed = saved.map(({url}, index) => tab(index, url, {groupId: 3}));
+  const windows = [], groups = new Map(), calls = [];
+  let next = 100, refuse = saved[1].url, stored;
+  const create = url => {
+    if (url === refuse) throw Error('refused');
+    return {id: ++next};
+  };
+  const api = {
+    windows: {
+      get: async id => { if (!windows.includes(id)) throw Error('gone'); return {id, incognito: false}; },
+      create: async ({url}) => { windows.push(++next); calls.push('window'); return {id: windows.at(-1), tabs: [create(url)]}; }
+    },
+    tabs: {create: async ({url}) => create(url), group: async ({groupId, createProperties}) => {
+      if (groupId) return groupId;
+      groups.set(++next, {windowId: createProperties.windowId});
+      calls.push('group');
+      return next;
+    }},
+    tabGroups: {update: async () => {}, get: async id => { if (!groups.has(id)) throw Error('gone'); return groups.get(id); }}
+  };
+  const places = undoLayout(closed, new Map(closed.map(({id}) => [id, {name: 'Work', color: 'blue'}])));
+  const remember = async value => { stored = JSON.stringify(value); };
+  const first = createUndoLayout(api, places, saved, remember);
+  await first.reopen(saved[0], saved[0].url);
+  await assert.rejects(first.reopen(saved[1], saved[1].url));
+  await first.reopen(saved[2], saved[2].url);
+  await first.regroup();
+  refuse = null;
+  const second = createUndoLayout(api, stored ? JSON.parse(stored) : places, saved, remember);
+  await second.reopen(saved[1], saved[1].url);
+  await second.regroup();
+  assert.deepEqual(calls, ['window', 'group']);
+});

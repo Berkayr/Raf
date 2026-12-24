@@ -7,11 +7,17 @@ export const UNDO_LAYOUT = 'rafUndoLayout';
 export const undoLayout = (tabs, groups) => tabs.map(({id, url, windowId, index, groupId}) =>
   ({url, windowId, index, ...(groupId >= 0 && groups.get(id) ? {groupId, group: groups.get(id)} : {})}));
 
-export function createUndoLayout(api, layout, tabs) {
+// remember(layout) stores the windows and tab groups made here, so another try after an interruption reuses them.
+export function createUndoLayout(api, layout, tabs, remember = async () => {}) {
   // A layout left by another save must not steer this one.
   const places = Array.isArray(layout) && layout.length === tabs.length &&
     layout.every(({url}, index) => url === tabs[index].url) ? layout : null;
-  const windows = new Map(), reopened = [];
+  const windows = new Set(), reopened = [];
+
+  async function replace(key, from, to) {
+    for (const place of places) if (place[key] === from) place[key] = to;
+    await remember(places);
+  }
 
   async function openWindow(url) {
     if (!api.windows.create) {
@@ -28,15 +34,16 @@ export function createUndoLayout(api, layout, tabs) {
     if (!place) return api.tabs.create({url, active: false});
     if (!windows.has(place.windowId)) {
       const window = await api.windows.get(place.windowId).catch(() => null);
-      if (window && !window.incognito) windows.set(place.windowId, place.windowId);
+      if (window && !window.incognito) windows.add(place.windowId);
     }
     let created;
     if (windows.has(place.windowId)) {
-      created = await api.tabs.create({url, active: false, windowId: windows.get(place.windowId), index: place.index});
+      created = await api.tabs.create({url, active: false, windowId: place.windowId, index: place.index});
     } else {
       const opened = await openWindow(url);
-      windows.set(place.windowId, opened.windowId);
+      windows.add(opened.windowId);
       created = opened.tab;
+      await replace('windowId', place.windowId, opened.windowId);
     }
     if (place.group) reopened.push({place, tabId: created.id});
     return created;
@@ -46,8 +53,8 @@ export function createUndoLayout(api, layout, tabs) {
     if (!api.tabs.group || !api.tabGroups) return;
     for (const groupId of new Set(reopened.map(({place}) => place.groupId))) {
       const members = reopened.filter(({place}) => place.groupId === groupId);
-      const {windowId: oldWindow, group: {name, color, collapsed}} = members[0].place;
-      const windowId = windows.get(oldWindow), tabIds = members.map(({tabId}) => tabId);
+      const {windowId, group: {name, color, collapsed}} = members[0].place;
+      const tabIds = members.map(({tabId}) => tabId);
       const remaining = await api.tabGroups.get(groupId).catch(() => null);
       if (remaining?.windowId === windowId) {
         await api.tabs.group({tabIds, groupId});
@@ -55,6 +62,7 @@ export function createUndoLayout(api, layout, tabs) {
       }
       const id = await api.tabs.group({tabIds, createProperties: {windowId}});
       await api.tabGroups.update(id, {title: name || '', ...(color && {color}), collapsed: collapsed === true});
+      await replace('groupId', groupId, id);
     }
   }
 

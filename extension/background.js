@@ -356,7 +356,7 @@ async function saveOptions() {
     },
     checkpoint: async (groups,tabs) => {
       lastSave = {groups,tabs:tabs.map(({url})=>({url}))};
-      await rememberLayout(tabs, tabGroups);
+      await storeLayout(undoLayout(tabs, tabGroups));
       await writeUndoRecord(lastSave);
     },
     rollback: group => call({op: 'move_to_trash', id: group.id, expected_summary: group.summary})};
@@ -414,8 +414,8 @@ function writeUndoRecord({groups,tabs}) {
     tabs:tabs.map(({url,opened})=>({url,opened:Boolean(opened)}))});
 }
 // Without the layout Undo still reopens every tab, in the current window.
-async function rememberLayout(tabs, groups) {
-  await chrome.storage.session?.set({[UNDO_LAYOUT]:undoLayout(tabs,groups)})
+async function storeLayout(layout) {
+  await chrome.storage.session?.set({[UNDO_LAYOUT]:layout})
     .catch(error=>console.warn('Raf undo layout:',error));
 }
 // Undoing a window switch also drops the live link to the target group and closes its untouched sleeping tabs,
@@ -472,7 +472,7 @@ function switchThisWindow(request) {
     recordLiveUndo:async tabs=>{
       await chrome.storage.session?.remove(ADD_UNDO);
       const groups=await Promise.all(tabs.map(async tab=>[tab.id,(await tabGroupMeta(chrome,tab)).tab_group]));
-      await rememberLayout(tabs,new Map(groups));
+      await storeLayout(undoLayout(tabs,new Map(groups)));
       lastSave={groups:[],tabs:tabs.map(({url})=>({url}))};
       await writeUndoRecord(lastSave);
     },
@@ -495,7 +495,7 @@ async function resumeUndoSave() {
   await undoSwitchLink();
   if(!saved.groups.length)await undoAddedRows();
   const stored=await chrome.storage.session?.get(UNDO_LAYOUT).catch(()=>null);
-  const layout=createUndoLayout(chrome,stored?.[UNDO_LAYOUT],saved.tabs);
+  const layout=createUndoLayout(chrome,stored?.[UNDO_LAYOUT],saved.tabs,storeLayout);
   await undoGroups(saved, group => call({op:'move_to_trash',id:group.id,expected_summary:group.summary}),
     tab => {
       const url=savedUrl(tab.url,true);
