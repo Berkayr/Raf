@@ -16,6 +16,7 @@ import {findSavedTabs,helperTimeMatches,searchedTabs,searchHelperFolders,searchT
 import {syncMirror,mirrorHandle,backupHandle} from './folder-mirror.js';
 import {runFolderBackup,configureFolderBackup,disableFolderBackup,backupStale,exportDocument,STATE_KEY as BACKUP_KEY} from './folder-backup.js';
 import {groupExportFormats,prepareImport} from './import-export.js';
+import {withoutBookmarkIcons} from './link-files.js';
 import {libraryShortcut} from './library-shortcuts.js';
 import {commandPalette} from './command-palette.js';
 import {savedTabDrop, transferSavedTab} from './saved-tab-drop.js';
@@ -3220,7 +3221,7 @@ $('importFile').addEventListener('change',guarded(async event=>{
   // The preview of the previous draft must not be importable while this file loads.
   importPreview=null;$('confirmImport').disabled=true;$('preview').textContent='';
   if(file.size>150*1024*1024)throw Error(t('errImportTooLarge'));
-  const change=++importChange,content=await file.text();
+  const change=++importChange,content=withoutBookmarkIcons(await file.text());
   if(change!==importChange)return; // Newer input replaced this file while it was being read.
   $('importText').value=content;
   $('importText').dispatchEvent(new Event('input'));

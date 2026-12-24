@@ -680,7 +680,7 @@
   "message": "Importa"
  },
  "importHelp": {
-  "message": "Scegli un'esportazione JSON di Raf, Session Buddy, Tab Session Manager o Toby, oppure un file di testo di OneTab. Puoi anche incollare l'esportazione, importare i segnalibri o importare l'elenco di lettura."
+  "message": "Scegli un'esportazione JSON di Raf, Session Buddy, Tab Session Manager o Toby, oppure un file di testo di OneTab. Puoi anche incollare l'esportazione, importare i segnalibri o importare l'elenco di lettura. Vanno bene anche i file HTML dei segnalibri di qualsiasi browser e i file CSV con una colonna url."
  },
  "importSkippedTsm": {
   "message": "Non importati: cronologia delle schede, favicon, dimensione e posizione delle finestre, tag della sessione."

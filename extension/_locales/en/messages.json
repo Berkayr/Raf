@@ -680,7 +680,7 @@
   "message": "Import"
  },
  "importHelp": {
-  "message": "Choose a Raf, Session Buddy, Tab Session Manager, or Toby JSON export, or a OneTab text file. You can also paste the export, import bookmarks, or import your reading list."
+  "message": "Choose a Raf, Session Buddy, Tab Session Manager, or Toby JSON export, or a OneTab text file. You can also paste the export, import bookmarks, or import your reading list. Bookmark HTML files from any browser and CSV files with a url column also work."
  },
  "importSkippedTsm": {
   "message": "Not imported: tab history, favicons, window size and position, session tags."

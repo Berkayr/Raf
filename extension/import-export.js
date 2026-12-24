@@ -1,5 +1,6 @@
 import {FILE_LIMIT, externalImportFiles} from './local-store.js';
-import {t} from './i18n.js';
+import {t, tp} from './i18n.js';
+import {readBookmarkHtml, readLinkCsv} from './link-files.js';
 import {isHiddenTab, redactTitle, redactUrl} from './plan.js';
 import {savedUrl} from './saved-url.js';
 
@@ -73,10 +74,36 @@ function prepareTabSessionManager(sessions, value) {
     skipped: t('importSkippedTsm')};
 }
 
+const LINKS_PER_GROUP = 500;
+
+function prepareLinks(folders, source, fallbackName) {
+  let sourceOrder = 0, invalid = 0;
+  const groups = folders.flatMap(({name, tabs}) => {
+    const links = tabs.flatMap(({url, title, added, note, tags}) => {
+      if (!savedUrl(url, true)) {
+        invalid++;
+        return [];
+      }
+      return [{url, title: title || url, added: date(added), source, source_order: sourceOrder++,
+        source_order_source: source, ...(note && {note}), ...(tags.length && {tags})}];
+    });
+    return Array.from({length: Math.ceil(links.length / LINKS_PER_GROUP)}, (_, part) => ({
+      name: (name || fallbackName) + (part ? ` (${part + 1})` : ''),
+      tabs: links.slice(part * LINKS_PER_GROUP, (part + 1) * LINKS_PER_GROUP)}));
+  });
+  if (!groups.length) throw Error(t('errNothingToImport'));
+  return {op: 'import_external', files: externalImportFiles(groups, source, fallbackName, t('errImportFileLimit')),
+    group_count: groups.length, tab_count: sourceOrder, ...(invalid && {skipped: tp('nInvalid', invalid)})};
+}
+
 export function prepareImport(value) {
   value = value.replace(/^\uFEFF/, '');
   if (!value.trim()) throw Error(t('errNothingToImport'));
-  if (!/^[{\[]/.test(value.trimStart())) return {op: 'import_onetab', text: value};
+  if (/^\s*</.test(value)) return prepareLinks(readBookmarkHtml(value), 'bookmarks-file', t('bookmarks'));
+  if (!/^[{\[]/.test(value.trimStart())) {
+    const links = readLinkCsv(value);
+    return links ? prepareLinks(links, 'csv-import', t('importSection')) : {op: 'import_onetab', text: value};
+  }
 
   let data;
   try { data = JSON.parse(value); } catch { throw Error(t('errNothingToImport')); }

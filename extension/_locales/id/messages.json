@@ -680,7 +680,7 @@
   "message": "Impor"
  },
  "importHelp": {
-  "message": "Pilih ekspor JSON dari Raf, Session Buddy, Tab Session Manager, atau Toby, atau file teks OneTab. Bisa juga menempelkan hasil ekspor, mengimpor bookmark, atau mengimpor daftar bacaan."
+  "message": "Pilih ekspor JSON dari Raf, Session Buddy, Tab Session Manager, atau Toby, atau file teks OneTab. Bisa juga menempelkan hasil ekspor, mengimpor bookmark, atau mengimpor daftar bacaan. File HTML bookmark dari browser apa pun dan file CSV dengan kolom url juga bisa dipakai."
  },
  "importSkippedTsm": {
   "message": "Tidak diimpor: riwayat tab, favicon, ukuran dan posisi jendela, tag sesi."

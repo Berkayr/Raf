@@ -80,7 +80,7 @@ test('bulk trash uses the versions that were confirmed before the backup', async
 test('a draft typed while an import is written stays in the dialog, and a new file drops the old preview', async () => {
   let finish;
   const ui = page({ask: () => new Promise(resolve => { finish = resolve; }), refresh: async () => {},
-    prepareImport: value => ({op: 'import_library', value}), t: key => key, tp: () => '', report: () => {},
+    prepareImport: value => ({op: 'import_library', value}), withoutBookmarkIcons: text => text, t: key => key, tp: () => '', report: () => {},
     window: {addEventListener() {}}, Event: class { constructor(type) { this.type = type; } }});
   run('let importChange=0;' + section("$('importFile').addEventListener", 'async function importBrowserLinks('), ui);
   const text = ui.$('importText');

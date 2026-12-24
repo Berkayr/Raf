@@ -680,7 +680,7 @@
   "message": "Importuj"
  },
  "importHelp": {
-  "message": "Wybierz eksport JSON z Raf, Session Buddy, Tab Session Manager lub Toby albo plik tekstowy OneTab. Możesz też wkleić eksport, zaimportować zakładki lub listę czytelniczą."
+  "message": "Wybierz eksport JSON z Raf, Session Buddy, Tab Session Manager lub Toby albo plik tekstowy OneTab. Możesz też wkleić eksport, zaimportować zakładki lub listę czytelniczą. Działają też pliki HTML z zakładkami z dowolnej przeglądarki i pliki CSV z kolumną url."
  },
  "importSkippedTsm": {
   "message": "Nie zostanie zaimportowane: historia kart, favikony, rozmiar i położenie okien, tagi sesji."

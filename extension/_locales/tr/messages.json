@@ -680,7 +680,7 @@
   "message": "İçe aktar"
  },
  "importHelp": {
-  "message": "Raf, Session Buddy, Tab Session Manager veya Toby JSON dışa aktarımını ya da bir OneTab metin dosyasını seçin. Dışa aktarımı yapıştırabilir, yer imlerini veya okuma listenizi de içe aktarabilirsiniz."
+  "message": "Raf, Session Buddy, Tab Session Manager veya Toby JSON dışa aktarımını ya da bir OneTab metin dosyasını seçin. Dışa aktarımı yapıştırabilir, yer imlerini veya okuma listenizi de içe aktarabilirsiniz. Herhangi bir tarayıcının yer imi HTML dosyası ve url sütunu olan CSV dosyaları da olur."
  },
  "importSkippedTsm": {
   "message": "İçe aktarılmayanlar: sekme geçmişi, site simgeleri, pencere boyutu ve konumu, oturum etiketleri."

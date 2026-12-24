@@ -680,7 +680,7 @@
   "message": "Importieren"
  },
  "importHelp": {
-  "message": "Wähle einen JSON-Export von Raf, Session Buddy, Tab Session Manager oder Toby oder eine OneTab-Textdatei. Du kannst auch den Export einfügen, Lesezeichen oder deine Leseliste importieren."
+  "message": "Wähle einen JSON-Export von Raf, Session Buddy, Tab Session Manager oder Toby oder eine OneTab-Textdatei. Du kannst auch den Export einfügen, Lesezeichen oder deine Leseliste importieren. HTML-Lesezeichendateien aus jedem Browser und CSV-Dateien mit einer Spalte url funktionieren ebenfalls."
  },
  "importSkippedTsm": {
   "message": "Nicht importiert: Tab-Verlauf, Favicons, Fenstergröße und -position, Sitzungs-Tags."
