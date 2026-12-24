@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {findSavedTabs,helperTimeMatches,searchedTabs,searchHelperFolders,tabMatcher} from './search-matching.js';
+import {findSavedTabs,helperTimeMatches,searchedTabs,searchHelperFolders,splitSiteTerm,tabMatcher} from './search-matching.js';
 
 test('a search shows only matching titles, addresses and notes, in stable order',()=>{
   const otherTabs=Array.from({length:51},(_,index)=>({title:`Tab ${index}`}));
@@ -75,4 +75,11 @@ test('operators narrow the tabs shown in a group and leave folder lookups to the
   await searchHelperFolders(ask,{op:'search',query:'shoes -socks'},folders);
   assert.equal(requests.length,1);
   assert.equal(await helperTimeMatches(ask,{filter:{query:'shoes -socks',groups:[]}},[],folders,()=>true),null);
+});
+
+test('only a single positive site term becomes the site filter',()=>{
+  assert.deepEqual(splitSiteTerm('site:"Example.test" bread'),{site:'example.test',query:'bread'});
+  assert.deepEqual(splitSiteTerm('bread -site:a.test site:b.test'),{site:'b.test',query:'bread -site:a.test'});
+  for(const query of ['site:a.test site:b.test','"see site:a.test"','-site:a.test','bread'])
+    assert.deepEqual(splitSiteTerm(query),{site:null,query});
 });

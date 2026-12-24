@@ -60,6 +60,10 @@ try {
   await shown('group:cooking -recipe', ['Unrelated']);
   await page.locator('#layout').selectOption('time');
   await shown('"soup recipe"', ['Soup recipe']);
+  await shown('site:"other.test" recipe', ['Novel']);
+  assert.equal(await page.locator('#siteBadge').innerText(), 'site:other.test \u2715');
+  await shown('site:other.test site:127.0.0.1', []);
+  await shown('"see site:other.test"', []);
 
   await page.keyboard.press('Control+K');
   await page.locator('#paletteQuery').fill('group:cooking note:oven');

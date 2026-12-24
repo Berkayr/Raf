@@ -25,6 +25,14 @@ export function searchTerms(query) {
     ({exclude: !!minus, field: field.toLowerCase(), text: phrase || word}));
 }
 
+// Splits off the query's site: term for the site filter. Several sites stay in the query as operators.
+export function splitSiteTerm(query) {
+  const sites = [...query.matchAll(TOKEN)].filter(([, minus, field]) => !minus && field?.toLowerCase() === 'site');
+  if (sites.length !== 1) return {site: null, query};
+  const [{0: token, 3: phrase, 4: word, index}] = sites;
+  return {site: (phrase || word).toLowerCase(), query: (query.slice(0, index) + query.slice(index + token.length)).trim()};
+}
+
 function siteMatcher(site) {
   const wanted = site.toLowerCase().replace(/^[. ]+|[. ]+$/g, '');
   return ([address]) => {

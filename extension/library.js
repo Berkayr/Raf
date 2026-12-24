@@ -14,7 +14,7 @@ import {autoCloseSetting} from './auto-close-journal.js';
 import {idleSleepSetting,IDLE_SLEEP_HOURS} from './idle-sleep.js';
 import {agentBridgeSetting} from './agent-bridge.js';
 import {createSavedAddresses} from './saved-addresses.js';
-import {findSavedTabs,helperTimeMatches,searchedTabs,searchHelperFolders,searchTerms,tabMatcher} from './search-matching.js';
+import {findSavedTabs,helperTimeMatches,searchedTabs,searchHelperFolders,searchTerms,splitSiteTerm,tabMatcher} from './search-matching.js';
 import {syncMirror,mirrorHandle,backupHandle} from './folder-mirror.js';
 import {runFolderBackup,configureFolderBackup,disableFolderBackup,backupStale,exportDocument,STATE_KEY as BACKUP_KEY} from './folder-backup.js';
 import {groupExportFormats,prepareImport} from './import-export.js';
@@ -3042,11 +3042,11 @@ $('openTabsAgentOnly').addEventListener('change',drawOpenTabs);
 $('openTabsUnsavedOnly').addEventListener('change',drawOpenTabs);
 let searchTimer;
 $('search').addEventListener('input',e=>{
-  const match=e.target.value.match(/(?:^|\s)site:([^\s]+)/i);
-  state.siteFilter=match?.[1]?.toLowerCase()||null;
+  const {site,query}=splitSiteTerm(e.target.value);
+  state.siteFilter=site;
   state.siteSubdomains=!!state.siteFilter;
   if(state.siteFilter){state.layout='time';$('layout').value='time';uiPrefs.layout='time';savePrefs();}
-  state.query=e.target.value.replace(/(?:^|\s)site:[^\s]+/ig,'').trim();state.searchIds=null;
+  state.query=query.trim();state.searchIds=null;
   searchSequence++;state.searchLimited=false;
   clearTimeout(searchTimer);
   if(state.layout==='time')searchTimer=setTimeout(()=>render(),250);
