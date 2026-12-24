@@ -14,12 +14,13 @@ from tools import package
 class PackageTests(unittest.TestCase):
     def test_packages_hold_only_runtime_files(self):
         with tempfile.TemporaryDirectory() as folder:
-            for target in ('chrome', 'firefox'):
+            for target in ('chrome', 'firefox', 'safari'):
                 with zipfile.ZipFile(package.build(target, folder)) as archive:
                     names = archive.namelist()
                     data = json.loads(archive.read('manifest.json'))
                 self.assertNotIn('key', data)
-                self.assertEqual('browser_specific_settings' in data, target == 'firefox')
+                self.assertEqual(list(data.get('browser_specific_settings', [])),
+                                 {'chrome': [], 'firefox': ['gecko'], 'safari': ['safari']}[target])
                 self.assertFalse([n for n in names if 'test' in n or n.endswith(('.mjs', '.pem'))])
                 self.assertNotIn('dev-reload.json', names)
                 self.assertIn('library.html', names)
@@ -70,6 +71,16 @@ class PackageTests(unittest.TestCase):
                          {'sidePanel', 'favicon', 'tabGroups'})
         self.assertEqual(set(chrome['optional_permissions']) - set(firefox['optional_permissions']),
                          {'readingList'})
+
+    def test_safari_package_asks_only_for_what_safari_has(self):
+        source = json.loads((package.SOURCE / 'manifest.json').read_text(encoding='utf-8'))
+        safari = package.manifest('safari')
+        self.assertEqual(safari['background'], {'service_worker': 'background.js', 'type': 'module'})
+        for key in ('side_panel', 'sidebar_action', 'omnibox', 'key'):
+            self.assertNotIn(key, safari)
+        self.assertEqual(safari['permissions'], ['tabs', 'unlimitedStorage', 'storage', 'contextMenus', 'alarms'])
+        self.assertEqual(safari['optional_permissions'], ['scripting'])
+        self.assertLessEqual(set(safari['permissions']), set(source['permissions']))
 
 
 if __name__ == '__main__':

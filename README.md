@@ -128,7 +128,8 @@ Checked in December 2026 from each project's website and repository. If somethin
 | Firefox 128+ | ✅ automated checks, manual steps in [DEVELOPMENT.md](docs/DEVELOPMENT.md) | ✅ automated checks | untested |
 | LibreWolf | ✅ automated checks | ✅ automated checks | untested |
 
-Snap and Flatpak browsers are sandboxed and usually cannot start the helper. Safari is not supported.
+Snap and Flatpak browsers are sandboxed and usually cannot start the helper.
+Safari is not supported: Raf has never been run in it. What is prepared so far is listed in [DEVELOPMENT.md](docs/DEVELOPMENT.md#preparing-for-safari).
 
 ## Privacy and security
 

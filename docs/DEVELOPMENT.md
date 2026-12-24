@@ -45,6 +45,35 @@ not be run in CI. To verify on a machine:
 6. Settings → Language → العربية: the page switches to right-to-left.
 7. LibreWolf: repeat with `--browser librewolf` / `-Browser librewolf`.
 
+## Preparing for Safari
+
+Safari is not supported and Raf has never been run in it. The code only avoids what Safari lacks
+according to [MDN's compatibility data](https://github.com/mdn/browser-compat-data) (8.1.14):
+
+| Missing in Safari | What Raf does instead |
+|---|---|
+| Side panel, address bar keyword | The library opens in a tab |
+| Notifications | Messages show as the toolbar button's tooltip; reminders cannot be set |
+| Tab groups, sleeping tabs, favicons | The choices and icons are left out |
+| Bookmarks, reading list, downloads, sessions | The import buttons and the Downloads backup are left out |
+| Native helper (Safari only talks to its own containing app) | The library stays in the browser |
+| iPhone and iPad: context menus, opening and focusing windows | Tabs open in the current window |
+
+`extension/platform.js` is the one place that decides this. `node tests/e2e-safari-limits.mjs` (needs
+Playwright) runs Raf in Chromium with those APIs taken away.
+
+`python3 tools/package.py safari` writes `dist/raf-safari-<version>.zip`. The next steps need a Mac with
+Xcode (or the web-based packager in App Store Connect, which needs a paid developer account):
+
+```bash
+unzip dist/raf-safari-<version>.zip -d raf-safari
+xcrun safari-web-extension-packager raf-safari --copy-resources    # older Xcode: safari-web-extension-converter
+```
+
+Check in a real Safari before claiming support: the background starts, saving closes only saved tabs,
+the library survives a browser restart and an update, export downloads a file, and private windows are
+never saved. Safari decides about private windows itself and ignores `"incognito": "not_allowed"`.
+
 ## Screenshots
 
 Never use real tabs. Create a demo library and point a separate browser profile at it:

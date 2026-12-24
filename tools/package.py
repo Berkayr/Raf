@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Build store packages: python3 tools/package.py [chrome|firefox] -> dist/raf-<target>-<version>.zip
+"""Build store packages: python3 tools/package.py [chrome|firefox|safari] -> dist/raf-<target>-<version>.zip
+
+Without arguments it builds the Chrome and Firefox packages. The Safari one is untested in Safari.
 
 The same sources always give the same bytes; dist/SHA256SUMS lists what was built.
 """
@@ -27,6 +29,16 @@ def manifest(target):
         data.pop('browser_specific_settings', None)
         data.pop('sidebar_action', None)
         data['background'].pop('scripts', None)
+    elif target == 'safari':
+        for key in ('side_panel', 'sidebar_action', 'omnibox'):
+            data.pop(key, None)
+        data['background'].pop('scripts', None)
+        # storage.session and module workers need Safari 16.4.
+        data['browser_specific_settings'] = {'safari': {'strict_min_version': '16.4'}}
+        missing = {'sidePanel', 'favicon', 'tabGroups', 'notifications', 'nativeMessaging', 'bookmarks',
+                   'readingList', 'downloads', 'sessions'}
+        for key in ('permissions', 'optional_permissions'):
+            data[key] = [name for name in data[key] if name not in missing]
     else:
         data.pop('side_panel', None)
         data['background'].pop('service_worker', None)
@@ -74,7 +86,7 @@ def checksums(outputs):
 
 if __name__ == '__main__':
     names = sys.argv[1:] or ('chrome', 'firefox')
-    if any(name not in ('chrome', 'firefox') for name in names):
+    if any(name not in ('chrome', 'firefox', 'safari') for name in names):
         raise SystemExit(__doc__)
     built = [build(name) for name in names]
     print(*built, checksums(built), sep='\n')
