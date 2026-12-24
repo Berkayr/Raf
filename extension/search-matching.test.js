@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {findSavedTabs,helperTimeMatches,searchedTabs,searchHelperFolders,searchMatcher} from './search-matching.js';
+import {findSavedTabs,helperTimeMatches,searchedTabs,searchHelperFolders,tabMatcher} from './search-matching.js';
 
 test('a search shows only matching titles, addresses and notes, in stable order',()=>{
   const otherTabs=Array.from({length:51},(_,index)=>({title:`Tab ${index}`}));
   const matches=[{title:'Bug report'}, {url:'https://example.test/report'},
     {note:'REPORT'}, {blocked_url:'about:report'}];
   const tabs=[...otherTabs,...matches,{title:'Reporting'}];
-  assert.deepEqual(searchedTabs(tabs,searchMatcher('report',{whole_word:true})),matches);
+  assert.deepEqual(searchedTabs(tabs,tabMatcher('report',{whole_word:true})),matches);
   assert.equal(tabs[0],otherTabs[0]);
 });
 
@@ -32,7 +32,7 @@ test('saved tab search keeps one newest row per address whose own text matches',
 
 test('a group found only by its name keeps all its tabs',()=>{
   const tabs=[{title:'Kiprun shoes'},{title:'Running socks'}];
-  assert.deepEqual(searchedTabs(tabs,searchMatcher('decathlon',{})),tabs);
+  assert.deepEqual(searchedTabs(tabs,tabMatcher('decathlon',{})),tabs);
 });
 
 test('helper folder search retains filters, deduplicates matches and reports truncation',async()=>{
@@ -59,4 +59,20 @@ test('helper timeline includes folder and tab matches in the native order across
   };
   assert.deepEqual(await helperTimeMatches(ask,request,groups,[{id:'folder',name:'Research'}],()=>true),
     [rows[0],rows[1],rows[3]]);
+});
+
+test('operators narrow the tabs shown in a group and leave folder lookups to the store',async()=>{
+  const tabs=[{title:'Trail shoes',url:'https://shop.test/a'},{title:'Socks',url:'https://shop.test/b'}];
+  const group={name:'Decathlon',note:'Order',folderName:'Sport'};
+  const shown=query=>searchedTabs(tabs,tabMatcher(query,{}),group).map(tab=>tab.title);
+  assert.deepEqual(shown('decathlon -socks'),['Trail shoes']);
+  assert.deepEqual(shown('group:sport title:socks'),['Socks']);
+  assert.deepEqual(shown('group:sport'),['Trail shoes','Socks']);
+  assert.equal(tabMatcher('site:shop.test',{})({url:'not an address'}),false);
+
+  const requests=[], ask=async request=>{requests.push(request);return {ids:['a'],limited:false,operators:true};};
+  const folders=[{id:'folder',name:'-socks'}];
+  await searchHelperFolders(ask,{op:'search',query:'shoes -socks'},folders);
+  assert.equal(requests.length,1);
+  assert.equal(await helperTimeMatches(ask,{filter:{query:'shoes -socks',groups:[]}},[],folders,()=>true),null);
 });

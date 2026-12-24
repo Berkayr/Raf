@@ -2790,5 +2790,11 @@
  },
  "exportScopePageNotes": {
   "message": "已打开标签页上的备注（“打开的标签页”视图）只保存在此浏览器配置文件中，不包含在导出、备份或资料库文件夹中。"
+ },
+ "searchOperators": {
+  "message": "在搜索框中，可用 title:、url:、site:、note: 或 group: 只搜索一个字段，用英文引号搜索完整短语，用减号排除结果。示例：title:食谱 -site:example.com"
+ },
+ "searchOperatorsHelperUpdate": {
+  "message": "请更新 Raf 助手，以便使用 title:、引号或减号进行搜索。"
  }
 }

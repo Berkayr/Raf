@@ -238,6 +238,58 @@ class LocalParityTests(unittest.TestCase):
             self.assertEqual(raf.Raf(config).run(steps[0]), expected)
         self.assertEqual(node(steps), [{'result': expected}])
 
+    def test_search_operators_find_the_same_tabs_in_both_stores(self):
+        cases = {
+            'title:recipe': ['Bread recipe', 'Soup Recipe'],
+            'title:"soup recipe"': ['Soup Recipe'],
+            '"recipe soup"': [],
+            'recipe -soup': ['Bread recipe'],
+            'recipe -"soup recipe"': ['Bread recipe'],
+            'SITE:example.com': ['Bread recipe', 'Soup Recipe'],
+            '-site:example.com': ['Mixer review', 'Price list'],
+            'url:/list': ['Price list'],
+            'note:oven': ['Bread recipe'],
+            'note:weekend': ['Mixer review', 'Price list'],
+            'group:kitchen': ['Bread recipe', 'Soup Recipe'],
+            'group:shopping review': ['Mixer review'],
+            '-group:kitchen -title:price': ['Mixer review'],
+            # No operators: one plain phrase, as before.
+            'soup recipe': ['Soup Recipe'],
+            'recipe soup': [],
+            '5" - mixer': [],
+            'title:': [],
+        }
+        steps = [
+            {'op': 'create_folder', 'name': 'Shopping'},
+            {'op': 'create', 'name': 'Kitchen', 'tabs': [
+                {'title': 'Soup Recipe', 'url': 'https://www.example.com/soup'},
+                {'title': 'Bread recipe', 'url': 'https://example.com/bread', 'note': 'Oven at 230'}]},
+            {'op': 'create', 'name': 'Later', 'folder': ref(0, 'id'), 'fields': {'note': 'Weekend'}, 'tabs': [
+                {'title': 'Mixer review', 'url': 'https://notexample.com/mixer'},
+                {'title': 'Price list', 'url': 'https://shop.test/list?from=example.com'}]},
+        ]
+        prepared = len(steps)
+        for query in cases:
+            steps += [{'op': 'time_list', 'filter': {'query': query}}, {'op': 'search', 'query': query}]
+        with tempfile.TemporaryDirectory() as directory:
+            config = Path(directory) / 'config.json'
+            config.write_text(json.dumps({'data_root': str(config.parent / 'data')}), encoding='utf-8')
+            host = raf.Raf(config)
+            native = []
+            for step in steps:
+                native.append({'result': host.run(resolve(step, native))})
+        for store, outcomes in (('native', native), ('browser', node(steps))):
+            groups = {outcomes[index]['result']['id'] for index in (1, 2)}
+            for number, (query, titles) in enumerate(cases.items()):
+                with self.subTest(store=store, query=query):
+                    rows, found = (item['result'] for item in outcomes[prepared + number * 2:][:2])
+                    self.assertEqual(sorted(row['title'] for row in rows['rows']), titles)
+                    self.assertEqual(set(found['ids']), {row['group'] for row in rows['rows']})
+                    self.assertLessEqual(set(found['ids']), groups)
+                    operators = query not in ('soup recipe', 'recipe soup', '5" - mixer', 'title:')
+                    self.assertEqual((rows.get('operators', False), found.get('operators', False)),
+                                     (operators, operators))
+
     def test_markdown_round_trip_in_both_directions(self):
         group_id, folder_id, tab_id = ('0' * 25 + digit for digit in '123')
         field_data = {'schema': 'raf/v2', 'id': group_id, 'name': 'Native [group]', 'revision': 7,

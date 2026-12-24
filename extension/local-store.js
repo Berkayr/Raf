@@ -1,5 +1,5 @@
 import {migrateOpeningSettings} from './settings-migration.js';
-import {casefold,searchMatcher,tabSearchValues} from './search-matching.js';
+import {casefold,searchTerms,tabMatcher} from './search-matching.js';
 
 const SCHEMA = 'raf/v2';
 const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
@@ -283,7 +283,7 @@ function timeList(groups, folderNames, request, error) {
       if (address) duplicateAddresses.set(address, (duplicateAddresses.get(address) || 0) + 1);
     }
   }
-  const matches = searchMatcher(filter.query, filter);
+  const matches = tabMatcher(filter.query, filter);
   for (const {fields: f, tabs, summary} of groups) {
     if (allowed && !allowed.has(f.id)) continue;
     const seenIds = new Set(), duplicateIds = new Set();
@@ -291,13 +291,13 @@ function timeList(groups, folderNames, request, error) {
       if (seenIds.has(id)) duplicateIds.add(id);
       seenIds.add(id);
     }
-    const groupMatch = matches([f.name, f.note, f.folder, folderNames.get(f.folder)]);
+    const group = {name: f.name, note: f.note, folder: f.folder, folderName: folderNames.get(f.folder)};
     for (const [position, tab] of tabs.entries()) {
       if (duplicateAddresses && !(duplicateAddresses.get(tab.blocked_url ?? tab.url) > 1)) continue;
       const domain = host(tab.url);
       if (site && domain !== site && !(filter.subdomains && domain.endsWith('.' + site))) continue;
       if (filter.with_notes && !f.note && !tab.note) continue;
-      if (!groupMatch && !matches(tabSearchValues(tab))) continue;
+      if (!matches(tab, group)) continue;
       const stamp = tabTime(tab, f);
       const key = tab.source_order_source || null;
       const ordered = Number.isInteger(tab.source_order);
@@ -317,7 +317,8 @@ function timeList(groups, folderNames, request, error) {
   if (sort === 'oldest') rows.reverse();
   return {rows: rows.slice(page * 200, (page + 1) * 200).map(item => item.row),
     total: rows.length, next_page: (page + 1) * 200 < rows.length ? page + 1 : null,
-    ...(duplicateAddresses && {duplicates_only: true})};
+    ...(duplicateAddresses && {duplicates_only: true}),
+    ...(searchTerms(filter.query) && {operators: true})};
 }
 
 function statistics(groups, folders, current, label) {
@@ -1223,7 +1224,7 @@ function groupList(operation, {page = 0, size = 30, offset}) {
 function search(operation, request) {
   const ids = [];
   const folderNames = operation.folderNames();
-  const matches = searchMatcher(request.query, request);
+  const matches = tabMatcher(request.query, request);
   for (const {fields: f, tabs} of operation.groups()) {
     if (['starred', 'task', 'archived'].some(key => request[key] && !f[key])) continue;
     if (request.with_notes && !f.note && !tabs.some(tab => tab.note)) continue;
@@ -1231,10 +1232,11 @@ function search(operation, request) {
     if (request.folder && request.folder !== f.folder) continue;
     const created = (f.created || '').slice(0, 10);
     if ((request.startup && created < request.startup) || (request.end && created > request.end)) continue;
-    if (matches([f.name, f.note, f.folder, folderNames.get(f.folder)]) ||
-        tabs.some(tab => matches(tabSearchValues(tab)))) ids.push(f.id);
+    const group = {name: f.name, note: f.note, folder: f.folder, folderName: folderNames.get(f.folder)};
+    if ((tabs.length ? tabs : [{}]).some(tab => matches(tab, group))) ids.push(f.id);
   }
-  return {ids: ids.slice(0, 500), limited: ids.length > 500};
+  return {ids: ids.slice(0, 500), limited: ids.length > 500,
+    ...(searchTerms(request.query) && {operators: true})};
 }
 
 const reads = {

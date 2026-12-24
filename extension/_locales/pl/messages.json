@@ -2790,5 +2790,11 @@
  },
  "exportScopePageNotes": {
   "message": "Notatki do otwartych kart (widok Otwarte karty) zostają w tym profilu przeglądarki. Nie trafiają do eksportu, kopii zapasowych ani folderu biblioteki."
+ },
+ "searchOperators": {
+  "message": "W polu wyszukiwania użyj title:, url:, site:, note: lub group:, aby przeszukać jedno pole, prostych cudzysłowów, aby znaleźć dokładną frazę, i znaku minus, aby pominąć wyniki. Przykład: title:przepis -site:example.com"
+ },
+ "searchOperatorsHelperUpdate": {
+  "message": "Zaktualizuj program pomocniczy Raf, aby wyszukiwać z użyciem title:, cudzysłowów lub znaku minus."
  }
 }

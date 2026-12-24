@@ -23,13 +23,14 @@ from urllib.parse import quote, unquote, urlsplit
 from collections import Counter
 
 try:
-    from . import agent, messages, legacy, migration, request_validation, settings_store
+    from . import agent, messages, legacy, migration, request_validation, search_query, settings_store
 except ImportError:
     import agent
     import messages
     import legacy
     import migration
     import request_validation
+    import search_query
     import settings_store
 t = messages.t
 LOGGER = logging.getLogger(__name__)
@@ -459,6 +460,10 @@ class Raf:
         directories = [self.root / name for name in ('folders', next(k for k,v in legacy.PATHS.items() if v == 'folders'))]
         return [p for directory in directories for p in self.library_files(directory, '*')
                 if re.fullmatch(r'[0-9A-HJKMNP-TV-Z]{26}\.(md|json)', p.name)]
+
+    def folder_names(self):
+        return {item['id']: item['name']
+                for _, item in self.read_library_records(self.folder_files(), self.valid_folder)}
 
     @contextmanager
     def lock(self, *, maintain_settings=True):
@@ -1219,8 +1224,9 @@ class Raf:
             raise ValueError(t('group_filter_invalid'))
         allowed = set(group_ids) if group_ids is not None else None
         query = str(filt.get('query') or '')
-        case = bool(filt.get('case_sensitive'))
-        needle = query if case else query.casefold()
+        operators = search_query.search_terms(query) is not None
+        matches = search_query.record_matcher(query, filt)
+        folder_names = self.folder_names() if operators else {}
         site = str(filt.get('site') or '').lower().strip('. ')
         site_subdomains = bool(filt.get('subdomains', False))
         documents = (self.group_document(p) for p in self.files())
@@ -1245,14 +1251,8 @@ class Raf:
                         continue
                 if filt.get('with_notes') and not (fields.get('note') or tab.get('note')):
                     continue
-                if needle:
-                    values = (fields.get('name'), fields.get('note'), fields.get('folder'),
-                              tab.get('title'), tab.get('url'), tab.get('note'))
-                    values = [str(value or '') if case else str(value or '').casefold()
-                              for value in values]
-                    if not any(re.search(r'(?<!\w)' + re.escape(needle) + r'(?!\w)', value)
-                               if filt.get('whole_word') else needle in value for value in values):
-                        continue
+                if query and not matches(tab, fields, folder_names.get(fields.get('folder'))):
+                    continue
                 stamp = effective_time(tab, fields)
                 source_order = tab.get('source_order')
                 source_order = 0 if tab.get('added') else (
@@ -1294,6 +1294,8 @@ class Raf:
                   'total': len(rows), 'next_page': page + 1 if start + 200 < len(rows) else None}
         if duplicate_addresses is not None:
             result['duplicates_only'] = True
+        if operators:
+            result['operators'] = True
         if len(json.dumps(result, ensure_ascii=False).encode('utf-8')) > LIMIT:
             raise ValueError(t('time_page_too_large'))
         return result
@@ -1917,7 +1919,9 @@ class Raf:
             return {'text': data, **doc}
         if op == 'search':
             query = str(a.get('query', ''))
-            if not a.get('case_sensitive'): query = query.casefold()
+            operators = search_query.search_terms(query) is not None
+            matches = search_query.record_matcher(query, a)
+            folder_names = self.folder_names() if operators else {}
             hits = []
             for p in self.files():
                 doc = self.group_document(p)
@@ -1931,12 +1935,11 @@ class Raf:
                 if a.get('folder') and f.get('folder') != a['folder']: continue
                 if a.get('startup') and (f.get('created') or '')[:10] < a['startup']: continue
                 if a.get('end') and (f.get('created') or '')[:10] > a['end']: continue
-                search = [f.get('name'), f.get('note'), f.get('folder')]
-                search += [x for tab in doc['tabs'] for x in (tab['title'], tab['url'], tab.get('note'))]
-                if not a.get('case_sensitive'): search = [str(v or '').casefold() for v in search]
-                if any((re.search(r'(?<!\w)' + re.escape(query) + r'(?!\w)', str(v or '')) if a.get('whole_word') else query in str(v or '')) for v in search):
+                folder_name = folder_names.get(f.get('folder'))
+                if any(matches(tab, f, folder_name) for tab in doc['tabs'] or [{}]):
                     hits.append(f['id'])
-            return {'ids': hits[:500], 'limited': len(hits) > 500}
+            return {'ids': hits[:500], 'limited': len(hits) > 500,
+                    **({'operators': True} if operators else {})}
         if op == 'edit':
             p = self.group_path(a['id'])
             old = self.read_library_text(p)

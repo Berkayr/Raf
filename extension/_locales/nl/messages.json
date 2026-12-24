@@ -2790,5 +2790,11 @@
  },
  "exportScopePageNotes": {
   "message": "Notities bij open tabs (weergave Open tabs) blijven in dit browserprofiel. Ze zitten niet in de export, back-ups of de bibliotheekmap."
+ },
+ "searchOperators": {
+  "message": "Gebruik in het zoekvak title:, url:, site:, note: of group: om in één veld te zoeken, rechte aanhalingstekens voor een exacte woordgroep en een minteken om resultaten weg te laten. Voorbeeld: title:recept -site:example.com"
+ },
+ "searchOperatorsHelperUpdate": {
+  "message": "Werk het Raf-hulpprogramma bij om met title:, aanhalingstekens of een minteken te zoeken."
  }
 }

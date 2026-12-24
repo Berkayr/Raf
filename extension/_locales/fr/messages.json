@@ -2790,5 +2790,11 @@
  },
  "exportScopePageNotes": {
   "message": "Les notes des onglets ouverts (vue Onglets ouverts) restent dans ce profil de navigateur. Elles ne figurent ni dans l’export, ni dans les sauvegardes, ni dans le dossier de la bibliothèque."
+ },
+ "searchOperators": {
+  "message": "Dans la zone de recherche, utilisez title:, url:, site:, note: ou group: pour chercher dans un seul champ, des guillemets droits pour une expression exacte et le signe moins pour exclure des résultats. Exemple : title:recette -site:example.com"
+ },
+ "searchOperatorsHelperUpdate": {
+  "message": "Mettez à jour l’assistant Raf pour chercher avec title:, des guillemets ou le signe moins."
  }
 }

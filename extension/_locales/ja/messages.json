@@ -2790,5 +2790,11 @@
  },
  "exportScopePageNotes": {
   "message": "開いているタブのメモ（「開いているタブ」表示）はこのブラウザプロファイルにのみ保存され、エクスポート、バックアップ、ライブラリフォルダには含まれません。"
+ },
+ "searchOperators": {
+  "message": "検索ボックスでは、title:、url:、site:、note:、group: で 1 つの項目だけを検索し、半角の引用符で語句を完全一致検索し、マイナス記号で結果を除外できます。例: title:レシピ -site:example.com"
+ },
+ "searchOperatorsHelperUpdate": {
+  "message": "title:、引用符、マイナス記号を使って検索するには、Raf ヘルパーを更新してください。"
  }
 }

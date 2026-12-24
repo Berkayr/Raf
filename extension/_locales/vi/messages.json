@@ -2790,5 +2790,11 @@
  },
  "exportScopePageNotes": {
   "message": "Ghi chú trên các thẻ đang mở (chế độ xem Thẻ đang mở) chỉ nằm trong hồ sơ trình duyệt này. Chúng không có trong bản xuất, bản sao lưu hay thư mục thư viện."
+ },
+ "searchOperators": {
+  "message": "Trong ô tìm kiếm, dùng title:, url:, site:, note: hoặc group: để tìm trong một trường, dấu ngoặc kép thẳng cho cụm từ chính xác và dấu trừ để loại bỏ kết quả. Ví dụ: title:recipe -site:example.com"
+ },
+ "searchOperatorsHelperUpdate": {
+  "message": "Hãy cập nhật trình hỗ trợ Raf để tìm bằng title:, dấu ngoặc kép hoặc dấu trừ."
  }
 }

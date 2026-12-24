@@ -2790,5 +2790,11 @@
  },
  "exportScopePageNotes": {
   "message": "Notizen zu offenen Tabs (Ansicht „Offene Tabs“) bleiben in diesem Browserprofil. Sie sind nicht im Export, in Backups oder im Bibliotheksordner enthalten."
+ },
+ "searchOperators": {
+  "message": "Im Suchfeld durchsuchst du mit title:, url:, site:, note: oder group: nur ein Feld, mit geraden Anführungszeichen einen genauen Ausdruck und mit einem Minuszeichen schließt du Ergebnisse aus. Beispiel: title:rezept -site:example.com"
+ },
+ "searchOperatorsHelperUpdate": {
+  "message": "Aktualisiere den Raf-Helfer, um mit title:, Anführungszeichen oder Minuszeichen zu suchen."
  }
 }

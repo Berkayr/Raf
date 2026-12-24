@@ -12,7 +12,7 @@ import {DEFAULT_ALLOWLIST} from './cleanup.js';
 import {aiModeChange,parseSiteList,appendDonation,settingsTabs,showDialog,saveAutoCloseSetting} from './settings-dialog.js';
 import {autoCloseSetting} from './auto-close-journal.js';
 import {agentBridgeSetting} from './agent-bridge.js';
-import {findSavedTabs,helperTimeMatches,searchedTabs,searchHelperFolders,searchMatcher,tabSearchValues} from './search-matching.js';
+import {findSavedTabs,helperTimeMatches,searchedTabs,searchHelperFolders,searchTerms,tabMatcher} from './search-matching.js';
 import {syncMirror,mirrorHandle,backupHandle} from './folder-mirror.js';
 import {runFolderBackup,configureFolderBackup,disableFolderBackup,backupStale,exportDocument,STATE_KEY as BACKUP_KEY} from './folder-backup.js';
 import {groupExportFormats,prepareImport} from './import-export.js';
@@ -609,6 +609,10 @@ function searchPayload(){
 }
 const hasSearchCriteria=payload=>Object.entries(payload).some(([key,value])=>
   key!=='op'&&key!=='folder'&&!!value);
+// Older helpers look for the operators as literal text.
+function checkOperators(query,result){
+  if(searchTerms(query)&&!result.operators)throw Error(t('searchOperatorsHelperUpdate'));
+}
 let searchSequence=0;
 async function searchNow(redraw=true){
   const sequence=++searchSequence;
@@ -622,6 +626,7 @@ async function searchNow(redraw=true){
   const result=hasSearchCriteria(payload)?
     await (storageState.storageMode==='helper'?searchHelperFolders(ask,payload,state.folders):ask(payload)):null;
   if(sequence!==searchSequence||state.layout!=='folder')return;
+  if(result)checkOperators(payload.query,result);
   state.searchIds=result?new Set(result.ids):null;
   state.searchLimited=!!result?.limited;
   if(redraw){
@@ -1441,7 +1446,7 @@ function render(incremental = false, changed = new Set(), revealGroupId = null) 
     return;
   }
   root.querySelector('.library-empty')?.remove();
-  const matchesTab=state.query?searchMatcher(state.query,searchPayload()):null;
+  const matchesTab=state.query?tabMatcher(state.query,searchPayload()):null;
   reconcileGroupCards(root,list.slice(0,visibleLimit),changed,group => {
     const card=text('article','', 'group');
     card.id=group.id;
@@ -1579,7 +1584,7 @@ function render(incremental = false, changed = new Set(), revealGroupId = null) 
       }
       let shown=group.special==='cleanup' ? [...d.tabs].sort((a,b)=>
         String(a.cleanup_reason).localeCompare(String(b.cleanup_reason))) : d.tabs;
-      if(matchesTab)shown=searchedTabs(shown,matchesTab);
+      if(matchesTab)shown=searchedTabs(shown,matchesTab,{...group,folderName:group.folder&&folderName(group.folder)});
       const newest=d.tabs.filter(tab=>Number.isInteger(tab.source_order)&&
         String(tab.source_order_source||'').startsWith('onetab'))
         .reduce((best,tab)=>!best||tab.source_order<best.source_order?tab:best,null);
@@ -1807,6 +1812,7 @@ async function renderTime(root){
     const data=await ask(payload);
     // Older helpers ignore the filter and return every matching tab.
     if(current()&&request.filter.duplicates_only&&!data.duplicates_only)throw Error(t('duplicateFilterHelperUpdate'));
+    if(current())checkOperators(request.filter.query,data);
     return data;
   };
   const rows=storageState.storageMode==='helper'?
@@ -3322,13 +3328,13 @@ function openFoundTab(row,event){
   return open(group,row,event);
 }
 async function paletteTabs(query){
-  const matches=searchMatcher(query,{});
+  const matches=tabMatcher(query,{});
   const [windows,saved]=await Promise.all([
     message('list-open-tabs').catch(error=>{report(error);return null;}),
     findSavedTabs(ask,query,20).catch(error=>{report(error);return [];})]);
   const own=chrome.runtime.getURL('');
   const open=(windows??[]).flatMap(({tabs})=>tabs)
-    .filter(tab=>!tab.url.startsWith(own)&&matches(tabSearchValues(tab)));
+    .filter(tab=>!tab.url.startsWith(own)&&matches(tab));
   const openUrls=new Set(open.map(tab=>tab.url));
   return [...open.slice(0,10).map(tab=>[`${t('paletteOpenTab',tab.title||tab.url)} · ${siteName(tab.url)}`,
     guarded(()=>message('focus-open-tab',{tabId:tab.id}))]),

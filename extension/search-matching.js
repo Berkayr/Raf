@@ -12,17 +12,55 @@ export function searchMatcher(query, options) {
   return values => values.some(value => word ? word.test(transform(value)) : transform(value).includes(needle));
 }
 
-export const tabSearchValues = tab => [tab.title, tab.blocked_url ?? tab.url, tab.note];
+const tabAddress = tab => tab.blocked_url ?? tab.url;
+export const tabSearchValues = tab => [tab.title, tabAddress(tab), tab.note];
+
+const TOKEN = /(?<!\S)(-(?!-))?(?:(title|url|site|note|group):)?(?:"([^"]+)"|(\S+))(?!\S)/gi;
+
+// The query's terms, or null when it is one plain phrase. host/search_query.py implements the same rules.
+export function searchTerms(query) {
+  const found = [...String(query ?? '').matchAll(TOKEN)];
+  if (!found.some(([, minus, field, phrase]) => minus || field || phrase)) return null;
+  return found.map(([, minus, field = '', phrase, word]) =>
+    ({exclude: !!minus, field: field.toLowerCase(), text: phrase || word}));
+}
+
+function siteMatcher(site) {
+  const wanted = site.toLowerCase().replace(/^[. ]+|[. ]+$/g, '');
+  return ([address]) => {
+    try {
+      const host = new URL(address).hostname;
+      return host === wanted || host.endsWith('.' + wanted);
+    } catch { return false; }
+  };
+}
+
+const TERM_VALUES = {
+  title: tab => [tab.title],
+  url: tab => [tabAddress(tab)],
+  site: tab => [tabAddress(tab)],
+  note: (tab, group) => [tab.note, group.note],
+  group: (tab, group) => [group.name, group.folderName],
+  '': (tab, group) => [...tabSearchValues(tab), group.name, group.note, group.folder, group.folderName]
+};
+
+// Tests one tab ({} for an empty group) together with its group's name, note, folder and folderName.
+export function tabMatcher(query, options) {
+  const checks = (searchTerms(query) ?? [{field: '', text: query}]).map(({exclude = false, field, text}) =>
+    ({exclude, values: TERM_VALUES[field], test: field === 'site' ? siteMatcher(text) : searchMatcher(text, options)}));
+  return (tab, group = {}) => checks.every(({exclude, values, test}) => test(values(tab, group)) !== exclude);
+}
 
 // The newest saved tabs whose own title, address or note matches, one per address.
+// The store has already checked a query with operators, which may name the group.
 export async function findSavedTabs(ask, query, limit) {
-  const matches = searchMatcher(query, {});
+  const matches = searchTerms(query) ? () => true : tabMatcher(query, {});
   const found = new Map();
   // A matching group name returns every tab of the group, so a few pages may hold no match.
   for (let page = 0; page != null && page < 3 && found.size < limit;) {
     const {rows, next_page} = await ask({op: 'time_list', filter: {query}, page});
     for (const row of rows) {
-      if (found.size < limit && !found.has(row.url) && savedUrl(row.url, true) && matches(tabSearchValues(row)))
+      if (found.size < limit && !found.has(row.url) && savedUrl(row.url, true) && matches(row))
         found.set(row.url, row);
     }
     page = next_page;
@@ -31,14 +69,17 @@ export async function findSavedTabs(ask, query, limit) {
 }
 
 // A search shows only the matching tabs. A group found by its name or folder keeps all its tabs.
-export function searchedTabs(tabs, matches) {
-  const matching = tabs.filter(tab => matches(tabSearchValues(tab)));
-  return matching.length ? matching : tabs;
+// Terms such as -word still apply to the tabs of a group found by its name.
+export function searchedTabs(tabs, matches, group = {}) {
+  const matching = tabs.filter(tab => matches(tab));
+  if (matching.length) return matching;
+  const inGroup = tabs.filter(tab => matches(tab, group));
+  return inGroup.length ? inGroup : tabs;
 }
 
 export async function searchHelperFolders(ask, payload, folders) {
   const result = await ask(payload);
-  if (!payload.query || result.limited) return result;
+  if (!payload.query || result.limited || searchTerms(payload.query)) return result;
   const matches = searchMatcher(payload.query, payload);
   const ids = new Set(result.ids);
   for (const folder of folders) {
@@ -52,7 +93,7 @@ export async function searchHelperFolders(ask, payload, folders) {
 
 export async function helperTimeMatches(ask, request, groups, folders, current) {
   const {filter} = request;
-  if (!filter.query) return null;
+  if (!filter.query || searchTerms(filter.query)) return null;
   const matches = searchMatcher(filter.query, filter);
   const folderNames = new Map(folders.map(folder => [folder.id, folder.name]));
   const allowed = new Set(filter.groups);

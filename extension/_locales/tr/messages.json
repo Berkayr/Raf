@@ -2790,5 +2790,11 @@
  },
  "exportScopePageNotes": {
   "message": "Açık sekmelere yazılan notlar (Açık sekmeler görünümü) bu tarayıcı profilinde kalır; dışa aktarmaya, yedeklere ve kütüphane klasörüne girmez."
+ },
+ "searchOperators": {
+  "message": "Arama kutusunda tek bir alanda aramak için title:, url:, site:, note: veya group:, tam ifade için tırnak, sonuç elemek için eksi işareti kullanın. Örnek: title:tarif -site:example.com"
+ },
+ "searchOperatorsHelperUpdate": {
+  "message": "title:, tırnak veya eksi işaretiyle aramak için Raf yardımcısını güncelleyin."
  }
 }

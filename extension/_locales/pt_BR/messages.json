@@ -2790,5 +2790,11 @@
  },
  "exportScopePageNotes": {
   "message": "As notas das abas abertas (visualização Abas abertas) ficam neste perfil do navegador. Elas não entram na exportação, nos backups nem na pasta da biblioteca."
+ },
+ "searchOperators": {
+  "message": "Na caixa de pesquisa, use title:, url:, site:, note: ou group: para pesquisar em um só campo, aspas retas para uma frase exata e o sinal de menos para excluir resultados. Exemplo: title:receita -site:example.com"
+ },
+ "searchOperatorsHelperUpdate": {
+  "message": "Atualize o auxiliar do Raf para pesquisar com title:, aspas ou o sinal de menos."
  }
 }

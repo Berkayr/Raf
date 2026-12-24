@@ -7,7 +7,7 @@ import {exportHelper, importHelper, readHelperGroup, readHelperGroups, readHelpe
 import {listedGroups, startupWithGroups} from './group-pages.js';
 import {storagePolicy, trustedSender, validLocale} from './storage-policy.js';
 import {savedUrl} from './saved-url.js';
-import {findSavedTabs, searchMatcher} from './search-matching.js';
+import {findSavedTabs, tabMatcher} from './search-matching.js';
 import {migrateOpeningSettings,migrateOpenTabsWarningThreshold} from './settings-migration.js';
 import {focusBrowserTab} from './tab-opening.js';
 import {agentTabs,saveOrCloseAgentTabs} from './open-tabs.js';
@@ -1123,7 +1123,7 @@ async function openTabsMatching(matches){
   if(!(await policy.read()).permitted)return [];
   const own=chrome.runtime.getURL('');
   return (await normalWindows('normal')).flatMap(window=>window.tabs)
-    .filter(tab=>tab.url&&!tab.url.startsWith(own)&&matches([tab.title,tab.url]));
+    .filter(tab=>tab.url&&!tab.url.startsWith(own)&&matches(tab));
 }
 let omniboxSearch=0;
 chrome.omnibox.onInputChanged.addListener(async (text, suggest) => {
@@ -1132,11 +1132,11 @@ chrome.omnibox.onInputChanged.addListener(async (text, suggest) => {
   if(!query)return;
   try {
     await i18nReady;
-    const matches=searchMatcher(query,{});
+    const matches=tabMatcher(query,{});
     const groups=[];
     for await (const group of listedGroups(call)){
       if(current!==omniboxSearch)return;
-      if(group.tab_count&&matches([group.name]))groups.push(group);
+      if(group.tab_count&&matches({},{name:group.name}))groups.push(group);
     }
     const [open,saved]=await Promise.all([openTabsMatching(matches).catch(()=>[]),
       query.length>1 ? findSavedTabs(call,query,6).catch(()=>[]) : []]);
@@ -1158,7 +1158,7 @@ chrome.omnibox.onInputEntered.addListener(async text => {
   }
   if (savedUrl(text, true)) {
     // An address from a suggestion: go to the tab where it is open, else open the saved copy.
-    const [tab] = await openTabsMatching(values => values[1] === text).catch(() => []);
+    const [tab] = await openTabsMatching(open => open.url === text).catch(() => []);
     if (tab) return focusBrowserTab(chrome, tab);
     const saved = await findSavedTabs(call, text, 50).catch(() => []);
     if (saved.some(row => row.url === text)) return chrome.tabs.create({url: text});

@@ -2790,5 +2790,11 @@
  },
  "exportScopePageNotes": {
   "message": "Catatan pada tab yang terbuka (tampilan Tab terbuka) tetap di profil browser ini. Catatan itu tidak masuk ke ekspor, cadangan, atau folder pustaka."
+ },
+ "searchOperators": {
+  "message": "Di kotak pencarian, gunakan title:, url:, site:, note:, atau group: untuk mencari di satu bidang, tanda kutip lurus untuk frasa persis, dan tanda minus untuk mengecualikan hasil. Contoh: title:resep -site:example.com"
+ },
+ "searchOperatorsHelperUpdate": {
+  "message": "Perbarui helper Raf untuk mencari dengan title:, tanda kutip, atau tanda minus."
  }
 }

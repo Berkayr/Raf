@@ -2790,5 +2790,11 @@
  },
  "exportScopePageNotes": {
   "message": "Notes on open tabs (Open tabs view) stay in this browser profile. They are not in the export, backups or the library folder."
+ },
+ "searchOperators": {
+  "message": "In the search box, use title:, url:, site:, note: or group: to search one field, quotes for an exact phrase, and a minus sign to leave results out. Example: title:recipe -site:example.com"
+ },
+ "searchOperatorsHelperUpdate": {
+  "message": "Update the Raf helper to search with title:, quotes or a minus sign."
  }
 }

@@ -2790,5 +2790,11 @@
  },
  "exportScopePageNotes": {
   "message": "열린 탭에 남긴 메모(열린 탭 보기)는 이 브라우저 프로필에만 남으며 내보내기, 백업, 라이브러리 폴더에는 포함되지 않습니다."
+ },
+ "searchOperators": {
+  "message": "검색 상자에서 한 항목만 검색하려면 title:, url:, site:, note:, group:을, 정확한 문구에는 따옴표를, 결과를 제외하려면 빼기 기호를 사용하세요. 예: title:레시피 -site:example.com"
+ },
+ "searchOperatorsHelperUpdate": {
+  "message": "title:, 따옴표 또는 빼기 기호로 검색하려면 Raf 도우미를 업데이트하세요."
  }
 }

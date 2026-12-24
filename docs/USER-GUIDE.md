@@ -107,6 +107,20 @@ In **All → By folder**, drag a saved tab onto another group's header or any of
 
 Search the library with **Search titles, addresses, notes or folders…**. Sort by **Newest**, **Oldest**, **A–Z**, or **Recently changed**. Switch layout between **By folder** and **By time**. The fold control uses **Collapse all** and **Expand all**. Expand **Search filters** to filter **Starred**, **With notes**, **Task**, **Archive**, or **Named only**, and to enable **Match case**, **Whole word**, or a **From** / **To** date range.
 
+Words are searched as one phrase, so `soup recipe` finds that exact text. Operators narrow a search and can be combined; every part must match:
+
+| Type | Finds tabs |
+|---|---|
+| `title:recipe` | with the word in the title |
+| `url:/docs/` | with the text in the address |
+| `site:example.com` | on that site or its subdomains |
+| `note:oven` | with the text in the tab note or group note |
+| `group:kitchen` | in groups whose name or folder contains the text |
+| `"soup recipe"`, `title:"soup recipe"` | with the exact phrase |
+| `-soup`, `-site:example.com` | without the match |
+
+For example, `recipe -site:example.com note:oven`. Operators also work in **Commands** and in the address bar. In the library search box, `site:` switches to **By time** and shows a site filter. With the optional Markdown helper, use a helper version that supports operators; Raf tells you if it needs an update.
+
 In **All**, set **View** to **By time**, then open **Search filters** and select **Duplicate addresses**. Raf compares complete saved addresses across the library, including query parameters and fragments. Search or add another filter to narrow the results. Each copy shows its saved group. With the optional Markdown helper, use a helper version that supports this filter.
 
 Press **/** to focus search and **Esc** to clear it and leave the search box. In the group view, **j** or **↓** moves focus to the next group and **k** or **↑** moves to the previous one. Press **Enter** to expand or collapse the focused group, or **o** to open its tabs with the usual bulk-opening confirmation.
