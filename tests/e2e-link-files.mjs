@@ -33,6 +33,12 @@ try {
   page.setDefaultTimeout(15_000);
   await page.goto(new URL('library.html', worker.url()).href);
   await page.locator('#libraryShell').waitFor();
+  // A nearly empty library in a side panel: the search box follows the filters without a gap.
+  await page.setViewportSize({width: 400, height: 800});
+  const [filters, content] = await Promise.all(['main > aside', 'main > section'].map(part => page.locator(part).boundingBox()));
+  assert.equal(Math.round(content.y - filters.y - filters.height), 0);
+  assert.ok(filters.height < 150, `filters take ${filters.height}px`);
+  await page.setViewportSize({width: 1280, height: 800});
   const native = async (op, fields) => {
     const response = await page.evaluate(payload => chrome.runtime.sendMessage({type: 'native', modeAtRequest: 'browser',
       payload}), {op, _locale: 'en', ...fields});

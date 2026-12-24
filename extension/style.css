@@ -499,7 +499,7 @@ dialog label select { margin-inline-start: 6px; }
 
 /* ---------- Small screens and side panel ---------- */
 @media (max-width: 760px) {
-  main { grid-template-columns: minmax(0, 1fr); }
+  main { grid-template-columns: minmax(0, 1fr); align-content: start; }
   aside {
     position: static; height: auto; display: flex; flex-direction: column; gap: 4px;
     padding: 6px; border-inline-end: 0; border-bottom: 1px solid var(--border); overflow-x: visible;
