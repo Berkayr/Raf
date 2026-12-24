@@ -272,7 +272,7 @@ chrome.tabs.onRemoved.addListener((id,info)=>{
   trackPristine('removed',id);
   if(!info.isWindowClosing)trackWindow(info.windowId);
 });
-chrome.windows.onRemoved.addListener(id=>{
+chrome.windows.onRemoved?.addListener(id=>{
   clearTimeout(windowTimers.get(id));windowTimers.delete(id);
   return exclusive(async()=>{
     const settings=await policy.read();
@@ -303,7 +303,7 @@ async function showLibrary(onboarding = false) {
         const shown=await chrome.tabs.get(libraryTab.id);
         const address=shown.pendingUrl||shown.url;
         if(address&&!address.startsWith(libraryUrl))throw Error('navigated away');
-        await chrome.windows.update(libraryTab.windowId,{focused:true});
+        await chrome.windows.update?.(libraryTab.windowId,{focused:true});
         return await chrome.tabs.update(libraryTab.id,{active:true,...(onboarding&&settings.revoked?{url}:{})});
       }catch{libraryTab=undefined;}
     }
@@ -465,7 +465,7 @@ function switchThisWindow(request) {
     showLinked:async groupId=>{
       const linked=liveBindings.get(groupId);
       if(linked===undefined||!await normalWindow(linked))return false;
-      await chrome.windows.update(linked,{focused:true});
+      await chrome.windows.update?.(linked,{focused:true});
       return true;
     },
     syncLive,saveNewGroup:saveForSwitch,
@@ -641,6 +641,8 @@ function browserName(){
 }
 async function notify(message, undo = false, id = STATUS_NOTIFICATION_ID) {
   await i18nReady;
+  // Without notifications the message stays readable as the toolbar button's tooltip.
+  if(!supports.notifications)return chrome.action.setTitle({title:`Raf: ${message}`});
   await chrome.notifications.create(id, {type: 'basic', iconUrl: 'icons/icon-128.png', title: 'Raf', message,
     ...(undo && supports.notificationButtons ? {buttons: [{title: t('undo')}]} : {})});
 }
@@ -773,13 +775,13 @@ async function saveSelection(mode, info, tab) {
 }
 
 chrome.action.onClicked.addListener(tab => exclusive(()=>saveAll(tab)).catch(showSaveError));
-chrome.notifications.onButtonClicked?.addListener((id, index) => {
+chrome.notifications?.onButtonClicked?.addListener((id, index) => {
   handleNotificationButton(id, index, () => {
     chrome.notifications.clear?.(id)?.catch?.(()=>{});
     return undoSave();
   }, e => notify(e.message).catch(()=>{}));
 });
-chrome.notifications.onClicked?.addListener(id => {
+chrome.notifications?.onClicked?.addListener(id => {
   handleNotificationClick(id,
     targetId => chrome.notifications.clear?.(targetId)?.catch?.(()=>{}),
     async groupId => {
@@ -795,6 +797,7 @@ const ADD_MENU='add-to', MENU_UNAFFECTED=new Set(['save_snapshot','write_last_sa
 let addMenu, addMenuTimer, menuWork=Promise.resolve();
 // removeAll and the creates after it must not interleave with another rebuild.
 function createMenus(){
+  if(!supports.contextMenus)return Promise.resolve();
   return menuWork=menuWork.catch(()=>{}).then(buildMenus);
 }
 function scheduleAddMenu(){
@@ -803,6 +806,7 @@ function scheduleAddMenu(){
   addMenuTimer.unref?.();
 }
 async function refreshAddMenu(){
+  if(!supports.contextMenus)return;
   const groups=[];
   if((await policy.read()).permitted)for await(const group of listedGroups(call))groups.push(group);
   const targets=addTargets(groups);
@@ -879,7 +883,7 @@ exclusive(()=>agentBridge.schedule()).catch(()=>{});
 exclusive(()=>idleSleep.schedule()).catch(()=>{});
 // Reconcile on the first worker start even if the browser did not dispatch onStartup.
 if(chrome.storage.session && chrome.alarms.getAll)restoreSessionReminders();
-chrome.contextMenus.onClicked.addListener((info, tab) => {
+chrome.contextMenus?.onClicked.addListener((info, tab) => {
   if(tab?.incognito)return;
   if(info.menuItemId==='sleep-other'){
     exclusive(async()=>{
@@ -1128,6 +1132,8 @@ chrome.alarms.onAlarm.addListener(async alarm => {
     return;
   }
   if(alarm.name.startsWith('reminder:')){
+    // Showing a reminder clears it; one that cannot be shown keeps its date in the library.
+    if(!supports.notifications)return;
     const [,groupId,tabId]=alarm.name.split(':');
     const notificationId=reminderNotificationId(alarm.name);
     try{await exclusive(async()=>{
@@ -1177,7 +1183,7 @@ async function openTabsMatching(matches){
     .filter(tab=>tab.url&&!tab.url.startsWith(own)&&matches(tab));
 }
 let omniboxSearch=0;
-chrome.omnibox.onInputChanged.addListener(async (text, suggest) => {
+chrome.omnibox?.onInputChanged.addListener(async (text, suggest) => {
   const current=++omniboxSearch;
   const query=text.trim();
   if(!query)return;
@@ -1202,7 +1208,7 @@ chrome.omnibox.onInputChanged.addListener(async (text, suggest) => {
         description:suggestionText(`${t('paletteSavedTab',row.title||row.url)} · ${row.group_name}`)}))]);
   } catch {}
 });
-chrome.omnibox.onInputEntered.addListener(async text => {
+chrome.omnibox?.onInputEntered.addListener(async text => {
   if (/^[0-9A-HJKMNP-TV-Z]{26}$/.test(text)) {
     chrome.tabs.create({url: chrome.runtime.getURL('library.html') + '#'+ text});
     return;

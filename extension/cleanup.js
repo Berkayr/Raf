@@ -129,11 +129,11 @@ export function matchesAllowlist(url, entries) {
 
 function isOwnTab(tab, { ownTabId, ownUrl }) {
   if (ownTabId != null && tab.id === ownTabId) return true;
-  const extensionOrigin = /^(?:chrome|moz)-extension:\/\/[^/?#]+/.exec(ownUrl)?.[0];
+  const extensionOrigin = /^(?:chrome|moz|safari-web)-extension:\/\/[^/?#]+/.exec(ownUrl)?.[0];
   return [tab.url, tab.pendingUrl].some((url) => {
     if (!url) return false;
     if (extensionOrigin) return url.startsWith(extensionOrigin + '/');
-    return /^(?:chrome|moz)-extension:\/\/[^/]+\/library\.html(?:[?#]|$)/.test(url);
+    return /^(?:chrome|moz|safari-web)-extension:\/\/[^/]+\/library\.html(?:[?#]|$)/.test(url);
   });
 }
 

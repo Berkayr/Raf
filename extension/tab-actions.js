@@ -28,7 +28,7 @@ function tabDetails(tab, windowId) {
 }
 
 function reviewAddress(url) {
-  if (!url || /^(?:(?:https?|file|chrome|chrome-extension|moz-extension|edge|brave):\/\/|about:\w+$)/i.test(url)) {
+  if (!url || /^(?:(?:https?|file|chrome|chrome-extension|moz-extension|safari-web-extension|edge|brave):\/\/|about:\w+$)/i.test(url)) {
     return url;
   }
   return redactUrl(url);

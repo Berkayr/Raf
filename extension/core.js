@@ -6,7 +6,7 @@ export const HOST = 'raf_host';
 export const STATUS_NOTIFICATION_ID = 'raf-status';
 // Exclude browser internal pages and extension pages, including Raf itself.
 // Both Chromium and Firefox internal URL schemes are covered.
-export const internal = url => !url || /^(?:brave|chrome|chrome-extension|about|devtools|moz-extension|resource|view-source|edge|vivaldi|data|blob|javascript):/i.test(url);
+export const internal = url => !url || /^(?:brave|chrome|chrome-extension|about|devtools|moz-extension|safari-web-extension|resource|view-source|edge|vivaldi|data|blob|javascript):/i.test(url);
 // `includePinned` is an options object, not a boolean, because callers pass `eligible` straight to Array#filter.
 export const eligible = (tab, options) => !tab.incognito && (options?.includePinned === true || !tab.pinned) && !internal(tab.url);
 export function tabsToDiscard(tabs, windowId) {
@@ -242,7 +242,7 @@ export async function ensureLibrary(api, libraryUrl) {
   const existing = (await api.tabs.query({})).find(t => !t.incognito && isLibrary(t.url) &&
     (!t.pendingUrl || isLibrary(t.pendingUrl)));
   if (existing) {
-    await api.windows.update(existing.windowId,{focused:true});
+    await api.windows.update?.(existing.windowId,{focused:true});
     await api.tabs.update(existing.id,{active:true});
     return existing;
   }

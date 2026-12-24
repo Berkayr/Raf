@@ -5,20 +5,26 @@ export const api = globalThis.browser ?? globalThis.chrome;
 // Only Firefox provides runtime.getBrowserInfo.
 export const isFirefox = typeof globalThis.browser?.runtime?.getBrowserInfo === 'function';
 
+// Safari has both namespaces and no getBrowserInfo; only its extension address tells it apart.
+const isSafari = Boolean(api?.runtime?.getURL?.('')?.startsWith('safari-web-extension:'));
+
 export const hasSidePanel = api =>
   typeof (api?.sidebarAction?.open ?? api?.sidePanel?.open) === 'function';
 
 export const supports = {
-  // Chromium provides a local favicon cache; Firefox does not.
+  // Chromium provides a local favicon cache; Firefox and Safari do not.
   // Do not fetch remote favicons, to preserve privacy.
-  favicon: !isFirefox,
+  favicon: !isFirefox && !isSafari,
+  notifications: Boolean(api?.notifications),
   // Firefox does not support notification action buttons.
   notificationButtons: !isFirefox,
   // The reading list API is Chromium-only.
   readingList: !isFirefox,
   // Tab group support depends on the browser version.
   tabGroups: Boolean(api?.tabGroups && api?.tabs?.group),
-  tabDiscard: typeof api?.tabs?.discard === 'function'
+  tabDiscard: typeof api?.tabs?.discard === 'function',
+  // Safari on iPhone and iPad has no context menus.
+  contextMenus: Boolean(api?.contextMenus)
 };
 
 // Open the sidebar within a user gesture using the appropriate browser API.

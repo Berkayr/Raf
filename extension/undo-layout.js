@@ -14,6 +14,10 @@ export function createUndoLayout(api, layout, tabs) {
   const windows = new Map(), reopened = [];
 
   async function openWindow(url) {
+    if (!api.windows.create) {
+      const tab = await api.tabs.create({url, active: false});
+      return {windowId: tab.windowId, tab};
+    }
     // Firefox does not support focused:false here.
     const window = await api.windows.create({url, focused: false}).catch(() => api.windows.create({url}));
     return {windowId: window.id, tab: window.tabs[0]};

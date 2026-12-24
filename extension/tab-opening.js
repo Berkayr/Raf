@@ -11,7 +11,7 @@ export const opensInBackground = (settings = {}, mode = {}) =>
 const shownAddress = tab => String(tab?.blocked_url || tab?.url || '').slice(0, 200);
 
 export async function focusBrowserTab(chrome, tab){
-  await chrome.windows.update(tab.windowId,{focused:true});
+  await chrome.windows.update?.(tab.windowId,{focused:true});
   await chrome.tabs.update(tab.id,{active:true});
 }
 
@@ -66,7 +66,7 @@ export async function createLibraryTab(chrome, tab, mode, windowId, options={}, 
     options.onExisting?.();
     return existing;
   }
-  if(discard&&!single&&!foreground&&options.matchExisting!==false){
+  if(discard&&chrome.tabs.discard&&!single&&!foreground&&options.matchExisting!==false){
     const discarded=await discardWhenCommitted(chrome,created.id);
     if(Number.isInteger(discarded?.id)&&discarded.id>=0)return discarded;
   }
@@ -76,6 +76,8 @@ export async function createLibraryTab(chrome, tab, mode, windowId, options={}, 
 // Create target windows without focus when opening in the background.
 // If focused:false is unsupported, the caller restores focus with keepFocus.
 export async function openTargetWindow(chrome, background=true){
+  // Safari on iPhone and iPad cannot open windows.
+  if(!chrome.windows.create)return chrome.windows.getCurrent();
   if(background){
     try{return await chrome.windows.create({focused:false});}catch{}
   }

@@ -42,7 +42,8 @@ test('Firefox selects the browser namespace and disables unsupported features', 
     const {api, isFirefox, supports, openSidePanel} = await import('./platform.js');
     assert.equal(api, globalThis.browser);
     assert.equal(isFirefox, true);
-    assert.deepEqual(supports, {favicon: false, notificationButtons: false, readingList: false, tabGroups: false, tabDiscard: false});
+    assert.deepEqual(supports, {favicon: false, notifications: true, notificationButtons: false, readingList: false, tabGroups: false,
+      tabDiscard: false, contextMenus: true});
     await openSidePanel(5);
     assert.deepEqual(calls.splice(0), [['sidebar']]);
   } finally { delete globalThis.browser; }

@@ -102,6 +102,7 @@ export function createAutoCloseJournal({api, sessionToken, isLiveWindow, listWin
 
   async function reopen(tab, window, sessionId) {
     const address = SAFE_NEW_TAB_URL.test(tab.url) ? {} : {url: tab.url};
+    if (!window && !api.windows.create) return (await api.tabs.create({...address, active: false})).windowId;
     if (!window) return (await api.windows.create({...address, focused: false})).id;
     const restored = sessionId && await api.sessions.restore(sessionId).catch(() => null);
     if (restored?.tab) {
