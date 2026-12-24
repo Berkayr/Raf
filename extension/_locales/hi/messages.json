@@ -2830,5 +2830,14 @@
  },
  "notSavedYet": {
   "message": "अभी सहेजे नहीं गए"
+ },
+ "moveTabsToGroup": {
+  "message": "टैब को समूह में ले जाएँ"
+ },
+ "newGroup": {
+  "message": "नया समूह"
+ },
+ "newGroupName": {
+  "message": "नए समूह का नाम"
  }
 }

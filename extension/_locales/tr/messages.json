@@ -2830,5 +2830,14 @@
  },
  "notSavedYet": {
   "message": "Henüz kaydedilmemiş"
+ },
+ "moveTabsToGroup": {
+  "message": "Sekmeleri gruba taşı"
+ },
+ "newGroup": {
+  "message": "Yeni grup"
+ },
+ "newGroupName": {
+  "message": "Yeni grubun adı"
  }
 }

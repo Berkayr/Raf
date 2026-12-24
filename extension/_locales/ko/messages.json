@@ -2830,5 +2830,14 @@
  },
  "notSavedYet": {
   "message": "아직 저장 안 됨"
+ },
+ "moveTabsToGroup": {
+  "message": "탭을 그룹으로 이동"
+ },
+ "newGroup": {
+  "message": "새 그룹"
+ },
+ "newGroupName": {
+  "message": "새 그룹 이름"
  }
 }

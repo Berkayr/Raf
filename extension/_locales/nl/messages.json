@@ -2830,5 +2830,14 @@
  },
  "notSavedYet": {
   "message": "Nog niet opgeslagen"
+ },
+ "moveTabsToGroup": {
+  "message": "Tabs naar groep verplaatsen"
+ },
+ "newGroup": {
+  "message": "Nieuwe groep"
+ },
+ "newGroupName": {
+  "message": "Naam van de nieuwe groep"
  }
 }

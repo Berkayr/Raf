@@ -2830,5 +2830,14 @@
  },
  "notSavedYet": {
   "message": "Non ancora salvate"
+ },
+ "moveTabsToGroup": {
+  "message": "Sposta le schede in un gruppo"
+ },
+ "newGroup": {
+  "message": "Nuovo gruppo"
+ },
+ "newGroupName": {
+  "message": "Nome del nuovo gruppo"
  }
 }

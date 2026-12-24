@@ -2830,5 +2830,14 @@
  },
  "notSavedYet": {
   "message": "Chưa lưu"
+ },
+ "moveTabsToGroup": {
+  "message": "Chuyển thẻ vào nhóm"
+ },
+ "newGroup": {
+  "message": "Nhóm mới"
+ },
+ "newGroupName": {
+  "message": "Tên nhóm mới"
  }
 }

@@ -930,6 +930,33 @@ async function openSelected(event){
   state.selected.clear();state.selectedTabs.clear();render();
 }
 
+async function moveSelectedTabs(){
+  const sources=state.groups.filter(group=>state.selectedTabs.get(group.id)?.size);
+  if(sources.some(group=>group.locked))throw Error(t('errLockedMove'));
+  // A live group mirrors its window; the next sync would drop a row that is not open there.
+  const targets=state.groups.filter(group=>!group.archived&&!isLive(group)&&group.special!=='cleanup'&&
+    !(sources.length===1&&sources[0]===group)).sort((a,b)=>a.name.localeCompare(b.name,LOCALE));
+  const answer=await editFields(t('moveTabsToGroup'),[
+    {label:t('targetGroup'),value:'',options:[['',t('newGroup')],...targets.map(({id,name})=>[id,name])]},
+    {label:t('newGroupName'),value:t('newGroup'),trim:true}],t('moveTabsToGroup'));
+  if(!answer)return;
+  const target=targets.find(group=>group.id===answer[0])||await ask({op:'create',name:answer[1]||t('newGroup'),tabs:[]});
+  try{
+    for(const source of sources){
+      const ids=state.selectedTabs.get(source.id);
+      for(const id of [...ids||[]]){
+        if(source.id!==target.id)await transferSavedTab(source,target,id,false,{read:readSavedGroup,write:writeGroup});
+        ids.delete(id);
+      }
+      state.selectedTabs.delete(source.id);
+    }
+  }finally{
+    // Tabs that did not move stay selected; the moved ones need their reminders under the new group.
+    await scheduleReminders(target).catch(report);
+    await refresh().catch(report);
+  }
+}
+
 const REPEAT_LABELS={daily:'repeatDaily',weekly:'repeatWeekly',monthly:'repeatMonthly'};
 const repeatUnit=item=>String(item.snooze_repeat||'').split('-')[0];
 async function snooze(group, tab=null){
@@ -1996,6 +2023,7 @@ function updateSelectionBar(){
   $('selectedCount').textContent=tabs?t('selectedGroupsTabs',tp('nGroups',groupCount),tp('nTabs',tabs)):
     t('selectedGroups',tp('nGroups',groupCount));
   $('merge').disabled=groupCount<2;
+  $('moveSelectedTabs').hidden=tabs===0;
   for(const id of ['selectAll','selectInvert','selectAbove','selectBelow'])$(id).hidden=duplicatesOnly();
   for(const btn of $('selectionBar').querySelectorAll('[data-group-bulk]'))btn.disabled=groupCount===0;
 }
@@ -3087,6 +3115,7 @@ $('merge').addEventListener('click',guarded(async()=>{
 }));
 $('clearSelection').addEventListener('click',()=>{state.selected.clear();state.selectedTabs.clear();render();});
 $('openSelected').addEventListener('click',guarded(openSelected));
+$('moveSelectedTabs').addEventListener('click',guarded(moveSelectedTabs));
 $('bulkTrash').addEventListener('click',guarded(async()=>{
   if(!state.selected.size||!confirm(tp('confirmTrashGroups',state.selected.size)))return;
   // The versions the user confirmed: a group changed during the backup is refused, not trashed.

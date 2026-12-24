@@ -2830,5 +2830,14 @@
  },
  "notSavedYet": {
   "message": "未保存"
+ },
+ "moveTabsToGroup": {
+  "message": "タブをグループに移動"
+ },
+ "newGroup": {
+  "message": "新しいグループ"
+ },
+ "newGroupName": {
+  "message": "新しいグループの名前"
  }
 }

@@ -2722,5 +2722,14 @@
  },
  "notSavedYet": {
   "message": "غير محفوظة بعد"
+ },
+ "moveTabsToGroup": {
+  "message": "نقل علامات التبويب إلى مجموعة"
+ },
+ "newGroup": {
+  "message": "مجموعة جديدة"
+ },
+ "newGroupName": {
+  "message": "اسم المجموعة الجديدة"
  }
 }

@@ -2830,5 +2830,14 @@
  },
  "notSavedYet": {
   "message": "Pas encore enregistrés"
+ },
+ "moveTabsToGroup": {
+  "message": "Déplacer les onglets vers un groupe"
+ },
+ "newGroup": {
+  "message": "Nouveau groupe"
+ },
+ "newGroupName": {
+  "message": "Nom du nouveau groupe"
  }
 }

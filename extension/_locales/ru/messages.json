@@ -2830,5 +2830,14 @@
  },
  "notSavedYet": {
   "message": "Ещё не сохранены"
+ },
+ "moveTabsToGroup": {
+  "message": "Переместить вкладки в группу"
+ },
+ "newGroup": {
+  "message": "Новая группа"
+ },
+ "newGroupName": {
+  "message": "Название новой группы"
  }
 }

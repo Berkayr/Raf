@@ -2830,5 +2830,14 @@
  },
  "notSavedYet": {
   "message": "Jeszcze niezapisane"
+ },
+ "moveTabsToGroup": {
+  "message": "Przenieś karty do grupy"
+ },
+ "newGroup": {
+  "message": "Nowa grupa"
+ },
+ "newGroupName": {
+  "message": "Nazwa nowej grupy"
  }
 }

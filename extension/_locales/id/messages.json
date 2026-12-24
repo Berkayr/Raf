@@ -2830,5 +2830,14 @@
  },
  "notSavedYet": {
   "message": "Belum disimpan"
+ },
+ "moveTabsToGroup": {
+  "message": "Pindahkan tab ke grup"
+ },
+ "newGroup": {
+  "message": "Grup baru"
+ },
+ "newGroupName": {
+  "message": "Nama grup baru"
  }
 }

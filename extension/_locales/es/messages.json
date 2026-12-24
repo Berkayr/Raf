@@ -2830,5 +2830,14 @@
  },
  "notSavedYet": {
   "message": "Sin guardar"
+ },
+ "moveTabsToGroup": {
+  "message": "Mover pestañas a un grupo"
+ },
+ "newGroup": {
+  "message": "Grupo nuevo"
+ },
+ "newGroupName": {
+  "message": "Nombre del grupo nuevo"
  }
 }

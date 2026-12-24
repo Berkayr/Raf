@@ -2830,5 +2830,14 @@
  },
  "notSavedYet": {
   "message": "Not saved yet"
+ },
+ "moveTabsToGroup": {
+  "message": "Move tabs to group"
+ },
+ "newGroup": {
+  "message": "New group"
+ },
+ "newGroupName": {
+  "message": "New group name"
  }
 }
