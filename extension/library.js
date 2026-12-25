@@ -1625,7 +1625,7 @@ function render(incremental = false, changed = new Set(), revealGroupId = null) 
       iconButton(group.starred?'★':'☆',group.starred?t('unstar'):t('star'),()=>change(group,{starred:!group.starred}),group.starred),
       iconButton(group.locked?'🔒':'🔓',group.locked?t('unlock'):t('lock'),()=>change(group,{locked:!group.locked}),group.locked),
       aiTool(iconButton('AI🔒',t('aiLockHint'),()=>change(group,{ai_locked:!group.ai_locked}),group.ai_locked)),
-      iconButton('🗑',t('moveToTrash'),async()=>{if(confirm(t('confirmTrashGroup'))){await ask({op:'move_to_trash',id:group.id,expected_summary:group.summary});await refresh();}}),
+      iconButton('🗑',t('moveToTrash'),async()=>{if(confirm(t('confirmTrashGroup')))await trashGroup(group);}),
       menuButton([
         [t('openInNewWindow'),()=>open(group,null,{shiftKey:true})],
         [t('rename'),async()=>{const result=await editFields(t('groupName'),[{label:t('name'),value:group.name}]);
@@ -1671,10 +1671,7 @@ function render(incremental = false, changed = new Set(), revealGroupId = null) 
         [t('downloadAs'),()=>exportGroup(group,'download')],
       ]));
     if(group.special==='cleanup')actions.append(button(t('trashAll'),async()=>{
-      if(confirm(tp('confirmTrashTabs',group.tab_count))){
-        await ask({op:'move_to_trash',id:group.id,expected_summary:group.summary,bulk:true});
-        await refresh();
-      }
+      if(confirm(tp('confirmTrashTabs',group.tab_count)))await trashGroup(group,{bulk:true});
     }));
     side.append(actions);
     head.append(titleBox,side); card.append(head);
@@ -1877,6 +1874,11 @@ async function removeSavedTab(group, selected){
   const removal=await removeTabs(group,current,[current.tabs[index]]);
   await refresh().catch(report);
   showRemoved([removal]);
+}
+async function trashGroup(group, options={}){
+  const {file}=await ask({op:'move_to_trash',id:group.id,expected_summary:group.summary,...options});
+  await refresh().catch(report);
+  showRemoved([{removed:[],file}],1);
 }
 // Removes tabs from a saved group; a group that would end up empty goes to the trash whole.
 async function removeTabs(group, current, removed){
@@ -3586,7 +3588,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Delete'&&document.activeElement.matches('#groups .group h2[tabindex]')){
     const card=document.activeElement.closest('.group');
     const group=state.groups.find(g=>g.id===card.dataset.groupId);
-    if(group&&confirm(t('confirmTrashNamed',group.name)))ask({op:'move_to_trash',id:group.id,expected_summary:group.summary}).then(refresh).catch(report);
+    if(group&&confirm(t('confirmTrashNamed',group.name)))trashGroup(group).catch(report);
   }
 });
 initializeLibrary().catch(error=>{

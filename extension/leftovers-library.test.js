@@ -154,6 +154,17 @@ test('an undo that ends after another removal leaves the newer notice open', asy
   assert.equal(notice.hidden, false);
 });
 
+test('a whole group moved to the trash offers undo, also when the list cannot refresh', async () => {
+  const sent = [];
+  let undo;
+  const trashGroup = run(section('async function trashGroup(', '// Removes tabs from a saved group') + 'return trashGroup;', {
+    ask: async request => { sent.push(request); return {file: 'trash/a.md'}; }, report() {},
+    refresh: async () => { throw Error('offline'); }, showRemoved: (...shown) => { undo = shown; }});
+  await trashGroup({id: 'a', summary: 'drawn'}, {bulk: true});
+  assert.deepEqual(sent, [{op: 'move_to_trash', id: 'a', expected_summary: 'drawn', bulk: true}]);
+  assert.deepEqual(undo, [[{removed: [], file: 'trash/a.md'}], 1]);
+});
+
 test('the undo notice stays open while undo runs and after it fails', async () => {
   const timers = new Map();
   let fail;

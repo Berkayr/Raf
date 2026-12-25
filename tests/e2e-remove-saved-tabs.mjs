@@ -118,6 +118,14 @@ try {
   await notice.getByRole('button', {name: 'Undo'}).click();
   await notice.waitFor({state: 'hidden'});
   assert.deepEqual(await until(saved => saved.News), before);
+  // A whole group by its own button.
+  await page.locator('#groups .group', {hasText: 'News'}).getByRole('button', {name: 'Move to trash', exact: true}).click();
+  await notice.getByText('Moved to Trash: 1 group').waitFor();
+  assert.deepEqual(await contents(), {Recipes: before.Recipes});
+  await shot('group-removed');
+  await notice.getByRole('button', {name: 'Undo'}).click();
+  await notice.waitFor({state: 'hidden'});
+  assert.deepEqual(await until(saved => saved.News), before);
   // Another window trashes one of the groups before Undo; the other group still gets its tab back.
   await box('soup').click();
   await box('one').click();
