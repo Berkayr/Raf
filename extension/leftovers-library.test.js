@@ -127,6 +127,19 @@ test('undo puts back every group it can when one of them is gone', async () => {
   assert.equal(notice.hidden, true);
 });
 
+test('a group that came back is not restored again when its reminders fail', async () => {
+  const restored = [];
+  let fail = true;
+  const {showRemoved, pressed, notice} = removals({ask: async ({file}) => { restored.push(file); return {}; },
+    scheduleReminders: async () => { if (fail) throw Error('alarms'); }});
+  showRemoved([{file: 'a.json', removed: []}]);
+  await assert.rejects(pressed[0].action(), /alarms/);
+  fail = false;
+  await pressed[0].action();
+  assert.deepEqual(restored, ['a.json']);
+  assert.equal(notice.hidden, true);
+});
+
 test('an undo that ends after another removal leaves the newer notice open', async () => {
   let finish;
   const {showRemoved, pressed, notice} = removals({readSavedGroup: async () => ({tabs: []}),
