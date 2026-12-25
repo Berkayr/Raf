@@ -39,6 +39,8 @@ try {
   await make('Recipes', 'soup', 'bread', 'cake', 'salad');
   await make('News', 'one', 'two', 'three');
   await page.reload();
+  // "Newest" lists the later group first only when the clock ticked between the two; "Oldest" is the same every time.
+  await page.locator('#sort').selectOption('old');
   const contents = async () => Object.fromEntries(await Promise.all((await native('list')).groups.map(async group =>
     [group.name, (await native('read', {id: group.id})).tabs.map(tab => `${tab.title}: ${tab.note}`)])));
   const before = await contents();
