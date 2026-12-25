@@ -3238,7 +3238,7 @@ $('bulkTrash').addEventListener('click',guarded(async()=>{
     }
   }finally{
     // Tabs that could not be moved stay selected; the ones that were can still be put back.
-    await refresh();
+    await refresh().catch(report);
     if(removals.length)showRemoved(removals,trashed);
   }
 }));
