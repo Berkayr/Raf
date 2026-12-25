@@ -37,3 +37,14 @@ test('a tab returns after a neighbour that only got its id when the removal was 
   const now = [{...before[0], id: 'new'}];
   assert.deepEqual(putBack(before, [before[1]], now), [now[0], before[1]]);
 });
+
+test('repeating an undo that was already written does not add a tab without an id twice', () => {
+  const twin = {id: null, title: 'old', url: 'https://old.test/', note: 'mine'};
+  const before = [{id: 'a'}, twin, {...twin}];
+  // Writing gave the rows ids; the first answer was lost.
+  const written = [before[0], {...twin, id: 'x'}, {...twin, id: 'y'}];
+  assert.deepEqual(putBack(before, before.slice(1), written), written);
+  assert.deepEqual(putBack(before, [before[2]], written.slice(0, 2)), [...written.slice(0, 2), before[2]]);
+  // The same address added by hand is another tab.
+  assert.equal(putBack(before.slice(0, 2), [twin], [before[0], {...twin, id: 'z', note: ''}]).length, 3);
+});
