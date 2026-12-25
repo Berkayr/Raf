@@ -70,6 +70,10 @@ try {
     return shown;
   };
 
+  // A release right after the pointer reached another element follows dragenter alone; refused there, the drop is lost.
+  assert.equal(await row('bread').locator('.address').evaluate(element => element.dispatchEvent(
+    new DragEvent('dragenter', {bubbles: true, cancelable: true, dataTransfer: new DataTransfer()}))), false);
+
   // Same group: the line shows on which side of the row the tab lands.
   assert.deepEqual(await drag(row('soup'), row('bread'), 'drag-reorder'), [['drop-after', 'bread']]);
   assert.deepEqual((await until(saved => saved.Recipes[0] === 'bread')).Recipes, ['bread', 'soup', 'cake']);

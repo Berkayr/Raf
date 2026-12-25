@@ -1214,7 +1214,7 @@ function syncSidebarState(){
 }
 
 function enableGroupDrop(target,folder){
-  target.addEventListener('dragover',event=>{
+  for(const type of ['dragenter','dragover'])target.addEventListener(type,event=>{
     if(event.dataTransfer.types.includes('application/x-raf-group')){event.preventDefault();target.classList.add('drop-target');}
   });
   target.addEventListener('dragleave',()=>target.classList.remove('drop-target'));
@@ -1552,7 +1552,8 @@ function render(incremental = false, changed = new Set(), revealGroupId = null) 
     selector.dataset.selectKey=group.id;
     selector.addEventListener('change',()=>{if(selector.checked)state.selected.add(group.id);else state.selected.delete(group.id);updateSelectionBar();});
     card.append(selector);
-    card.addEventListener('dragover',e=>e.preventDefault());
+    // dragenter too: a release right after the pointer reached another part of the card sends no dragover, and is lost.
+    for(const type of ['dragenter','dragover'])card.addEventListener(type,e=>e.preventDefault());
     card.addEventListener('drop',guarded(async e=>{
       e.preventDefault();
       const links=droppedLinks(e.dataTransfer);
@@ -1705,7 +1706,6 @@ function render(incremental = false, changed = new Set(), revealGroupId = null) 
         li.dataset.tabId=tab.id||'';
         li.draggable=true;
         li.addEventListener('dragstart',e=>e.dataTransfer.setData('application/x-raf-tab',JSON.stringify({group:group.id,tab:tab.id})));
-        li.addEventListener('dragover',e=>e.preventDefault());
         li.addEventListener('drop',guarded(e=>savedTabDrop(e,group.id,tab.id??'',async moved=>{
           const latest=await doc(group);
           const from=latest.tabs.findIndex(t=>t.id===moved.tab);
