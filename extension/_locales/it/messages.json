@@ -2848,5 +2848,13 @@
  },
  "addLink": {
   "message": "Aggiungi link"
+ },
+ "movedToTrash": {
+  "message": "Spostati nel cestino: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

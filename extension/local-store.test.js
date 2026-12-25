@@ -5,6 +5,7 @@ import {t} from './i18n.js';
 import {createLocalStore, FILE_LIMIT, importFiles} from './local-store.js';
 import {prepareImport} from './import-export.js';
 import {idbAdapter} from './local-store-idb.js';
+import {putBack} from './saved-tab-restore.js';
 import {transferSavedTab} from './saved-tab-drop.js';
 
 const day = 86_400_000;
@@ -60,7 +61,7 @@ function savedEditor(run, group) {
   const buttons = new Map();
   let showed;
   const deps = {
-    $: id => elements[id], group, state: {groups: [group]}, text: node, document: {createElement: node},
+    $: id => elements[id], group, state: {groups: [group], selectedTabs: new Map()}, putBack, scheduleReminders() {}, text: node, document: {createElement: node},
     setFavicon() {}, savedLink: node, handleSavedLink() {}, fullDate() {}, button: node, folderName() {}, tabSelector() {},
     supports: {notifications: true}, t: key => key, statusOptions: [['', 'None'], ['to_read', 'To read'], ['in_progress', 'In progress']],
     iconButton: (icon, label, action) => buttons.set(label, action),
@@ -75,7 +76,8 @@ function savedEditor(run, group) {
   const note = source.slice(source.indexOf("[t('editNote'),"), source.indexOf("[t('color')+'…'"));
   const details = source.slice(source.indexOf("[t('details')+'…'"), source.indexOf("[t('noteForAi')+'…'"));
   const actions = new Function(...Object.keys(deps),
-    [controls, editing, rows, 'return {timeRow, note: [' + note + '][0][1], details: [' + details + '][0][1]};']
+    [controls, editing, rows, 'const removals = []; showRemoved = shown => removals.push(...shown);',
+      'return {undo: () => undoRemoval(removals.pop()), timeRow, note: [' + note + '][0][1], details: [' + details + '][0][1]};']
       .join('\n'))(...Object.values(deps));
   return {
     ...actions, dialog, error,
@@ -196,6 +198,25 @@ test('editing and removing a legacy By time row affects only the selected copy',
 
   await editor.row(await row(), 'removeFromList')();
   assert.deepEqual((await read()).tabs.map(tab => tab.note), ['First']);
+  await editor.undo();
+  assert.deepEqual((await read()).tabs.map(tab => [tab.id, tab.note]), [[id, 'First'], [id, 'Edited second copy']]);
+});
+
+test('undo returns a removed tab, or the group it was the last tab of', async () => {
+  const {run} = fixture();
+  const group = await run('create', {name: 'Examples', fields: {starred: true}, tabs: [{...alpha, note: 'keep'}, beta]});
+  const editor = savedEditor(run, group);
+  const [first, second] = (await run('read', {id: group.id})).tabs;
+  await editor.row(first, 'removeFromList')();
+  await editor.undo();
+  assert.deepEqual((await run('read', {id: group.id})).tabs, [first, second]);
+
+  await editor.row(first, 'removeFromList')();
+  await editor.row(second, 'removeFromList')();
+  assert.equal((await run('list')).groups.length, 0);
+  await editor.undo();
+  const [restored] = (await run('list')).groups;
+  assert.deepEqual([restored.name, restored.starred, restored.tab_count], ['Examples', true, 1]);
 });
 
 test('a group trashed before opening the editor reports that it is no longer available', async () => {

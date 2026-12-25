@@ -2848,5 +2848,13 @@
  },
  "addLink": {
   "message": "Thêm liên kết"
+ },
+ "movedToTrash": {
+  "message": "Đã chuyển vào Thùng rác: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

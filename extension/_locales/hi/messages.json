@@ -2848,5 +2848,13 @@
  },
  "addLink": {
   "message": "लिंक जोड़ें"
+ },
+ "movedToTrash": {
+  "message": "ट्रैश में भेजे गए: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

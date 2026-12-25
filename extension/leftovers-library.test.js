@@ -65,16 +65,37 @@ test('confirming a tag, color or importance dialog unchanged writes nothing', as
 });
 
 test('bulk trash uses the versions that were confirmed before the backup', async () => {
-  const state = {selected: new Set(['a']), groups: [{id: 'a', summary: 'confirmed'}]};
+  const state = {selected: new Set(['a']), selectedTabs: new Map(), groups: [{id: 'a', summary: 'confirmed'}]};
   const sent = [];
-  const ui = page({state, confirm: () => true, tp: () => '', refresh: async () => {},
+  const ui = page({state, confirm: () => true, tp: key => key, showRemoved() {}, refresh: async () => {},
     ask: async request => {
       sent.push(request);
       if (request.op === 'backup') state.groups = [{id: 'a', summary: 'newer'}];
+      return {file: 'trash/a.md'};
     }});
   run(section("$('bulkTrash').addEventListener", "$('bulkFolder').addEventListener"), ui);
   await ui.handlers.get('bulkTrash:click')();
   assert.equal(sent.at(-1).expected_summary, 'confirmed');
+});
+
+test('bulk trash removes selected tabs, keeps what failed selected and offers the rest for undo', async () => {
+  const documents = {a: {fields: {}, tabs: [{id: '1'}, {id: '2'}, {id: '3'}]}, b: {fields: {locked: true}, tabs: [{id: '4'}]}};
+  const state = {selected: new Set(), selectedTabs: new Map([['a', new Set(['1', '3'])], ['b', new Set(['4'])]]),
+    groups: [{id: 'a'}, {id: 'b'}]};
+  let undo;
+  const written = [], asked = [];
+  const ui = page({state, confirm: question => asked.push(question), t: key => key, tp: (key, n) => `${key} ${n}`,
+    refresh: async () => {}, ask: async () => ({}), readSavedGroup: async group => documents[group.id],
+    writeGroup: async (group, fields, tabs, allowed) => written.push([group.id, tabs, allowed]),
+    showRemoved: removals => { undo = removals; }});
+  run(section('async function removeTabs(', 'async function undoRemoval(') +
+    section("$('bulkTrash').addEventListener", "$('bulkFolder').addEventListener"), ui);
+  // Group b was locked after the list was drawn.
+  await assert.rejects(ui.handlers.get('bulkTrash:click')(), /errLockedDelete/);
+  assert.deepEqual(asked, ['confirmTrashTabs 3']);
+  assert.deepEqual(written, [['a', [{id: '2'}], 2]]);
+  assert.deepEqual([...state.selectedTabs.keys()], ['b']);
+  assert.deepEqual(undo.map(({group, removed}) => [group.id, removed.length]), [['a', 2]]);
 });
 
 test('a draft typed while an import is written stays in the dialog, and a new file drops the old preview', async () => {

@@ -2848,5 +2848,13 @@
  },
  "addLink": {
   "message": "Bağlantı ekle"
+ },
+ "movedToTrash": {
+  "message": "Çöpe taşınan: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

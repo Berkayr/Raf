@@ -2848,5 +2848,13 @@
  },
  "addLink": {
   "message": "Añadir enlace"
+ },
+ "movedToTrash": {
+  "message": "Enviados a la papelera: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

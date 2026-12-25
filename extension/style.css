@@ -284,6 +284,12 @@ aside [data-view="ai_locked"], aside [data-view="journals"], aside [data-view="s
 .bulk strong { margin-inline-end: 6px; color: var(--accent); }
 .bulk button { min-height: 28px; padding: 3px 10px; font-size: 13px; }
 
+#removedNotice:not([hidden]) {
+  position: fixed; inset-inline: 0; bottom: 16px; z-index: 35; width: max-content; max-width: calc(100vw - 32px); margin-inline: auto;
+  display: flex; align-items: center; gap: var(--space-2); padding: 8px 12px; font-size: 14px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-l); box-shadow: 0 6px 24px rgb(0 0 0 / .25);
+}
+
 /* ---------- Group cards ---------- */
 .group {
   position: relative;

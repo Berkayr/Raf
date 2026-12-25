@@ -28,6 +28,8 @@ import {readBrowserImport,withBrowserImport} from './browser-import.js';
 import {openTabsReview} from './open-tabs-review.js';
 import {MAX_TEXT_LENGTH} from './plan.js';
 import {sortPlan} from './tab-sort.js';
+import {rangeSelect} from './range-select.js';
+import {putBack} from './saved-tab-restore.js';
 import {createChangeTracker} from './refresh-changes.js';
 import {createReceipt,receiptText,runGroups,stillSaved,trashOpened} from './open-receipt.js';
 
@@ -918,6 +920,7 @@ function tabSelector(group,tab){
   box.checked=!!state.selectedTabs.get(group.id)?.has(tab.id);
   box.setAttribute('aria-label',t('selectItem',tab.title||tab.url));
   box.disabled=!tab.id;
+  box.dataset.selectKey=`${group.id}/${tab.id}`;
   box.addEventListener('change',()=>{
     const ids=state.selectedTabs.get(group.id)||new Set();
     if(box.checked)ids.add(tab.id);else ids.delete(tab.id);
@@ -1536,6 +1539,7 @@ function render(incremental = false, changed = new Set(), revealGroupId = null) 
     if(group.color)card.style.borderInlineStart=`5px solid var(--color-${group.color})`;
     const selector=text('input'); selector.type='checkbox';selector.checked=state.selected.has(group.id);
     selector.setAttribute('aria-label',t('selectItem',group.name));
+    selector.dataset.selectKey=group.id;
     selector.addEventListener('change',()=>{if(selector.checked)state.selected.add(group.id);else state.selected.delete(group.id);updateSelectionBar();});
     card.append(selector);
     card.addEventListener('dragover',e=>e.preventDefault());
@@ -1853,10 +1857,61 @@ async function removeSavedTab(group, selected){
     await refresh();
     throw Error(t('errTabMissing'));
   }
-  if(current.tabs.length===1){
-    await ask({op:'move_to_trash',id:group.id,expected_summary:current.summary});
-    await refresh();
-  }else await change(group,{},current.tabs.filter((tab,i)=>i!==index),1,current);
+  const removal=await removeTabs(group,current,[current.tabs[index]]);
+  await refresh();
+  showRemoved([removal]);
+}
+// Removes tabs from a saved group; a group that would end up empty goes to the trash whole.
+async function removeTabs(group, current, removed){
+  if(removed.length===current.tabs.length){
+    const {file}=await ask({op:'move_to_trash',id:group.id,expected_summary:current.summary});
+    state.selectedTabs.delete(group.id);
+    return {group,removed,file};
+  }
+  await writeGroup(group,{},current.tabs.filter(tab=>!removed.includes(tab)),removed.length,current);
+  const ids=state.selectedTabs.get(group.id);
+  for(const {id} of removed)ids?.delete(id);
+  if(!ids?.size)state.selectedTabs.delete(group.id);
+  return {group,removed,before:current.tabs};
+}
+async function undoRemoval({group,removed,before,file}){
+  if(file)return scheduleReminders(await ask({op:'restore_trash',file}));
+  const current=await readSavedGroup(group);
+  await writeGroup(group,{},putBack(before,removed,current.tabs),0,current);
+  await scheduleReminders(group);
+}
+let removedTimer;
+function hideRemoved(){
+  clearTimeout(removedTimer);
+  $('removedNotice').hidden=true;
+}
+// At the bottom of the window, because the removed row can be far below the alert line.
+function showRemoved(removals, groups=0){
+  const tabs=removals.reduce((sum,{removed})=>sum+removed.length,0);
+  const notice=$('removedNotice');
+  const undo=button(t('undo'),async()=>{
+    undo.disabled=true;
+    try{
+      // What was put back leaves the list, so pressing Undo again after an error continues with the rest.
+      while(removals.length){
+        await undoRemoval(removals[0]);
+        removals.shift();
+      }
+      hideRemoved();
+    }finally{
+      undo.disabled=false;
+      await refresh();
+    }
+  });
+  notice.replaceChildren(text('span',t('movedToTrash',
+    [groups?tp('nGroups',groups):'',tabs?tp('nTabs',tabs):''].filter(Boolean).join(', '))),
+    undo,iconButton('✕',t('close'),hideRemoved));
+  notice.hidden=false;
+  const hideLater=()=>{
+    clearTimeout(removedTimer);
+    removedTimer=setTimeout(()=>notice.matches(':hover, :focus-within')?hideLater():hideRemoved(),15000);
+  };
+  hideLater();
 }
 function timeRow(row){
   const group=state.groups.find(item=>item.id===row.group);
@@ -2402,7 +2457,7 @@ function setupExtraUi(){
     ['topic',t('sortTopicTag')],['due',t('dueDate')]]){
     const option=text('option',label);option.value=value;$('sort').append(option);
   }
-  for(const id of ['selectAbove','selectBelow','bulkTrash','bulkFolder'])$(id).dataset.groupBulk='1';
+  for(const id of ['selectAbove','selectBelow','bulkFolder'])$(id).dataset.groupBulk='1';
   const bulkColor=button(t('color'),()=>editColor(state.groups.filter(g=>state.selected.has(g.id))));
   const bulkTag=button(t('tag'),()=>editTags(state.groups.filter(g=>state.selected.has(g.id))));
   const bulkAiLock=aiTool(button(t('aiLock'),async()=>{
@@ -3135,15 +3190,39 @@ $('merge').addEventListener('click',guarded(async()=>{
   await scheduleReminders(await ask({op:'merge',ids:[...state.selected],name:result[0].trim()}));state.selected.clear();await refresh();
 }));
 $('clearSelection').addEventListener('click',()=>{state.selected.clear();state.selectedTabs.clear();render();});
+rangeSelect($('groups'),'.tabselect');
+rangeSelect($('groups'),'.group > input[type="checkbox"]');
 $('openSelected').addEventListener('click',guarded(openSelected));
 $('moveSelectedTabs').addEventListener('click',guarded(moveSelectedTabs));
 $('bulkTrash').addEventListener('click',guarded(async()=>{
-  if(!state.selected.size||!confirm(tp('confirmTrashGroups',state.selected.size)))return;
   // The versions the user confirmed: a group changed during the backup is refused, not trashed.
   const confirmed=state.groups.filter(item=>state.selected.has(item.id));
+  const sources=state.groups.filter(group=>!state.selected.has(group.id)&&state.selectedTabs.get(group.id)?.size);
+  if(sources.some(group=>group.locked))throw Error(t('errLockedDelete'));
+  const tabs=sources.reduce((sum,group)=>sum+state.selectedTabs.get(group.id).size,0);
+  const questions=[confirmed.length?tp('confirmTrashGroups',confirmed.length):'',tabs?tp('confirmTrashTabs',tabs):''].filter(Boolean);
+  if(!questions.length||!confirm(questions.join('\n')))return;
   await ask({op:'backup',reason:'bulk-trash-move'});
-  for(const {id,summary} of confirmed)await ask({op:'move_to_trash',id,expected_summary:summary});
-  state.selected.clear();await refresh();
+  const removals=[];let trashed=0;
+  try{
+    for(const {id,summary} of confirmed){
+      const {file}=await ask({op:'move_to_trash',id,expected_summary:summary});
+      removals.push({removed:[],file});trashed++;
+      state.selected.delete(id);state.selectedTabs.delete(id);
+    }
+    for(const group of sources){
+      const ids=state.selectedTabs.get(group.id);
+      const current=await readSavedGroup(group);
+      if(current.fields.locked)throw Error(t('errLockedDelete'));
+      const removed=current.tabs.filter(tab=>ids?.has(tab.id));
+      if(removed.length)removals.push(await removeTabs(group,current,removed));
+      else state.selectedTabs.delete(group.id);
+    }
+  }finally{
+    // Tabs that could not be moved stay selected; the ones that were can still be put back.
+    await refresh();
+    if(removals.length)showRemoved(removals,trashed);
+  }
 }));
 $('bulkFolder').addEventListener('click',guarded(async()=>{
   if(!state.selected.size)return;

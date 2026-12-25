@@ -2848,5 +2848,13 @@
  },
  "addLink": {
   "message": "링크 추가"
+ },
+ "movedToTrash": {
+  "message": "휴지통으로 이동: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }
