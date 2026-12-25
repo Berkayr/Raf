@@ -225,21 +225,24 @@ def update_header(old, updates):
     return '---\n' + '\n'.join(result) + '\n---\n'
 
 
+def plain_line(value):
+    return legacy.LINE_BREAK.sub(' ', str(value))
+
+
 def scalar(v):
-    return json.dumps(v, ensure_ascii=False, separators=(',', ':'))
+    return legacy.json_line(v, separators=(',', ':'))
 
 
 def render(fields, tabs, body_extra='', heading=None):
     if heading is None:
-        heading = '# ' + str(fields.get('name', t('name_new_group')))
+        heading = '# ' + plain_line(fields.get('name', t('name_new_group')))
     lines = ['---'] + [f'{k}: {scalar(v)}' for k, v in fields.items()] + ['---', '', heading, '']
     for tab in tabs:
-        title = re.sub(r'([\[\]\\])', r'\\\1', str(tab.get('title') or tab.get('url') or '').replace('\n', ' '))
-        url = str(tab.get('url') or '').replace('>', '%3E')
+        title = re.sub(r'([\[\]\\])', r'\\\1', plain_line(tab.get('title') or tab.get('url') or ''))
+        url = legacy.LINE_BREAK.sub(lambda m: quote(m[0]), str(tab.get('url') or '')).replace('>', '%3E')
         meta = f"id={tab.get('id') or uid()}"
         if tab.get('note'):
-            note = str(tab['note']).replace('\n', ' ')
-            meta += ' note=' + json.dumps(note, ensure_ascii=False)
+            meta += ' note=' + scalar(plain_line(tab['note']))
         for key in COMMENT_FIELDS:
             value = tab.get(key)
             if value is None or value == '' or value == []:

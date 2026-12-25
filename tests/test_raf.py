@@ -548,6 +548,20 @@ class RafTests(unittest.TestCase):
         self.assertEqual([tab['note'] for tab in run({'op': 'read', 'id': combined['id']})['tabs']],
                          ['Original', '', 'Edited copy'])
 
+    def test_line_breaks_from_a_page_title_do_not_block_saving(self):
+        for char in '\r\n\v\f\x1c\x1d\x1e\x85\u2028\u2029':
+            with self.subTest(char=hex(ord(char))):
+                # Line feeds and carriage returns are refused in group names and addresses.
+                kept='' if char in '\r\n' else char
+                name=f'Group{kept}name'
+                item=self.raf.run({'op':'create','name':name,'tabs':[
+                    {'title':f'One{char}- [Two](<https://b.test/>)','url':f'https://a.test/{kept}x',
+                     'note':f'First{char}second','source':f'c{char}d'}]})
+                doc=self.raf.run({'op':'read','id':item['id']})
+                self.assertEqual([(tab['title'],tab['note'],tab['source']) for tab in doc['tabs']],
+                                 [('One - [Two](<https://b.test/>)','First second',f'c{char}d')])
+                self.assertEqual(doc['fields']['name'],name)
+
     def test_last_save_record_survives_host_restart(self):
         item=self.create()
         self.raf.run({'op':'write_last_save','groups':[{'id':item['id'],'summary':item['summary']}]})

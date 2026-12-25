@@ -359,6 +359,15 @@ def normalize(value):
     return result
 
 
+# Characters that str.splitlines() ends a line at. Web page titles can contain them.
+LINE_BREAK = re.compile('[\r\n\v\f\x1c-\x1e\x85\u2028\u2029]')
+
+
+def json_line(value, **options):
+    # JSON leaves \x85, \u2028 and \u2029 as they are, and splitlines() would end the line there.
+    return LINE_BREAK.sub(lambda m: f'\\u{ord(m[0]):04x}', json.dumps(value, ensure_ascii=False, **options))
+
+
 def markdown(text):
     """Map syntax only, preserving link titles, note contents and the manual body."""
     text = text.replace('\r\n', '\n')
@@ -373,7 +382,7 @@ def markdown(text):
             key, value = line.split(':', 1)
             try:
                 obj = normalize({key: json.loads(value.strip())})
-                line = next(iter(obj)) + ': ' + json.dumps(next(iter(obj.values())), ensure_ascii=False)
+                line = next(iter(obj)) + ': ' + json_line(next(iter(obj.values())))
             except ValueError:
                 name = KEYS.get(key, key)
                 raw = value.strip()
@@ -388,7 +397,7 @@ def markdown(text):
         if line.startswith('  - meta: '):
             try:
                 obj = normalize(json.loads(line[len('  - meta: '):]))
-                line = '  - meta: ' + json.dumps(obj, ensure_ascii=False) + '\n'
+                line = '  - meta: ' + json_line(obj) + '\n'
             except (ValueError, TypeError):
                 pass
         elif line.startswith('- [') and '<!--' in line:
