@@ -532,6 +532,7 @@ async function refresh() {
   if(!(storageState.permitted||storageState.revoked) ||
     (storageState.storageMode==='helper'&&!storageState.helperPermission))return;
   const sequence=++refreshSequence;
+  const alertBefore=$('alert').firstChild;
   const previous = new Map(state.groups.map(group => [group.id, group]));
   const oldSettings = JSON.stringify(state.settings);
   const oldFolders = JSON.stringify(state.folders);
@@ -549,13 +550,15 @@ async function refresh() {
   const conflicts={files:storageState.storageMode==='helper'?initial.conflicts:[]};
   const liveSession=(await chrome.storage.session?.get('rafLiveSession'))?.rafLiveSession;
   if(sequence!==refreshSequence)return;
-  $('alert').textContent = [
+  // A message shown while this refresh was loading is newer than it, so it stays until the next refresh.
+  const newerAlert=$('alert').firstChild&&$('alert').firstChild!==alertBefore;
+  if(!newerAlert)$('alert').textContent = [
     takePendingNotice(),
     initial.invalid_settings ? t('invalidSettingsNotice') : '',
     initial.daily_backup_too_large ? t('dailyBackupTooLarge') : '',
     conflicts.files.length ? tp('syncConflicts',conflicts.files.length) : ''
   ].filter(Boolean).join(' ');
-  for(const path of conflicts.files) $('alert').append(button(path,()=>showConflict(path)));
+  if(!newerAlert)for(const path of conflicts.files) $('alert').append(button(path,()=>showConflict(path)));
   const changed = refreshChanges.changed(previous, groups);
   for (const id of previous.keys()) if (!groups.some(group => group.id === id)) forgetDocument(id);
   for (const id of changed) forgetDocument(id);

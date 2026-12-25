@@ -154,6 +154,28 @@ test('an undo that ends after another removal leaves the newer notice open', asy
   assert.equal(notice.hidden, false);
 });
 
+test('a refresh keeps a message that was shown while it was loading, and the next one clears it', async () => {
+  let answer;
+  const alert = {firstChild: null, set textContent(value) { this.firstChild = value ? {value} : null; }, append() {}};
+  const groups = [{id: 'a'}], settings = {}, folders = [];
+  const state = {groups, settings, folders, selected: new Set(), selectedTabs: new Map()};
+  const {refresh} = run(section('let refreshSequence=0;', 'function searchPayload(') + 'return {refresh};', {
+    ...page(), state, storageState: {permitted: true}, uiPrefs: {showAiTools: false}, chrome: {storage: {}}, refreshFailed: false,
+    startupWithGroups: () => new Promise(resolve => { answer = () => resolve({groups, settings, folders}); }),
+    createChangeTracker: () => ({changed: () => new Set()}), takePendingNotice: () => '', ask: async () => ({}),
+    t: key => key, tp: key => key, syncAiTools() {}, updateViewCounts() {}, searchNow: async () => {}, syncSearchLimit() {},
+    syncExportReminder() {}, renderDashboard: async () => {}, report() {}, $: id => id === 'alert' ? alert : {}});
+  alert.textContent = 'offline';
+  for (const shown of ['offline', undefined]) {
+    const loading = refresh();
+    // The same error again is still a new message.
+    if (shown) alert.textContent = shown;
+    answer();
+    await loading;
+    assert.equal(alert.firstChild?.value, shown);
+  }
+});
+
 test('a draft typed while an import is written stays in the dialog, and a new file drops the old preview', async () => {
   let finish;
   const ui = page({ask: () => new Promise(resolve => { finish = resolve; }), refresh: async () => {},
