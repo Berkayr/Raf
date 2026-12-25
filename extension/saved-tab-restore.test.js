@@ -31,3 +31,9 @@ test('one of two rows with the same id returns', () => {
   const before = [{id: 'a', note: 'first'}, {id: 'b'}, {id: 'a', note: 'second'}];
   assert.deepEqual(putBack(before, [before[2]], before.slice(0, 2)), before);
 });
+
+test('a tab returns after a neighbour that only got its id when the removal was written', () => {
+  const before = [{id: null, title: 'old', url: 'https://old.test/'}, {id: 'b'}];
+  const now = [{...before[0], id: 'new'}];
+  assert.deepEqual(putBack(before, [before[1]], now), [now[0], before[1]]);
+});
