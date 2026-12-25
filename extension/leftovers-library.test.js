@@ -154,6 +154,25 @@ test('an undo that ends after another removal leaves the newer notice open', asy
   assert.equal(notice.hidden, false);
 });
 
+test('the undo notice stays open while undo runs and after it fails', async () => {
+  const timers = new Map();
+  let fail;
+  const {showRemoved, pressed, notice} = removals({setTimeout: fn => { timers.set(timers.size + 1, fn); return timers.size; },
+    clearTimeout: id => timers.delete(id), readSavedGroup: () => new Promise((resolve, reject) => { fail = reject; })});
+  notice.matches = () => false;
+  showRemoved([{group: {id: 'a'}, removed: [{id: '1'}], before: [{id: '1'}]}]);
+  const undoing = pressed[0].action();
+  await tick();
+  assert.equal(timers.size, 0);
+  fail(Error('offline'));
+  await assert.rejects(undoing, /offline/);
+  assert.equal(notice.hidden, false);
+  // The time to try again starts over.
+  assert.equal(timers.size, 1);
+  timers.values().next().value();
+  assert.equal(notice.hidden, true);
+});
+
 test('a refresh keeps a message that was shown while it was loading, and the next one clears it', async () => {
   let answer;
   const alert = {firstChild: null, set textContent(value) { this.firstChild = value ? {value} : null; }, append() {}};

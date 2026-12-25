@@ -1908,6 +1908,7 @@ function showRemoved(removals, groups=0){
   const notice=$('removedNotice');
   const undo=button(t('undo'),async()=>{
     undo.disabled=true;
+    clearTimeout(removedTimer);
     try{
       // What was put back leaves the list; a group that fails, such as a deleted one, does not hold up the others.
       let failure;
@@ -1923,6 +1924,7 @@ function showRemoved(removals, groups=0){
       if(removedUndo===undo)hideRemoved();
     }finally{
       undo.disabled=false;
+      if(removedUndo===undo&&!notice.hidden)hideLater();
       await refresh();
     }
   });
