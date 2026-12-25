@@ -98,6 +98,49 @@ test('bulk trash removes selected tabs, keeps what failed selected and offers th
   assert.deepEqual(undo.map(({group, removed}) => [group.id, removed.length]), [['a', 2]]);
 });
 
+// showRemoved and undoRemoval with the notice, groups and answers of a test.
+function removals(extra = {}) {
+  const pressed = [];
+  const ui = page({t: key => key, tp: (key, n) => `${key} ${n}`, text: (tag, value) => value, refresh: async () => {},
+    button: (label, action) => { const node = {label, action}; pressed.push(node); return node; }, iconButton() {},
+    putBack: (before, removed, now) => [...now, ...removed], scheduleReminders: async () => {},
+    setTimeout: () => 0, clearTimeout() {}, ...extra});
+  ui.$('removedNotice').replaceChildren = () => {};
+  const api = run(section('async function undoRemoval(', 'function timeRow(') + 'return {showRemoved};', ui);
+  return {...api, pressed, notice: ui.$('removedNotice')};
+}
+
+test('undo puts back every group it can when one of them is gone', async () => {
+  const written = [];
+  let gone = true;
+  const {showRemoved, pressed, notice} = removals({
+    readSavedGroup: async group => { if (gone && group.id === 'a') throw Error('errSavedGroupMissing'); return {tabs: []}; },
+    writeGroup: async group => { written.push(group.id); }});
+  showRemoved(['a', 'b', 'c'].map(id => ({group: {id}, removed: [{id: '1'}], before: [{id: '1'}]})));
+  await assert.rejects(pressed[0].action(), /errSavedGroupMissing/);
+  assert.deepEqual(written, ['b', 'c']);
+  assert.equal(notice.hidden, false);
+  // Only what is still missing is tried again.
+  gone = false;
+  await pressed[0].action();
+  assert.deepEqual(written, ['b', 'c', 'a']);
+  assert.equal(notice.hidden, true);
+});
+
+test('an undo that ends after another removal leaves the newer notice open', async () => {
+  let finish;
+  const {showRemoved, pressed, notice} = removals({readSavedGroup: async () => ({tabs: []}),
+    writeGroup: () => new Promise(resolve => { finish = resolve; })});
+  const one = () => [{group: {id: 'a'}, removed: [{id: '1'}], before: [{id: '1'}]}];
+  showRemoved(one());
+  const undoing = pressed[0].action();
+  await tick();
+  showRemoved(one());
+  finish();
+  await undoing;
+  assert.equal(notice.hidden, false);
+});
+
 test('a draft typed while an import is written stays in the dialog, and a new file drops the old preview', async () => {
   let finish;
   const ui = page({ask: () => new Promise(resolve => { finish = resolve; }), refresh: async () => {},

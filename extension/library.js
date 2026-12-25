@@ -1872,7 +1872,7 @@ async function removeSavedTab(group, selected){
     throw Error(t('errTabMissing'));
   }
   const removal=await removeTabs(group,current,[current.tabs[index]]);
-  await refresh();
+  await refresh().catch(report);
   showRemoved([removal]);
 }
 // Removes tabs from a saved group; a group that would end up empty goes to the trash whole.
@@ -1889,12 +1889,12 @@ async function removeTabs(group, current, removed){
   return {group,removed,before:current.tabs};
 }
 async function undoRemoval({group,removed,before,file}){
-  if(file)return scheduleReminders(await ask({op:'restore_trash',file}));
+  if(file)return ask({op:'restore_trash',file});
   const current=await readSavedGroup(group);
   await writeGroup(group,{},putBack(before,removed,current.tabs),0,current);
-  await scheduleReminders(group);
+  return group;
 }
-let removedTimer;
+let removedTimer,removedUndo;
 function hideRemoved(){
   clearTimeout(removedTimer);
   $('removedNotice').hidden=true;
@@ -1906,17 +1906,24 @@ function showRemoved(removals, groups=0){
   const undo=button(t('undo'),async()=>{
     undo.disabled=true;
     try{
-      // What was put back leaves the list, so pressing Undo again after an error continues with the rest.
-      while(removals.length){
-        await undoRemoval(removals[0]);
-        removals.shift();
+      // What was put back leaves the list; a group that fails, such as a deleted one, does not hold up the others.
+      let failure;
+      for(const removal of [...removals]){
+        try{
+          const group=await undoRemoval(removal);
+          removals.splice(removals.indexOf(removal),1);
+          await scheduleReminders(group);
+        }catch(error){failure??=error;}
       }
-      hideRemoved();
+      if(failure)throw failure;
+      // Another removal meanwhile has its own notice.
+      if(removedUndo===undo)hideRemoved();
     }finally{
       undo.disabled=false;
       await refresh();
     }
   });
+  removedUndo=undo;
   notice.replaceChildren(text('span',t('movedToTrash',
     [groups?tp('nGroups',groups):'',tabs?tp('nTabs',tabs):''].filter(Boolean).join(', '))),
     undo,iconButton('✕',t('close'),hideRemoved));

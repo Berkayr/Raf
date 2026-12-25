@@ -116,6 +116,17 @@ try {
   await notice.getByRole('button', {name: 'Undo'}).click();
   await notice.waitFor({state: 'hidden'});
   assert.deepEqual(await until(saved => saved.News), before);
+  // Another window trashes one of the groups before Undo; the other group still gets its tab back.
+  await box('soup').click();
+  await box('one').click();
+  await page.locator('#bulkTrash').click();
+  await notice.getByText('Moved to Trash: 2 tabs').waitFor();
+  const first = (await native('list')).groups.find(group => group.name === 'Recipes');
+  await native('move_to_trash', {id: first.id});
+  await notice.getByRole('button', {name: 'Undo'}).click();
+  assert.deepEqual(await until(saved => saved.News?.length === before.News.length), {News: before.News});
+  await page.locator('#alert', {hasText: /\S/}).waitFor();
+  assert.equal(await notice.isVisible(), true);
   console.log('Selected saved tabs move to the trash together and come back with Undo');
 } finally {
   try { await context?.close(); }

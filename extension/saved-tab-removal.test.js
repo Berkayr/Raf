@@ -6,7 +6,7 @@ const source = readFileSync(new URL('./library.js', import.meta.url), 'utf8');
 const readSource = source.slice(source.indexOf('async function readSavedGroup('), source.indexOf('async function editSavedFields('));
 const timeRowSource = source.slice(source.indexOf('async function removeSavedTab('), source.indexOf('async function renderTime('));
 
-function removalFromTimeRow(tabs, fields = {}) {
+function removalFromTimeRow(tabs, fields = {}, refreshError) {
   const group = {id: 'group', name: 'Examples'};
   const current = {tabs, summary: 'current-summary', fields};
   const calls = [];
@@ -23,7 +23,7 @@ function removalFromTimeRow(tabs, fields = {}) {
       if (request.op === 'read_many') return {documents: {[group.id]: current}};
       if (request.op === 'move_to_trash') return {file: 'trash/group.md'};
     },
-    refresh: async () => {calls.push('refresh');},
+    refresh: async () => {calls.push('refresh'); if (refreshError) throw refreshError;}, report() {},
     writeGroup: async (target, fields, remaining, allowedRemoval, snapshot) => {
       calls.push({target, fields, remaining, allowedRemoval, snapshot});
     }
@@ -64,4 +64,10 @@ test('removing a time row respects a group locked after the row was drawn', asyn
   const {remove, calls, read} = removalFromTimeRow([{id: 'selected'}], {locked: true});
   await assert.rejects(remove(), /errLockedDelete/);
   assert.deepEqual(calls, [read]);
+});
+
+test('a removed tab can be put back even when the list cannot refresh', async () => {
+  const {remove, calls} = removalFromTimeRow([{id: 'selected'}, {id: 'other'}], {}, Error('offline'));
+  await remove().catch(() => {});
+  assert.equal(calls.at(-1).undo?.[0].removed.length, 1);
 });

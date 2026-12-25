@@ -65,7 +65,7 @@ function savedEditor(run, group) {
     setFavicon() {}, savedLink: node, handleSavedLink() {}, fullDate() {}, button: node, folderName() {}, tabSelector() {},
     supports: {notifications: true}, t: key => key, statusOptions: [['', 'None'], ['to_read', 'To read'], ['in_progress', 'In progress']],
     iconButton: (icon, label, action) => buttons.set(label, action),
-    ask: ({op, ...fields}) => run(op, fields), async refresh() {},
+    ask: ({op, ...fields}) => run(op, fields), async refresh() {}, report() {},
     clearDialogError() { error.textContent = ''; },
     showDialog() { dialog.open = true; showed(); }
   };
