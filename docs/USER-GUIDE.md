@@ -105,7 +105,9 @@ Raf shows one note per exact page address, including when you reopen the page af
 
 Folders appear in the sidebar. Use **New folder** to create one; folders can be nested, reordered, collapsed, renamed, deleted, and searched with **Search folders**. Move a group with **Move to folder**, or drag its title to a folder or **All** to move it to the folder or remove its folder assignment. Tags can be added to groups or tabs; choose a tag or use **Search tags** to filter.
 
-In **All → By folder**, drag a saved tab onto another group's header or any of its visible tab rows to move it to the end of that group. Hold **Ctrl** while dropping to copy it, including its note. You can edit each new copy's title and note independently. Drop on a tab in the same group to reorder it.
+In **All → By folder**, drag a saved tab onto another group's header or any of its visible tab rows to move it to the end of that group. Hold **Ctrl** while dropping to copy it, including its note. You can edit each new copy's title and note independently. Drop on a tab in the same group to reorder it. While you drag, a frame marks the group that will take the tab, and a line marks its new place in the same group.
+
+Drag a link from a web page onto a group to add it to the end of that group. This is easiest with Raf open in the side panel. Groups linked live to a window do not take links.
 
 ### Search and filters
 

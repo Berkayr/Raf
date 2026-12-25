@@ -1,4 +1,5 @@
 import {t} from './i18n.js';
+import {typedUrl} from './saved-url.js';
 
 // Moves whose target may already hold the tab while the source still has it: the moved tab and the target rows that
 // were there before. shortcut: kept for this page only, so a move repeated after reloading Raf still adds a second
@@ -68,4 +69,48 @@ export async function savedTabDrop(event, groupId, tabId, apply) {
   if (onRow) event.stopPropagation();
   if (moved.tab === tabId) return;
   await apply(moved, event.ctrlKey);
+}
+
+// Links dragged in from a web page or the address bar; rows and groups of Raf itself are handled above.
+export function droppedLinks(transfer, parse = html => new DOMParser().parseFromString(html, 'text/html')) {
+  if ([...transfer.types].some(type => type.startsWith('application/x-raf-'))) return [];
+  const addresses = transfer.getData('text/uri-list').split(/\r?\n/).filter(line => line && !line.startsWith('#'));
+  if (!addresses.length) return [];
+  const links = addresses.map(typedUrl).filter(Boolean);
+  if (!links.length) throw Error(t('errUnopenable', addresses[0].slice(0, 200)));
+  // Firefox sends "address newline title"; Chromium only the link's HTML.
+  const named = transfer.getData('text/x-moz-url').split('\n')[1] ||
+    parse(transfer.getData('text/html')).querySelector('a')?.textContent || '';
+  return links.map(url => ({url, title: links.length === 1 ? named.replace(/\s+/g, ' ').trim() : ''}));
+}
+
+// Shows where a drop would land: a frame around another group, a line beside a row of the same group.
+export function showDropTargets(root, accepts) {
+  let dragged = null, marked = null;
+  const mark = (element, className) => {
+    if (marked?.element === element && marked?.className === className) return;
+    marked?.element.classList.remove(marked.className);
+    marked = element ? {element, className} : null;
+    element?.classList.add(className);
+  };
+  root.addEventListener('dragstart', event => {
+    const row = event.target.closest?.('li[data-tab-id]');
+    dragged = row && {group: row.closest('.group')?.dataset.groupId, tab: row.dataset.tabId};
+  });
+  const page = root.ownerDocument;
+  page.addEventListener('dragover', event => {
+    const card = root.contains(event.target) ? event.target.closest?.('.group') : null;
+    const types = [...event.dataTransfer.types];
+    const tab = types.includes('application/x-raf-tab');
+    if (!card || !tab && (!types.includes('text/uri-list') || types.includes('application/x-raf-group'))) return mark(null);
+    if (!tab || dragged?.group !== card.dataset.groupId)
+      return mark(accepts(card.dataset.groupId, !tab) ? card : null, 'drop-target');
+    const rows = [...card.querySelectorAll('li[data-tab-id]')];
+    const to = rows.indexOf(event.target.closest('li[data-tab-id]'));
+    const from = rows.findIndex(row => row.dataset.tabId === dragged.tab);
+    mark(to < 0 || from < 0 || to === from ? null : rows[to], from < to ? 'drop-after' : 'drop-before');
+  });
+  page.addEventListener('dragleave', event => { if (!event.relatedTarget) mark(null); });
+  // The dragged row can be redrawn meanwhile and then sends no dragend, so a drop clears the mark too.
+  for (const type of ['drop', 'dragend']) page.addEventListener(type, () => { mark(null); dragged = null; }, true);
 }

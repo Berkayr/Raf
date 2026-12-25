@@ -22,7 +22,7 @@ import {withoutBookmarkIcons} from './link-files.js';
 import {appendTabs} from './add-to-group.js';
 import {libraryShortcut} from './library-shortcuts.js';
 import {commandPalette} from './command-palette.js';
-import {savedTabDrop, transferSavedTab} from './saved-tab-drop.js';
+import {droppedLinks, savedTabDrop, showDropTargets, transferSavedTab} from './saved-tab-drop.js';
 import {filterOpenTabs,agentTabs,updateOpenTabCount,DEFAULT_OPEN_TABS_WARNING_THRESHOLD} from './open-tabs.js';
 import {readBrowserImport,withBrowserImport} from './browser-import.js';
 import {openTabsReview} from './open-tabs-review.js';
@@ -945,10 +945,17 @@ function addLink(group){
   return editFields(t('addLink'),[{label:t('address')},{label:t('title')}],t('addLink'),async([address,title])=>{
     const url=typedUrl(address);
     if(!url)throw Error(t('errUnopenable',address.slice(0,200)));
-    const tab=cleanUrl(url,state.settings.clean_tracking);
-    await appendTabs(await readSavedGroup(group),[{title:title.trim()||tab.url,...tab}],ask);
-    await refresh();
+    await addLinks(group,[{url,title:title.trim()}]);
   });
+}
+const takesLinks=group=>!!group&&!isLive(group)&&group.special!=='cleanup';
+async function addLinks(group, links){
+  const tabs=links.map(({url,title})=>{
+    const tab=cleanUrl(url,state.settings.clean_tracking);
+    return {title:title||tab.url,...tab};
+  });
+  await appendTabs(await readSavedGroup(group),tabs,ask);
+  await refresh();
 }
 
 async function moveSelectedTabs(){
@@ -1543,6 +1550,13 @@ function render(incremental = false, changed = new Set(), revealGroupId = null) 
     selector.addEventListener('change',()=>{if(selector.checked)state.selected.add(group.id);else state.selected.delete(group.id);updateSelectionBar();});
     card.append(selector);
     card.addEventListener('dragover',e=>e.preventDefault());
+    card.addEventListener('drop',guarded(async e=>{
+      e.preventDefault();
+      const links=droppedLinks(e.dataTransfer);
+      if(!links.length)return;
+      if(isLive(group))throw Error(t('errAddToLive'));
+      if(takesLinks(group))await addLinks(group,links);
+    }));
     card.addEventListener('drop',guarded(e=>savedTabDrop(e,group.id,null,async (moved,copy)=>{
       const source=state.groups.find(g=>g.id===moved.group);
       if(!source || source.locked)throw Error(t('errLockedMove'));
@@ -1612,7 +1626,7 @@ function render(incremental = false, changed = new Set(), revealGroupId = null) 
         [t('openInNewWindow'),()=>open(group,null,{shiftKey:true})],
         [t('rename'),async()=>{const result=await editFields(t('groupName'),[{label:t('name'),value:group.name}]);
           if(result?.[0]?.trim())return change(group,{name:result[0].trim()});}],
-        [t('addLink')+'…',()=>addLink(group),{disabled:isLive(group)||group.special==='cleanup'}],
+        [t('addLink')+'…',()=>addLink(group),{disabled:!takesLinks(group)}],
         [t('editNote'),()=>editSavedFields(group,t('groupNote'),[
           {key:'note',label:t('note'),multiline:true}])],
         [t('color')+'…',()=>editColor([group])],
@@ -3190,6 +3204,10 @@ $('merge').addEventListener('click',guarded(async()=>{
   await scheduleReminders(await ask({op:'merge',ids:[...state.selected],name:result[0].trim()}));state.selected.clear();await refresh();
 }));
 $('clearSelection').addEventListener('click',()=>{state.selected.clear();state.selectedTabs.clear();render();});
+showDropTargets($('groups'),(id,link)=>{
+  const group=state.groups.find(item=>item.id===id);
+  return link?takesLinks(group):!!group&&!isLive(group);
+});
 rangeSelect($('groups'),'.tabselect');
 rangeSelect($('groups'),'.group > input[type="checkbox"]');
 $('openSelected').addEventListener('click',guarded(openSelected));

@@ -87,6 +87,7 @@ How to use every feature: **[docs/USER-GUIDE.md](docs/USER-GUIDE.md)**.
   In **All → By time → Search filters**, choose **Duplicate addresses** to find saved copies of the same address.
   Choose **More → Commands** to jump to a saved group by name or folder.
   Drag a saved tab onto another group to move it, or hold Ctrl while dropping to make an independently editable copy.
+  Drag a link from a web page onto a group to add it.
   Select many tabs with Shift+click to open, move or trash them together. **Undo** puts removed tabs back in their places.
   **Merge** keeps each saved copy independently editable, even when a source group was restored from **Trash**.
   When a group changes during an edit, Raf saves your changes alongside updates to other fields. If someone changed the field you edited, Raf keeps your draft in the editor and shows a conflict message.

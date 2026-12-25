@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {savedTabDrop} from './saved-tab-drop.js';
+import {droppedLinks, savedTabDrop} from './saved-tab-drop.js';
 
 async function dropOnTab(moved, ctrlKey = false, targetId = 'target-tab') {
   const actions = [];
@@ -41,4 +41,19 @@ test('dropping on a tab in the same group only reorders it', async () => {
   assert.deepEqual(await dropOnTab({group: 'destination', tab: 'target-tab'}), []);
   assert.deepEqual(await dropOnTab(null), []);
   assert.deepEqual(await dropOnTab({group: 'source'}), []);
+});
+
+test('a link dropped from a page keeps its address and title', () => {
+  const links = data => droppedLinks({types: Object.keys(data), getData: type => data[type] ?? ''},
+    html => ({querySelector: () => html ? {textContent: html} : null}));
+  assert.deepEqual(links({'text/uri-list': 'https://a.example/x', 'text/html': ' Good \n bread '}),
+    [{url: 'https://a.example/x', title: 'Good bread'}]);
+  assert.deepEqual(links({'text/uri-list': 'https://a.example/', 'text/x-moz-url': 'https://a.example/\nBread'}),
+    [{url: 'https://a.example/', title: 'Bread'}]);
+  assert.deepEqual(links({'text/uri-list': '# two\r\nhttps://a.example/\r\njavascript:alert(1)\r\nhttps://b.example/'}),
+    [{url: 'https://a.example/', title: ''}, {url: 'https://b.example/', title: ''}]);
+  assert.throws(() => links({'text/uri-list': 'javascript:alert(1)'}), /open this address/);
+  assert.deepEqual(links({'text/plain': 'https://a.example/'}), []);
+  // A saved row is dragged by its link, so the browser adds the address to it.
+  assert.deepEqual(links({'text/uri-list': 'https://a.example/', 'application/x-raf-tab': '{}'}), []);
 });
