@@ -90,7 +90,19 @@ try {
     await row.hover();
     await row.getByRole('button', {name: 'Remove from list'}).click();
   };
+  // In the side panel the row tools take no line of their own and leave the title free.
+  await page.setViewportSize({width: 380, height: 800});
+  const cake = page.locator('#groups .tabs li', {hasText: 'cake'});
+  await cake.hover();
+  assert.ok((await cake.boundingBox()).height < 60, 'one title and one address line');
+  assert.equal(await cake.locator('a').evaluate(link => {
+    const {right, top, height} = link.getBoundingClientRect();
+    return document.elementFromPoint(right - 4, top + height / 2) === link;
+  }), true);
+  if (process.env.RAF_SCREENSHOTS)
+    await page.screenshot({path: join(resolve(process.env.RAF_SCREENSHOTS), 'side-panel-row-hover.png')});
   await remove('cake');
+  await page.setViewportSize({width: 1280, height: 800});
   await notice.getByText('Moved to Trash: 1 tab').waitFor();
   await notice.getByRole('button', {name: 'Undo'}).click();
   await notice.waitFor({state: 'hidden'});

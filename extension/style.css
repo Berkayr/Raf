@@ -534,6 +534,14 @@ dialog label select { margin-inline-start: 6px; }
   .compare { grid-template-columns: 1fr; }
 }
 
+/* With a mouse the row tools stay hidden until hover, so they lie over the address line instead of taking a line of their own. */
+@media (max-width: 760px) and (hover: hover) {
+  .tabs li, .time-row { flex-wrap: nowrap; position: relative; }
+  .tabs li > .tabtools, .time-row > .tabtools {
+    position: absolute; inset-inline-end: 4px; bottom: 2px; background: var(--surface-2); border-radius: var(--radius-s);
+  }
+}
+
 /* ---------- Right-to-left scripts ---------- */
 [dir="rtl"] .address, [dir="rtl"] .tabsub .address { direction: ltr; unicode-bidi: plaintext; }
 [dir="rtl"] .group h2, [dir="rtl"] .tabinfo a { unicode-bidi: plaintext; }
