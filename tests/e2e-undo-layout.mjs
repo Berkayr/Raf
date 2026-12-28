@@ -89,6 +89,22 @@ try {
   assert.equal((await layout()).flat().length, 6);
   await send('undo-save');
   assert.deepEqual(await layout(), before, 'the tab returns to its place');
+
+  // Two highlighted tabs added to a saved group: Undo takes back only their rows and puts both between their neighbours.
+  const native = (op, fields) => send('native', {payload: {op, _locale: 'en', ...fields}});
+  const {id} = await native('create', {name: 'Kept', tabs: [{url: base + 'kept', title: 'Kept'}]});
+  const saved = async () => (await native('read', {id})).tabs.map(tab => tab.url.slice(base.length));
+  await worker.evaluate(async ([base, id]) => {
+    const picked = (await chrome.tabs.query({})).filter(tab => [base + 'a2', base + 'a4'].includes(tab.pendingUrl || tab.url));
+    await chrome.tabs.highlight({windowId: picked[0].windowId, tabs: picked.map(tab => tab.index)});
+    chrome.contextMenus.onClicked.dispatch({menuItemId: 'add-to:' + id, pageUrl: base + 'a2'}, await chrome.tabs.get(picked[0].id));
+  }, [base, id]);
+  for (const end = Date.now() + 10_000; Date.now() < end && (await layout()).flat().length > 5;) await new Promise(ok => setTimeout(ok, 100));
+  assert.deepEqual((await layout())[0], ['a1', 'a3 [Work blue]']);
+  assert.deepEqual(await saved(), ['kept', 'a2', 'a4']);
+  await send('undo-save');
+  assert.deepEqual(await layout(), before, 'highlighted tabs return to their places');
+  assert.deepEqual(await saved(), ['kept']);
   console.log('Undo returns tabs to their windows, positions and tab groups');
 } finally {
   await context?.close();
