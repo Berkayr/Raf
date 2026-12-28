@@ -2856,5 +2856,16 @@
     "content": "$1"
    }
   }
+ },
+ "duplicateSkip": {
+  "message": "Overslaan (sluiten zonder tweede kopie)"
+ },
+ "savedAlready": {
+  "message": "Al in de bibliotheek: $P1$.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

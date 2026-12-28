@@ -2856,5 +2856,16 @@
     "content": "$1"
    }
   }
+ },
+ "duplicateSkip": {
+  "message": "スキップ (2 つ目を保存せずに閉じる)"
+ },
+ "savedAlready": {
+  "message": "ライブラリに保存済み: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

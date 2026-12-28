@@ -2856,5 +2856,16 @@
     "content": "$1"
    }
   }
+ },
+ "duplicateSkip": {
+  "message": "Atla (ikinci kopya kaydetmeden kapat)"
+ },
+ "savedAlready": {
+  "message": "Kütüphanede zaten var: $P1$.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

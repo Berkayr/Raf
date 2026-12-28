@@ -13,7 +13,7 @@ import {aiModeChange,parseSiteList,appendDonation,settingsTabs,showDialog,saveAu
 import {autoCloseSetting} from './auto-close-journal.js';
 import {idleSleepSetting,IDLE_SLEEP_HOURS} from './idle-sleep.js';
 import {agentBridgeSetting} from './agent-bridge.js';
-import {createSavedAddresses} from './saved-addresses.js';
+import {createSavedAddresses,skipSavedSetting} from './saved-addresses.js';
 import {findSavedTabs,helperTimeMatches,searchedTabs,searchHelperFolders,hasOperators,nameMatcher,splitSiteTerm,tabMatcher} from './search-matching.js';
 import {syncMirror,mirrorHandle,backupHandle} from './folder-mirror.js';
 import {runFolderBackup,configureFolderBackup,disableFolderBackup,backupStale,exportDocument,STATE_KEY as BACKUP_KEY} from './folder-backup.js';
@@ -3276,10 +3276,11 @@ function openSettings(category){
   const s=state.settings;
   const autoClose=$('settingAutoCloseJunk');
   autoClose.disabled=true;
-  chrome.storage.local.get([autoCloseSetting,agentBridgeSetting,idleSleepSetting]).then(data=>{
+  chrome.storage.local.get([autoCloseSetting,agentBridgeSetting,idleSleepSetting,skipSavedSetting]).then(data=>{
     autoClose.checked=data[autoCloseSetting]===true;
     $('settingAgentBridge').checked=data[agentBridgeSetting]===true;
     if(supports.tabDiscard)$('settingIdleSleep').value=String(data[idleSleepSetting]||0);
+    if(data[skipSavedSetting]===true)$('settingDuplicate').value='skip';
   }).catch(report).finally(()=>{autoClose.disabled=false;});
   $('settingTracking').checked=!!s.clean_tracking;
   $('settingIncludePinned').checked=s.include_pinned===true;
@@ -3344,6 +3345,7 @@ async function saveSettings(){
     const [domain,folder]=line.split(' | ');if(!domain?.trim()||!folder?.trim())throw Error(t('errRuleFormat'));
     return {domain:domain.trim(),folder:folder.trim()};
   });
+  const skipSaved=$('settingDuplicate').value==='skip';
   const numeric=normalizeNumericSettings({
     open_confirmation_threshold:$('settingOpenThreshold').value,
     open_batch_size:$('settingBatch').value,
@@ -3370,7 +3372,7 @@ async function saveSettings(){
     open_in_background:$('settingBackground').checked,
     open_batch_size:numeric.open_batch_size,
     trash_retention:$('settingTrashRetention').value,
-    duplicates:$('settingDuplicate').value,duplicate_title:$('settingTitle').value,
+    duplicates:skipSaved?'allow':$('settingDuplicate').value,duplicate_title:$('settingTitle').value,
     address_display:$('settingAddress').value,
     autosave_minutes:numeric.autosave_minutes,autosave_count:numeric.autosave_count,
     autosave_days:numeric.autosave_days,open_limit:numeric.open_limit,
@@ -3380,6 +3382,7 @@ async function saveSettings(){
     color_meanings:Object.fromEntries($('settingColorMeanings').value.split('\n').filter(Boolean)
       .map(line=>{const [color,...rest]=line.split(':');return [color.trim(),rest.join(':').trim()];}))};
   state.settings=await ask({op:'write_settings',settings, ...(modeChange.ai_mode ? {change_ai_mode:true} : {})});
+  await chrome.storage.local.set({[skipSavedSetting]:skipSaved});
   if(!settings.show_legacy_marks&&['quick','tasks'].includes(state.view))state.view='all';
   chrome.runtime.sendMessage({type:'settings-changed'}).catch(()=>{});
   if(modeChange.ai_mode==='free'&&state.settings.ai_mode==='approval')throw Error(t('errSettingsFreeBlocked'));

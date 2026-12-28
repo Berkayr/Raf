@@ -461,7 +461,7 @@ export async function saveWindows(windows, write, close, options = {}) {
   const groups = [];
   const closings = [];
   const savedTabs = [];
-  let skipped = 0;
+  let skipped = 0, known = 0;
   try {
   for (const [index, window] of windows.entries()) {
     if (window.incognito) continue;
@@ -471,9 +471,16 @@ export async function saveWindows(windows, write, close, options = {}) {
       return true;
     });
     if (!tabs.length) continue;
+    const unsaved = [];
+    for (const tab of tabs) if (!await options.isSaved?.(tab)) unsaved.push(tab);
+    known += tabs.length - unsaved.length;
+    // Pinned tabs are saved but stay open.
+    const closing = tabs.filter(tab => !tab.pinned);
+    if (closing.length || unsaved.length) closings.push(closing);
+    if (!unsaved.length) continue;
     const payload = {
-      op: 'create', name: options.name || siteName(tabs) || t('autoNameWindow',new Date().toLocaleString(bcp47())),
-      tabs: await Promise.all(tabs.map(async tab => {
+      op: 'create', name: options.name || siteName(unsaved) || t('autoNameWindow',new Date().toLocaleString(bcp47())),
+      tabs: await Promise.all(unsaved.map(async tab => {
         const address=cleanUrl(tab.url, options.cleanTracking);
         const {youtubeSeconds,...meta}=options.tabMeta ? await options.tabMeta(tab) : {};
         if(Number.isFinite(youtubeSeconds) && youtubeSeconds>0){
@@ -488,8 +495,6 @@ export async function saveWindows(windows, write, close, options = {}) {
     };
     const saved = await write(payload);
     if (!saved?.id || !saved?.summary) throw Error(t('errNotVerified'));
-    // Pinned tabs are saved but stay open.
-    closings.push(tabs.filter(tab => !tab.pinned));
     groups.push(saved);
   }
   if (closings.length && options.prepare) await options.prepare(groups);
@@ -512,7 +517,7 @@ export async function saveWindows(windows, write, close, options = {}) {
     // A crash between removal and this checkpoint can leave the latest batch unrecorded.
     await options.checkpoint?.(groups, savedTabs);
   }
-  return {groups, skipped, savedTabs};
+  return {groups, skipped, known, savedTabs};
 }
 
 export function openMode(event = {}, locked = false) {

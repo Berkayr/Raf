@@ -2856,5 +2856,16 @@
     "content": "$1"
    }
   }
+ },
+ "duplicateSkip": {
+  "message": "Salta (chiudi senza una seconda copia)"
+ },
+ "savedAlready": {
+  "message": "Già nella libreria: $P1$.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

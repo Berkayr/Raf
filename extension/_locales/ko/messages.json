@@ -2856,5 +2856,16 @@
     "content": "$1"
    }
   }
+ },
+ "duplicateSkip": {
+  "message": "건너뛰기(중복 저장 없이 닫기)"
+ },
+ "savedAlready": {
+  "message": "이미 라이브러리에 있음: $P1$.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

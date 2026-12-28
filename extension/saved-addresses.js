@@ -1,3 +1,5 @@
+import {cleanUrl} from './core.js';
+
 // Which saved group holds an address, for the Open tabs list.
 // Group summaries change with their content, so only changed groups are read again.
 export function createSavedAddresses(ask) {
@@ -31,5 +33,18 @@ export function createSavedAddresses(ask) {
     for (const {id} of groups)
       for (const address of known.get(id)?.addresses ?? []) if (!found.has(address)) found.set(address, id);
     return found;
+  };
+}
+
+export const skipSavedSetting = 'skipSavedTabs';
+
+// For one save: tells whether a tab's address is already kept, in the library or by an earlier tab of the same save.
+export function savedCheck(addresses, cleanTracking) {
+  const kept = new Set(addresses);
+  return ({url}) => {
+    const {url: address} = cleanUrl(url, cleanTracking);
+    if (kept.has(url) || kept.has(address)) return true;
+    kept.add(address);
+    return false;
   };
 }

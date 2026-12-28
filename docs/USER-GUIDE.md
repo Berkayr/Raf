@@ -41,6 +41,8 @@ Click **Save tabs to Raf** in the browser toolbar. Raf saves eligible tabs from 
 
 Tabs pinned before the save starts are skipped, unless you turn on **Settings → General → Include pinned tabs when saving**: then they are saved as pinned, stay open, and reopen pinned. A tab pinned during the save stays open, even if its address was already included in a saved group. **Undo last save** reopens only the tabs Raf closed.
 
+**Settings → General → Duplicates** decides what happens to a tab whose address is already in the library. **Allow** (the default) saves another copy, **Refuse** stops the whole save, and **Skip** closes the tab without a second copy and tells you how many were already there; **Undo last save** reopens those too. Skip also keeps only one copy of the same address within a save. It does not count copies in the trash or in a group linked live to a window. It applies to this browser only, and to saving tabs; **Add to a saved group**, **Clean up** and switching a window to a group save every tab.
+
 ### Keyboard shortcuts
 
 The default shortcuts are **Alt+Shift+J** for **Save this window** and **Alt+Shift+K** for **Open the Raf library**. Browser shortcut settings may let you change them.

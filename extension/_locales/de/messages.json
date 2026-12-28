@@ -2856,5 +2856,16 @@
     "content": "$1"
    }
   }
+ },
+ "duplicateSkip": {
+  "message": "Überspringen (ohne zweite Kopie schließen)"
+ },
+ "savedAlready": {
+  "message": "Bereits in der Bibliothek: $P1$.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

@@ -2748,5 +2748,16 @@
     "content": "$1"
    }
   }
+ },
+ "duplicateSkip": {
+  "message": "التخطي (إغلاق دون حفظ نسخة ثانية)"
+ },
+ "savedAlready": {
+  "message": "موجودة مسبقًا في المكتبة: $P1$.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

@@ -5,6 +5,7 @@ import {createLocalStore, localOperations, localWrites} from './local-store.js';
 import {idbAdapter} from './local-store-idb.js';
 import {exportHelper, importHelper, readHelperGroup, readHelperGroups, readHelperRecord} from './helper-transfer.js';
 import {listedGroups, startupWithGroups} from './group-pages.js';
+import {createSavedAddresses, savedCheck, skipSavedSetting} from './saved-addresses.js';
 import {storagePolicy, trustedSender, validLocale} from './storage-policy.js';
 import {savedUrl} from './saved-url.js';
 import {findSavedTabs, tabMatcher} from './search-matching.js';
@@ -336,14 +337,19 @@ async function tabMeta(tab) {
   return meta;
 }
 
-async function saveOptions() {
+async function saveOptions(skipSaved) {
   const settings = await call({op: 'read_settings'});
   const status = await call({op: 'status'});
-  const tabGroups = new Map();
+  const tabGroups = new Map(), isSaved = skipSaved ? await savedTabCheck(settings) : undefined;
   return {getTab: id => chrome.tabs.get(id), system: status.platform,
     cleanTracking: !!settings.clean_tracking,
     excludedDomains: settings.excluded_domains || [],
     includePinned: settings.include_pinned === true,
+    isSaved: isSaved && (async tab => {
+      if(!isSaved(tab))return false;
+      tabGroups.set(tab.id,(await tabGroupMeta(chrome,tab)).tab_group);
+      return true;
+    }),
     tabMeta: async tab => {
       const meta = await tabMeta(tab);
       tabGroups.set(tab.id, meta.tab_group);
@@ -647,10 +653,23 @@ async function notify(message, undo = false, id = STATUS_NOTIFICATION_ID) {
     ...(undo && supports.notificationButtons ? {buttons: [{title: t('undo')}]} : {})});
 }
 
+// Skip is kept per browser: the settings file is shared with helpers that may not know the choice.
+const readSavedAddresses=createSavedAddresses(call);
+async function savedTabCheck(settings) {
+  if((await chrome.storage.local.get(skipSavedSetting))[skipSavedSetting]!==true)return;
+  const session=await sessionToken(), groups=[];
+  // Closing a tab in a linked window also removes it from its group, so that group is no lasting copy.
+  for await(const group of listedGroups(call))
+    if(group.special!=='cleanup'&&(group.live_window==null||group.live_session!==session))groups.push(group);
+  return savedCheck((await readSavedAddresses(groups)).keys(),!!settings.clean_tracking);
+}
+const undoable=({groups,savedTabs})=>groups.length+savedTabs.length>0;
+const alreadySaved=({known})=>known ? t('savedAlready',tp('nTabs',known)) : '';
+
 async function saveTabWindows(windows, close, name) {
   await i18nReady;
   return saveWindows(windows, call, close,
-    {...await saveOptions(), name: name || t('autoNameTabs',new Date().toLocaleString(bcp47())), autoNamed: !name});
+    {...await saveOptions(true), name: name || t('autoNameTabs',new Date().toLocaleString(bcp47())), autoNamed: !name});
 }
 
 // A failed close may still have closed some tabs; report those so Undo can reopen them.
@@ -680,7 +699,9 @@ async function saveTabs(windows) {
   const result = await saveTabWindows(windows, closeSavedTabs(windows));
   if(result.groups.length){
     await showSaveSuccess(result.groups.reduce((n,g)=>n+g.tab_count,0));
-  }else await notify(t('noTabsSaved')).catch(()=>{});
+  }
+  if(result.known)await notify(alreadySaved(result),undoable(result)).catch(()=>{});
+  else if(!result.groups.length)await notify(t('noTabsSaved')).catch(()=>{});
   return result;
 }
 
@@ -692,10 +713,11 @@ async function saveAll(tab) {
     const win=windows.find(w=>w.tabs?.some(t=>ids.includes(t.id)));
     if(win && (await normalTabs(win.id))?.length===ids.length)closingForSave.add(win.id);
     return removeTabs(ids);
-  }, await saveOptions());
+  }, await saveOptions(true));
   const count = result.groups.reduce((n, g) => n + g.tab_count, 0);
   if(count)await showSaveSuccess(count);
-  await notify(count?t('savedSummary',tp('nTabs',count),tp('nTabs',result.skipped)):t('noTabsSaved'),!!count)
+  await notify([count&&t('savedSummary',tp('nTabs',count),tp('nTabs',result.skipped)),alreadySaved(result)]
+    .filter(Boolean).join(' ')||t('noTabsSaved'),undoable(result))
     .catch(()=>{});
   return result;
 }

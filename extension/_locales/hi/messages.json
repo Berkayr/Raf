@@ -2856,5 +2856,16 @@
     "content": "$1"
    }
   }
+ },
+ "duplicateSkip": {
+  "message": "छोड़ें (दूसरी प्रति सहेजे बिना बंद करें)"
+ },
+ "savedAlready": {
+  "message": "लाइब्रेरी में पहले से मौजूद: $P1$।",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

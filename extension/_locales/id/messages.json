@@ -2856,5 +2856,16 @@
     "content": "$1"
    }
   }
+ },
+ "duplicateSkip": {
+  "message": "Lewati (tutup tanpa salinan kedua)"
+ },
+ "savedAlready": {
+  "message": "Sudah ada di pustaka: $P1$.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

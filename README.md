@@ -73,6 +73,7 @@ How to use every feature: **[docs/USER-GUIDE.md](docs/USER-GUIDE.md)**.
 - **Fewer open tabs.** One click saves the tabs of every window and closes them. Bring back one
   tab, a whole group or a selection later, as sleeping tabs that load only when you click them.
   Tabs pinned before the save are skipped, and tabs pinned while it is running stay open. Turn on **Settings → General → Include pinned tabs when saving** to save them too (they are remembered as pinned and stay open).
+  Set **Settings → General → Duplicates** to **Skip** to close tabs that are already in the library without a second copy.
   **Open tabs** shows the total across normal browser windows and warns above 30 tabs by default.
   Change the threshold or disable the warning in **Settings → General → Open tab warning threshold (0 = off)**. Library exports include this setting.
   The close button checks the displayed page address before closing an open tab.

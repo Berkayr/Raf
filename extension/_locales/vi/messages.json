@@ -2856,5 +2856,16 @@
     "content": "$1"
    }
   }
+ },
+ "duplicateSkip": {
+  "message": "Bỏ qua (đóng mà không lưu bản thứ hai)"
+ },
+ "savedAlready": {
+  "message": "Đã có trong thư viện: $P1$.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

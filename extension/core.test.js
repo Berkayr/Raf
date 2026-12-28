@@ -55,6 +55,21 @@ test('refreshing identical data preserves card DOM nodes',()=>{
   assert.notStrictEqual(root.children[1],first[1]);
 });
 
+test('tabs whose address is already saved close without another copy',async()=>{
+  const written=[],closed=[],checkpoints=[];
+  const tabs=[{id:1,url:'https://old.test/'},{id:2,url:'https://new.test/'},{id:3,url:'https://old.test/',pinned:true}];
+  const run=windows=>saveWindows(windows,async payload=>{written.push(payload.tabs.map(tab=>tab.url));return{id:'g',summary:'s'};},
+    async ids=>{closed.push(ids);},{includePinned:true,isSaved:tab=>tab.url==='https://old.test/',
+      checkpoint:(groups,saved)=>checkpoints.push([groups.length,saved.map(tab=>tab.id)])});
+  let result=await run([{tabs}]);
+  assert.deepEqual([written,closed,result.known],[[['https://new.test/']],[[1,2]],2]);
+  // Undo needs the closed tabs even when no group was created.
+  result=await run([{tabs:[tabs[0]]}]);
+  assert.deepEqual([result.groups.length,result.known,written.length,checkpoints.at(-1)],[0,1,1,[0,[1]]]);
+  result=await run([{tabs:[tabs[2]]}]);
+  assert.deepEqual([result.savedTabs,closed.length,checkpoints.length],[[],2,2]);
+});
+
 test('write failure leaves every window open', async()=>{
   const closed=[]; let count=0;
   const windows=[{tabs:[{id:1,url:'https://a.test'}]},{tabs:[{id:2,url:'https://b.test'}]}];
