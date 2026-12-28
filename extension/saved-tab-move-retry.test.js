@@ -5,6 +5,7 @@ import {createLocalStore} from './local-store.js';
 import {transferSavedTab} from './saved-tab-drop.js';
 
 const url = 'https://move.test/';
+let reloads = 0;
 
 async function library({twin = false} = {}) {
   let records = {};
@@ -32,9 +33,16 @@ async function library({twin = false} = {}) {
     if (fault.lostReply && group === target) throw Error('reply lost');
     return result;
   };
-  const move = (copy = false) => transferSavedTab(source, target, tab.id, copy, {read, write});
+  let kept = {}, transfer = transferSavedTab;
+  const session = {
+    get: async key => structuredClone(key === null ? kept : {[key]: kept[key]}),
+    set: async values => { kept = {...kept, ...JSON.parse(JSON.stringify(values))}; },
+    remove: async key => { delete kept[key]; }
+  };
+  const move = (copy = false) => transfer(source, target, tab.id, copy, {read, write, session});
+  const reload = async () => { ({transferSavedTab: transfer} = await import(`./saved-tab-drop.js?reload=${++reloads}`)); };
   const count = async group => (await read(group)).tabs.filter(item => item.url === url).length;
-  return {move, count, fault, read, save, source, target, tab};
+  return {move, reload, count, fault, read, save, source, target, tab};
 }
 
 test('dragging again after the source refused the move does not add a second row', async () => {
@@ -91,6 +99,18 @@ test('a source tab edited after the failed move is moved with its edit', async (
   await s.move();
   assert.equal(await s.count(s.source), 0);
   assert.deepEqual((await s.read(s.target)).tabs.filter(tab => tab.url === url).map(tab => tab.note), ['New note']);
+});
+
+test('a move repeated after the page was reloaded does not add a second row', async () => {
+  for (const [fault, twin, rows] of [['source', false, 1], ['lostReply', true, 2]]) {
+    const s = await library({twin});
+    s.fault[fault] = true;
+    await assert.rejects(s.move());
+    s.fault[fault] = false;
+    await s.reload();
+    await s.move();
+    assert.deepEqual([await s.count(s.source), await s.count(s.target)], [0, rows], fault);
+  }
 });
 
 test('two separate drags of the same tab address stay two rows after a clean move', async () => {

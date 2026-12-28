@@ -1,42 +1,44 @@
 import {t} from './i18n.js';
 import {typedUrl} from './saved-url.js';
 
-// Moves whose target may already hold the tab while the source still has it: the moved tab and the target rows that
-// were there before. shortcut: kept for this page only, so a move repeated after reloading Raf still adds a second
-// row; store it with the group write if that is ever reported.
-const unfinished = new Map();
+// Moves whose target may already hold the tab while the source still has it: the moved content and the target rows
+// that were there before. Session storage keeps them when the page is reloaded after the error.
+const UNFINISHED = 'rafUnfinishedMove:';
 // The raw Markdown line repeats the id.
 const content = ({id, raw, ...fields}) => JSON.stringify(Object.entries(fields).sort(([a], [b]) => a < b ? -1 : 1));
 
-export async function transferSavedTab(source, target, tabId, copy, {read, write}) {
+export async function transferSavedTab(source, target, tabId, copy, {read, write, session}) {
   const from = await read(source);
   const to = await read(target);
   const matches = from.tabs.filter(item => item.id === tabId);
   if (matches.length !== 1) throw Error(t('errTabNotFound'));
   const [tab] = matches;
-  const key = JSON.stringify([source.id, target.id, tabId]);
-  const earlier = copy ? undefined : unfinished.get(key);
+  const key = UNFINISHED + JSON.stringify([source.id, target.id, tabId]);
+  const earlier = copy ? undefined : (await session.get(key))[key];
   // An address or id alone could be the user's own copy; only a row that appeared with the unfinished move counts.
-  const landed = earlier && to.tabs.find(item => !earlier.before.has(item.id) && content(item) === content(earlier.tab));
+  const landed = earlier && to.tabs.find(item => !earlier.before.includes(item.id) && content(item) === earlier.content);
   if (landed) {
     if (content(landed) !== content(tab)) {
       await write(target, {}, to.tabs.map(item => item === landed ? {...tab, id: landed.id} : item), 0, to);
-      earlier.tab = tab;
+      await session.set({[key]: {...earlier, content: content(tab)}});
     }
   } else {
     const appended = copy || to.tabs.some(item => item.id === tabId) ? {...tab, id: null} : tab;
-    if (!copy) unfinished.set(key, {target: target.id, tab, before: new Set(to.tabs.map(item => item.id))});
+    if (!copy) await session.set({[key]: {target: target.id, content: content(tab), before: to.tabs.map(item => item.id)}});
     await write(target, {}, [...to.tabs, appended], 0, to);
   }
   if (copy) {
-    const waiting = [...unfinished.values()].filter(move => move.target === target.id);
+    const waiting = Object.entries(await session.get(null))
+      .filter(([name, move]) => name.startsWith(UNFINISHED) && move.target === target.id);
     if (!waiting.length) return;
     const known = new Set(to.tabs.map(item => item.id));
-    for (const {id} of (await read(target)).tabs) if (!known.has(id)) for (const move of waiting) move.before.add(id);
+    const added = (await read(target)).tabs.map(({id}) => id).filter(id => !known.has(id));
+    await session.set(Object.fromEntries(waiting.map(([name, move]) =>
+      [name, {...move, before: [...move.before, ...added]}])));
     return;
   }
   await removeFromSource(source, from, tab, {read, write});
-  unfinished.delete(key);
+  await session.remove(key);
 }
 
 async function removeFromSource(source, from, tab, {read, write}) {

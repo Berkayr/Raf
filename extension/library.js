@@ -977,7 +977,7 @@ async function moveSelectedTabs(){
     for(const source of sources){
       const ids=state.selectedTabs.get(source.id);
       for(const id of [...ids||[]]){
-        if(source.id!==target.id)await transferSavedTab(source,target,id,false,{read:readSavedGroup,write:writeGroup});
+        if(source.id!==target.id)await transferSavedTab(source,target,id,false,{read:readSavedGroup,write:writeGroup,session:chrome.storage.session});
         ids.delete(id);
       }
       state.selectedTabs.delete(source.id);
@@ -1567,7 +1567,7 @@ function render(incremental = false, changed = new Set(), revealGroupId = null) 
       if(!source || source.locked)throw Error(t('errLockedMove'));
       if(isLive(group)||(!copy&&isLive(source)))throw Error(t('errAddToLive'));
       try{
-        await transferSavedTab(source,group,moved.tab,copy,{read:readSavedGroup,write:writeGroup});
+        await transferSavedTab(source,group,moved.tab,copy,{read:readSavedGroup,write:writeGroup,session:chrome.storage.session});
         await scheduleReminders(group);
       }finally{
         await refresh().catch(report);
