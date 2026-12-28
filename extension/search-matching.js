@@ -1,7 +1,16 @@
 import {savedUrl} from './saved-url.js';
 
-export const casefold = value => String(value ?? '').replace(/[^ı]+/gu,
-  part => part.toUpperCase().toLowerCase().replaceAll('ς', 'σ').replaceAll('ß', 'ss'));
+// Letters that Unicode does not split into a base letter and an accent.
+const PLAIN_LETTERS = {ł: 'l', ø: 'o', đ: 'd'};
+
+// Text as searches compare it: "Ayakkabı" and "ayakkabi" are equal. host/search_query.py has the same rules.
+export function casefold(value) {
+  const text = String(value ?? '');
+  if (/^[\x00-\x7f]*$/.test(text)) return text.toLowerCase();
+  // Only the accents of European letters are dropped; other scripts use combining marks as letters.
+  return text.toUpperCase().toLowerCase().replaceAll('ς', 'σ').replaceAll('ß', 'ss').normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '').normalize('NFC').replace(/[łøđ]/g, letter => PLAIN_LETTERS[letter]);
+}
 
 export function searchMatcher(query, options) {
   const transform = options.case_sensitive ? value => String(value ?? '') : casefold;
@@ -12,15 +21,24 @@ export function searchMatcher(query, options) {
   return values => values.some(value => word ? word.test(transform(value)) : transform(value).includes(needle));
 }
 
+// Tests a name (command, folder, tag) for every word of the query.
+export function nameMatcher(query) {
+  const words = casefold(query).split(/\s+/).filter(Boolean);
+  return name => words.every(word => casefold(name).includes(word));
+}
+
 const tabAddress = tab => tab.blocked_url ?? tab.url;
 export const tabSearchValues = tab => [tab.title, tabAddress(tab), tab.note];
 
 const TOKEN = /(?<!\S)(-(?!-))?(?:(title|url|site|note|group):)?(?:"([^"]+)"|(\S+))(?!\S)/gi;
 
-// The query's terms, or null when it is one plain phrase. host/search_query.py implements the same rules.
+const queryTokens = query => [...String(query ?? '').matchAll(TOKEN)];
+export const hasOperators = query => queryTokens(query).some(([, minus, field, phrase]) => minus || field || phrase);
+
+// The query's terms, or null when it is one plain word. host/search_query.py implements the same rules.
 export function searchTerms(query) {
-  const found = [...String(query ?? '').matchAll(TOKEN)];
-  if (!found.some(([, minus, field, phrase]) => minus || field || phrase)) return null;
+  const found = queryTokens(query);
+  if (found.length < 2 && !hasOperators(query)) return null;
   return found.map(([, minus, field = '', phrase, word]) =>
     ({exclude: !!minus, field: field.toLowerCase(), text: phrase || word}));
 }
@@ -61,15 +79,16 @@ const TERM_VALUES = {
 
 // Tests one tab ({} for an empty group) together with its group's name, note, folder and folderName.
 export function tabMatcher(query, options) {
-  const checks = (searchTerms(query) ?? [{field: '', text: query}]).map(({exclude = false, field, text}) =>
+  const checks = (searchTerms(query) ?? [{field: '', text: String(query ?? '').trim()}]).map(({exclude = false, field, text}) =>
     ({exclude, values: TERM_VALUES[field], test: field === 'site' ? siteMatcher(text) : searchMatcher(text, options)}));
   return (tab, group = {}) => checks.every(({exclude, values, test}) => test(values(tab, group)) !== exclude);
 }
 
-// The newest saved tabs whose own title, address or note matches, one per address.
-// The store has already checked a query with operators, which may name the group.
+// The newest saved tabs, one per address. The store has already checked the query, which may name the group;
+// without operators at least one word must also be in the tab's own title, address or note.
 export async function findSavedTabs(ask, query, limit) {
-  const matches = searchTerms(query) ? () => true : tabMatcher(query, {});
+  const words = hasOperators(query) ? [] : (searchTerms(query) ?? [{text: query}]).map(({text}) => searchMatcher(text, {}));
+  const matches = tab => !words.length || words.some(word => word(tabSearchValues(tab)));
   const found = new Map();
   // A matching group name returns every tab of the group, so a few pages may hold no match.
   for (let page = 0; page != null && page < 3 && found.size < limit;) {
@@ -94,7 +113,8 @@ export function searchedTabs(tabs, matches, group = {}) {
 
 export async function searchHelperFolders(ask, payload, folders) {
   const result = await ask(payload);
-  if (!payload.query || result.limited || searchTerms(payload.query)) return result;
+  // A helper that splits the query into terms also looks at folder names.
+  if (!payload.query || result.limited || result.operators) return result;
   const matches = searchMatcher(payload.query, payload);
   const ids = new Set(result.ids);
   for (const folder of folders) {

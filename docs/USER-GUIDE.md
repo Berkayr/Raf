@@ -113,7 +113,7 @@ Drag a link from a web page onto a group to add it to the end of that group. Thi
 
 Search the library with **Search titles, addresses, notes or folders…**. Sort by **Newest**, **Oldest**, **A–Z**, or **Recently changed**. Switch layout between **By folder** and **By time**. The fold control uses **Collapse all** and **Expand all**. Expand **Search filters** to filter **Starred**, **With notes**, **Task**, **Archive**, or **Named only**, and to enable **Match case**, **Whole word**, or a **From** / **To** date range.
 
-Words are searched as one phrase, so `soup recipe` finds that exact text. Operators narrow a search and can be combined; every part must match:
+Words can be in any order: `recipe soup` finds a tab called *Soup recipe*, and a word may be in the title, address, note, group or folder. Accents do not matter, so `lozko` finds *Łóżko* and `ayakkabi` finds *Ayakkabı*; select **Match case** to compare letters exactly. Put a phrase in quotes to find that exact text. Operators narrow a search and can be combined; every part must match:
 
 | Type | Finds tabs |
 |---|---|

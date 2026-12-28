@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {findSavedTabs,helperTimeMatches,searchedTabs,searchHelperFolders,splitSiteTerm,tabMatcher} from './search-matching.js';
+import {findSavedTabs,helperTimeMatches,nameMatcher,searchedTabs,searchHelperFolders,splitSiteTerm,tabMatcher} from './search-matching.js';
 
 test('a search shows only matching titles, addresses and notes, in stable order',()=>{
   const otherTabs=Array.from({length:51},(_,index)=>({title:`Tab ${index}`}));
@@ -28,6 +28,28 @@ test('saved tab search keeps one newest row per address whose own text matches',
   requests.length=0;
   assert.deepEqual((await findSavedTabs(ask,'kitchen',1)).map(item=>item.id),['2']);
   assert.equal(requests.length,1);
+});
+
+test('several words match in any order and across the tab and its group',()=>{
+  const shoes={title:'Erkek koşu AYAKKABISI',url:'https://shop.test/'},group={name:'Decathlon'};
+  assert.equal(tabMatcher('ayakkabisi kosu',{})(shoes),true);
+  assert.equal(tabMatcher('decathlon kosu',{})(shoes,group),true);
+  assert.equal(tabMatcher('decathlon bisiklet',{})(shoes,group),false);
+  assert.equal(tabMatcher('kosu ayakkabisi',{case_sensitive:true})(shoes),false);
+  assert.equal(tabMatcher('AYAKKABISI koşu',{case_sensitive:true})(shoes),true);
+  assert.equal(tabMatcher('  ',{})(shoes),true);
+  assert.equal(nameMatcher('ayarlar ac')('Aç: Ayarlar'),true);
+});
+
+test('palette results need one word of the query in the tab itself',async()=>{
+  const ask=async()=>({rows:[{title:'Trail shoes',url:'https://a.test/'},{title:'Tent',url:'https://b.test/'}],next_page:null});
+  assert.deepEqual((await findSavedTabs(ask,'decathlon shoes',5)).map(row=>row.title),['Trail shoes']);
+});
+
+test('an older helper still finds folders for several words',async()=>{
+  const ask=async request=>({ids:request.folder?['in-folder']:[],limited:false});
+  assert.deepEqual(await searchHelperFolders(ask,{op:'search',query:'C++ Research'},[{id:'folder',name:'C++ Research'}]),
+    {ids:['in-folder'],limited:false});
 });
 
 test('a group found only by its name keeps all its tabs',()=>{

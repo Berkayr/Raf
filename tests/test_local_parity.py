@@ -246,16 +246,27 @@ class LocalParityTests(unittest.TestCase):
             'recipe -soup': ['Bread recipe'],
             'recipe -"soup recipe"': ['Bread recipe'],
             'SITE:example.com': ['Bread recipe', 'Soup Recipe'],
-            '-site:example.com': ['Mixer review', 'Price list'],
+            '-site:example.com -group:world': ['Mixer review', 'Price list'],
             'url:/list': ['Price list'],
             'note:oven': ['Bread recipe'],
             'note:weekend': ['Mixer review', 'Price list'],
             'group:kitchen': ['Bread recipe', 'Soup Recipe'],
             'group:shopping review': ['Mixer review'],
-            '-group:kitchen -title:price': ['Mixer review'],
-            # No operators: one plain phrase, as before.
+            '-group:kitchen -title:price -group:world': ['Mixer review'],
+            # No operators: every word, in any order and in any field of the tab or its group.
             'soup recipe': ['Soup Recipe'],
-            'recipe soup': [],
+            'recipe soup': ['Soup Recipe'],
+            'kitchen oven bread': ['Bread recipe'],
+            'recipe list': [],
+            'shopping mixer': ['Mixer review'],
+            # Accents do not matter, in the query or in the saved text.
+            'lozko': ['Łóżko dziecięce'],
+            'ŁÓŻKO dzieciece': ['Łóżko dziecięce'],
+            'kosu ayakkabisi': ['KOŞU AYAKKABISI'],
+            'koşu ayakkabısı': ['KOŞU AYAKKABISI'],
+            'istanbul': ['İstanbul'],
+            'группа еж': ['Группа ёж'],
+            'が': [],
             '5" - mixer': [],
             'title:': [],
         }
@@ -267,6 +278,9 @@ class LocalParityTests(unittest.TestCase):
             {'op': 'create', 'name': 'Later', 'folder': ref(0, 'id'), 'fields': {'note': 'Weekend'}, 'tabs': [
                 {'title': 'Mixer review', 'url': 'https://notexample.com/mixer'},
                 {'title': 'Price list', 'url': 'https://shop.test/list?from=example.com'}]},
+            {'op': 'create', 'name': 'World', 'tabs': [
+                {'title': title, 'url': f'https://world.test/{number}'} for number, title in enumerate(
+                    ('Łóżko dziecięce', 'KOŞU AYAKKABISI', 'İstanbul', 'Группа ёж', 'かばん'))]},
         ]
         prepared = len(steps)
         for query in cases:
@@ -279,14 +293,14 @@ class LocalParityTests(unittest.TestCase):
             for step in steps:
                 native.append({'result': host.run(resolve(step, native))})
         for store, outcomes in (('native', native), ('browser', node(steps))):
-            groups = {outcomes[index]['result']['id'] for index in (1, 2)}
+            groups = {outcomes[index]['result']['id'] for index in (1, 2, 3)}
             for number, (query, titles) in enumerate(cases.items()):
                 with self.subTest(store=store, query=query):
                     rows, found = (item['result'] for item in outcomes[prepared + number * 2:][:2])
                     self.assertEqual(sorted(row['title'] for row in rows['rows']), titles)
                     self.assertEqual(set(found['ids']), {row['group'] for row in rows['rows']})
                     self.assertLessEqual(set(found['ids']), groups)
-                    operators = query not in ('soup recipe', 'recipe soup', '5" - mixer', 'title:')
+                    operators = query not in ('title:', 'lozko', 'istanbul', 'が')
                     self.assertEqual((rows.get('operators', False), found.get('operators', False)),
                                      (operators, operators))
 

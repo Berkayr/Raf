@@ -1,3 +1,5 @@
+import {nameMatcher} from './search-matching.js';
+
 export const LEGACY_AUTO_NAME = /^(Pencere|Sekmeler)\s+\d/;
 // Compatibility table for settings saved by v1. User text is preserved.
 const KEYS = {
@@ -67,10 +69,10 @@ export function migrateUiPrefs(value={}) {
   return prefs;
 }
 
-export function visibleFolderIds(folders,query='',locale) {
+export function visibleFolderIds(folders,query='') {
   if(!query)return null;
-  const visible=new Set(), normalized=query.toLocaleLowerCase(locale);
-  for(const folder of folders)if(folder.name.toLocaleLowerCase(locale).includes(normalized)){
+  const visible=new Set(), matches=nameMatcher(query);
+  for(const folder of folders)if(matches(folder.name)){
     let current=folder;
     while(current&&!visible.has(current.id)){
       visible.add(current.id);current=folders.find(item=>item.id===current.parent);

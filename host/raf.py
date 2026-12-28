@@ -2052,11 +2052,11 @@ class Raf:
             trash = self.path('trash')
             files = sorted(self.library_files(trash, '*.md', recursive=True),
                 key=lambda p: self.summary(p).get('trashed_at') or '', reverse=True) if trash.exists() else []
-            query = str(a.get('query') or '').casefold()
+            query = search_query.fold(str(a.get('query') or ''))
             if query:
-                files = [p for p in files if query in str(self.summary(p).get('name') or '').casefold()
-                         or any(query in str(t.get('title') or '').casefold()
-                                or query in str(t.get('url') or '').casefold()
+                files = [p for p in files if query in search_query.fold(str(self.summary(p).get('name') or ''))
+                         or any(query in search_query.fold(str(t.get('title') or ''))
+                                or query in search_query.fold(str(t.get('url') or ''))
                                 for t in self.group_document(p)['tabs'])]
             page = int(a.get('page') or 0)
             if page < 0:

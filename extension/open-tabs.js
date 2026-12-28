@@ -1,5 +1,5 @@
 import {bcp47, t} from './i18n.js';
-import {searchTerms, tabMatcher} from './search-matching.js';
+import {tabMatcher} from './search-matching.js';
 
 export const DEFAULT_OPEN_TABS_WARNING_THRESHOLD = 30;
 
@@ -16,18 +16,14 @@ export function updateOpenTabCount(status, windows, threshold) {
   if (status.textContent !== message) status.textContent = message;
 }
 
-// Plain text is one phrase; operators work as in the library, with the browser tab group as the group.
-function openTabMatcher(query, locale, fields) {
-  if (searchTerms(query)) {
-    const matches = tabMatcher(query, {});
-    return tab => matches({...tab, url: tab.url || tab.pendingUrl}, {name: tab.groupTitle});
-  }
-  const term = query.trim().toLocaleLowerCase(locale);
-  return tab => !term || fields.some(field => tab[field]?.toLocaleLowerCase(locale).includes(term));
+// Words and operators work as in the library, with the browser tab group as the group.
+function openTabMatcher(query) {
+  const matches = tabMatcher(query, {});
+  return tab => matches({...tab, url: tab.url || tab.pendingUrl}, {name: tab.groupTitle});
 }
 
-export function filterOpenTabs(windows, query, locale, {withNotesOnly = false, onlyIds, hidden} = {}) {
-  const matches = openTabMatcher(query, locale, ['title', 'url', 'note']);
+export function filterOpenTabs(windows, query, {withNotesOnly = false, onlyIds, hidden} = {}) {
+  const matches = openTabMatcher(query);
   const firstWindowByUrl = new Map();
   const duplicates = new Set();
   for (const {id, tabs} of windows) {
@@ -46,8 +42,8 @@ export function filterOpenTabs(windows, query, locale, {withNotesOnly = false, o
   })).filter(window => window.tabs.length);
 }
 
-export function cleanupChoices({domains, duplicates, blank}, query, locale) {
-  const matches = openTabMatcher(query, locale, ['title', 'url', 'pendingUrl']);
+export function cleanupChoices({domains, duplicates, blank}, query) {
+  const matches = openTabMatcher(query);
   const entries = groups => groups.map(group => ({...group, tabs: group.tabs.filter(matches)}))
     .filter(group => group.tabs.length);
   return {

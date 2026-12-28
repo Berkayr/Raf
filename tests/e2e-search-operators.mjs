@@ -41,6 +41,8 @@ try {
   };
   await native('create', {name: 'Cooking', tabs: [{url: base + '/soup', title: 'Soup recipe'},
     {url: base + '/bread', title: 'Bread recipe', note: 'Oven'}, {url: 'https://other.test/', title: 'Unrelated'}]});
+  await native('create', {name: 'Sklep', tabs: [{url: 'https://shop.test/1', title: 'Łóżko dziecięce'},
+    {url: 'https://shop.test/2', title: 'KOŞU AYAKKABISI'}]});
   await native('create', {name: 'Reading', tabs: [{url: 'https://other.test/recipe', title: 'Novel'}]});
   await page.reload();
   await page.locator('#libraryShell').waitFor();
@@ -58,8 +60,14 @@ try {
   if (process.env.RAF_SCREENSHOTS)
     await page.screenshot({path: join(resolve(process.env.RAF_SCREENSHOTS), 'search-operators.png')});
   await shown('group:cooking -recipe', ['Unrelated']);
+  await shown('recipe cooking soup', ['Soup recipe']);
+  await shown('dzieciece lozko', ['Łóżko dziecięce']);
+  if (process.env.RAF_SCREENSHOTS)
+    await page.screenshot({path: join(resolve(process.env.RAF_SCREENSHOTS), 'search-words.png')});
   await page.locator('#layout').selectOption('time');
   await shown('"soup recipe"', ['Soup recipe']);
+  await shown('"recipe soup"', []);
+  await shown('ayakkabisi kosu', ['KOŞU AYAKKABISI']);
   await shown('site:"other.test" recipe', ['Novel']);
   assert.equal(await page.locator('#siteBadge').innerText(), 'site:other.test \u2715');
   await shown('site:other.test site:127.0.0.1', []);

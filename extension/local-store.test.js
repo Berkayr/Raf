@@ -517,9 +517,9 @@ test('folder names match browser group searches and timeline rows',async()=>{
   const group=await run('create',{name:'Project',folder:folder.id,tabs:[alpha,beta]});
   await run('create',{name:'Other',tabs:[alpha]});
   const filter={query:'c++ research',whole_word:true};
-  assert.deepEqual(await run('search',filter),{ids:[group.id],limited:false});
+  assert.deepEqual(await run('search',filter),{ids:[group.id],limited:false,operators:true});
   assert.deepEqual((await run('time_list',{filter})).rows.map(row=>row.group),[group.id,group.id]);
-  assert.deepEqual(await run('search',{...filter,case_sensitive:true}),{ids:[],limited:false});
+  assert.deepEqual(await run('search',{...filter,case_sensitive:true}),{ids:[],limited:false,operators:true});
 });
 
 test('the duplicate address filter finds saved copies across groups before applying search', async () => {

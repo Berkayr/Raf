@@ -8,22 +8,34 @@ TOKEN = re.compile(r'(?<!\S)(-(?!-))?(?:(title|url|site|note|group):)?(?:"([^"]+
 # Characters that browsers leave out of site names.
 INVISIBLE = re.compile('[\u00ad\u034f\u115f\u1160\u17b4\u17b5\u180b-\u180f\u200b\u2060-\u2064\u206a-\u206f\u3164\ufe00-\ufe0f\ufeff\uffa0\U000e0100-\U000e01ef]')
 
+# Letters that Unicode does not split into a base letter and an accent.
+PLAIN_LETTERS = str.maketrans('ıłøđ', 'ilod')
+
+
+def fold(value):
+    """Text as searches compare it: "Ayakkabı" and "ayakkabi" are equal."""
+    if value.isascii():
+        return value.lower()
+    # Only the accents of European letters are dropped; other scripts use combining marks as letters.
+    text = re.sub('[\u0300-\u036f]', '', unicodedata.normalize('NFD', value.casefold()))
+    return unicodedata.normalize('NFC', text).translate(PLAIN_LETTERS)
+
 
 def search_terms(query):
-    """The query's (exclude, field, text) terms, or None when it is one plain phrase."""
+    """The query's (exclude, field, text) terms, or None when it is one plain word."""
     found = TOKEN.findall(query)
-    if not any(minus or field or phrase for minus, field, phrase, _ in found):
+    if len(found) < 2 and not any(minus or field or phrase for minus, field, phrase, _ in found):
         return None
     return [(bool(minus), field.lower(), phrase or word) for minus, field, phrase, word in found]
 
 
 def text_test(needle, options):
     case = bool(options.get('case_sensitive'))
-    needle = needle if case else needle.casefold()
+    needle = needle if case else fold(needle)
     word = re.compile(r'(?<!\w)' + re.escape(needle) + r'(?!\w)') if options.get('whole_word') else None
 
     def test(values):
-        texts = (str(value or '') if case else str(value or '').casefold() for value in values)
+        texts = (str(value or '') if case else fold(str(value or '')) for value in values)
         return any(word.search(text) if word else needle in text for text in texts)
     return test
 
@@ -73,7 +85,7 @@ def record_matcher(query, options):
     """A test for one tab ({} for an empty group) together with its group's fields."""
     terms = search_terms(query)
     if terms is None:
-        terms = [(False, '', query)] if query else []
+        terms = [(False, '', query.strip())] if query.strip() else []
     checks = [(exclude, field, site_test(text) if field == 'site' else text_test(text, options))
               for exclude, field, text in terms]
 

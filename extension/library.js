@@ -14,7 +14,7 @@ import {autoCloseSetting} from './auto-close-journal.js';
 import {idleSleepSetting,IDLE_SLEEP_HOURS} from './idle-sleep.js';
 import {agentBridgeSetting} from './agent-bridge.js';
 import {createSavedAddresses} from './saved-addresses.js';
-import {findSavedTabs,helperTimeMatches,searchedTabs,searchHelperFolders,searchTerms,splitSiteTerm,tabMatcher} from './search-matching.js';
+import {findSavedTabs,helperTimeMatches,searchedTabs,searchHelperFolders,hasOperators,nameMatcher,splitSiteTerm,tabMatcher} from './search-matching.js';
 import {syncMirror,mirrorHandle,backupHandle} from './folder-mirror.js';
 import {runFolderBackup,configureFolderBackup,disableFolderBackup,backupStale,exportDocument,STATE_KEY as BACKUP_KEY} from './folder-backup.js';
 import {groupExportFormats,prepareImport} from './import-export.js';
@@ -619,9 +619,9 @@ function searchPayload(){
 }
 const hasSearchCriteria=payload=>Object.entries(payload).some(([key,value])=>
   key!=='op'&&key!=='folder'&&!!value);
-// Older helpers look for the operators as literal text.
+// Older helpers look for the operators as literal text, and for several words as one phrase.
 function checkOperators(query,result){
-  if(searchTerms(query)&&!result.operators)throw Error(t('searchOperatorsHelperUpdate'));
+  if(hasOperators(query)&&!result.operators)throw Error(t('searchOperatorsHelperUpdate'));
 }
 let searchSequence=0;
 async function searchNow(redraw=true){
@@ -1143,7 +1143,7 @@ function renderFolders() {
   const children = new Map();
   for(const f of state.folders){const parent=f.parent||'';if(!children.has(parent))children.set(parent,[]);children.get(parent).push(f);}
   const seen=new Set();
-  const query=folderSearch.value.trim(), visibleFolders=visibleFolderIds(state.folders,query,LOCALE);
+  const query=folderSearch.value.trim(), visibleFolders=visibleFolderIds(state.folders,query);
   const draw=(parent,depth)=>{
     for(const f of (children.get(parent)||[]).sort((a,b)=>Number(b.pinned)-Number(a.pinned)||a.order-b.order||a.name.localeCompare(b.name,LOCALE))){
       if(seen.has(f.id))continue; seen.add(f.id);
@@ -1303,7 +1303,7 @@ function drawOpenTabs(){
   const agents=agentTabs(openWindows,state.settings.agent_tab_groups?.split(',')||['Claude','Codex','Gemini','Agent'])
     .flatMap(window=>window.tabs.map(tab=>({...tab,windowId:window.id})));
   const agentIds=new Set(agents.map(tab=>tab.id));
-  const windows=filterOpenTabs(openWindows,query,LOCALE,{withNotesOnly,onlyIds:agentOnly?agentIds:undefined,
+  const windows=filterOpenTabs(openWindows,query,{withNotesOnly,onlyIds:agentOnly?agentIds:undefined,
     hidden:unsavedOnly?tab=>!savedUrl(tab.url,true)||savedAddresses.has(tab.url):undefined});
   for(const window of windows)for(const tab of window.tabs)tab.agent=agentIds.has(tab.id);
   if(agents.length)root.append(button(t('closeAgentTabs',agents.length),async()=>{
@@ -1489,7 +1489,8 @@ function render(incremental = false, changed = new Set(), revealGroupId = null) 
     const tagSearch=text('input');tagSearch.type='search';tagSearch.placeholder=t('searchTags');tagSearch.setAttribute('aria-label',t('searchTags'));
     tagSearch.value=uiPrefs.tagQuery||'';tagSearch.addEventListener('input',guarded(async()=>{const start=tagSearch.selectionStart,end=tagSearch.selectionEnd;uiPrefs.tagQuery=tagSearch.value;savePrefs();render();
       const replacement=$('tagFilters')?.querySelector('input[type="search"]');replacement?.focus();replacement?.setSelectionRange(start,end);}));tagBox.append(tagSearch);
-    const filtered=ordered.filter(([label])=>label.toLocaleLowerCase(LOCALE).includes(tagSearch.value.toLocaleLowerCase(LOCALE)));
+    const matchesTag=nameMatcher(tagSearch.value);
+    const filtered=ordered.filter(([label])=>matchesTag(label));
     const shown=uiPrefs.showAllTags||tagSearch.value?filtered:filtered.slice(0,12);
     for(const [label,count] of shown){
       const active=state.tagFilter===label;
@@ -3558,7 +3559,7 @@ async function paletteTabs(query){
 }
 const openPalette=commandPalette({dialog:$('palette'),query:$('paletteQuery'),results:$('paletteResults'),
   empty:$('paletteEmpty'),close:$('closePalette'),launcher:$('commandsMenu'),commands:paletteCommands,findTabs:paletteTabs,
-  button,closeMenu:()=>closeMenus(true),locale:LOCALE});
+  button,closeMenu:()=>closeMenus(true)});
 document.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){
     if(!$('libraryShell').hidden&&!document.querySelector('dialog[open]')){

@@ -135,7 +135,7 @@ class RevisionFiveTests(unittest.TestCase):
         self.assertEqual(oldest['total'], 230)
         self.assertEqual(oldest['rows'][0]['source_order'], 229)
         filtered = self.raf.run({'op': 'time_list', 'filter':
-                                 {'groups': [first['id']], 'query': 'Sekme 12'}})
+                                 {'groups': [first['id']], 'query': '"Sekme 12"'}})
         self.assertTrue(filtered['rows'])
         self.assertTrue(all('Sekme 12' in tab['title'] for tab in filtered['rows']))
         after = {str(p.relative_to(root)): p.stat().st_mtime_ns

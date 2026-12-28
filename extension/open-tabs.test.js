@@ -53,7 +53,7 @@ test('open tab search matches the approved note as well as the title and address
     {id:1,title:'Handbook',url:'https://example.test/guide',note:'İnceleme için açık'},
     {id:2,title:'Reference',url:'https://example.test/appendix'}
   ]}];
-  const ids = query => filterOpenTabs(windows,query,'tr').flatMap(window => window.tabs.map(tab => tab.id));
+  const ids = query => filterOpenTabs(windows,query).flatMap(window => window.tabs.map(tab => tab.id));
   assert.deepEqual(ids('  İNCELEME  '),[1]);
   assert.deepEqual(ids('reference'),[2]);
   assert.deepEqual(ids('appendix'),[2]);
@@ -66,10 +66,10 @@ test('the notes filter combines with search and preserves window numbers and dup
     {id:3,title:'Appendix',url:'https://example.test/appendix',note:'Check the figures'}
   ]}];
   const filters = {withNotesOnly:true};
-  const result = filterOpenTabs(windows,'Article','en',filters);
+  const result = filterOpenTabs(windows,'Article',filters);
   assert.deepEqual(result,[{id:8,number:2,tabs:[{...windows[1].tabs[0],duplicate:true}]}]);
-  assert.deepEqual(filterOpenTabs(windows,'','en',filters)[0].tabs.map(tab => tab.id),[2,3]);
-  assert.deepEqual(filterOpenTabs(windows,'unknown','en',filters),[]);
+  assert.deepEqual(filterOpenTabs(windows,'',filters)[0].tabs.map(tab => tab.id),[2,3]);
+  assert.deepEqual(filterOpenTabs(windows,'unknown',filters),[]);
 });
 
 test('the agent filter follows the badges and combines with notes and search across windows', () => {
@@ -83,12 +83,12 @@ test('the agent filter follows the badges and combines with notes and search acr
     {id:5,url:'https://example.test/audio',groupTitle:'Research',audible:true}
   ]}];
   const onlyIds = new Set(agentTabs(windows,['research']).flatMap(window => window.tabs.map(tab => tab.id)));
-  const filtered = filterOpenTabs(windows,'','en',{onlyIds});
+  const filtered = filterOpenTabs(windows,'',{onlyIds});
   assert.deepEqual(filtered.map(window => window.tabs.map(tab => tab.id)),[[2],[3,4]]);
-  assert.deepEqual(filterOpenTabs(windows,'review','en',{withNotesOnly:true,onlyIds}),[
+  assert.deepEqual(filterOpenTabs(windows,'review',{withNotesOnly:true,onlyIds}),[
     {id:8,number:2,tabs:[{...windows[1].tabs[0],duplicate:true}]}
   ]);
-  assert.deepEqual(filterOpenTabs(windows,'','en',{onlyIds:new Set()}),[]);
+  assert.deepEqual(filterOpenTabs(windows,'',{onlyIds:new Set()}),[]);
 });
 
 test('cleanup search includes pending addresses and displays only duplicate extras as choices', () => {
@@ -99,12 +99,12 @@ test('cleanup search includes pending addresses and displays only duplicate extr
     duplicates:[{key:'https://example.test/current',keep,extras:[extra]}],
     blank:[{id:3,title:'New tab'}]
   };
-  const selected = cleanupChoices(groups,'NEXT','en');
+  const selected = cleanupChoices(groups,'NEXT');
   assert.deepEqual(selected.domains[0].tabs,[extra]);
   assert.deepEqual(selected.duplicates[0].tabs,[extra]);
   assert.equal(selected.duplicates[0].keep,keep);
   assert.deepEqual(selected.blank,[]);
-  assert.deepEqual(cleanupChoices(groups,'reference','en').duplicates,[]);
+  assert.deepEqual(cleanupChoices(groups,'reference').duplicates,[]);
 });
 
 test('open tab and cleanup searches accept the library operators', () => {
@@ -112,12 +112,12 @@ test('open tab and cleanup searches accept the library operators', () => {
     {id:2,title:'Lecture',url:'https://video.test/b',groupTitle:'School work'},
     {id:3,title:'About video.test',url:'https://blog.test/'},
     {id:4,title:'Loading',url:'',pendingUrl:'https://video.test/c'}];
-  const ids = query => filterOpenTabs([{id:1,tabs}],query,'en').flatMap(window => window.tabs.map(tab => tab.id));
+  const ids = query => filterOpenTabs([{id:1,tabs}],query).flatMap(window => window.tabs.map(tab => tab.id));
   assert.deepEqual(ids('site:video.test'),[1,2,4]);
   assert.deepEqual(ids('site:video.test -song'),[2,4]);
   assert.deepEqual(ids('note:evening'),[1]);
   assert.deepEqual(ids('group:"school work"'),[2]);
-  const choices = cleanupChoices({domains:[{domain:'video.test',tabs}],duplicates:[],blank:[{id:5,title:'New tab'}]},'site:video.test -lecture','en');
+  const choices = cleanupChoices({domains:[{domain:'video.test',tabs}],duplicates:[],blank:[{id:5,title:'New tab'}]},'site:video.test -lecture');
   assert.deepEqual(choices.domains[0].tabs.map(tab => tab.id),[1,4]);
   assert.deepEqual(choices.blank,[]);
 });

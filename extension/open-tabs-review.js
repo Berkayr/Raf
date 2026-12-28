@@ -1,4 +1,4 @@
-import {t,tp,bcp47} from './i18n.js';
+import {t,tp} from './i18n.js';
 import {cleanupChoices,quickCleanupIds} from './open-tabs.js';
 import {TAB_GROUP_COLORS} from './plan.js';
 import {showDialog} from './settings-dialog.js';
@@ -175,7 +175,7 @@ export function openTabsReview({message,report,refresh}) {
   function drawCleanup() {
     if (!listing || !toggle.checked) return;
     const query = search.value;
-    const {domains,duplicates,blank} = cleanupChoices(listing.groups,query,bcp47());
+    const {domains,duplicates,blank} = cleanupChoices(listing.groups,query);
     const rows = [];
     if (duplicates.length) {
       rows.push(element('h2',t('cleanupDuplicates'),'view-title'));

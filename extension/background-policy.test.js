@@ -227,14 +227,14 @@ async function checkOpenTabs({api,send}) {
   try {
     const {result}=await send({type:'list-open-tabs'});
     assert.deepEqual(result.map(window=>window.id),[1,3]);
-    const titleMatch=filterOpenTabs(result,'  ORTAK  ','tr');
+    const titleMatch=filterOpenTabs(result,'  ORTAK  ');
     assert.deepEqual(titleMatch.map(window=>window.tabs.map(tab=>[tab.id,tab.duplicate])),[[[10,true]]]);
-    const addressMatch=filterOpenTabs(result,'FIXTURE.TEST/SHARED','en');
+    const addressMatch=filterOpenTabs(result,'FIXTURE.TEST/SHARED');
     assert.deepEqual(addressMatch.map(window=>window.tabs.map(tab=>[tab.id,tab.duplicate])),
       [[[10,true]],[[30,true]]]);
-    const sameWindow=filterOpenTabs(result,'same-window','en');
+    const sameWindow=filterOpenTabs(result,'same-window');
     assert.deepEqual(sameWindow.flatMap(window=>window.tabs.map(tab=>tab.duplicate)),[false,false]);
-    assert.deepEqual(filterOpenTabs(result,'absent','en'),[]);
+    assert.deepEqual(filterOpenTabs(result,'absent'),[]);
     assert.equal((await send({type:'focus-open-tab',tabId:30})).ok,true);
     const listedTab=result[0].tabs[0];
     const close={type:'close-open-tab',tabId:listedTab.id,url:listedTab.url,pendingUrl:listedTab.pendingUrl};
