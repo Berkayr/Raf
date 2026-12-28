@@ -47,6 +47,8 @@ Tabs pinned before the save starts are skipped, unless you turn on **Settings �
 
 The default shortcuts are **Alt+Shift+J** for **Save this window** and **Alt+Shift+K** for **Open the Raf library**. Browser shortcut settings may let you change them.
 
+Two more commands have no key until you give them one on the browser's shortcut page (`chrome://extensions/shortcuts`, or **Manage Extension Shortcuts** in Firefox's add-ons manager): **Save selected tabs** saves and closes the highlighted tabs, or just the current tab when nothing else is highlighted, and **Undo last save** reopens the tabs of the last save.
+
 In the Raf library, choose **More → Commands** or press **Ctrl+K** (**⌘K** on macOS). Type a command, group name, or folder name. Press **Enter** in the search box to run the first result, or use **Tab** to reach another result. Choosing a group switches to its folder, **All**, or **Archive** and focuses the group heading. It clears the current library search and filters so the group can appear.
 
 ### Context menu

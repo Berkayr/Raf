@@ -78,6 +78,12 @@
         "default": "Alt+Shift+J"
       },
       "description": "__MSG_cmdSaveWindow__"
+    },
+    "save-selected": {
+      "description": "__MSG_menu_selected__"
+    },
+    "undo-save": {
+      "description": "__MSG_undoLastSave__"
     }
   },
   "browser_specific_settings": {

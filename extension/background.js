@@ -941,9 +941,11 @@ chrome.contextMenus?.onClicked.addListener((info, tab) => {
     await notify(t('domainExcluded',domain));
   }).catch(showSaveError);
 });
-chrome.commands.onCommand.addListener(command => {
+chrome.commands.onCommand.addListener((command, tab) => {
   if (command === 'open-library') showLibrary().catch(showSaveError);
   if (command === 'save-window') exclusive(()=>saveSelection('window')).catch(showSaveError);
+  if (command === 'save-selected') exclusive(()=>saveSelection('selected',undefined,tab)).catch(showSaveError);
+  if (command === 'undo-save') undoSave().catch(e=>notify(e.message)).catch(()=>{});
 });
 
 async function setConsent(snapshots, before) {

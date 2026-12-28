@@ -105,6 +105,20 @@ try {
   await send('undo-save');
   assert.deepEqual(await layout(), before, 'highlighted tabs return to their places');
   assert.deepEqual(await saved(), ['kept']);
+
+  // The same two tabs through the keyboard commands, which have no key until the user picks one.
+  assert.deepEqual(await worker.evaluate(async () => (await chrome.commands.getAll()).filter(({name}) => ['save-selected', 'undo-save'].includes(name))
+    .map(({description, shortcut}) => [description, shortcut])), [['Save selected tabs', ''], ['Undo last save', '']]);
+  await worker.evaluate(async base => {
+    const picked = (await chrome.tabs.query({})).filter(tab => [base + 'a2', base + 'a4'].includes(tab.pendingUrl || tab.url));
+    await chrome.tabs.highlight({windowId: picked[0].windowId, tabs: picked.map(tab => tab.index)});
+    chrome.commands.onCommand.dispatch('save-selected', await chrome.tabs.get(picked[0].id));
+  }, base);
+  for (const end = Date.now() + 10_000; Date.now() < end && (await layout()).flat().length > 5;) await new Promise(ok => setTimeout(ok, 100));
+  assert.deepEqual((await layout())[0], ['a1', 'a3 [Work blue]']);
+  await worker.evaluate(() => chrome.commands.onCommand.dispatch('undo-save'));
+  for (const end = Date.now() + 10_000; Date.now() < end && (await layout()).flat().length < before.flat().length;) await new Promise(ok => setTimeout(ok, 100));
+  assert.deepEqual(await layout(), before, 'the undo command returns them');
   console.log('Undo returns tabs to their windows, positions and tab groups');
 } finally {
   await context?.close();
