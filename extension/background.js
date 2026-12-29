@@ -24,6 +24,7 @@ import {linkRows} from './tab-tree.js';
 import {createAutoCloseJournal} from './auto-close-journal.js';
 import {createLiveRelink} from './live-relink.js';
 import {UNDO_LAYOUT, createUndoLayout, undoLayout} from './undo-layout.js';
+import {rememberPlace, windowPlace, windowPlaces} from './window-place.js';
 import {addressInContainer, containerField, followContainer, openInContainer, targetContainer} from './tab-container.js';
 import {addTargets, appendTabs, removeAppended} from './add-to-group.js';
 import {saveQuote} from './page-quotes.js';
@@ -176,6 +177,7 @@ async function syncLive(groupId,windowId){
   const tabs=await normalTabs(windowId);
   // An open window always has a tab: an empty answer means it is closing.
   if(!tabs?.length)return;
+  await keepPlace(groupId,windowPlace(await normalWindow(windowId)));
   const tracker=await openers.ready();
   const open=tabs.filter(eligible);
   const rows=(await buildLiveTabs(current.tabs,tabs,tabMeta)).map((row,index)=>followContainer(row,open[index]));
@@ -299,6 +301,8 @@ chrome.tabs.onRemoved.addListener((id,info)=>{
   openers.track('removed',id);
   if(!info.isWindowClosing)trackWindow(info.windowId);
 });
+// Firefox has no such event; there the place is read with the next tab change.
+chrome.windows.onBoundsChanged?.addListener(({id})=>scheduleLive(id));
 chrome.windows.onRemoved?.addListener(id=>{
   clearTimeout(windowTimers.get(id));windowTimers.delete(id);
   return exclusive(async()=>{
@@ -363,11 +367,13 @@ async function tabMeta(tab) {
   return meta;
 }
 
+const keepPlace = (groupId, place) => rememberPlace(chrome.storage.local, groupId, place)
+  .catch(error => console.warn('Raf window place:', error));
 async function saveOptions(skipSaved) {
   const settings = await call({op: 'read_settings'});
   const status = await call({op: 'status'});
   const tabGroups = new Map(), tabOpeners = new Map(), isSaved = skipSaved ? await savedTabCheck(settings) : undefined;
-  const tracker = await openers.ready();
+  const tracker = await openers.ready(), places = await windowPlaces(chrome);
   const remember = (tab, group) => { tabGroups.set(tab.id, group); tabOpeners.set(tab.id, tracker.opener(tab)); };
   return {getTab: id => chrome.tabs.get(id), system: status.platform,
     cleanTracking: !!settings.clean_tracking,
@@ -384,6 +390,7 @@ async function saveOptions(skipSaved) {
       return meta;
     },
     linkRows: (tabs, rows) => linkRows(tabs, rows, tab => tabOpeners.get(tab.id), newRowId),
+    onGroup: (group, window) => keepPlace(group.id, places.get(window.id)),
     prepare: async groups => {
       await chrome.storage.session?.remove([SWITCH_UNDO,ADD_UNDO]).catch(()=>{});
       await prepareSavedGroups(groups,settings,call,showLibrary);
@@ -391,7 +398,7 @@ async function saveOptions(skipSaved) {
     },
     checkpoint: async (groups,tabs) => {
       lastSave = {groups,tabs:tabs.map(({url})=>({url}))};
-      await storeLayout(undoLayout(tabs, tabGroups, tabOpeners));
+      await storeLayout(undoLayout(tabs, tabGroups, tabOpeners, places));
       await writeUndoRecord(lastSave);
     },
     rollback: group => call({op: 'move_to_trash', id: group.id, expected_summary: group.summary})};
@@ -778,7 +785,7 @@ async function addToGroup(id, info, tab) {
   const {groups}=await saveWindows(windows, async ({tabs}) => {
     added=await appendTabs(target,tabs,call);
     return {...added,tab_count:added.rows.length};
-  }, closeSavedTabs(windows), {...options,
+  }, closeSavedTabs(windows), {...options, onGroup: undefined,
     prepare: async () => {
       await chrome.storage.session?.remove(SWITCH_UNDO);
       await chrome.storage.session?.set({[ADD_UNDO]:added});

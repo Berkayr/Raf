@@ -2,15 +2,17 @@
 // The layout only lives as long as the browser session: window and tab group IDs mean nothing after a restart.
 
 import {containerField, openInContainer, targetContainer} from './tab-container.js';
+import {createWindow} from './window-place.js';
 
 export const UNDO_LAYOUT = 'rafUndoLayout';
 
 // tabs: the closed browser tabs in the order of the undo record; groups: tab ID -> saved tab_group value;
-// openers: tab ID -> ID of the tab it was opened from.
-export const undoLayout = (tabs, groups, openers = new Map()) => {
+// openers: tab ID -> ID of the tab it was opened from; bounds: window ID -> where the window stood.
+export const undoLayout = (tabs, groups, openers = new Map(), bounds = new Map()) => {
   const parents = new Set(openers.values());
   return tabs.map(({id, url, windowId, index, groupId, cookieStoreId}) => ({url, windowId, index,
     ...containerField({cookieStoreId}), ...(groupId >= 0 && groups.get(id) ? {groupId, group: groups.get(id)} : {}),
+    ...(bounds.get(windowId) ? {bounds: bounds.get(windowId)} : {}),
     ...(parents.has(id) ? {id} : {}), ...(openers.get(id) === undefined ? {} : {opener: openers.get(id)})}));
 };
 
@@ -27,13 +29,13 @@ export function createUndoLayout(api, layout, tabs, remember = async () => {}) {
     await remember(places);
   }
 
-  async function openWindow(address) {
+  async function openWindow(address, bounds) {
     if (!api.windows.create) {
       const tab = await api.tabs.create({...address, active: false});
       return {windowId: tab.windowId, tab};
     }
     // Firefox does not support focused:false here.
-    const window = await api.windows.create({...address, focused: false}).catch(() => api.windows.create(address));
+    const window = await createWindow(api, {...address, focused: false}, bounds).catch(() => createWindow(api, address, bounds));
     return {windowId: window.id, tab: window.tabs[0]};
   }
 
@@ -48,7 +50,7 @@ export function createUndoLayout(api, layout, tabs, remember = async () => {}) {
       const address = {url, ...inside};
       if (windows.has(place.windowId))
         return api.tabs.create({...address, active: false, windowId: place.windowId, index: place.index});
-      const opened = await openWindow(address);
+      const opened = await openWindow(address, place.bounds);
       windows.add(opened.windowId);
       await replace('windowId', place.windowId, opened.windowId);
       return opened.tab;

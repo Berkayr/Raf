@@ -4,6 +4,7 @@ import {openMode, restoreTabs, restoreGroups, reminderTime, dueReminders, remind
   requireOpenTabs, toggleGroupList, cleanUrl, hasTabs, siteTotals, normalizeNumericSettings, isAutoNamed, automaticGroupLabel} from './core.js';
 import {startupWithGroups} from './group-pages.js';
 import {createLibraryTab,opensInBackground,openTargetWindow,keepFocus,focusFirstOpened} from './tab-opening.js';
+import {savedPlace} from './window-place.js';
 import {initI18n,applyI18n,t,tp,has,backupReasonLabel,bcp47,direction,LOCALES,NATIVE_NAMES,storedLanguage} from './i18n.js';
 import {api as chrome,supports,initPanelClose} from './platform.js';
 import {ACCENTS,THEME_PRESETS,applyAppearance,loadAppearance,saveAppearance,imageToDataUrl} from './appearance.js';
@@ -829,7 +830,11 @@ async function openItems(items, event = {}, single = false, card = null) {
   const self=storageState.permitted ? await Promise.resolve(chrome.tabs.getCurrent?.()).catch(()=>null) : null;
   let windowId;
   const target = eventMode.newWindow?'new':options.target;
-  if(target==='new')windowId=(await openTargetWindow(chrome,background)).id;
+  if(target==='new'){
+    // A group opened whole goes back to where its window stood.
+    const place=items.length===1&&!items[0].tabs ? await savedPlace(chrome.storage.local,items[0].group.id).catch(()=>{}) : undefined;
+    windowId=(await openTargetWindow(chrome,background,place)).id;
+  }
   let count=0, launched=0;
   const all=[];
   const showProgress=total>1;

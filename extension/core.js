@@ -497,6 +497,7 @@ export async function saveWindows(windows, write, close, options = {}) {
     const saved = await write(payload);
     if (!saved?.id || !saved?.summary) throw Error(t('errNotVerified'));
     groups.push(saved);
+    await options.onGroup?.(saved, window);
   }
   if (closings.length && options.prepare) await options.prepare(groups);
   } catch (error) {

@@ -5,6 +5,7 @@
 import {t} from './i18n.js';
 import {savedUrl} from './saved-url.js';
 import {inTarget, openInContainer, targetContainer} from './tab-container.js';
+import {createWindow} from './window-place.js';
 
 export const opensInBackground = (settings = {}, mode = {}) =>
   Boolean(mode.background) || settings.open_in_background !== false;
@@ -78,13 +79,13 @@ export async function createLibraryTab(chrome, tab, mode, windowId, options={}, 
 
 // Create target windows without focus when opening in the background.
 // If focused:false is unsupported, the caller restores focus with keepFocus.
-export async function openTargetWindow(chrome, background=true){
+export async function openTargetWindow(chrome, background=true, place){
   // Safari on iPhone and iPad cannot open windows.
   if(!chrome.windows.create)return chrome.windows.getCurrent();
   if(background){
-    try{return await chrome.windows.create({focused:false});}catch{}
+    try{return await createWindow(chrome,{focused:false},place);}catch{}
   }
-  return chrome.windows.create({});
+  return createWindow(chrome,{},place);
 }
 
 // Restore focus to the Raf tab when running outside the sidebar.

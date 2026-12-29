@@ -164,6 +164,8 @@ Click a tab title to open one tab, **Open all** to open a group's tabs, or selec
 
 When opening multiple tabs above the **Confirmation threshold** (default 8), Raf asks for confirmation and offers **Open many tabs** options: **This window**, **New window**, **Tab group**, **Collapsed tab group**, or **Pinned**. You can choose **Open as sleeping tabs (load when clicked)**, set **Batch size** (default 5), and set **Pause between batches (ms)** (default 300). The maximum tabs opened at once is configurable in Settings (default 100).
 
+**⋯ → Open in new window** (or **Open all** when **New window** is the chosen target) opens a group where its window stood when you saved it: the same screen, place and size, and maximized if it was. A group linked live to a window follows that window as you move it (in Firefox, with the next tab change). If that screen is no longer connected, the window keeps its size and opens where the browser puts it. Raf remembers this per browser, for the latest 500 groups, and not in the library files, because screens differ between computers. Two limits: Linux on Wayland does not let programs choose a position, so only the size comes back there, and in Firefox the position comes back only on the screen where Raf is open.
+
 If a bulk open does not go fully as asked, Raf shows a short receipt instead of a plain error, for example `2 new · 1 already open · 1 skipped`. **Skipped** rows have an address Raf cannot reopen, **could not be confirmed** means the browser did not return a tab, and **not tried** rows belong to groups Raf did not reach after the problem. Tabs that already opened stay open and are not opened again. **Show in Raf** selects the rows that are still in the library, matched by row, not by address. If the tabs opened but the library could not be saved, the receipt says so and Raf does not retry or move the group to Trash. If only the move to Trash failed, the receipt says that the group is still in the library, and **Move to trash** finishes the move without opening the tabs again.
 
 If some selected tabs have left the library since you selected them, the confirmation shows how many, and you can cancel or open the rest.
@@ -248,7 +250,7 @@ Raf periodically saves snapshots of open windows (default 15 minutes; set **Auto
 
 ### Undo last save
 
-Use **Undo** in the save notification or the library's **Undo last save** button. Raf reopens the saved tabs and moves the saved group to Trash. Tabs return to the window, position and browser tab group they came from; a window that closed is opened again. After a browser restart, Undo reopens the tabs in the current window without their tab groups.
+Use **Undo** in the save notification or the library's **Undo last save** button. Raf reopens the saved tabs and moves the saved group to Trash. Tabs return to the window, position and browser tab group they came from; a window that closed is opened again where it stood. After a browser restart, Undo reopens the tabs in the current window without their tab groups.
 
 ## 8. Appearance
 
