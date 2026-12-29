@@ -70,6 +70,7 @@ Main fields (group header / tab):
 | `original_url` (tab) | original address before tracking parameters were removed |
 | `tab_group` (tab) | browser tab group (name, color, collapsed) the tab came from |
 | `opener` (tab) | id of the tab in the same file it was opened from; written only when both were saved. An id that is missing from the file, or a loop, is ignored: the tab then stands on the first level. The order of the lines stays as it is |
+| `container` (tab) | Firefox container the tab was in, as Firefox numbers it (`firefox-container-2`). The number belongs to one Firefox profile. The tab opens there again while Raf holds the `cookies` permission, or outside containers when that container is gone. Other browsers ignore the field and keep it |
 
 `config.json` (next to the helper, not synced) contains `data_root` (data folder), the extension ids,
 the manifest paths and optionally `language` (language of messages written by the helper and of its

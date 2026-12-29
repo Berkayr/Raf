@@ -2883,5 +2883,13 @@
     "content": "$1"
    }
   }
+ },
+ "containerMissing": {
+  "message": "容器不可用。已在容器外打开：$P1$。",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

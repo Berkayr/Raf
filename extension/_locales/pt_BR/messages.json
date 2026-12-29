@@ -2883,5 +2883,13 @@
     "content": "$1"
    }
   }
+ },
+ "containerMissing": {
+  "message": "Contêiner indisponível. Aberto sem contêiner: $P1$.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

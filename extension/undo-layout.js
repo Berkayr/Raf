@@ -1,14 +1,16 @@
 // Undo puts closed tabs back into the windows, positions and browser tab groups they came from.
 // The layout only lives as long as the browser session: window and tab group IDs mean nothing after a restart.
 
+import {containerField, openInContainer, targetContainer} from './tab-container.js';
+
 export const UNDO_LAYOUT = 'rafUndoLayout';
 
 // tabs: the closed browser tabs in the order of the undo record; groups: tab ID -> saved tab_group value;
 // openers: tab ID -> ID of the tab it was opened from.
 export const undoLayout = (tabs, groups, openers = new Map()) => {
   const parents = new Set(openers.values());
-  return tabs.map(({id, url, windowId, index, groupId}) => ({url, windowId, index,
-    ...(groupId >= 0 && groups.get(id) ? {groupId, group: groups.get(id)} : {}),
+  return tabs.map(({id, url, windowId, index, groupId, cookieStoreId}) => ({url, windowId, index,
+    ...containerField({cookieStoreId}), ...(groupId >= 0 && groups.get(id) ? {groupId, group: groups.get(id)} : {}),
     ...(parents.has(id) ? {id} : {}), ...(openers.get(id) === undefined ? {} : {opener: openers.get(id)})}));
 };
 
@@ -18,19 +20,20 @@ export function createUndoLayout(api, layout, tabs, remember = async () => {}) {
   const places = Array.isArray(layout) && layout.length === tabs.length &&
     layout.every(({url}, index) => url === tabs[index].url) ? layout : null;
   const windows = new Set(), reopened = [], linked = [];
+  let missing = 0;
 
   async function replace(key, from, to) {
     for (const place of places) if (place[key] === from) place[key] = to;
     await remember(places);
   }
 
-  async function openWindow(url) {
+  async function openWindow(address) {
     if (!api.windows.create) {
-      const tab = await api.tabs.create({url, active: false});
+      const tab = await api.tabs.create({...address, active: false});
       return {windowId: tab.windowId, tab};
     }
     // Firefox does not support focused:false here.
-    const window = await api.windows.create({url, focused: false}).catch(() => api.windows.create({url}));
+    const window = await api.windows.create({...address, focused: false}).catch(() => api.windows.create(address));
     return {windowId: window.id, tab: window.tabs[0]};
   }
 
@@ -41,15 +44,15 @@ export function createUndoLayout(api, layout, tabs, remember = async () => {}) {
       const window = await api.windows.get(place.windowId).catch(() => null);
       if (window && !window.incognito) windows.add(place.windowId);
     }
-    let created;
-    if (windows.has(place.windowId)) {
-      created = await api.tabs.create({url, active: false, windowId: place.windowId, index: place.index});
-    } else {
-      const opened = await openWindow(url);
+    const created = await openInContainer(await targetContainer(api, place), async inside => {
+      const address = {url, ...inside};
+      if (windows.has(place.windowId))
+        return api.tabs.create({...address, active: false, windowId: place.windowId, index: place.index});
+      const opened = await openWindow(address);
       windows.add(opened.windowId);
-      created = opened.tab;
       await replace('windowId', place.windowId, opened.windowId);
-    }
+      return opened.tab;
+    }, () => { missing++; });
     if (place.group) reopened.push({place, tabId: created.id});
     if (place.id !== undefined) await replace('opener', place.id, created.id);
     if (place.opener !== undefined) linked.push({place, tabId: created.id});
@@ -76,5 +79,5 @@ export function createUndoLayout(api, layout, tabs, remember = async () => {}) {
   // [tab ID, opener's tab ID] for the reopened tabs, whichever of the two came back first.
   const openers = () => linked.map(({place, tabId}) => [tabId, place.opener]);
 
-  return {reopen, regroup, openers};
+  return {reopen, regroup, openers, containersMissing: () => missing};
 }

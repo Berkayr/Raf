@@ -4,6 +4,7 @@
 
 import {t} from './i18n.js';
 import {savedUrl} from './saved-url.js';
+import {inTarget, openInContainer, targetContainer} from './tab-container.js';
 
 export const opensInBackground = (settings = {}, mode = {}) =>
   Boolean(mode.background) || settings.open_in_background !== false;
@@ -53,14 +54,16 @@ export async function createLibraryTab(chrome, tab, mode, windowId, options={}, 
   // Bulk opening passes `serial` so tabs are created in source order while discard waits overlap.
   const serial=options.serial||(fn=>fn());
   const {existing,created}=await serial(async()=>{
+    const container=await targetContainer(chrome,tab);
     const existing=options.matchExisting === false || target !== 'current' || mode.background ? null :
-      (await chrome.tabs.query({})).find(t=>!t.incognito && t.url===url && (!t.pendingUrl||t.pendingUrl===url));
+      (await chrome.tabs.query({})).find(t=>!t.incognito && t.url===url && (!t.pendingUrl||t.pendingUrl===url) &&
+        inTarget(t,container));
     if(existing){
       if(single)await focusBrowserTab(chrome,existing);
       return {existing};
     }
-    return {created:await chrome.tabs.create({url,active:foreground,pinned:target==='pinned'||tab.pinned===true,
-      ...(windowId?{windowId}:{})})};
+    return {created:await openInContainer(container,place=>chrome.tabs.create({url,active:foreground,
+      pinned:target==='pinned'||tab.pinned===true,...(windowId?{windowId}:{}),...place}),options.onContainerMissing)};
   });
   if(existing){
     options.onExisting?.();

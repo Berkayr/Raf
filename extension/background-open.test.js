@@ -27,6 +27,12 @@ test('single left click keeps focus on Raf and does not discard the tab',async()
   assert.equal(mock.calls.some(([action])=>action==='discard'||action==='update'||action==='window'),false);
 });
 
+test('a container saved by Firefox changes nothing in another browser',async()=>{
+  const mock=chromeMock();
+  await createLibraryTab(mock.chrome,{url:'https://a.test',container:'firefox-container-2'},{},null,{single:true},{});
+  assert.deepEqual(mock.calls,[['create',{url:'https://a.test',active:false,pinned:false}]]);
+});
+
 test('a single left click focuses an existing match even when new tabs open in the background',async()=>{
   const open=[{id:3,windowId:2,url:'https://a.test'}];
   const background=chromeMock(open);

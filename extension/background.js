@@ -24,6 +24,7 @@ import {linkRows} from './tab-tree.js';
 import {createAutoCloseJournal} from './auto-close-journal.js';
 import {createLiveRelink} from './live-relink.js';
 import {UNDO_LAYOUT, createUndoLayout, undoLayout} from './undo-layout.js';
+import {addressInContainer, containerField, followContainer, openInContainer, targetContainer} from './tab-container.js';
 import {addTargets, appendTabs, removeAppended} from './add-to-group.js';
 import {saveQuote} from './page-quotes.js';
 import {IDLE_SLEEP_ALARM, IDLE_SLEEP_HOURS, createIdleSleep} from './idle-sleep.js';
@@ -176,7 +177,9 @@ async function syncLive(groupId,windowId){
   // An open window always has a tab: an empty answer means it is closing.
   if(!tabs?.length)return;
   const tracker=await openers.ready();
-  const updated=linkRows(tabs.filter(eligible),await buildLiveTabs(current.tabs,tabs,tabMeta),tab=>tracker.opener(tab),newRowId);
+  const open=tabs.filter(eligible);
+  const rows=(await buildLiveTabs(current.tabs,tabs,tabMeta)).map((row,index)=>followContainer(row,open[index]));
+  const updated=linkRows(open,rows,tab=>tracker.opener(tab),newRowId);
   if(JSON.stringify(updated)===JSON.stringify(current.tabs))return;
   await call({op:'edit',id:groupId,expected_revision:current.fields.revision,
     expected_summary:current.summary,fields:{},tabs:updated,
@@ -348,7 +351,7 @@ async function maySave(tab) {
 }
 
 async function tabMeta(tab) {
-  const meta=await tabGroupMeta(chrome,tab);
+  const meta={...await tabGroupMeta(chrome,tab),...containerField(tab)};
   if(/^https:\/\/www\.youtube\.com\/watch(?:[?#]|$)/.test(tab.url)){
     try{
       if(!await chrome.permissions.contains({permissions:['scripting'],origins:['https://www.youtube.com/*']}))return meta;
@@ -542,7 +545,7 @@ async function resumeUndoSave() {
   await chrome.storage.session?.remove(UNDO_LAYOUT).catch(()=>{});
   await call({op:'delete_last_save'});
   lastSave = null;
-  await notify(t('undoDone'));
+  await notify([t('undoDone'),containerNotice(layout.containersMissing())].filter(Boolean).join(' '));
 }
 
 let nativePort;
@@ -684,16 +687,17 @@ async function notify(message, undo = false, id = STATUS_NOTIFICATION_ID) {
 }
 
 // Skip is kept per browser: the settings file is shared with helpers that may not know the choice.
-const readSavedAddresses=createSavedAddresses(call);
+const readSavedAddresses=createSavedAddresses(call,addressInContainer);
 async function savedTabCheck(settings) {
   if((await chrome.storage.local.get(skipSavedSetting))[skipSavedSetting]!==true)return;
   const session=await sessionToken(), groups=[];
   // Closing a tab in a linked window also removes it from its group, so that group is no lasting copy.
   for await(const group of listedGroups(call))
     if(group.special!=='cleanup'&&(group.live_window==null||group.live_session!==session))groups.push(group);
-  return savedCheck((await readSavedAddresses(groups)).keys(),!!settings.clean_tracking);
+  return savedCheck((await readSavedAddresses(groups)).keys(),!!settings.clean_tracking,addressInContainer);
 }
 const undoable=({groups,savedTabs})=>groups.length+savedTabs.length>0;
+const containerNotice=count=>count ? t('containerMissing',tp('nTabs',count)) : '';
 const alreadySaved=({known})=>known ? t('savedAlready',tp('nTabs',known)) : '';
 
 async function saveTabWindows(windows, close, name) {
@@ -796,7 +800,7 @@ async function savePageQuote(info, tab) {
   const {platform:system}=await call({op:'status'});
   const {quotesGroup}=await chrome.storage.local.get('quotesGroup');
   const saved=await saveQuote({id:quotesGroup,name:t('quotesGroup'),text:info.selectionText,system,
-    tab:{title:tab.title||tab.url,...cleanUrl(tab.url,settings.clean_tracking)}},call);
+    tab:{title:tab.title||tab.url,...cleanUrl(tab.url,settings.clean_tracking),...containerField(tab)}},call);
   if(saved.id!==quotesGroup)await chrome.storage.local.set({quotesGroup:saved.id});
   await showSaveSuccess(1);
   await notify(t('quoteSaved',saved.name));
@@ -1270,6 +1274,13 @@ chrome.omnibox?.onInputChanged.addListener(async (text, suggest) => {
         description:suggestionText(`${t('paletteSavedTab',row.title||row.url)} · ${row.group_name}`)}))]);
   } catch {}
 });
+async function openSavedAddress({id, group, url}) {
+  // Search results do not name the container.
+  const doc = isFirefox ? await call({op: 'read', id: group}).catch(() => null) : null;
+  const row = doc?.tabs.find(tab => tab.id === id);
+  await openInContainer(await targetContainer(chrome, row ?? {}), place => chrome.tabs.create({url, ...place}),
+    () => notify(containerNotice(1)));
+}
 chrome.omnibox?.onInputEntered.addListener(async text => {
   if (/^[0-9A-HJKMNP-TV-Z]{26}$/.test(text)) {
     chrome.tabs.create({url: chrome.runtime.getURL('library.html') + '#'+ text});
@@ -1280,7 +1291,8 @@ chrome.omnibox?.onInputEntered.addListener(async text => {
     const [tab] = await openTabsMatching(open => open.url === text).catch(() => []);
     if (tab) return focusBrowserTab(chrome, tab);
     const saved = await findSavedTabs(call, text, 50).catch(() => []);
-    if (saved.some(row => row.url === text)) return chrome.tabs.create({url: text});
+    const row = saved.find(row => row.url === text);
+    if (row) return openSavedAddress(row);
   }
   chrome.tabs.create({url: chrome.runtime.getURL('library.html') + '?q=' + encodeURIComponent(text)});
 });

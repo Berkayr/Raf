@@ -740,8 +740,14 @@ async function editSavedFields(group, title, fields, selected) {
   if(saved)await refresh();
 }
 
+let containersMissing=0;
 async function createTab(tab, mode, windowId, options={}) {
-  return createLibraryTab(chrome,tab,mode,windowId,{...options,matchExisting:storageState.permitted},state.settings);
+  return createLibraryTab(chrome,tab,mode,windowId,{...options,matchExisting:storageState.permitted,
+    onContainerMissing:()=>{containersMissing++;}},state.settings);
+}
+function showMissingContainers(count=containersMissing){
+  if(count)$('alert').append(' ',t('containerMissing',tp('nTabs',count)));
+  containersMissing=0;
 }
 
 // A saved target this browser does not offer shows as "This window", which is what opening does with it.
@@ -879,6 +885,7 @@ async function openItems(items, event = {}, single = false, card = null) {
   if(!single)await focusFirstOpened(chrome,all,background);
   await refresh();
   if(result.exception)showOpenReceipt(result);
+  showMissingContainers();
   return all;
 }
 
@@ -1071,6 +1078,7 @@ async function switchWindowTo(group){
   if(!result?.ok)throw Error(result?.error||t('errLive'));
   $('alert').textContent=t(result.result?.shown?'switchShown':'switchDone',group.name);
   await refresh();
+  showMissingContainers(result.result?.containersMissing);
 }
 
 const escapeHtml = value => String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2073,6 +2081,7 @@ async function renderTimeline(root) {
       if(d.tabs.length>Number(state.settings.open_limit||100))throw Error(t('errOpenLimit'));
       if(d.tabs.length>30&&!confirm(tp('confirmOpenTabs',d.tabs.length)))return;
       for(const tab of d.tabs.filter(tab=>savedUrl(tab.url,true)))await createTab(tab,{},null,{single:d.tabs.length===1});
+      showMissingContainers();
     }));
     root.append(row);
   }

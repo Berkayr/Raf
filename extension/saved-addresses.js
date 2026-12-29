@@ -2,7 +2,8 @@ import {cleanUrl} from './core.js';
 
 // Which saved group holds an address, for the Open tabs list.
 // Group summaries change with their content, so only changed groups are read again.
-export function createSavedAddresses(ask) {
+// key(tab, address) tells copies of one address apart.
+export function createSavedAddresses(ask, key = (tab, address) => address) {
   const known = new Map();
 
   async function read(groups) {
@@ -12,7 +13,7 @@ export function createSavedAddresses(ask) {
       // Tracking cleanup and blocked addresses keep the page's own address in another field.
       for (const tab of documents[id].tabs)
         for (const address of [tab.url, tab.original_url, tab.blocked_url, tab.blocked_original_url])
-          if (address) addresses.add(address);
+          if (address) addresses.add(key(tab, address));
       known.set(id, {summary, addresses});
     }
   }
@@ -39,11 +40,11 @@ export function createSavedAddresses(ask) {
 export const skipSavedSetting = 'skipSavedTabs';
 
 // For one save: tells whether a tab's address is already kept, in the library or by an earlier tab of the same save.
-export function savedCheck(addresses, cleanTracking) {
+export function savedCheck(addresses, cleanTracking, key = (tab, address) => address) {
   const kept = new Set(addresses);
-  return ({url}) => {
-    const {url: address} = cleanUrl(url, cleanTracking);
-    if (kept.has(url) || kept.has(address)) return true;
+  return tab => {
+    const address = key(tab, cleanUrl(tab.url, cleanTracking).url);
+    if (kept.has(key(tab, tab.url)) || kept.has(address)) return true;
     kept.add(address);
     return false;
   };

@@ -2883,5 +2883,13 @@
     "content": "$1"
    }
   }
+ },
+ "containerMissing": {
+  "message": "Container not available. Opened without a container: $P1$.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

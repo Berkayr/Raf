@@ -2883,5 +2883,13 @@
     "content": "$1"
    }
   }
+ },
+ "containerMissing": {
+  "message": "कंटेनर उपलब्ध नहीं है। बिना कंटेनर के खोला गया: $P1$।",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

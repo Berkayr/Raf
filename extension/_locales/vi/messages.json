@@ -2883,5 +2883,13 @@
     "content": "$1"
    }
   }
+ },
+ "containerMissing": {
+  "message": "Không dùng được ngăn chứa. Đã mở không có ngăn chứa: $P1$.",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

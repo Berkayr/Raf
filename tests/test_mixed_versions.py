@@ -96,7 +96,8 @@ class MixedVersionTests(unittest.TestCase):
         return result['documents']
 
     def save_group(self, call):
-        # core.js saveWindows and background.js tabMeta/saveOptions in both revisions; ids and opener come from tab-tree.js.
+        # core.js saveWindows and background.js tabMeta/saveOptions in both revisions; ids and opener come from tab-tree.js,
+        # container from tab-container.js.
         settings = call('read_settings')
         self.assertTrue(settings['clean_tracking'])
         system = call('status')['platform']
@@ -105,7 +106,7 @@ class MixedVersionTests(unittest.TestCase):
              'original_url': 'https://example.test/guide?utm_source=fixture', 'source_window': 0,
              'tab_group': {'name': 'Reading', 'color': 'blue', 'collapsed': True}},
             {'id': SAVED_TABS[1], 'title': 'Notes', 'url': 'https://example.test/notes', 'pinned': False,
-             'source_window': 0, 'tab_group': None, 'opener': SAVED_TABS[0]},
+             'source_window': 0, 'tab_group': None, 'container': 'firefox-container-2', 'opener': SAVED_TABS[0]},
         ]
         group = call('create', name='Saved window', tabs=tabs,
                      fields={'system': system, 'name_source': 'automatic'})

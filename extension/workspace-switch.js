@@ -11,7 +11,7 @@ import {openerPairs} from './tab-tree.js';
 // Tabs the switch may replace: savable (not a browser page), never pinned, regardless of the include-pinned setting.
 export const switchableTabs = tabs => tabs.filter(tab => eligible(tab) && !tab.pinned);
 
-async function openAsleep(api, tabs, windowId, linkOpeners) {
+async function openAsleep(api, tabs, windowId, linkOpeners, onContainerMissing) {
   const opened = [], grouped = [], results = [];
   let chain = Promise.resolve();
   // Tabs are created one by one in saved order; only the wait for the discard overlaps.
@@ -20,7 +20,7 @@ async function openAsleep(api, tabs, windowId, linkOpeners) {
     await restoreTabs(tabs, async tab => {
       // Saved pinned flags are dropped: the window keeps its own pinned tabs, and a live link never stores pins.
       const created = await createLibraryTab(api, {...tab, pinned: false}, {background: true}, windowId,
-        {target: 'current', discard: true, serial}, {});
+        {target: 'current', discard: true, serial, onContainerMissing}, {});
       opened.push(created.id);
       results.push({tab, result: created});
       if (tab.tab_group?.name || tab.tab_group?.color) grouped.push({tab, result: created});
@@ -58,8 +58,10 @@ export async function switchWindow({windowId, targetId}, deps) {
   const tabs = await deps.normalTabs(windowId);
   if (!tabs) throw Error(t('errWindowNotFound'));
   const movable = switchableTabs(tabs);
-  let openedIds = [];
-  const openTarget = async () => { openedIds = await openAsleep(api, toOpen, windowId, deps.linkOpeners); };
+  let openedIds = [], containersMissing = 0;
+  const openTarget = async () => {
+    openedIds = await openAsleep(api, toOpen, windowId, deps.linkOpeners, () => { containersMissing++; });
+  };
   const closeOld = async list => {
     const closable = await closableTabs(list, async id => {
       const current = await api.tabs.get(id);
@@ -90,5 +92,5 @@ export async function switchWindow({windowId, targetId}, deps) {
   if (source) await deps.unlink(source.id);
   await deps.link(targetId, windowId);
   await deps.remember({targetId, windowId, openedIds});
-  return {name: target.fields.name, opened: openedIds.length};
+  return {name: target.fields.name, opened: openedIds.length, ...(containersMissing && {containersMissing})};
 }

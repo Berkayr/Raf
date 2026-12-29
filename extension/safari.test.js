@@ -2,8 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {eligible, ensureLibrary} from './core.js';
 import {protectedReason} from './cleanup.js';
-import {focusBrowserTab, openTargetWindow} from './tab-opening.js';
-import {createUndoLayout} from './undo-layout.js';
 import {storagePolicy} from './storage-policy.js';
 
 const event = () => ({listeners: [], addListener(fn) { this.listeners.push(fn); }});
@@ -81,6 +79,8 @@ test('Safari extension pages are never saved, and the library tab is protected i
 });
 
 test('focusing works where windows cannot be raised', async () => {
+  // Imported here: tab-opening loads platform.js, which must first see the Safari globals above.
+  const {focusBrowserTab} = await import('./tab-opening.js');
   const updates = [];
   const api = {windows: {}, tabs: {update: async (id, change) => updates.push([id, change]),
     query: async () => [{id: 4, windowId: 1, url: 'safari-web-extension://raf/library.html'}]}};
@@ -90,6 +90,8 @@ test('focusing works where windows cannot be raised', async () => {
 });
 
 test('tabs open in the current window where new windows are not possible', async () => {
+  const {openTargetWindow} = await import('./tab-opening.js');
+  const {createUndoLayout} = await import('./undo-layout.js');
   const created = [];
   const api = {windows: {getCurrent: async () => ({id: 1}), get: async () => { throw Error('closed'); }},
     tabs: {create: async input => { created.push(input); return {id: created.length, windowId: 1}; }}};
