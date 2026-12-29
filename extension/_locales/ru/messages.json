@@ -2867,5 +2867,21 @@
     "content": "$1"
    }
   }
+ },
+ "openedFromTab": {
+  "message": "Открыто из этой вкладки: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "openBranch": {
+  "message": "Открыть эту вкладку и открытые из неё ($P1$)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

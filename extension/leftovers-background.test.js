@@ -75,6 +75,23 @@ test('the tab change that wakes the worker reaches its live group', async contex
   assert.equal(mock.posts.some(request => request.op === 'edit' && request.id === 'g'), true);
 });
 
+test('a live group records which tab a new one was opened from', async context => {
+  const row = {id: 'root-row', url: 'https://one.test/', title: 'One', note: 'mine'};
+  const mock = await load('live-openers', {native: live([row]), session: {...liveSession}, tabs: [
+    {id: 1, url: 'https://one.test/', title: 'One'}, {id: 2, url: 'https://two.test/', title: 'Two', openerTabId: 1},
+    {id: 3, url: 'https://three.test/', title: 'Three'}]});
+  context.after(mock.done);
+  await mock.start();
+  await sleep(50);
+  mock.events.updated.listener(2, {url: 'https://two.test/'}, mock.open.get(2));
+  await sleep(1300);
+  const {tabs} = mock.posts.find(request => request.op === 'edit');
+  assert.deepEqual(tabs[0], row);
+  assert.deepEqual([tabs[1].url, tabs[1].opener], ['https://two.test/', 'root-row']);
+  assert.match(tabs[1].id, /^[0-9A-Z]{26}$/);
+  assert.equal('id' in tabs[2] || 'opener' in tabs[2], false);
+});
+
 test('a live group keeps its tabs when the window answers with none while closing', async context => {
   const mock = await load('closing', {native: live([{url: 'https://one.test/', title: 'One'}]),
     session: {...liveSession}, tabs: []});

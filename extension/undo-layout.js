@@ -3,16 +3,21 @@
 
 export const UNDO_LAYOUT = 'rafUndoLayout';
 
-// tabs: the closed browser tabs in the order of the undo record; groups: tab ID -> saved tab_group value.
-export const undoLayout = (tabs, groups) => tabs.map(({id, url, windowId, index, groupId}) =>
-  ({url, windowId, index, ...(groupId >= 0 && groups.get(id) ? {groupId, group: groups.get(id)} : {})}));
+// tabs: the closed browser tabs in the order of the undo record; groups: tab ID -> saved tab_group value;
+// openers: tab ID -> ID of the tab it was opened from.
+export const undoLayout = (tabs, groups, openers = new Map()) => {
+  const parents = new Set(openers.values());
+  return tabs.map(({id, url, windowId, index, groupId}) => ({url, windowId, index,
+    ...(groupId >= 0 && groups.get(id) ? {groupId, group: groups.get(id)} : {}),
+    ...(parents.has(id) ? {id} : {}), ...(openers.get(id) === undefined ? {} : {opener: openers.get(id)})}));
+};
 
-// remember(layout) stores the windows and tab groups made here, so another try after an interruption reuses them.
+// remember(layout) stores the windows, tabs and tab groups made here, so another try after an interruption reuses them.
 export function createUndoLayout(api, layout, tabs, remember = async () => {}) {
   // A layout left by another save must not steer this one.
   const places = Array.isArray(layout) && layout.length === tabs.length &&
     layout.every(({url}, index) => url === tabs[index].url) ? layout : null;
-  const windows = new Set(), reopened = [];
+  const windows = new Set(), reopened = [], linked = [];
 
   async function replace(key, from, to) {
     for (const place of places) if (place[key] === from) place[key] = to;
@@ -46,6 +51,8 @@ export function createUndoLayout(api, layout, tabs, remember = async () => {}) {
       await replace('windowId', place.windowId, opened.windowId);
     }
     if (place.group) reopened.push({place, tabId: created.id});
+    if (place.id !== undefined) await replace('opener', place.id, created.id);
+    if (place.opener !== undefined) linked.push({place, tabId: created.id});
     return created;
   }
 
@@ -66,5 +73,8 @@ export function createUndoLayout(api, layout, tabs, remember = async () => {}) {
     }
   }
 
-  return {reopen, regroup};
+  // [tab ID, opener's tab ID] for the reopened tabs, whichever of the two came back first.
+  const openers = () => linked.map(({place, tabId}) => [tabId, place.opener]);
+
+  return {reopen, regroup, openers};
 }

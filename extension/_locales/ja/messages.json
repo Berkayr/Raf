@@ -2867,5 +2867,21 @@
     "content": "$1"
    }
   }
+ },
+ "openedFromTab": {
+  "message": "このタブから開いたタブ: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "openBranch": {
+  "message": "このタブと、ここから開いたタブを開く ($P1$)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

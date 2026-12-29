@@ -1,6 +1,12 @@
+import {withoutRows} from './tab-tree.js';
+
 // Puts removed tabs back beside the tabs they stood after; tabs added, moved or edited since then stay as they are.
 export function putBack(before, removed, now) {
-  const tabs = [...now];
+  const openers = new Map(before.map(tab => [tab.id, tab.opener]));
+  const handedOver = new Map(withoutRows(before, removed).map(tab => [tab.id, tab.opener]));
+  // The removal gave some rows another opener; the ones that still have it return to the tab that is back.
+  const tabs = now.map(tab => tab.id && openers.get(tab.id) !== handedOver.get(tab.id) && tab.opener === handedOver.get(tab.id)
+    ? {...tab, opener: openers.get(tab.id)} : tab);
   const known = new Set(before.map(tab => tab.id));
   // A row without an id got one when the removal was written.
   const position = ({id, url, title}) => tabs.findIndex(tab =>

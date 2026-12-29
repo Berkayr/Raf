@@ -6,12 +6,13 @@ import {t} from './i18n.js';
 import {eligible, closableTabs, restoreTabs, restoreGroups} from './core.js';
 import {createLibraryTab} from './tab-opening.js';
 import {savedUrl} from './saved-url.js';
+import {openerPairs} from './tab-tree.js';
 
 // Tabs the switch may replace: savable (not a browser page), never pinned, regardless of the include-pinned setting.
 export const switchableTabs = tabs => tabs.filter(tab => eligible(tab) && !tab.pinned);
 
-async function openAsleep(api, tabs, windowId) {
-  const opened = [], grouped = [];
+async function openAsleep(api, tabs, windowId, linkOpeners) {
+  const opened = [], grouped = [], results = [];
   let chain = Promise.resolve();
   // Tabs are created one by one in saved order; only the wait for the discard overlaps.
   const serial = fn => { const step = chain.then(fn); chain = step.catch(() => {}); return step; };
@@ -21,6 +22,7 @@ async function openAsleep(api, tabs, windowId) {
       const created = await createLibraryTab(api, {...tab, pinned: false}, {background: true}, windowId,
         {target: 'current', discard: true, serial}, {});
       opened.push(created.id);
+      results.push({tab, result: created});
       if (tab.tab_group?.name || tab.tab_group?.color) grouped.push({tab, result: created});
       return created;
     }, async () => {}, {keep: true}, false, {concurrency: 3});
@@ -31,11 +33,12 @@ async function openAsleep(api, tabs, windowId) {
   // Tabs saved inside a browser tab group get that group (name and color) back; the rest stay ungrouped.
   // Grouping is cosmetic: a browser that refuses it keeps the switched tabs.
   if (grouped.length) await restoreGroups(grouped, api, '', false, 'grey').catch(() => {});
+  await linkOpeners(openerPairs(tabs, results));
   return opened;
 }
 
 // deps: api, call, permitted(), normalWindow(id), normalTabs(id), liveSource(windowId) -> {id, doc} | null,
-// showLinked(groupId) -> true when another window already shows the group, syncLive(groupId, windowId), saveNewGroup(windows, close), recordLiveUndo(tabs), unlink(groupId),
+// showLinked(groupId) -> true when another window already shows the group, syncLive(groupId, windowId), saveNewGroup(windows, close), recordLiveUndo(tabs), unlink(groupId), linkOpeners(pairs),
 // link(groupId, windowId), remember({targetId, windowId, openedIds})
 export async function switchWindow({windowId, targetId}, deps) {
   const {api, call} = deps;
@@ -56,7 +59,7 @@ export async function switchWindow({windowId, targetId}, deps) {
   if (!tabs) throw Error(t('errWindowNotFound'));
   const movable = switchableTabs(tabs);
   let openedIds = [];
-  const openTarget = async () => { openedIds = await openAsleep(api, toOpen, windowId); };
+  const openTarget = async () => { openedIds = await openAsleep(api, toOpen, windowId, deps.linkOpeners); };
   const closeOld = async list => {
     const closable = await closableTabs(list, async id => {
       const current = await api.tabs.get(id);

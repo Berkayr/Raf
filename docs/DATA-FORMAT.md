@@ -69,6 +69,7 @@ Main fields (group header / tab):
 | `last_opened`, `open_count` (tab) | last opened from Raf, how many times |
 | `original_url` (tab) | original address before tracking parameters were removed |
 | `tab_group` (tab) | browser tab group (name, color, collapsed) the tab came from |
+| `opener` (tab) | id of the tab in the same file it was opened from; written only when both were saved. An id that is missing from the file, or a loop, is ignored: the tab then stands on the first level. The order of the lines stays as it is |
 
 `config.json` (next to the helper, not synced) contains `data_root` (data folder), the extension ids,
 the manifest paths and optionally `language` (language of messages written by the helper and of its

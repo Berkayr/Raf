@@ -2867,5 +2867,21 @@
     "content": "$1"
    }
   }
+ },
+ "openedFromTab": {
+  "message": "从此标签页打开：$P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "openBranch": {
+  "message": "打开此标签页及从它打开的标签页（$P1$）",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

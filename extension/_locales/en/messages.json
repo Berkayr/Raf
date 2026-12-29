@@ -2867,5 +2867,21 @@
     "content": "$1"
    }
   }
+ },
+ "openedFromTab": {
+  "message": "Opened from this tab: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "openBranch": {
+  "message": "Open this tab and the tabs opened from it ($P1$)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

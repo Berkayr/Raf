@@ -16,6 +16,7 @@ OLD = 'de8e4215cb7cbc478d6695ad04b66ee430d1b702'
 CURRENT_HOST = PROJECT / 'host' / 'raf.py'
 EXISTING_GROUP = '01JT0000000000000000000001'
 EXISTING_TAB = '01JT0000000000000000000002'
+SAVED_TABS = ('01JT0000000000000000000003', '01JT0000000000000000000004')
 EXISTING_FILE = f'groups/{EXISTING_GROUP}--existing.md'
 
 
@@ -95,16 +96,16 @@ class MixedVersionTests(unittest.TestCase):
         return result['documents']
 
     def save_group(self, call):
-        # core.js saveWindows and background.js tabMeta/saveOptions in both revisions.
+        # core.js saveWindows and background.js tabMeta/saveOptions in both revisions; ids and opener come from tab-tree.js.
         settings = call('read_settings')
         self.assertTrue(settings['clean_tracking'])
         system = call('status')['platform']
         tabs = [
-            {'title': 'Café [guide]', 'url': 'https://example.test/guide', 'pinned': False,
+            {'id': SAVED_TABS[0], 'title': 'Café [guide]', 'url': 'https://example.test/guide', 'pinned': False,
              'original_url': 'https://example.test/guide?utm_source=fixture', 'source_window': 0,
              'tab_group': {'name': 'Reading', 'color': 'blue', 'collapsed': True}},
-            {'title': 'Notes', 'url': 'https://example.test/notes', 'pinned': False,
-             'source_window': 0, 'tab_group': None},
+            {'id': SAVED_TABS[1], 'title': 'Notes', 'url': 'https://example.test/notes', 'pinned': False,
+             'source_window': 0, 'tab_group': None, 'opener': SAVED_TABS[0]},
         ]
         group = call('create', name='Saved window', tabs=tabs,
                      fields={'system': system, 'name_source': 'automatic'})

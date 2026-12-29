@@ -92,7 +92,7 @@ function localDate(date) {
   return time + (offset < 0 ? '-' : '+') + pad(Math.floor(Math.abs(offset) / 60)) + ':' + pad(Math.abs(offset) % 60);
 }
 
-function idGenerator(clock) {
+export function idGenerator(clock) {
   let last = 0n;
   return () => {
     let value = BigInt(Math.max(0, clock().getTime()));

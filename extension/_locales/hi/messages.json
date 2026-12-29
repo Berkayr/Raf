@@ -2867,5 +2867,21 @@
     "content": "$1"
    }
   }
+ },
+ "openedFromTab": {
+  "message": "इस टैब से खोले गए: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "openBranch": {
+  "message": "यह टैब और इससे खोले गए टैब खोलें ($P1$)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

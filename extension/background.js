@@ -1,7 +1,7 @@
 import {HOST, STATUS_NOTIFICATION_ID, helperErrorMessage, reminderNotificationId, handleNotificationButton, handleNotificationClick, saveWindows, eligible, excludedSite, cleanUrl, ensureLibrary, undoGroups, youtubePlaybackSeconds, tabGroupMeta, buildLiveTabs, prepareSavedGroups, tabsToDiscard, automaticGroupLabel, reminders, nextReminder} from './core.js';
 import {initI18n, t, tp, bcp47, LOCALES} from './i18n.js';
 import {api as chrome, isFirefox, supports, hasSidePanel, openSidePanel} from './platform.js';
-import {createLocalStore, localOperations, localWrites} from './local-store.js';
+import {createLocalStore, idGenerator, localOperations, localWrites} from './local-store.js';
 import {idbAdapter} from './local-store-idb.js';
 import {exportHelper, importHelper, readHelperGroup, readHelperGroups, readHelperRecord} from './helper-transfer.js';
 import {listedGroups, startupWithGroups} from './group-pages.js';
@@ -19,6 +19,8 @@ import {runFolderBackup} from './folder-backup.js';
 import {backupHandle} from './folder-mirror.js';
 import {switchWindow} from './workspace-switch.js';
 import {createPristineBlankTracker} from './auto-close.js';
+import {createOpenerTracker} from './tab-openers.js';
+import {linkRows} from './tab-tree.js';
 import {createAutoCloseJournal} from './auto-close-journal.js';
 import {createLiveRelink} from './live-relink.js';
 import {UNDO_LAYOUT, createUndoLayout, undoLayout} from './undo-layout.js';
@@ -49,29 +51,46 @@ const policy = storagePolicy(chrome.storage.local,supports);
 const isLiveWindow = id => [...liveBindings.values()].includes(id);
 const autoClose = createAutoCloseJournal({api: chrome, sessionToken, isLiveWindow,
   listWindows: () => normalWindows('normal')});
-const pristineKey = 'rafPristineBlankTabs';
-let pristineReady = Promise.resolve(chrome.storage.session?.get(pristineKey))
-  .then(stored => createPristineBlankTracker(stored?.[pristineKey]))
-  .catch(error => {
-    console.warn('Raf blank tab tracking:', error);
-    return createPristineBlankTracker();
-  });
-function trackPristine(method, ...args) {
-  pristineReady = pristineReady.then(async tracker => {
-    if (!tracker[method](...args)) return tracker;
-    await chrome.storage.session?.set({[pristineKey]: tracker.ids()});
-    return tracker;
-  }).catch(async error => {
-    console.warn('Raf blank tab tracking:', error);
-    await chrome.storage.session?.remove(pristineKey).catch(error => console.warn('Raf blank tab tracking:', error));
-    return createPristineBlankTracker();
-  });
+// Knowledge about open tabs that must outlive the worker but not the browser session.
+function sessionTracker(key, create, stored, label) {
+  let ready = Promise.resolve(chrome.storage.session?.get(key))
+    .then(saved => create(saved?.[key]))
+    .catch(error => {
+      console.warn(label, error);
+      return create();
+    });
+  return {
+    ready: () => ready,
+    track(method, ...args) {
+      ready = ready.then(async tracker => {
+        if (!tracker[method](...args)) return tracker;
+        await chrome.storage.session?.set({[key]: stored(tracker)});
+        return tracker;
+      }).catch(async error => {
+        console.warn(label, error);
+        await chrome.storage.session?.remove(key).catch(error => console.warn(label, error));
+        return create();
+      });
+      // Firefox copies what an event listener returns, and a tracker cannot be copied.
+      return ready.then(() => {});
+    }
+  };
+}
+const pristine = sessionTracker('rafPristineBlankTabs', createPristineBlankTracker, tracker => tracker.ids(), 'Raf blank tab tracking:');
+const openers = sessionTracker('rafTabOpeners', createOpenerTracker, tracker => tracker.entries(), 'Raf tab opener tracking:');
+const newRowId = idGenerator(() => new Date());
+// The browser refuses an opener in another window or one that is gone; that tab simply has none.
+async function linkOpeners(pairs) {
+  for (const [id, openerTabId] of pairs) {
+    try { await chrome.tabs.update(id, {openerTabId}); } catch { continue; }
+    await openers.track('linked', id, openerTabId);
+  }
 }
 // Activation may allow typing on a new tab without a navigation event.
-chrome.tabs.onActivated?.addListener(({tabId}) => trackPristine('removed', tabId));
+chrome.tabs.onActivated?.addListener(({tabId}) => pristine.track('removed', tabId));
 const tabActions = createTabActions({api:chrome,libraryUrl,listWindows:()=>normalWindows('normal'),
   getGroupTitles:openGroupTitles,getSettings:()=>call({op:'read_settings'}),save:saveTabWindows,
-  autoClose,isLiveWindow,isPristineBlank:async id=>(await pristineReady).isPristine(id)});
+  autoClose,isLiveWindow,isPristineBlank:async id=>(await pristine.ready()).isPristine(id)});
 const idleSleep = createIdleSleep({api:chrome,listWindows:()=>normalWindows('normal'),ownUrl:libraryUrl,
   permitted:async()=>supports.tabDiscard&&(await policy.read()).permitted,getSettings:()=>call({op:'read_settings'})});
 async function sendToAgentStore(request){
@@ -156,7 +175,8 @@ async function syncLive(groupId,windowId){
   const tabs=await normalTabs(windowId);
   // An open window always has a tab: an empty answer means it is closing.
   if(!tabs?.length)return;
-  const updated=await buildLiveTabs(current.tabs,tabs,tabMeta);
+  const tracker=await openers.ready();
+  const updated=linkRows(tabs.filter(eligible),await buildLiveTabs(current.tabs,tabs,tabMeta),tab=>tracker.opener(tab),newRowId);
   if(JSON.stringify(updated)===JSON.stringify(current.tabs))return;
   await call({op:'edit',id:groupId,expected_revision:current.fields.revision,
     expected_summary:current.summary,fields:{},tabs:updated,
@@ -256,21 +276,24 @@ function trackWindow(windowId){
 }
 chrome.tabs.onCreated.addListener(tab=>{
   if(tab.incognito)return;
-  trackPristine('created',tab);
+  pristine.track('created',tab);
+  openers.track('created',tab);
   trackWindow(tab.windowId);
   liveRelink.changed();
 });
 chrome.tabs.onUpdated.addListener((id,changes,tab)=>{
   if(tab.incognito)return;
-  trackPristine('updated',id,changes,tab);
+  pristine.track('updated',id,changes,tab);
   if('url' in changes || 'title' in changes || 'pinned' in changes)trackWindow(tab.windowId);
   if('url' in changes)liveRelink.changed();
 });
 chrome.tabs.onMoved.addListener((id,info)=>trackWindow(info.windowId));
 chrome.tabs.onAttached.addListener((id,info)=>trackWindow(info.newWindowId));
 chrome.tabs.onDetached.addListener((id,info)=>trackWindow(info.oldWindowId));
+chrome.tabs.onReplaced?.addListener((id,oldId)=>openers.track('replaced',id,oldId));
 chrome.tabs.onRemoved.addListener((id,info)=>{
-  trackPristine('removed',id);
+  pristine.track('removed',id);
+  openers.track('removed',id);
   if(!info.isWindowClosing)trackWindow(info.windowId);
 });
 chrome.windows.onRemoved?.addListener(id=>{
@@ -340,21 +363,24 @@ async function tabMeta(tab) {
 async function saveOptions(skipSaved) {
   const settings = await call({op: 'read_settings'});
   const status = await call({op: 'status'});
-  const tabGroups = new Map(), isSaved = skipSaved ? await savedTabCheck(settings) : undefined;
+  const tabGroups = new Map(), tabOpeners = new Map(), isSaved = skipSaved ? await savedTabCheck(settings) : undefined;
+  const tracker = await openers.ready();
+  const remember = (tab, group) => { tabGroups.set(tab.id, group); tabOpeners.set(tab.id, tracker.opener(tab)); };
   return {getTab: id => chrome.tabs.get(id), system: status.platform,
     cleanTracking: !!settings.clean_tracking,
     excludedDomains: settings.excluded_domains || [],
     includePinned: settings.include_pinned === true,
     isSaved: isSaved && (async tab => {
       if(!isSaved(tab))return false;
-      tabGroups.set(tab.id,(await tabGroupMeta(chrome,tab)).tab_group);
+      remember(tab,(await tabGroupMeta(chrome,tab)).tab_group);
       return true;
     }),
     tabMeta: async tab => {
       const meta = await tabMeta(tab);
-      tabGroups.set(tab.id, meta.tab_group);
+      remember(tab, meta.tab_group);
       return meta;
     },
+    linkRows: (tabs, rows) => linkRows(tabs, rows, tab => tabOpeners.get(tab.id), newRowId),
     prepare: async groups => {
       await chrome.storage.session?.remove([SWITCH_UNDO,ADD_UNDO]).catch(()=>{});
       await prepareSavedGroups(groups,settings,call,showLibrary);
@@ -362,7 +388,7 @@ async function saveOptions(skipSaved) {
     },
     checkpoint: async (groups,tabs) => {
       lastSave = {groups,tabs:tabs.map(({url})=>({url}))};
-      await storeLayout(undoLayout(tabs, tabGroups));
+      await storeLayout(undoLayout(tabs, tabGroups, tabOpeners));
       await writeUndoRecord(lastSave);
     },
     rollback: group => call({op: 'move_to_trash', id: group.id, expected_summary: group.summary})};
@@ -474,11 +500,12 @@ function switchThisWindow(request) {
       await chrome.windows.update?.(linked,{focused:true});
       return true;
     },
-    syncLive,saveNewGroup:saveForSwitch,
+    syncLive,saveNewGroup:saveForSwitch,linkOpeners,
     recordLiveUndo:async tabs=>{
       await chrome.storage.session?.remove(ADD_UNDO);
       const groups=await Promise.all(tabs.map(async tab=>[tab.id,(await tabGroupMeta(chrome,tab)).tab_group]));
-      await storeLayout(undoLayout(tabs,new Map(groups)));
+      const tracker=await openers.ready();
+      await storeLayout(undoLayout(tabs,new Map(groups),new Map(tabs.map(tab=>[tab.id,tracker.opener(tab)]))));
       lastSave={groups:[],tabs:tabs.map(({url})=>({url}))};
       await writeUndoRecord(lastSave);
     },
@@ -508,7 +535,10 @@ async function resumeUndoSave() {
       if(!url)throw Error(t('errUnopenable',String(tab.blocked_url||tab.url||'').slice(0,200)));
       return layout.reopen(tab,url);
     },
-    writeUndoRecord).finally(()=>layout.regroup().catch(error=>console.warn('Raf undo tab groups:',error)));
+    writeUndoRecord).finally(async()=>{
+    await layout.regroup().catch(error=>console.warn('Raf undo tab groups:',error));
+    await linkOpeners(layout.openers());
+  });
   await chrome.storage.session?.remove(UNDO_LAYOUT).catch(()=>{});
   await call({op:'delete_last_save'});
   lastSave = null;
@@ -1027,6 +1057,11 @@ async function control(request, sender) {
       }
       return result;
     }
+    case 'link-openers':
+      if(sender.url.split(/[?#]/,1)[0]!==libraryUrl||!Array.isArray(request.pairs)||
+        !request.pairs.every(pair=>Array.isArray(pair)&&pair.length===2&&pair.every(Number.isInteger)))
+        throw Error(t('errInvalidRequest'));
+      return linkOpeners(request.pairs);
     case 'set-idle-sleep':
       if(sender.url.split(/[?#]/,1)[0]!==libraryUrl||(request.hours!==0&&!IDLE_SLEEP_HOURS.includes(request.hours)))
         throw Error(t('errInvalidRequest'));

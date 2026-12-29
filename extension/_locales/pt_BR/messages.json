@@ -2867,5 +2867,21 @@
     "content": "$1"
    }
   }
+ },
+ "openedFromTab": {
+  "message": "Abertas a partir desta aba: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "openBranch": {
+  "message": "Abrir esta aba e as abertas a partir dela ($P1$)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

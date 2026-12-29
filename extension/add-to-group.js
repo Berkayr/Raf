@@ -18,7 +18,7 @@ export const editTabs = (doc, tabs, call) => call({op: 'edit', id: doc.fields.id
 export async function appendTabs(doc, tabs, call, at = new Date().toISOString()) {
   const {id} = doc.fields;
   const known = new Set(doc.tabs.map(tab => tab.id));
-  await editTabs(doc, [...doc.tabs, ...tabs.map(tab => ({...tab, id: null, added: at}))], call);
+  await editTabs(doc, [...doc.tabs, ...tabs.map(tab => ({...tab, id: tab.id ?? null, added: at}))], call);
   const saved = await call({op: 'read', id});
   return {id, summary: saved.summary,
     rows: saved.tabs.filter(tab => !known.has(tab.id)).map(tab => JSON.stringify(tab))};

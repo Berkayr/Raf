@@ -87,6 +87,7 @@ All notable changes are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- See which tab a saved tab was opened from: such tabs stand indented below it, can be folded, and open as one branch.
 - Put tabs you have not looked at for 1 to 72 hours to sleep automatically (**Settings → General**, off by default). Tabs are never closed.
 - Save selected page text as a note from the right-click menu. Quotes are collected in a **Page quotes** group and the page stays open.
 - Import bookmark HTML files from any browser and CSV link lists (such as a Raindrop export). Folders become groups; titles, dates, tags and notes are kept.

@@ -2759,5 +2759,21 @@
     "content": "$1"
    }
   }
+ },
+ "openedFromTab": {
+  "message": "فُتحت من علامة التبويب هذه: $P1$",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
+ },
+ "openBranch": {
+  "message": "فتح علامة التبويب هذه وما فُتح منها ($P1$)",
+  "placeholders": {
+   "p1": {
+    "content": "$1"
+   }
+  }
  }
 }

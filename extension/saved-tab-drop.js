@@ -99,6 +99,7 @@ export function showDropTargets(root, accepts) {
     const row = event.target.closest?.('li[data-tab-id]');
     dragged = row && {group: row.closest('.group')?.dataset.groupId, tab: row.dataset.tabId};
   });
+  const level = row => Number(row.ariaLevel) || 1;
   const page = root.ownerDocument;
   page.addEventListener('dragover', event => {
     const card = root.contains(event.target) ? event.target.closest?.('.group') : null;
@@ -110,7 +111,13 @@ export function showDropTargets(root, accepts) {
     const rows = [...card.querySelectorAll('li[data-tab-id]')];
     const to = rows.indexOf(event.target.closest('li[data-tab-id]'));
     const from = rows.findIndex(row => row.dataset.tabId === dragged.tab);
-    mark(to < 0 || from < 0 || to === from ? null : rows[to], from < to ? 'drop-after' : 'drop-before');
+    // A row moves with the tabs opened from it, and lands below those of the row it is dropped on.
+    const end = index => {
+      const next = rows.findIndex((row, at) => at > index && level(row) <= level(rows[index]));
+      return next < 0 ? rows.length - 1 : next - 1;
+    };
+    if (to < 0 || from < 0 || (to >= from && to <= end(from))) return mark(null);
+    mark(rows[from < to ? end(to) : to], from < to ? 'drop-after' : 'drop-before');
   });
   page.addEventListener('dragleave', event => { if (!event.relatedTarget) mark(null); });
   // The dragged row can be redrawn meanwhile and then sends no dragend, so a drop clears the mark too.

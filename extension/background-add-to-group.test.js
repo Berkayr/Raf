@@ -17,7 +17,7 @@ const until = async (label, check) => {
 // The helper is a real store kept in memory, so revisions, row ids and undo records behave as they do for users.
 async function browser(t, tabs, {consent = true} = {}) {
   const open = new Map(tabs.map((tab, index) => [tab.id, {windowId: 1, index, groupId: -1, title: 'Tab ' + tab.id, ...tab}]));
-  const data = {}, session = {}, reopened = [], notices = [], errors = [];
+  const data = {}, session = {}, reopened = [], notices = [], errors = [], linked = [];
   let menu = [], seen = 0;
   const store = createLocalStore({adapter: {load: async () => structuredClone(data), commit: async ({puts, deletes}) => {
     Object.assign(data, structuredClone(puts));
@@ -40,9 +40,13 @@ async function browser(t, tabs, {consent = true} = {}) {
     windows: {getAll: async () => [{id: 1, type: 'normal'}], get: async id => ({id, type: 'normal'}),
       getCurrent: async () => ({id: 1, type: 'normal'}), onRemoved: event()},
     tabs: {onCreated: event(), onActivated: event(), onUpdated: event(), onMoved: event(), onAttached: event(),
-      onDetached: event(), onRemoved: event(), query: async () => [...open.values()].map(tab => ({...tab})),
+      onDetached: event(), onRemoved: event(), onReplaced: event(), query: async () => [...open.values()].map(tab => ({...tab})),
       get: async id => ({...open.get(id)}), remove: async ids => { for (const id of [ids].flat()) open.delete(id); },
-      update: async (id, {url}) => { if (url) errors.push(url); return {id, windowId: 1}; },
+      update: async (id, {url, openerTabId}) => {
+        if (url) errors.push(url);
+        if (openerTabId) linked.push([id, openerTabId]);
+        return {id, windowId: 1};
+      },
       create: async ({url}) => { reopened.push(url); return {id: 90 + reopened.length, windowId: 1}; }},
     action: {onClicked: event(), setBadgeBackgroundColor: async () => {}, setBadgeText: async () => {}, setTitle: async () => {}},
     commands: {onCommand: event()},
@@ -75,7 +79,7 @@ async function browser(t, tabs, {consent = true} = {}) {
     const doc = await read(id);
     return native('edit', {id, expected_revision: doc.fields.revision, expected_summary: doc.summary, fields, tabs});
   };
-  return {open, session, reopened, notices, errors, send, native, read, edit, restart,
+  return {open, session, reopened, notices, errors, linked, tabs: chrome.tabs, send, native, read, edit, restart,
     create: (name, urls = [], fields = {}) => native('create', {name, fields, tabs: urls.map(url => ({title: url, url}))}),
     targets: () => menu.filter(item => item.parentId === 'add-to').map(item => item.title),
     parent: () => menu.find(item => item.id === 'add-to'),
@@ -214,4 +218,30 @@ test('selected text becomes the note of its page, and more text joins that note'
   quote('Private', tabs[1]);
   await saved(6);
   assert.equal((await mock.read(last.id)).tabs.length, 1);
+});
+
+test('a saved window remembers which tab opened which, and Undo tells the browser again', async t => {
+  const mock = await browser(t, [{id: 1, url: 'https://root.test/', active: true}, {id: 2, url: 'https://child.test/'},
+    {id: 3, url: 'https://blank-page.test/'}, {id: 4, url: 'https://pinned.test/', pinned: true},
+    {id: 5, url: 'https://from-pinned.test/', openerTabId: 4}]);
+  mock.tabs.onCreated.listener({id: 2, windowId: 1, openerTabId: 1, url: '', pendingUrl: ''});
+  mock.tabs.onCreated.listener({id: 3, windowId: 1, openerTabId: 1, url: '', pendingUrl: 'chrome://newtab/'});
+  await until('openers stored', () => mock.session.rafTabOpeners?.length === 2);
+  await mock.restart();
+  assert.equal((await mock.send('save-window', {windowId: 1})).ok, true);
+  const [{id}] = (await mock.native('list')).groups;
+  const {tabs} = await mock.read(id);
+  assert.deepEqual(tabs.map(tab => tab.url), ['https://root.test/', 'https://child.test/', 'https://blank-page.test/', 'https://from-pinned.test/']);
+  assert.deepEqual(tabs.map(tab => tab.opener), [undefined, tabs[0].id, undefined, undefined]);
+  await mock.restart();
+  assert.equal((await mock.send('undo-save')).ok, true);
+  assert.deepEqual(mock.reopened, tabs.map(tab => tab.url));
+  assert.deepEqual(mock.linked, [[92, 91], [94, 4]]);
+});
+
+test('only the library page can link tabs to their opener', async t => {
+  const mock = await browser(t, []);
+  assert.equal((await mock.send('link-openers', {pairs: [[2, 1]]})).ok, true);
+  assert.deepEqual(mock.linked, [[2, 1]]);
+  for (const pairs of [undefined, [[1]], [['2', 1]]]) assert.equal((await mock.send('link-openers', {pairs})).ok, false);
 });

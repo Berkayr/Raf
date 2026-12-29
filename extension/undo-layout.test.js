@@ -74,3 +74,20 @@ test('a second try after an interrupted undo uses the window and tab group of th
   await second.regroup();
   assert.deepEqual(calls, ['window', 'group']);
 });
+
+test('reopened tabs name the opener that came back or stayed open', async () => {
+  const closed = [tab(1, 'https://parent.test/'), tab(2, 'https://child.test/'), tab(3, 'https://other.test/'), tab(4, 'https://plain.test/')];
+  const places = undoLayout(closed, new Map(), new Map([[1, undefined], [2, 1], [3, 88], [4, undefined]]));
+  assert.deepEqual(places.map(({id, opener}) => [id, opener]), [[1, undefined], [undefined, 1], [undefined, 88], [undefined, undefined]]);
+  assert.deepEqual(undoLayout([closed[3]], new Map()), [{url: 'https://plain.test/', windowId: 7, index: 4}]);
+  const {api} = browser();
+  let stored;
+  const remember = async value => { stored = JSON.parse(JSON.stringify(value)); };
+  const first = createUndoLayout(api, places, closed, remember);
+  await first.reopen(closed[0], closed[0].url);
+  assert.deepEqual(first.openers(), []);
+  // The parent came back before an interruption; the second try still knows its new id.
+  const second = createUndoLayout(api, stored, closed, remember);
+  for (const tab of closed.slice(1)) await second.reopen(tab, tab.url);
+  assert.deepEqual(second.openers(), [[102, 101], [103, 88]]);
+});

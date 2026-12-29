@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
+import {withoutRows} from './tab-tree.js';
 
 const source = readFileSync(new URL('./library.js', import.meta.url), 'utf8');
 const readSource = source.slice(source.indexOf('async function readSavedGroup('), source.indexOf('async function editSavedFields('));
@@ -14,7 +15,7 @@ function removalFromTimeRow(tabs, fields = {}, refreshError) {
   const node = () => ({dataset: {}, append() {}});
   const dependencies = {
     state: {groups: [group], selectedTabs: new Map([['group', new Set(['selected', 'other'])]])}, text: node, document: {createElement: node},
-    setFavicon() {}, savedLink: node, handleSavedLink() {}, fullDate() {},
+    setFavicon() {}, savedLink: node, handleSavedLink() {}, fullDate() {}, withoutRows,
     supports: {notifications: true}, t: key => key, button: node, folderName() {}, tabSelector() {},
     iconButton: (icon, label, action) => buttons.set(label, action),
     shown: removals => calls.push({undo: removals}),

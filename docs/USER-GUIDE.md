@@ -111,6 +111,8 @@ Folders appear in the sidebar. Use **New folder** to create one; folders can be 
 
 In **All → By folder**, drag a saved tab onto another group's header or any of its visible tab rows to move it to the end of that group. Hold **Ctrl** while dropping to copy it, including its note. You can edit each new copy's title and note independently. Drop on a tab in the same group to reorder it. While you drag, a frame marks the group that will take the tab, and a line marks its new place in the same group.
 
+When a tab was opened from another tab of the same group, it stands indented below that tab. The arrow in front of the upper tab folds or unfolds the tabs below it, and **Open this tab and the tabs opened from it** (the bent arrow among the row's buttons) opens only that branch. A tab you drag takes the tabs below it along; dropped beside a tab on another level, it moves to that level. When you remove the upper tab, the tabs below it move up one level. Raf knows the relation of tabs opened or restored since the browser started; tabs you open with **Ctrl+T** stand on their own.
+
 Drag a link from a web page onto a group to add it to the end of that group. This is easiest with Raf open in the side panel. Groups linked live to a window do not take links.
 
 ### Search and filters

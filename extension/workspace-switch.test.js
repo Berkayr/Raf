@@ -30,6 +30,7 @@ function setup({tabs, source = null, target, incognito = false, windowId = 1, sh
       log.push(['save-new', windows[0].tabs.map(tab => tab.id)]);
       log.push(['closed', await close(windows[0].tabs.map(tab => tab.id))]);
     },
+    linkOpeners: async pairs => { if (pairs.length) log.push(['openers', pairs]); },
     recordLiveUndo: async tabs => log.push(['undo-record', tabs.map(({url}) => url)]),
     unlink: async id => log.push(['unlink', id]),
     link: async (id, win) => log.push(['link', id, win]),
@@ -191,4 +192,12 @@ test('a refused tab grouping does not undo the switch', async () => {
   const result = await switchWindow({windowId: 1, targetId: 'TGT'}, s.deps);
   assert.equal(result.opened, 1);
   assert.ok(s.live.has(100));
+});
+
+test('tabs opened by a switch name their opener again', async () => {
+  const s = setup({tabs: baseTabs(), target: {fields: {name: 'TGT', locked: false}, tabs: [
+    {id: 'a', url: 'https://t1.test', title: 't1'}, {url: 'https://t2.test', title: 't2'},
+    {id: 'c', url: 'https://t3.test', title: 't3', opener: 'a'}]}});
+  await switchWindow({windowId: 1, targetId: 'TGT'}, s.deps);
+  assert.deepEqual(s.log.filter(([name]) => name === 'openers'), [['openers', [[102, 100]]]]);
 });

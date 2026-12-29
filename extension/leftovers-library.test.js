@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
+import {withoutRows} from './tab-tree.js';
 
 const source = readFileSync(new URL('./library.js', import.meta.url), 'utf8');
 const section = (from, to) => {
@@ -84,7 +85,7 @@ test('bulk trash removes selected tabs, keeps what failed selected and offers th
     groups: [{id: 'a'}, {id: 'b'}]};
   let undo;
   const written = [], asked = [];
-  const ui = page({state, confirm: question => asked.push(question), t: key => key, tp: (key, n) => `${key} ${n}`,
+  const ui = page({state, withoutRows, confirm: question => asked.push(question), t: key => key, tp: (key, n) => `${key} ${n}`,
     refresh: async () => { throw Error('offline'); }, report() {}, ask: async () => ({}), readSavedGroup: async group => documents[group.id],
     writeGroup: async (group, fields, tabs, allowed) => written.push([group.id, tabs, allowed]),
     showRemoved: removals => { undo = removals; }});

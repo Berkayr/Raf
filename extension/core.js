@@ -478,18 +478,19 @@ export async function saveWindows(windows, write, close, options = {}) {
     const closing = tabs.filter(tab => !tab.pinned);
     if (closing.length || unsaved.length) closings.push(closing);
     if (!unsaved.length) continue;
+    const rows = await Promise.all(unsaved.map(async tab => {
+      const address=cleanUrl(tab.url, options.cleanTracking);
+      const {youtubeSeconds,...meta}=options.tabMeta ? await options.tabMeta(tab) : {};
+      if(Number.isFinite(youtubeSeconds) && youtubeSeconds>0){
+        const url=new URL(address.url);url.searchParams.set('t',String(Math.floor(youtubeSeconds))+'s');
+        address.url=url.href;
+      }
+      // Pinned tabs are only recorded as pinned when the user opted in; otherwise they never get here.
+      return {title:tab.title||tab.url,...address,pinned:options.includePinned===true&&tab.pinned===true,source_window:index,...meta};
+    }));
     const payload = {
       op: 'create', name: options.name || siteName(unsaved) || t('autoNameWindow',new Date().toLocaleString(bcp47())),
-      tabs: await Promise.all(unsaved.map(async tab => {
-        const address=cleanUrl(tab.url, options.cleanTracking);
-        const {youtubeSeconds,...meta}=options.tabMeta ? await options.tabMeta(tab) : {};
-        if(Number.isFinite(youtubeSeconds) && youtubeSeconds>0){
-          const url=new URL(address.url);url.searchParams.set('t',String(Math.floor(youtubeSeconds))+'s');
-          address.url=url.href;
-        }
-        // Pinned tabs are only recorded as pinned when the user opted in; otherwise they never get here.
-        return {title:tab.title||tab.url,...address,pinned:options.includePinned===true&&tab.pinned===true,source_window:index,...meta};
-      })),
+      tabs: options.linkRows ? options.linkRows(unsaved, rows) : rows,
       // Automatic names are identified independently of their translated display text.
       fields: {system: options.system || null, ...(!options.name || options.autoNamed ? {name_source: 'automatic'} : {})}
     };

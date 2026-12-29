@@ -30,6 +30,7 @@ import {MAX_TEXT_LENGTH} from './plan.js';
 import {sortPlan} from './tab-sort.js';
 import {rangeSelect} from './range-select.js';
 import {putBack} from './saved-tab-restore.js';
+import {branch,moveRow,openerPairs,tabTree,visibleRows,withoutRows} from './tab-tree.js';
 import {createChangeTracker} from './refresh-changes.js';
 import {createReceipt,receiptText,runGroups,stillSaved,trashOpened} from './open-receipt.js';
 
@@ -63,6 +64,7 @@ const state = {
 let visibleLimit=30;
 const expandedGroups=new Set();
 const collapsedGroups=new Set();
+const collapsedBranches=new Set();
 let pageObserver;
 const pendingDocuments=new Map();
 // Counts refreshes that dropped a cached document, so an older read in flight is not cached again.
@@ -373,6 +375,7 @@ const ICON_SHAPES={
     'AI🔒':'M3 7h13v10H3z M5 11h2 M12 11h2 M6 15h7 M9 7V4 M18 13v-2a2 2 0 014 0v2 M17 13h6v8h-6z',
     '⋯':'M5 12h.1 M12 12h.1 M19 12h.1',
     '✎':'M4 20h4L19 9l-4-4L4 16z M13.5 6.5l4 4',
+    '↳':'M5 4v7a4 4 0 004 4h10 M15 11l4 4-4 4',
     '📝':'M5 3h10l4 4v14H5z M14 3v5h5 M8 13h8 M8 17h5',
     '⏰':'M12 21a8 8 0 100-16 8 8 0 000 16z M12 9v4l2.5 2 M4 4l3-2 M20 4l-3-2',
     '✕':'M6 6l12 12 M18 6L6 18',
@@ -843,7 +846,7 @@ async function openItems(items, event = {}, single = false, card = null) {
           const result = await createTab(tab, mode, windowId,{...options,target,single,serial,
             onExisting:()=>{attempt.reused=true;}});
           attempt.result=result;
-          created[index]={tab,result};
+          created[index]={tab,result,reused:attempt.reused};
           return result;
         }, async()=>{}, {...mode, keep:true}, current.fields.locked, {
           concurrency:single?1:3,
@@ -855,6 +858,9 @@ async function openItems(items, event = {}, single = false, card = null) {
         if (target === 'group' || target === 'collapsed') {
           await restoreGroups(created,chrome,current.fields.name||group.name,target==='collapsed',current.fields.color||'grey');
         }
+        const pairs=openerPairs(current.tabs,created);
+        // The tabs are open; without the relation they still have to leave the list.
+        if(pairs.length)await message('link-openers',{pairs}).catch(error=>console.warn('Raf tab openers:',error));
         return opened;
       },
       record:({group,current},opened)=>recordOpened(group,current,opened,openMode(event, current.fields.locked)),
@@ -908,7 +914,7 @@ async function recordOpened(group,current,opened,mode){
   const keep = mode.keep || current.fields.locked || mode.archive;
   const updated = current.tabs.map(tab => opened.includes(tab) ?
     {...tab, last_opened:time, open_count:Number(tab.open_count || 0)+1} : tab);
-  const remaining = keep ? updated : updated.filter((tab,index) => !opened.includes(current.tabs[index]));
+  const remaining = keep ? updated : withoutRows(updated,updated.filter((tab,index) => opened.includes(current.tabs[index])));
   const changed = await ask({op:'edit',id:group.id,expected_revision:current.fields.revision,
     expected_summary:current.summary,fields:fields,tabs:remaining.length ? remaining : updated,
     allowed_decrease:Math.max(0,current.tabs.length-remaining.length)});
@@ -1694,24 +1700,32 @@ function render(incremental = false, changed = new Set(), revealGroupId = null) 
         .reduce((best,tab)=>!best||tab.source_order<best.source_order?tab:best,null);
       if(newest)titleLine.append(text('span',t('newestOneTab',newest.source_order),'source-order'));
       let lastReason='';
-      const displayed=expandedGroups.has(group.id)?shown:shown.slice(0,50);
-      for(const [tabIndex,tab] of displayed.entries()){
+      // The cleanup list is grouped by reason and mixes tabs of many groups.
+      const rows=group.special==='cleanup'?shown.map(tab=>({tab,depth:0,size:0})):tabTree(shown);
+      const branchKey=tab=>`${group.id}/${tab.id}`;
+      const folded=tab=>!matchesTab&&collapsedBranches.has(branchKey(tab));
+      const visible=visibleRows(rows,folded);
+      const displayed=expandedGroups.has(group.id)?visible:visible.slice(0,50);
+      ul.classList.toggle('tree',rows.some(row=>row.depth));
+      for(const [tabIndex,row] of displayed.entries()){
+        const {tab,depth,size}=row;
         if(group.special==='cleanup'&&tab.cleanup_reason!==lastReason){
           lastReason=tab.cleanup_reason;
           ul.append(text('li',reasonLabel(lastReason),'reason-heading'));
         }
         const li=text('li'); const a=savedLink(tab);
         li.dataset.tabId=tab.id||'';
+        if(depth){
+          li.style.setProperty('--depth',depth);
+          li.ariaLevel=depth+1;
+        }
+        if(size)li.className='opener';
         li.draggable=true;
         li.addEventListener('dragstart',e=>e.dataTransfer.setData('application/x-raf-tab',JSON.stringify({group:group.id,tab:tab.id})));
         li.addEventListener('drop',guarded(e=>savedTabDrop(e,group.id,tab.id??'',async moved=>{
           const latest=await doc(group);
-          const from=latest.tabs.findIndex(t=>t.id===moved.tab);
-          const to=latest.tabs.findIndex(t=>t.id===tab.id);
-          if(from<0||to<0)return;
-          const reordered=[...latest.tabs];
-          const [picked]=reordered.splice(from,1);reordered.splice(to,0,picked);
-          await change(group,{},reordered,0,latest);
+          const reordered=moveRow(latest.tabs,moved.tab,tab.id);
+          if(reordered)await change(group,{},reordered,0,latest);
         })));
         a.title=`${tab.title||tab.blocked_url||tab.url}\n${tab.blocked_url||tab.url}\n`+
           tp('lastOpenedTooltip',tab.open_count||0,tab.last_opened?fullDate(tab.last_opened):t('never'));
@@ -1738,6 +1752,23 @@ function render(incremental = false, changed = new Set(), revealGroupId = null) 
         info.append(sub);
         const tools=text('div','', 'tabtools');
         const selected=()=>savedTabReference(d,tab);
+        const toggles=[];
+        if(size&&!matchesTab){
+          const label=t('openedFromTab',tp('nTabs',size));
+          const toggle=button('',()=>{
+            if(!collapsedBranches.delete(branchKey(tab)))collapsedBranches.add(branchKey(tab));
+            render(true,new Set([group.id]));
+            $(group.id)?.querySelector(`li[data-tab-id="${tab.id}"] .branch-toggle`)?.focus({preventScroll:true});
+          });
+          toggle.className='branch-toggle';
+          toggle.title=label;
+          toggle.setAttribute('aria-label',label);
+          toggle.setAttribute('aria-expanded',String(!folded(tab)));
+          toggles.push(toggle);
+          if(folded(tab))sub.prepend(text('span','+'+size));
+        }
+        if(size)tools.append(iconButton('↳',t('openBranch',tp('nTabs',size+1)),
+          e=>openItems([{group,tabs:branch(rows,rows.indexOf(row)).map(({tab})=>tab)}],e)));
         tools.append(
           iconButton('⚙',t('tabFields'),async()=>{
             const includeAi=showAiTools();
@@ -1760,7 +1791,7 @@ function render(incremental = false, changed = new Set(), revealGroupId = null) 
           ...(supports.notifications?[iconButton('⏰',t('snooze'),()=>snooze(group,tab))]:[]),
           iconButton(group.special==='cleanup'?t('toTrash'):'✕',
             group.special==='cleanup'?t('moveToTrash'):t('removeFromList'),()=>removeSavedTab(group,selected())));
-        li.append(tabSelector(group,tab),number,icon,info,tools);
+        li.append(tabSelector(group,tab),number,...toggles,icon,info,tools);
         if(group.special==='cleanup'){
           tools.append(button(t('keep'),async()=>{
             await ask({op:'keep_cleanup',group:group.id,tab:tab.id});await refresh();
@@ -1768,8 +1799,8 @@ function render(incremental = false, changed = new Set(), revealGroupId = null) 
         }
         ul.append(li);
       }
-      if(shown.length>50 && !expandedGroups.has(group.id)){
-        const more=button(tp('showMoreTabs',shown.length-50),()=>{
+      if(visible.length>50 && !expandedGroups.has(group.id)){
+        const more=button(tp('showMoreTabs',visible.length-50),()=>{
           expandedGroups.add(group.id);
           render(true,new Set([group.id]));
         });
@@ -1888,7 +1919,7 @@ async function removeTabs(group, current, removed){
     state.selectedTabs.delete(group.id);
     return {group,removed,file};
   }
-  await writeGroup(group,{},current.tabs.filter(tab=>!removed.includes(tab)),removed.length,current);
+  await writeGroup(group,{},withoutRows(current.tabs,removed),removed.length,current);
   const ids=state.selectedTabs.get(group.id);
   for(const {id} of removed)ids?.delete(id);
   if(!ids?.size)state.selectedTabs.delete(group.id);

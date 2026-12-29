@@ -379,6 +379,20 @@ button.icon.filled svg { fill: currentColor; }
 .tabselect { flex: none; opacity: 0; transition: opacity var(--fast); }
 .tabs li:hover .tabselect, .tabselect:checked, .tabselect:focus-visible { opacity: 1; }
 .favicon { width: 16px; height: 16px; flex-shrink: 0; border-radius: 3px; }
+/* Tabs opened from another saved tab stand below it, one step to the right; checkboxes stay in one column. */
+/* The checkbox carries the indent: Firefox draws no box for a favicon it does not have. */
+.tabs.tree .tabselect { margin-inline-end: calc(24px + min(var(--depth, 0), 5) * 16px); }
+.branch-toggle {
+  flex: none; width: 24px; height: 24px; min-height: 24px; padding: 0; margin-inline: -24px -10px;
+  border: 0; background: transparent; color: var(--muted); border-radius: var(--radius-s); line-height: 1;
+}
+.branch-toggle:hover { color: var(--text); }
+.branch-toggle:focus-visible { outline-offset: -3px; }
+/* Room for the button only openers have, so the dates line up. */
+@media (min-width: 761px) { .tabs.tree li:not(.opener) > .tabtools { margin-inline-start: 26px; } }
+.branch-toggle::before { content: "▸"; display: inline-block; transition: transform var(--fast); }
+.branch-toggle[aria-expanded="true"]::before { transform: rotate(90deg); }
+[dir="rtl"] .branch-toggle[aria-expanded="false"]::before { transform: scaleX(-1); }
 .tabinfo { min-width: 0; flex: 1; display: flex; align-items: baseline; gap: 10px; }
 .tabinfo a {
   min-width: 0; flex: 0 1 auto;

@@ -6,6 +6,7 @@ import {createLocalStore, FILE_LIMIT, importFiles} from './local-store.js';
 import {prepareImport} from './import-export.js';
 import {idbAdapter} from './local-store-idb.js';
 import {putBack} from './saved-tab-restore.js';
+import {withoutRows} from './tab-tree.js';
 import {transferSavedTab} from './saved-tab-drop.js';
 
 const kept = {};
@@ -68,7 +69,7 @@ function savedEditor(run, group) {
   const buttons = new Map();
   let showed;
   const deps = {
-    $: id => elements[id], group, state: {groups: [group], selectedTabs: new Map()}, putBack, scheduleReminders() {}, text: node, document: {createElement: node},
+    $: id => elements[id], group, state: {groups: [group], selectedTabs: new Map()}, putBack, withoutRows, scheduleReminders() {}, text: node, document: {createElement: node},
     setFavicon() {}, savedLink: node, handleSavedLink() {}, fullDate() {}, button: node, folderName() {}, tabSelector() {},
     supports: {notifications: true}, t: key => key, statusOptions: [['', 'None'], ['to_read', 'To read'], ['in_progress', 'In progress']],
     iconButton: (icon, label, action) => buttons.set(label, action),
